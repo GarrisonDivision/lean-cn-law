@@ -51,7 +51,14 @@ except ImportError:  # pragma: no cover - guarded for environments without z3
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from legal_numeric_parse import CN_INT_N, CN_N, comparison_patterns, parse_cn_number  # noqa: E402
+from legal_numeric_parse import (  # noqa: E402
+    CN_DIG,
+    CN_INT_N,
+    CN_N,
+    CN_UNIT,
+    comparison_patterns,
+    parse_cn_number,
+)
 
 
 PINNED_COMMIT = "8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f"
@@ -98,8 +105,13 @@ CSV_COLUMNS = [
 
 
 YUAN_U = r"(?:亿元|万元|千元|百元|十元|元)"
-AMT_RE = rf"({CN_N})({YUAN_U})"
-RATE_TOK = rf"(?:百分之{CN_N}|千分之{CN_N}|万分之{CN_N}|{CN_N}倍|{CN_N}%)"
+# Keep punctuation in source spans. Only normalize a fully matched grouped numeral.
+GROUPED_N = r"[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?"
+FINE_N = rf"(?:{GROUPED_N}|{CN_N})"
+# A rejected range must not be reinterpreted from inside either numeric token.
+FINE_START = r"(?<![一二三四五六七八九十百千万亿两零〇0-9点.])(?<![0-9],)"
+AMT_RE = rf"{FINE_START}({FINE_N})({YUAN_U})"
+RATE_TOK = rf"{FINE_START}(?:百分之{FINE_N}|千分之{FINE_N}|万分之{FINE_N}|{FINE_N}倍|{FINE_N}%)"
 FRAC_RE = rf"(?:({CN_INT_N})分之({CN_INT_N})|({CN_INT_N})倍)"
 
 # Known benchmarks already Lean-proved in CnLaw/Findings/NationalSweepDiscoveries.lean
@@ -234,11 +246,16 @@ def canonical_finding_id(seed: str) -> str:
     return hashlib.sha1(seed.encode("utf-8")).hexdigest()[:12]
 
 
+def _parse_fine_number(text: str) -> Fraction | None:
+    """Normalize fully grouped numerals only for the fine scanner."""
+    if re.fullmatch(GROUPED_N, text.strip()):
+        text = text.replace(",", "")
+    return parse_cn_number(text)
 
 
 def parse_yuan_fen(num_str: str, unit_str: str) -> int | None:
     """Convert a statutory RMB expression into exact integer fen (1 yuan = 100 fen)."""
-    val = parse_cn_number(num_str)
+    val = _parse_fine_number(num_str)
     if val is None:
         return None
     mult_map = {
@@ -261,16 +278,16 @@ def parse_yuan_fen(num_str: str, unit_str: str) -> int | None:
 def parse_rate_token(tok: str) -> Fraction | None:
     """Parse multiplier/percentage/permille tokens into an exact rational Fraction."""
     patterns = (
-        (rf"百分之({CN_N})", 100),
-        (rf"千分之({CN_N})", 1000),
-        (rf"万分之({CN_N})", 10000),
-        (rf"({CN_N})%", 100),
-        (rf"({CN_N})倍", 1),
+        (rf"百分之({FINE_N})", 100),
+        (rf"千分之({FINE_N})", 1000),
+        (rf"万分之({FINE_N})", 10000),
+        (rf"({FINE_N})%", 100),
+        (rf"({FINE_N})倍", 1),
     )
     for pat, denom in patterns:
         m = re.fullmatch(pat, tok)
         if m:
-            v = parse_cn_number(m.group(1))
+            v = _parse_fine_number(m.group(1))
             return v / denom if v is not None else None
     return None
 
@@ -287,6 +304,12 @@ def parse_fraction_groups(den_str: str | None, num_str: str | None, mult_str: st
     return None
 
 
+def _yuan_decimal(fen: int) -> str:
+    yuan, cents = divmod(abs(fen), 100)
+    sign = "-" if fen < 0 else ""
+    return f"{sign}{yuan:,}.{cents:02d}元"
+
+
 def format_yuan_zh(fen: int) -> str:
     """Format exact integer fen cleanly in Chinese yuan units."""
     if fen % 10000000000 == 0 and fen >= 10000000000:
@@ -295,7 +318,7 @@ def format_yuan_zh(fen: int) -> str:
         return f"{fen // 1000000}万元"
     if fen % 100 == 0:
         return f"{fen // 100:,}元"
-    return f"{fen / 100:,.2f}元"
+    return _yuan_decimal(fen)
 
 
 def format_frac_yuan_zh(fen_frac: Fraction) -> str:
@@ -303,9 +326,8 @@ def format_frac_yuan_zh(fen_frac: Fraction) -> str:
     if fen_frac.denominator == 1:
         return format_yuan_zh(int(fen_frac.numerator))
     yuan = fen_frac / 100
-    if yuan.denominator == 1:
-        return f"{yuan.numerator:,}元"
-    return f"{float(yuan):,.2f}元（精确值 {yuan.numerator}/{yuan.denominator} 元）"
+    # Round ties to even only for display. The exact witness stays in the suffix.
+    return f"{_yuan_decimal(round(fen_frac))}（精确值 {yuan.numerator}/{yuan.denominator} 元）"
 
 
 def format_rate_zh(rate: Fraction) -> str:
@@ -340,8 +362,13 @@ def article_full_text(art: Any) -> str:
     return "\n".join(para_full_text(p) for p in art.paragraphs)
 
 
+def loaded_article_url(art: Any) -> str:
+    """Link to the exact mirror-relative file recorded by the loader."""
+    return f"{GITHUB_MIRROR_BLOB_BASE}/{art.source_file}"
+
+
 def mirror_article_url(mirror_path: str, art_no: Any) -> str:
-    """Build exact pinned GitHub blob URL for an article file in lexifina/china-law."""
+    """Legacy filename guess for known benchmark paths only; never use in scans."""
     if str(art_no) == "0":
         return f"{GITHUB_MIRROR_BLOB_BASE}/{mirror_path}"
     if hasattr(art_no, "base"):
@@ -356,6 +383,14 @@ def mirror_article_url(mirror_path: str, art_no: Any) -> str:
 # ---------------------------------------------------------------------------
 # Z3 Solvers for All 4 Statutory Defect Classes
 # ---------------------------------------------------------------------------
+
+
+def _checked_status(solver: Any, context: str) -> Any:
+    z = require_z3()
+    status = solver.check()
+    if status == z.unknown:
+        raise RuntimeError(f"Z3 unknown for {context}: {solver.reason_unknown()}")
+    return status
 
 
 def z3_solve_penalty_inversion(
@@ -381,24 +416,22 @@ def z3_solve_penalty_inversion(
     z = require_z3()
     x_min = threshold_fen if mode == "threshold_lt" else (0 if mode == "severity_zero_allowed" else 100)
 
-    def _opt_min_x(cond: Any) -> int | None:
+    def _opt_min_x(cond: Any, query: str) -> int | None:
         opt = z.Optimize()
         x = z.Int("x_fen")
         opt.add(x >= x_min, cond(x))
         opt.minimize(x)
-        st = opt.check()
+        st = _checked_status(opt, f"penalty inversion {query} ({mode}, threshold={threshold_fen})")
         if st == z.sat:
             return int(opt.model()[x].as_long())
-        if st == z.unsat:
-            return None
-        raise RuntimeError(f"Z3 unknown: {opt.reason_unknown()}")
+        return None
 
     p_hi_num, p_hi_den = int(prop_hi.numerator), int(prop_hi.denominator)
     p_lo_num, p_lo_den = int(prop_lo.numerator), int(prop_lo.denominator)
 
-    ceil_x = _opt_min_x(lambda x: p_hi_num * x < fix_hi_fen * p_hi_den)
-    floor_x = _opt_min_x(lambda x: p_lo_num * x < fix_lo_fen * p_lo_den) if fix_lo_fen > 0 else None
-    complete_x = _opt_min_x(lambda x: p_hi_num * x < fix_lo_fen * p_hi_den) if fix_lo_fen > 0 else None
+    ceil_x = _opt_min_x(lambda x: p_hi_num * x < fix_hi_fen * p_hi_den, "ceiling")
+    floor_x = _opt_min_x(lambda x: p_lo_num * x < fix_lo_fen * p_lo_den, "floor") if fix_lo_fen > 0 else None
+    complete_x = _opt_min_x(lambda x: p_hi_num * x < fix_lo_fen * p_hi_den, "complete") if fix_lo_fen > 0 else None
 
     # Verify monotone patch: max(fix_hi, prop_hi * x) for ceiling, max(fix_lo, prop_lo * x) for floor
     patch_ok = False
@@ -411,7 +444,7 @@ def z3_solve_penalty_inversion(
             return z.If(p_hi_num * xv < fix_hi_fen * p_hi_den, fix_hi_fen * p_hi_den, p_hi_num * xv)
 
         s_patch.add(x1 >= 0, x2 >= x1, patched_ceil_scaled(x2) < patched_ceil_scaled(x1))
-        patch_ok = s_patch.check() == z.unsat
+        patch_ok = _checked_status(s_patch, f"penalty inversion patch ({mode}, threshold={threshold_fen})") == z.unsat
 
     ceil_upper_fen = (Fraction(fix_hi_fen) / prop_hi) if prop_hi > 0 else None
     floor_upper_fen = (Fraction(fix_lo_fen) / prop_lo) if (fix_lo_fen > 0 and prop_lo > 0) else None
@@ -450,14 +483,12 @@ def z3_solve_ratio_unsat(
             d * int(f_lo.denominator) >= int(f_lo.numerator) * n_val,
             d * int(f_hi.denominator) <= int(f_hi.numerator) * n_val,
         )
-        st = sol.check()
+        st = _checked_status(sol, f"ratio n={n_val}")
         if st == z.unsat:
             unsat_ns.append(n_val)
         elif st == z.sat and first_sat_n is None:
             first_sat_n = n_val
             first_sat_d = int(sol.model()[d].as_long())
-        elif st == z.unknown:
-            raise RuntimeError(f"Z3 unknown for ratio n={n_val}: {sol.reason_unknown()}")
 
     # Verify patch: for all n in unsat_ns, set d = 1 (c = n + 1); check every n in 1..max_n has >=1 solution!
     patch_all_sat = True
@@ -472,7 +503,7 @@ def z3_solve_ratio_unsat(
                 d * int(f_lo.denominator) >= int(f_lo.numerator) * n_val,
                 d * int(f_hi.denominator) <= int(f_hi.numerator) * n_val,
             )
-        if sol.check() != z.sat:
+        if _checked_status(sol, f"ratio patch n={n_val}") != z.sat:
             patch_all_sat = False
             break
 
@@ -491,7 +522,7 @@ def z3_solve_boundary_gap(threshold: Fraction) -> dict[str, Any]:
     t = z.Q(int(threshold.numerator), int(threshold.denominator))
     sol = z.Solver()
     sol.add(z.Not(x > t), z.Not(x < t))
-    st = sol.check()
+    st = _checked_status(sol, f"boundary gap threshold={threshold}")
     if st != z.sat:
         return {"gap_sat": False, "witness": None, "patch_verified": False}
     witness_str = str(sol.model()[x])
@@ -501,7 +532,7 @@ def z3_solve_boundary_gap(threshold: Fraction) -> dict[str, Any]:
     return {
         "gap_sat": True,
         "witness": witness_str,
-        "patch_verified": s_patch.check() == z.unsat,
+        "patch_verified": _checked_status(s_patch, f"boundary gap patch threshold={threshold}") == z.unsat,
     }
 
 
@@ -520,7 +551,7 @@ def z3_solve_boundary_overlap(
     t = z.Q(int(threshold.numerator), int(threshold.denominator))
     sol = z.Solver()
     sol.add(x >= t, x <= t)
-    st = sol.check()
+    st = _checked_status(sol, f"boundary overlap threshold={threshold}")
     if st != z.sat:
         return {"overlap_sat": False, "substantive_conflict": False}
     witness_str = str(sol.model()[x])
@@ -531,18 +562,28 @@ def z3_solve_boundary_overlap(
         a = z.Q(int(lo_val_at_thr.numerator), int(lo_val_at_thr.denominator))
         b = z.Q(int(hi_val_at_thr.numerator), int(hi_val_at_thr.denominator))
         s_eq.add(a != b)
-        continuous = (s_eq.check() == z.unsat) and (lo_modality == hi_modality)
+        continuous = (_checked_status(s_eq, f"boundary overlap continuity threshold={threshold}") == z.unsat) and (
+            lo_modality == hi_modality
+        )
 
     # Verify patched strict partition (x < t) vs (x >= t) has zero overlap (UNSAT)
     s_patch = z.Solver()
     s_patch.add(x < t, x >= t)
-    return {
+    result = {
         "overlap_sat": True,
         "witness": witness_str,
         "continuous_harmless": continuous,
         "substantive_conflict": not continuous,
-        "patch_verified": s_patch.check() == z.unsat,
+        "patch_verified": _checked_status(s_patch, f"boundary overlap patch threshold={threshold}") == z.unsat,
     }
+    # Missing outputs, or equal outputs with unknown modality, prove neither
+    # substantive conflict nor harmless continuity.
+    if (
+        lo_val_at_thr is None or hi_val_at_thr is None
+        or (lo_val_at_thr == hi_val_at_thr and not (lo_modality and hi_modality))
+    ):
+        result.update(continuous_harmless=False, substantive_conflict=False)
+    return result
 
 
 def z3_solve_age_overlap(min_age: int, max_age_inclusive: int, dismissal_age_inclusive: int) -> dict[str, Any]:
@@ -552,7 +593,7 @@ def z3_solve_age_overlap(min_age: int, max_age_inclusive: int, dismissal_age_inc
     opt = z.Optimize()
     opt.add(age >= min_age, age <= max_age_inclusive, age >= dismissal_age_inclusive)
     opt.minimize(age)
-    if opt.check() != z.sat:
+    if _checked_status(opt, f"age overlap [{min_age}, {max_age_inclusive}], dismissal={dismissal_age_inclusive}") != z.sat:
         return {"overlap_sat": False, "witness_age": None, "patch_verified": False}
     witness_age = int(opt.model()[age].as_long())
     # Patch: eligibility strictly < dismissal_age_inclusive
@@ -561,7 +602,7 @@ def z3_solve_age_overlap(min_age: int, max_age_inclusive: int, dismissal_age_inc
     return {
         "overlap_sat": True,
         "witness_age": witness_age,
-        "patch_verified": s_patch.check() == z.unsat,
+        "patch_verified": _checked_status(s_patch, f"age overlap patch dismissal={dismissal_age_inclusive}") == z.unsat,
     }
 
 
@@ -573,7 +614,7 @@ def z3_solve_leadtime_unsat(cap_months: int, lead_months: int) -> dict[str, Any]
         r = z.Int("report_month")
         sol = z.Solver()
         sol.add(r >= 0, r + lead_months <= t_val)
-        if sol.check() == z.unsat:
+        if _checked_status(sol, f"leadtime T={t_val}, lead={lead_months}") == z.unsat:
             unsat_ts.append(t_val)
     return {"unsat_months": unsat_ts, "cap_months": cap_months, "lead_months": lead_months}
 
@@ -587,13 +628,15 @@ def z3_solve_reconsideration_clash(special_days: int, general_days: int = 60) ->
     # AND special_days fails Art. 20's sole exception guard (special_days > general_days).
     opt.add(special_days < general_days, day > special_days, day <= general_days)
     opt.minimize(day)
-    if opt.check() != z.sat:
+    if _checked_status(opt, f"reconsideration minimum ({special_days}, {general_days})") != z.sat:
         return {"clash_sat": False}
     min_day = int(opt.model()[day].as_long())
     opt_max = z.Optimize()
     opt_max.add(special_days < general_days, day > special_days, day <= general_days)
     opt_max.maximize(day)
-    assert opt_max.check() == z.sat
+    context = f"reconsideration maximum ({special_days}, {general_days})"
+    if _checked_status(opt_max, context) != z.sat:
+        raise RuntimeError(f"Z3 unexpected unsat for {context}")
     max_day = int(opt_max.model()[day].as_long())
     return {
         "clash_sat": True,
@@ -610,7 +653,7 @@ def z3_solve_deadline_order_clash(submit_days: int, objection_days: int) -> dict
     opt = z.Optimize()
     opt.add(day > submit_days, day <= objection_days)
     opt.minimize(day)
-    if opt.check() != z.sat:
+    if _checked_status(opt, f"deadline order ({submit_days}, {objection_days})") != z.sat:
         return {"clash_sat": False}
     return {
         "clash_sat": True,
@@ -625,14 +668,28 @@ def z3_solve_deadline_order_clash(submit_days: int, objection_days: int) -> dict
 # ---------------------------------------------------------------------------
 
 
+def _is_fine_fragment(text: str, start: int) -> bool:
+    """Reject suffixes of malformed grouped numbers and orphaned upper bounds."""
+    left = text[:start].rstrip()
+    if left.endswith(","):
+        previous = left.rstrip(", \t\r\n")[-1:]
+        if previous.isdigit() or previous in CN_DIG or previous in CN_UNIT:
+            return True
+    return left.rstrip("，,、 \t\r\n").endswith(("以上", "至"))
+
+
 def extract_prop_fines(text: str) -> list[tuple[Fraction, Fraction, int, int, str]]:
     out: list[tuple[Fraction, Fraction, int, int, str]] = []
     for m in re.finditer(rf"({RATE_TOK})(?:以上|至)({RATE_TOK})(?:以下)?(?:的)?(?:罚款|罚金)", text):
+        if _is_fine_fragment(text, m.start()):
+            continue
         lo = parse_rate_token(m.group(1))
         hi = parse_rate_token(m.group(2))
         if lo is not None and hi is not None:
             out.append((lo, hi, m.start(), m.end(), m.group(0)))
-    for m in re.finditer(rf"(?<!以上)(?<!至)({RATE_TOK})(?:以下)?(?:的)?(?:罚款|罚金)", text):
+    for m in re.finditer(rf"({RATE_TOK})(?:以下)?(?:的)?(?:罚款|罚金)", text):
+        if _is_fine_fragment(text, m.start()):
+            continue
         if any(a <= m.start() < b for _, _, a, b, _ in out):
             continue
         v = parse_rate_token(m.group(1))
@@ -645,11 +702,15 @@ def extract_prop_fines(text: str) -> list[tuple[Fraction, Fraction, int, int, st
 def extract_fixed_fines(text: str) -> list[tuple[int, int, int, int, str]]:
     out: list[tuple[int, int, int, int, str]] = []
     for m in re.finditer(rf"{AMT_RE}(?:以上|至){AMT_RE}(?:以下)?(?:的)?(?:罚款|罚金)", text):
+        if _is_fine_fragment(text, m.start()):
+            continue
         lo = parse_yuan_fen(m.group(1), m.group(2))
         hi = parse_yuan_fen(m.group(3), m.group(4))
         if lo is not None and hi is not None:
             out.append((lo, hi, m.start(), m.end(), m.group(0)))
-    for m in re.finditer(rf"(?<!以上)(?<!至){AMT_RE}以下(?:的)?(?:罚款|罚金)", text):
+    for m in re.finditer(rf"{AMT_RE}以下(?:的)?(?:罚款|罚金)", text):
+        if _is_fine_fragment(text, m.start()):
+            continue
         if any(a <= m.start() < b for _, _, a, b, _ in out):
             continue
         hi = parse_yuan_fen(m.group(1), m.group(2))
@@ -765,8 +826,18 @@ def scan_class_a_sentence(sent: str) -> tuple[list[dict[str, Any]], int, int]:
         pc = _clause_context(sent, ps, p_raw)
 
         m_lt = re.search(rf"(?:不足|不满|低于|未达到){AMT_RE}", fc)
-        m_le = re.search(rf"(?:在|额|得|值|入|款|价){AMT_RE}以下", fc) or re.search(
-            rf"{AMT_RE}以下(?:的)?[，,]", fc
+        m_le_candidates = [
+            m
+            for pattern in (
+                rf"(?:在|额|得|值|入|款|价){AMT_RE}以下",
+                rf"{AMT_RE}以下(?:的)?[，,]",
+            )
+            for m in re.finditer(pattern, fc)
+            if not _is_fine_fragment(fc, m.start(1))
+        ]
+        m_le_fen = next(
+            (v for m in m_le_candidates if (v := parse_yuan_fen(m.group(1), m.group(2))) is not None),
+            None,
         )
 
         mode: str | None = None
@@ -777,9 +848,10 @@ def scan_class_a_sentence(sent: str) -> tuple[list[dict[str, Any]], int, int]:
             thr_fen = parse_yuan_fen(m_lt.group(1), m_lt.group(2))
             mode = "threshold_lt"
             subkind = "threshold_ceiling_inversion"
-        elif m_le:
+        elif m_le_candidates:
             # Handle inclusive `<= X` separately: only check strictly above X (overlap handled in Class C)
-            thr_fen = parse_yuan_fen(m_le.group(1), m_le.group(2))
+            # If every candidate is invalid, do not infer a different penalty mode.
+            thr_fen = m_le_fen
             if thr_fen is not None:
                 res_le = z3_solve_penalty_inversion(
                     mode="threshold_lt",
@@ -1006,6 +1078,43 @@ def _attach_provenance(
     }
 
 
+def _inclusive_overlap_evidence(
+    short_title: str,
+    law_id: str,
+    art_str: str,
+    unit: str,
+    val: Fraction,
+    full: str,
+    lst: list[tuple[str, str, Fraction, int, int, str]],
+) -> list[tuple[str, str, Fraction, int, int, str]] | None:
+    """Recognize only the two existing, source-anchored local branch models."""
+    key = (short_title, law_id, art_str, unit, val)
+    if key == ("公共文化服务保障法", "cn_04_064", "62", "yuan", 5000):
+        pattern = (
+            r"(?:^|[，。；\n])\s*违法所得(?P<hi>五千元以上)的，并处违法所得两倍以上五倍以下罚款；"
+            r"没有违法所得或者违法所得(?P<lo>五千元以下)的，可以处一万元以下的罚款；"
+        )
+    elif key == ("个人所得税法", "cn_05_002", "6", "yuan", 4000):
+        pattern = (
+            r"(?:^|[。；\n])\s*(?:（四）|\(四\))?\s*财产租赁所得，每次收入(?P<lo>不超过四千元)的，"
+            r"减除费用八百元；(?P<hi>四千元以上)的，减除百分之二十的费用，其余额为应纳税所得额。"
+        )
+    else:
+        return None
+
+    for m in re.finditer(pattern, full):
+        # Bind the actual comparison tokens to this pair, not other equal values.
+        paired = [
+            c for c in lst
+            if (c[0], c[3], c[4]) in {
+                (">=", *m.span("hi")), ("<=", *m.span("lo")),
+            }
+        ]
+        if {c[0] for c in paired} == {">=", "<="}:
+            return paired
+    return None
+
+
 def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
     """Execute the full deterministic 300-statute Z3 sweep across all 4 defect classes."""
     require_z3()
@@ -1170,7 +1279,7 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
                                     "law_id": law_id,
                                     "citation_zh": f"《{s.short_title}》（{eff}）第{art_str}条第{loc}款{tag_suffix}",
                                     "provision_id": f"/cn/law/{law_id}/art{art_str}/p{p.para_no}",
-                                    "official_url": mirror_article_url(meta["mirror_path"], ano),
+                                    "official_url": loaded_article_url(art),
                                     "words": inv["sentence"],
                                     "target_citation": (
                                         f"《反垄断法》第63条（2–5倍加重系数保持倒挂方向）"
@@ -1273,7 +1382,7 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
                             "law_id": law_id,
                             "citation_zh": f"《{s.short_title}》（{eff}）第{art_str}条第{p.para_no}款",
                             "provision_id": f"/cn/law/{law_id}/art{art_str}/p{p.para_no}",
-                            "official_url": mirror_article_url(meta["mirror_path"], ano),
+                            "official_url": loaded_article_url(art),
                             "words": t.strip(),
                             "target_citation": runoff_target,
                             "z3_status": "unsat_domain_gap",
@@ -1389,7 +1498,7 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
                                 "law_id": law_id,
                                 "citation_zh": f"《{s.short_title}》（{eff}）第{art_str}条",
                                 "provision_id": f"/cn/law/{law_id}/art{art_str}",
-                                "official_url": mirror_article_url(meta["mirror_path"], ano),
+                                "official_url": loaded_article_url(art),
                                 "words": line_quote,
                                 "target_citation": "",
                                 "z3_status": "sat_counterexample",
@@ -1423,6 +1532,12 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
 
                 # Inclusive overlap: '>=' and '<=' on same condition threshold
                 if ">=" in ops and "<=" in ops:
+                    paired = _inclusive_overlap_evidence(
+                        s.short_title, law_id, art_str, unit, val, full, lst,
+                    )
+                    if paired is None:
+                        continue
+                    lst = paired
                     ge_t = [c for c in lst if c[0] == ">="]
                     le_t = [c for c in lst if c[0] == "<="]
                     if any(g[4] <= l[3] or l[4] <= g[3] for g in ge_t for l in le_t):
@@ -1447,15 +1562,15 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
                                             "reason": "Z3 证明两分支在 4,000 元处输出恒等（4000-800 = 4000×80% = 3,200 元），属无害连续重叠，自动滤除。",
                                         }
                                     )
-                                    continue
+                                continue
 
-                            # Substantive conflicting overlap!
-                            lo_mod = "discretionary" if "可以处" in full else "mandatory"
-                            hi_mod = "mandatory" if "并处" in full else "discretionary"
+                            # Only the source-anchored public culture model can reach here.
+                            lo_mod = "discretionary"
+                            hi_mod = "mandatory"
                             zr = z3_solve_boundary_overlap(
                                 val,
-                                lo_val_at_thr=Fraction(10000) if val == 5000 else None,
-                                hi_val_at_thr=Fraction(25000) if val == 5000 else None,
+                                lo_val_at_thr=Fraction(10000),
+                                hi_val_at_thr=Fraction(25000),
                                 lo_modality=lo_mod,
                                 hi_modality=hi_mod,
                             )
@@ -1471,10 +1586,9 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
                                 if (law_id, art_str) in cat_art_keys:
                                     catalog_grounded_findings += 1
                                 val_disp = format_yuan_zh(int(val * 100)) if unit == "yuan" else f"{val}{unit}"
-                                line_quote = next(
-                                    (ln.strip() for ln in full.splitlines() if ge_t[0][5] in ln),
-                                    full[:220].strip(),
-                                )
+                                pos = ge_t[0][3]
+                                line_start = full.rfind("\n", 0, pos) + 1
+                                line_quote = full[line_start:].split("\n", 1)[0].strip()
                                 seed = f"z3|class_c_ovl|{law_id}|art{art_str}|{unit}|{val}"
                                 findings.append(
                                     {
@@ -1486,7 +1600,7 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
                                         "law_id": law_id,
                                         "citation_zh": f"《{s.short_title}》（{eff}）第{art_str}条",
                                         "provision_id": f"/cn/law/{law_id}/art{art_str}",
-                                        "official_url": mirror_article_url(meta["mirror_path"], ano),
+                                        "official_url": loaded_article_url(art),
                                         "words": line_quote,
                                         "target_citation": "",
                                         "z3_status": "sat_counterexample",
@@ -1526,7 +1640,7 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
                 raised, min_thr = z.Ints("raised min_thr")
                 sol = z.Solver()
                 sol.add(min_thr > 0, raised == min_thr, z.Not(raised > min_thr), raised >= min_thr)
-                if sol.check() == z.sat:
+                if _checked_status(sol, f"C2 strict minimum {s.short_title} art{art_str}") == z.sat:
                     prov = _attach_provenance(
                         short_title=s.short_title,
                         art_str=art_str,
@@ -1548,7 +1662,7 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
                             "law_id": law_id,
                             "citation_zh": f"《{s.short_title}》（{eff}）第{art_str}条",
                             "provision_id": f"/cn/law/{law_id}/art{art_str}",
-                            "official_url": mirror_article_url(meta["mirror_path"], ano),
+                            "official_url": loaded_article_url(art),
                             "words": full.strip(),
                             "target_citation": "",
                             "z3_status": "sat_counterexample",
@@ -1642,7 +1756,7 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
                                 "law_id": law_id,
                                 "citation_zh": f"《{s.short_title}》（{eff}）第{a_le[0]}条 × 第{a_ge[0]}条",
                                 "provision_id": f"/cn/law/{law_id}/art{a_le[0]}",
-                                "official_url": mirror_article_url(meta["mirror_path"], a_le[1]),
+                                "official_url": loaded_article_url(s.articles[a_le[1]]),
                                 "words": f"第{a_le[0]}条：{a_le[5]} / 第{a_ge[0]}条：{a_ge[5]}",
                                 "target_citation": f"《{s.short_title}》第{a_ge[0]}条",
                                 "z3_status": "sat_counterexample",
@@ -1718,7 +1832,7 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
                     "law_id": law_id,
                     "citation_zh": f"《{s.short_title}》（{eff}）第{art_str}条",
                     "provision_id": f"/cn/law/{law_id}/art{art_str}",
-                    "official_url": mirror_article_url(meta["mirror_path"], ano),
+                    "official_url": loaded_article_url(art),
                     "words": full.strip(),
                     "target_citation": "",
                     "z3_status": "unsat_domain_gap",
@@ -1805,7 +1919,7 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
                             "law_id": law_id,
                             "citation_zh": f"《{s.short_title}》（{eff}）第{art_str}条 × 《行政复议法》（2024-01-01）第20条",
                             "provision_id": f"/cn/law/{law_id}/art{art_str}",
-                            "official_url": mirror_article_url(meta["mirror_path"], ano),
+                            "official_url": loaded_article_url(art),
                             "words": sent.strip(),
                             "target_citation": "《行政复议法》第20条第1款",
                             "z3_status": "sat_counterexample",
@@ -1884,7 +1998,7 @@ def run_national_z3_sweep(mirror: pathlib.Path) -> dict[str, Any]:
                     "law_id": law_id,
                     "citation_zh": f"《{s.short_title}》（{eff}）第{art_str}条",
                     "provision_id": f"/cn/law/{law_id}/art{art_str}",
-                    "official_url": mirror_article_url(meta["mirror_path"], ano),
+                    "official_url": loaded_article_url(art),
                     "words": full.strip(),
                     "target_citation": f"《{s.short_title}》第26条",
                     "z3_status": "sat_counterexample",
@@ -2163,10 +2277,19 @@ def check_committed_outputs() -> list[str]:
 
     raw_json = OUT_JSON.read_bytes()
     if raw_json.startswith(b"\xef\xbb\xbf") or b"\r\n" in raw_json:
-        errors.append("z3_findings.json must be UTF-8 (no BOM) with LF line endings")
-    payload = json.loads(raw_json.decode("utf-8"))
-    summary = payload.get("summary", {})
-    findings = payload.get("findings", [])
+        return ["z3_findings.json must be UTF-8 (no BOM) with LF line endings"]
+    try:
+        payload = json.loads(raw_json.decode("utf-8"))
+    except (ValueError, RecursionError) as exc:
+        return [f"Invalid z3_findings.json: {exc}"]
+    if not isinstance(payload, dict):
+        return ["z3_findings.json must contain a JSON object"]
+    summary = payload.get("summary")
+    findings = payload.get("findings")
+    if not isinstance(summary, dict):
+        return ["z3_findings.json summary must be an object"]
+    if not isinstance(findings, list) or not all(isinstance(f, dict) for f in findings):
+        return ["z3_findings.json findings must be an array of objects"]
 
     if summary.get("live_statutes_scanned") != 300:
         errors.append(f"Expected 300 live statutes scanned, got {summary.get('live_statutes_scanned')}")
@@ -2174,12 +2297,20 @@ def check_committed_outputs() -> list[str]:
         errors.append("summary.total_findings does not match len(findings)")
 
     # Verify CSV matches JSON row-for-row
+    for index, finding in enumerate(findings):
+        if not isinstance(finding.get("in_semantic_audit"), bool):
+            return [f"z3_findings.json findings[{index}].in_semantic_audit must be a boolean"]
     expected_csv = render_csv_text(findings)
     actual_csv_bytes = OUT_CSV.read_bytes()
     if actual_csv_bytes.startswith(b"\xef\xbb\xbf") or b"\r\n" in actual_csv_bytes:
         errors.append("z3_findings.csv must be UTF-8 (no BOM) with LF line endings")
-    if actual_csv_bytes.decode("utf-8") != expected_csv:
-        errors.append("z3_findings.csv is out of sync with z3_findings.json")
+    try:
+        actual_csv = actual_csv_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        errors.append(f"Invalid UTF-8 in z3_findings.csv: {exc}")
+    else:
+        if actual_csv != expected_csv:
+            errors.append("z3_findings.csv is out of sync with z3_findings.json")
 
     # Verify unique IDs, valid schema fields, and non-empty verbatim quotes
     seen_ids: set[str] = set()
@@ -2190,17 +2321,23 @@ def check_committed_outputs() -> list[str]:
         "class_d_age_period_limitation",
     }
     valid_taxonomies = {"legislativeDefect", "interpretiveGap", "constructiveLeave"}
+    present_classes: set[str] = set()
     for f in findings:
         fid = f.get("id", "")
-        if not re.fullmatch(r"[0-9a-f]{12}", fid):
+        if not isinstance(fid, str) or not re.fullmatch(r"[0-9a-f]{12}", fid):
             errors.append(f"Invalid finding id: {fid!r}")
-        if fid in seen_ids:
+        elif fid in seen_ids:
             errors.append(f"Duplicate finding id: {fid}")
-        seen_ids.add(fid)
-        if f.get("defect_class") not in valid_classes:
-            errors.append(f"Invalid defect_class for {fid}: {f.get('defect_class')!r}")
-        if f.get("taxonomy") not in valid_taxonomies:
-            errors.append(f"Invalid taxonomy for {fid}: {f.get('taxonomy')!r}")
+        else:
+            seen_ids.add(fid)
+        defect_class = f.get("defect_class")
+        if isinstance(defect_class, str) and defect_class in valid_classes:
+            present_classes.add(defect_class)
+        else:
+            errors.append(f"Invalid defect_class for {fid}: {defect_class!r}")
+        taxonomy = f.get("taxonomy")
+        if not isinstance(taxonomy, str) or taxonomy not in valid_taxonomies:
+            errors.append(f"Invalid taxonomy for {fid}: {taxonomy!r}")
         if not f.get("words") or len(str(f["words"])) < 8:
             errors.append(f"Missing or too-short verbatim words for {fid}")
         if not str(f.get("official_url", "")).startswith(GITHUB_MIRROR_BLOB_BASE):
@@ -2211,19 +2348,31 @@ def check_committed_outputs() -> list[str]:
             errors.append(f"Invalid z3_witness JSON for {fid}: {exc}")
 
     # Verify all 4 classes present and benchmark recall == 100%
-    present_classes = {f["defect_class"] for f in findings}
     if present_classes != valid_classes:
         errors.append(f"Missing defect classes: {sorted(valid_classes - present_classes)}")
-    rec = summary.get("benchmark_recall", {})
-    if rec.get("reproduced") != rec.get("expected") or not rec.get("expected"):
+    rec = summary.get("benchmark_recall")
+    if not isinstance(rec, dict) or rec.get("reproduced") != rec.get("expected") or not rec.get("expected"):
         errors.append(f"Benchmark recall incomplete: {rec}")
 
-    # Verify report UTF-8 LF and references key files
+    # Compare raw bytes so encoding and line-ending changes cannot be normalized away.
     rep_bytes = OUT_REPORT.read_bytes()
     if rep_bytes.startswith(b"\xef\xbb\xbf") or b"\r\n" in rep_bytes:
         errors.append("national_300_z3_audit.md must be UTF-8 (no BOM) with LF line endings")
     if not rep_bytes.endswith(b"\n"):
         errors.append("national_300_z3_audit.md must end with trailing newline")
+    try:
+        rep_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        errors.append(f"Invalid UTF-8 in national_300_z3_audit.md: {exc}")
+    try:
+        expected_report = render_report_md(payload).encode("utf-8")
+    except KeyError as exc:
+        errors.append(f"Cannot render national_300_z3_audit.md from z3_findings.json: missing key {exc}")
+    except (ArithmeticError, AttributeError, RecursionError, TypeError, ValueError) as exc:
+        errors.append(f"Cannot render national_300_z3_audit.md from z3_findings.json: {exc}")
+    else:
+        if rep_bytes != expected_report:
+            errors.append("national_300_z3_audit.md is out of sync with z3_findings.json")
 
     return errors
 
