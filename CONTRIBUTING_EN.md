@@ -67,6 +67,14 @@ To scale concurrent contributions cleanly without merge-conflict churn or licens
 5. **Separate Engineering PRs from Illustrated Public Reports & Frozen Archives**
    - Keep illustrated public reports (`site/public/`) out of engineering/formalization PRs, and never modify the frozen Phase-1/Phase-2 research or public report archive HTML files.
 
+### National law topics and evidence registration
+
+Each law counts once. Extending an existing model to cover exceptions, interactions with other laws or corrections is as valuable as modeling a new law. Find a partner in the [community discussion](https://github.com/lean-cn-law/lean-cn-law/discussions/1735).
+
+1. **Pick a question.** Run `python scripts/semantic_coverage.py --uncovered --department Economic` to list economic laws without a registered topic. Omit the department filter for the national list. Check the source, [open PRs](https://github.com/lean-cn-law/lean-cn-law/pulls) and [Project #1](https://github.com/orgs/lean-cn-law/projects/1) for existing work. Register earlier results where appropriate. Share one `Statute Batch` card per chapter or topic, with a scenario, relevant articles, roles and acceptance criteria.
+2. **Work together.** Legal reviewers can comment directly on the linked PR with the edition, conditions, exceptions and a fact that would change the outcome. Modelers record these in the bilingual mapping, prove general properties of the executable rules and check [boundary outcomes](https://github.com/lean-cn-law/lean-cn-law/discussions/1739) derived independently from the source.
+3. **Register and review.** Add a JSON array in `data/semantic_coverage/<topic>.json`. Each record uses `law_id`, `article` (a string), `module` and `theorem` to identify a national provision, the fully qualified module and its public theorem. Run `python scripts/semantic_coverage.py` locally. The PR's CI summary separates first registrations from additional article numbers in existing laws. Review each legal effect and proof. Text imports, numbering checks and renamed instances of a generic theorem alone do not qualify. After merge, record the PR link and outstanding questions on the original card.
+
 ---
 
 ## 3. Direct Lean 4 / Python Development & Verification Standards
@@ -83,18 +91,11 @@ To scale concurrent contributions cleanly without merge-conflict churn or licens
    - Install the pinned Lean toolchain (`v4.36.0` in [`lean-toolchain`](lean-toolchain)) and Python 3.10+. Install the boundary solver with `python -m pip install -r scripts/search-requirements.txt`.
    - Update `CnLaw/Generated/`, `reports/`, `results/`, and generated site HTML pages only via scripts. If you edit site-rendered doc pages (`ROADMAP.md`, `CONTRIBUTING_EN.md`, `developer-guide.md`, `maintainer-playbook.md`, `audit-log.md`), run `python scripts/build_site.py --exclude-phase3` to refresh their HTML pages.
    - If CI reports out-of-date generated files, download `generated-files-patch` from the run summary, apply `generated-files.patch` with `git apply`, and commit.
-   - Before requesting review (or moving a `Draft` PR to `Ready for review`), run from the repository root:
+   - Before requesting review or moving a PR from `Draft` to `Ready for review`, run full verification from the repository root. Replace `<base-ref>` with the local commit or ref you want to compare the PR against.
      ```sh
-     python scripts/build_skeleton.py --check
-     python scripts/sync_registry.py --check-topic
-     python scripts/build_defect_ledger.py --check-topic
-     python scripts/build_site.py --check-topic
-     python scripts/sync_contributors.py --check
-     python scripts/search_boundaries.py --check
-     python scripts/check_department_builds.py
-     python scripts/verify.py
-     python scripts/verify_national.py
+     python scripts/verify_all.py --base "<base-ref>"
      ```
+     For verification on `main` without a comparison base, run `python scripts/verify_all.py --no-base`.
    - Place judgment replays directly under `scripts/judgments/` as `.lean` files citing the decision and issue checked, exporting `main : IO UInt32` (nonzero on disagreement). Use anonymous `example` declarations or private theorems in replays; place reusable public theorems under `CnLaw/`. To run a single replay, run `lake build` followed by `lake env lean --run scripts/judgments/<filename>.lean`.
 3. **Independent Audit & Documentation Map**
    - Once ready, one independent reviewer audits all three dimensions (statutory fidelity, formal/engineering rigor, legislative technique & bilingual parity) and records `VERDICT: CONVERGED`; maintainers inspect the full external fork diff before approving CI.

@@ -1,0 +1,52 @@
+## Structure, computable provisions and cross-statute differences in the Labour Law
+
+The [Labour Law of the People's Republic of China](https://www.mohrss.gov.cn/xxgk2020/fdzdgknr/zcfg/fl/202011/t20201102_394625.html) (adopted 5 July 1994 by the Standing Committee of the Eighth National People's Congress, amended in 2009 and 2018) has 13 chapters and 107 articles: Chapter I General Provisions (Articles 1 to 9), Chapter II Promotion of Employment (Articles 10 to 15), Chapter III Labour Contracts and Collective Contracts (Articles 16 to 35), Chapter IV Working Hours, Rest and Leave (Articles 36 to 45), Chapter V Wages (Articles 46 to 51), Chapter VI Labour Safety and Health (Articles 52 to 57), Chapter VII Special Protection for Female Employees and Underage Workers (Articles 58 to 65), Chapter VIII Vocational Training (Articles 66 to 69), Chapter IX Social Insurance and Welfare (Articles 70 to 76), Chapter X Labour Disputes (Articles 77 to 84), Chapter XI Supervision and Inspection (Articles 85 to 88), Chapter XII Legal Liability (Articles 89 to 105), Chapter XIII Supplementary Provisions (Articles 106 to 107).
+
+Of the 107 articles, 103 have semantic models. Articles 1, 4, 5 and 6 are declaratory — legislative purpose, threshold-free statements and "advocate and encourage" language — and do not take the form of constitutive requirements; the reasons for not modelling them are stated article by article.
+
+### Module allocation
+
+| Module | Articles | Theorems |
+|---|---|---|
+| `LaborLawGeneralProvisions.lean` | Articles 2, 3, 7, 8, 9 (Articles 1, 4, 5, 6 not modelled) | 28 |
+| `LaborLawEmploymentPromotion.lean` | Articles 10 to 14 (Article 15(2) delegates to `ChildLaborHiring.lean`) | 26 |
+| `LaborLawContractFormation.lean` | Articles 16 to 27 | 86 |
+| `LaborLawContractTermination.lean` | Articles 28 to 35 | 42 |
+| `LaborLawWorkingHoursSupplement.lean` | Articles 37, 40, 43, 45 | 32 |
+| `LaborLawWages.lean` | Articles 46 to 51 | 32 |
+| `LaborLawSafety.lean` | Articles 52 to 57 | 22 |
+| `LaborLawWomenMinors.lean` | Articles 58 to 65 | 20 |
+| `LaborLawVocationalTraining.lean` | Articles 66 to 69 | 23 |
+| `LaborLawSocialInsurance.lean` | Articles 70 to 76 | 41 |
+| `LaborLawDisputes.lean` | Articles 77 to 81, 83, 84 (Article 82 delegates to `LaborArbitrationLimitation.lean`) | 45 |
+| `LaborLawInspection.lean` | Articles 85 to 88 | 17 |
+| `LaborLawLiability.lean` | Articles 89 to 105 | 34 |
+| `LaborLawSupplementary.lean` | Articles 106, 107 | 16 |
+| `LaborWorkingTime.lean` (existing) | Articles 36, 38, 39, 42 | 14 |
+| `OvertimeHoursCap.lean` (existing) | Article 41 | — |
+| `Overtime.lean` (existing) | Article 44 | — |
+| `LaborArbitrationLimitation.lean` (existing) | Article 82 limitation period and Article 43 award period | 12 |
+| `ChildLaborHiring.lean` (existing) | Article 15(2) | — |
+
+### Division of labour with the existing Labour Contract Law models
+
+More than forty modules already exist for the Labour Contract Law, covering probation tiers, economic compensation, compensation for unlawful termination, redundancy thresholds, non-compete restrictions and double wages for failure to conclude a written contract. The 14 modules here **rebuild none of that substance** and do only three things: first, provisions unique to the Labour Law (working-hour caps, piece-rate quotas, monthly payment, shift prohibitions during the three protected periods for female employees, supervision and inspection powers, legal-liability mapping); second, **cross-statute difference theorems**, for example the dominance of Article 21's flat six-month cap over the later statute's tiered caps and the condition for their equality (`laborLaw_cap_dominates_lcl`, `cap_equal_iff`), the two-way difference between Article 25's four grounds and Article 39 of the later statute's six (`lcl39_two_extra_grounds`, `art25_breach_scope_wider`), the strength relation between Article 20's renewal after ten years and Article 14(1) of the later statute (`laborLaw_renewal_implies_lcl`, `lcl_renewal_strictly_stronger`), and "priority in employment" under Article 27 versus "priority in retention" under the later statute (`retention_gap`); third, reuse of constants from the later statute's `Basic.lean` via `open` rather than duplicating them.
+
+Maternity leave needs to be layered explicitly: Article 62 of the Labour Law sets a statutory **floor of not less than ninety days**, while Article 7(1) of the Special Provisions on Labour Protection for Female Employees gives an administrative-regulation baseline of **ninety-eight days**. These are not two expressions of one rule — ninety days satisfies the former and fails the latter, a gap of eight days (`ninety_days_gap`).
+
+### Structural findings
+
+- **The two caps in Article 36 are consistent**: twice the weekly cap of 2640 minutes equals eleven times the daily cap of 480 minutes, so forty-four hours is exactly the daily standard times five and a half days and does not touch the Article 38 floor of at least one rest day per week; but the piece-rate consistency required by Article 37 does not by itself guarantee compliance with the weekly average (`art37_six_full_days_breach_weekly_cap`).
+- **Scope of Article 43**: even with the Article 41 requirements satisfied and an Article 42 exemption available, extending hours for workers covered by the prohibitions in Article 61(2) and Article 63 remains unlawful (`art43_special_protection_blocks_extension`), so Article 43 is not a restatement within Chapter IV.
+- **"Continuous" is not "cumulative" under Article 45**: with two spells of two hundred days each separated by a break, the cumulative four hundred days passes the threshold while the continuous two hundred does not — the same facts yield opposite conclusions under the two readings (`art45_gap_resets_threshold`).
+- **Procedural path under Article 79**: every lawful route to litigation passes through arbitration (`litigation_requires_arbitration`), yet a route exists from arbitration to suit without mediation (`mediation_is_not_prerequisite`); for collective-contract disputes under Article 84, negotiation is a statutory precondition (`negotiation_required_for_collective_only`).
+- **Article 105 as a fallback**: where another statute or administrative regulation already provides a penalty, the reference is external and the same act may not be punished under both this Law and the external rule (`external_priority`, `single_source`).
+- **Article 107 is not retroactive**: it applies on 1 January 1995 itself, does not reach conduct before commencement, and the scope of application expands monotonically with the date (`governed_on_effective_day`, `no_retroactivity`, `governed_monotone`).
+
+### Linkage with the Trade Union Law
+
+The eight articles of the Labour Law that mention trade unions (Articles 7, 27, 30, 33, 41, 80, 81, 88) are compared article by article with the Trade Union Law in `CnLaw/Semantics/Social/TradeUnions/UnionLaborLawCross.lean`: qualifying subject (the Labour Law's "worker" against the Trade Union Law's "persons whose main source of livelihood is wage income"), the reach of the right to comment (Article 30 covers only termination, whereas the two paragraphs of Article 22 of the Trade Union Law together cover every type of measure), prior notice and the duty to reply (found only in the Trade Union Law), the timing of procedure (the redundancy explanation and overtime consultation in the Labour Law are ex ante, while Article 23 of the Trade Union Law is ex post negotiation), and the two gaps that must fall back to the Labour Law (the party concluding a collective contract where no union is established, and the composition of the labour-dispute mediation committee).
+
+### Modelling boundaries
+
+Fact-finding on labour relations and labour-contract relations, the determination of serious breach of discipline and serious dereliction of duty, medical periods and capacity assessments, specific minimum-wage standards, social-insurance contribution rates and benefit formulas, physical labour intensity grading and the catalogue of prohibited work, special working-hour systems and annual-leave days, fine ranges, and the determination of "serious circumstances" and "major accidents" are all supplied by external rules or fact-finding. Every module in this direction carries them as parameters or Boolean facts and builds in neither values nor criteria. Whether the fifteen-day period in Article 34 counts the day of receipt is a matter of interpretive choice, so both readings are carried side by side with the divergence proved (`art34_counting_convention_diverges`) rather than decided one way.

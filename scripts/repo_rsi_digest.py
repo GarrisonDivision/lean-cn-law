@@ -420,6 +420,7 @@ def classify_pr(
             (f.startswith("CnLaw/Semantics/") and not f.startswith("CnLaw/Semantics/Shared/"))
             or f.startswith("CnLaw/Findings/")
             or f.startswith("CnLawNational/")
+            or f.startswith("data/semantic_coverage/")
             or f.startswith("corpus/")
             for f in norm_files
         )
@@ -528,6 +529,39 @@ def _parse_iso_dt(value: str | None) -> datetime | None:
         return None
 
 
+class SnapshotTimestampError(ValueError):
+    """A snapshot timestamp cannot be used to compute the merge window."""
+
+
+_SNAPSHOT_TIMESTAMP_FORMAT = (
+    "YYYY-MM-DDTHH:MM:SS[.fraction] (T or space, 1 to 6 fractional digits if present) "
+    "with a whole-minute UTC offset (Z, ±HH, ±HHMM, or ±HH:MM)"
+)
+_SNAPSHOT_TIMESTAMP_RE = re.compile(
+    r"([0-9]{4}-[0-9]{2}-[0-9]{2})[T ]([0-9]{2}:[0-9]{2}:[0-9]{2})"
+    r"(?:\.([0-9]{1,6}))?(?:Z|([+-](?:[01][0-9]|2[0-3]))(?::?([0-5][0-9]))?)"
+)
+
+
+def _parse_snapshot_timestamp(value: object, field: str) -> datetime | None:
+    if value is None:
+        return None
+    match = _SNAPSHOT_TIMESTAMP_RE.fullmatch(value) if isinstance(value, str) else None
+    if match is None:
+        raise SnapshotTimestampError(f"{field}: expected {_SNAPSHOT_TIMESTAMP_FORMAT}, got {value!r}")
+
+    date, time, fraction, hours, minutes = match.groups()
+    # Canonicalize to the extended form supported by Python 3.10.
+    microseconds = (fraction or "").ljust(6, "0")
+    parsed = _parse_iso_dt(f"{date}T{time}.{microseconds}{hours or '+00'}:{minutes or '00'}")
+    if parsed is None:
+        raise SnapshotTimestampError(f"{field}: invalid calendar date or clock time in {value!r}")
+    try:
+        return parsed.astimezone(timezone.utc)
+    except OverflowError as exc:
+        raise SnapshotTimestampError(f"{field}: timestamp is out of UTC range: {value!r}") from exc
+
+
 @dataclass
 class RSIMetrics:
     repo: str
@@ -613,9 +647,9 @@ def compare_queues(metrics: RSIMetrics, previous: dict[str, Any]) -> dict[str, A
     if not isinstance(previous, dict) or previous.get("repo") != metrics.repo:
         raise ValueError("expected --json-out for the same repository")
     stamp = previous.get("generated_at")
-    before = _parse_iso_dt(stamp)
-    after = _parse_iso_dt(metrics.generated_at)
-    if before is None or before.tzinfo is None or after is None or after.tzinfo is None or before >= after:
+    before = _parse_snapshot_timestamp(stamp, "generated_at")
+    after = _parse_snapshot_timestamp(metrics.generated_at, "current generated_at")
+    if before is None or after is None or before >= after:
         raise ValueError("expected an earlier --json-out timestamp with timezone")
     if type(previous.get("window_hours")) is not int:
         raise ValueError("expected window_hours from --json-out")
@@ -647,6 +681,8 @@ def review_stage(pr: dict[str, Any]) -> str:
         return "Legal review"
     if pr.get("approved_head"):
         return "Recheck before merge"
+    if pr.get("independent_converged_head") is True:
+        return "Independent audit converged"
     if pr.get("approval_seen"):
         return "Re-review updated head"
     return "Independent review"
@@ -659,19 +695,27 @@ def compute_rsi_metrics(
     window_hours: int = 24,
 ) -> RSIMetrics:
     """Compute deterministic RSI governance metrics from a repo snapshot dict."""
-    ref_now = now or _parse_iso_dt(snapshot.get("generated_at")) or datetime.now(timezone.utc)
-    if ref_now.tzinfo is not None:
-        ref_now = ref_now.astimezone(timezone.utc)
-    ref_now = ref_now.replace(microsecond=0)
-    cutoff = ref_now - timedelta(hours=window_hours)
+    if now is None:
+        now = _parse_snapshot_timestamp(snapshot.get("generated_at"), "generated_at")
+        if now is None:
+            now = datetime.now(timezone.utc)
+    if now.utcoffset() is None:
+        raise SnapshotTimestampError("now: expected a timezone-aware datetime")
+    try:
+        ref_now = now.astimezone(timezone.utc).replace(microsecond=0)
+        cutoff = ref_now - timedelta(hours=window_hours)
+    except OverflowError as exc:
+        raise SnapshotTimestampError(
+            f"Merge window is out of range for reference time {now.isoformat()} and {window_hours} hours"
+        ) from exc
 
     open_prs: list[dict[str, Any]] = list(snapshot.get("open_prs", []))
     open_issues: list[dict[str, Any]] = list(snapshot.get("open_issues", []))
     merged_prs_all: list[dict[str, Any]] = list(snapshot.get("merged_prs", []))
 
     merged_recent = []
-    for pr in merged_prs_all:
-        merged_dt = _parse_iso_dt(pr.get("merged_at"))
+    for index, pr in enumerate(merged_prs_all):
+        merged_dt = _parse_snapshot_timestamp(pr.get("merged_at"), f"merged_prs[{index}].merged_at")
         if merged_dt is None or cutoff <= merged_dt <= ref_now:
             merged_recent.append(pr)
 
@@ -784,7 +828,7 @@ def compute_rsi_metrics(
 
     return RSIMetrics(
         repo=str(snapshot.get("repo", DEFAULT_REPO)),
-        generated_at=ref_now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        generated_at=ref_now.isoformat(timespec="seconds").replace("+00:00", "Z"),
         window_hours=window_hours,
         open_prs_total=len(open_prs),
         open_prs_ready=ready_count,
@@ -1107,6 +1151,10 @@ query($owner:String!, $name:String!, $cursor:String) {
           pageInfo { hasNextPage }
           nodes { state author { login __typename } commit { oid } }
         }
+        reviews(last:50) {
+          pageInfo { hasPreviousPage }
+          nodes { state body author { login __typename } commit { oid } }
+        }
         commits(last:1) { nodes { commit { statusCheckRollup {
           state contexts(first:50) {
             pageInfo { hasNextPage }
@@ -1118,6 +1166,119 @@ query($owner:String!, $name:String!, $cursor:String) {
   }
 }
 """
+
+
+_AUDIT_TRACK = re.compile(
+    r"^- \*\*Track ([123]) [^*]+\*\*:?[ \t]+PASS"
+    r"((?:[ \t\u3000。\x00]+(?![ \t\u3000。\x00/／|｜]).*)?)$"
+)
+_AUDIT_SIGNATURE = re.compile(r"<sub>[^<>]*</sub>")
+_AUDIT_VERDICT = re.compile(r"^(?:\*\*|__)?VERDICT:")
+_AUDIT_CONVERGED = {
+    "VERDICT: CONVERGED", "**VERDICT: CONVERGED**", "__VERDICT: CONVERGED__",
+    "VERDICT: **CONVERGED**", "VERDICT: __CONVERGED__",
+}
+# Markdown emphasis uses underscores, which are outside the status word.
+_AUDIT_CONFLICT = re.compile(r"(?<![A-Z0-9a-z])(?:BLOCK|FAIL|CHANGES_REQUIRED)(?![A-Z0-9a-z])")
+_AUDIT_HIDDEN = re.compile(
+    r"^ {0,3}(?P<fence>(?P<mark>[`~])(?P=mark){2,})[^\n]*(?:\n|\Z)"
+    r"[\s\S]*?(?P<fence_end>^ {0,3}(?P=fence)(?P=mark)*[ \t]*$|\Z)"
+    r"|^ {0,3}(?i:<(?P<code>pre|code)(?=[\s>])[^>]*>[\s\S]*?"
+    r"(?P<code_end></(?P=code)[ \t]*>|\Z))[^\n]*"
+    r"|(?P<comment><!--[\s\S]*?)(?P<comment_end>-->|\Z)"
+    r"|^ {0,3}>[^\n]*(?:\n(?![ \t]*$| {0,3}#{1,6}(?:[ \t]|$))[^\n]+)*",
+    re.MULTILINE,
+)
+
+
+def _audit_verdict(body: str, head: str) -> str | None:
+    """Recognize a full-SHA heading, three ordered PASS lines and one final verdict.
+
+    Tables, HTML comments and an optional final signature are allowed.
+    Quoted or code examples cannot supply or complete a positive audit.
+    """
+    body = body.replace("\r\n", "\n").strip("\n")
+    incomplete = has_example = False
+
+    def hide(match: re.Match[str]) -> str:
+        nonlocal incomplete, has_example
+        if match["comment"]:
+            incomplete |= not match["comment_end"]
+            # Keep a boundary so visible fragments cannot form a marker across a comment.
+            return "\x00" + "\n" * match[0].count("\n") + "\x00"
+        has_example = True
+        if match["fence"]:
+            incomplete |= not match["fence_end"]
+        elif match["code"]:
+            incomplete |= not match["code_end"]
+        return ""
+
+    visible = _AUDIT_HIDDEN.sub(hide, body)
+    heading = visible.partition("\n")[0].rstrip(" \t\x00")
+    expected = f"### Independent 3-Track Audit (`{head}`)"
+    if heading.startswith("### Independent 3-Track Audit") and heading != expected:
+        return ""
+    if incomplete:
+        return None
+
+    lines = [line.lstrip("\x00").rstrip(" \t\x00") for line in visible.split("\n")]
+    lines = [line for line in lines if line]
+    if lines and _AUDIT_SIGNATURE.fullmatch(lines[-1]):
+        lines.pop()
+    verdicts = [line for line in lines if _AUDIT_VERDICT.match(line)]
+    if any(_AUDIT_CONFLICT.search(line) for line in verdicts):
+        return "CHANGES_REQUIRED"
+    if (
+        has_example or heading != expected or len(verdicts) != 1
+        or verdicts[0] not in _AUDIT_CONVERGED
+        or lines[-1] != verdicts[0]
+        or any(line.lstrip(" \t").startswith("<") for line in lines)
+    ):
+        return ""
+    tracks = [line for line in lines[1:-1] if line.startswith("- **Track ")]
+    if len(tracks) == 3 and all(
+        (match := _AUDIT_TRACK.fullmatch(line)) and match[1] == str(track)
+        and not _AUDIT_CONFLICT.search(match[2])
+        for track, line in enumerate(tracks, 1)
+    ):
+        return "CONVERGED"
+    return ""
+
+
+def _independent_converged_head(node: dict[str, Any], author: str | None) -> bool:
+    reviews = node.get("reviews") or {}
+    head = node["headRefOid"]
+    if (
+        not author or not re.fullmatch(r"[0-9a-f]{40}", head)
+        or reviews.get("pageInfo", {}).get("hasPreviousPage") is not False
+    ):
+        return False
+
+    # Ordinary follow-ups supersede old positive evidence but leave explicit objections active.
+    latest: dict[str, tuple[str, str | None]] = {}
+    unresolved: set[str] = set()
+    for review in reviews.get("nodes", []):
+        reviewer = review.get("author") or {}
+        login = reviewer.get("login")
+        state = review["state"]
+        if (
+            reviewer.get("__typename") != "User" or not login or login.casefold() == author.casefold()
+            or state == "PENDING" or (review.get("commit") or {}).get("oid") != head
+        ):
+            continue
+        key = login.casefold()
+        verdict = _audit_verdict(review.get("body") or "", head) if state == "COMMENTED" else ""
+        latest[key] = (state, verdict)
+        if verdict is None or verdict == "CHANGES_REQUIRED":
+            unresolved.add(key)
+        elif verdict == "CONVERGED":
+            unresolved.discard(key)
+
+    return (
+        not unresolved
+        and any(verdict == "CONVERGED" for _, verdict in latest.values())
+        and all(state != "CHANGES_REQUESTED" for state, _ in latest.values())
+    )
 
 
 def _review_metadata(node: dict[str, Any]) -> dict[str, Any]:
@@ -1135,14 +1296,19 @@ def _review_metadata(node: dict[str, Any]) -> dict[str, Any]:
               if c.get("status") == "COMPLETED" and c.get("conclusion") == "SUCCESS"}
     complete = not contexts.get("pageInfo", {}).get("hasNextPage")
     passed = complete and {"verify", "verify-national"} <= checks and rollup.get("state") == "SUCCESS"
+    changes_requested = node["reviewDecision"] == "CHANGES_REQUESTED" or any(
+        r["state"] == "CHANGES_REQUESTED" for r in opinions
+    )
     return {
         "mergeable": node["mergeable"],
         "approval_seen": bool(approvals),
         "approved_head": not reviews["pageInfo"]["hasNextPage"] and any(
             (r.get("commit") or {}).get("oid") == node["headRefOid"] for r in approvals
         ),
-        "changes_requested": node["reviewDecision"] == "CHANGES_REQUESTED" or any(
-            r["state"] == "CHANGES_REQUESTED" for r in opinions
+        "changes_requested": changes_requested,
+        "independent_converged_head": (
+            not changes_requested and not reviews["pageInfo"]["hasNextPage"]
+            and _independent_converged_head(node, author)
         ),
         "checks": "SUCCESS" if passed else "RECHECK",
     }
@@ -1289,7 +1455,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--repo", default=DEFAULT_REPO, help="Target owner/repo")
     parser.add_argument("--hours", type=int, default=24, help="Lookback window in hours for merged PRs")
-    parser.add_argument("--input-json", type=Path, help="Read snapshot JSON offline instead of calling GitHub API")
+    parser.add_argument(
+        "--input-json", type=Path,
+        help=f"Read snapshot JSON offline. Timestamp format: {_SNAPSHOT_TIMESTAMP_FORMAT}.",
+    )
     parser.add_argument("--output", type=Path, help="Write Markdown digest to path (defaults to stdout)")
     parser.add_argument("--json-out", type=Path, help="Optionally write structured metrics JSON")
     parser.add_argument("--baseline", type=Path, help="Compare queues with an earlier --json-out for the same repository")
@@ -1334,13 +1503,12 @@ def main(argv: list[str] | None = None) -> int:
         if not isinstance(snapshot, dict) or ("open_prs_total" in snapshot and "open_prs" not in snapshot):
             parser.error("--input-json needs a raw snapshot. Pass prior --json-out metrics to --baseline")
         if validate_queues:
-            current = _parse_iso_dt(snapshot.get("generated_at"))
-            if current is None or current.tzinfo is None:
-                parser.error("queue snapshot needs generated_at with timezone")
             try:
+                if _parse_snapshot_timestamp(snapshot.get("generated_at"), "generated_at") is None:
+                    raise ValueError("queue snapshot needs generated_at with timezone")
                 _validate_open_items(snapshot.get("open_prs"), snapshot.get("open_issues"))
             except ValueError as error:
-                parser.error(f"--input-json: {error}")
+                parser.error(f"--input-json {args.input_json}: {error}")
     else:
         token = _resolve_github_token()
         try:
@@ -1354,7 +1522,10 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as error:
             parser.error(f"GitHub snapshot: {error}")
 
-    metrics = compute_rsi_metrics(snapshot, window_hours=args.hours)
+    try:
+        metrics = compute_rsi_metrics(snapshot, window_hours=args.hours)
+    except SnapshotTimestampError as exc:
+        parser.error(f"{args.input_json}: {exc}" if args.input_json else str(exc))
     if args.baseline:
         try:
             metrics.queue_changes = compare_queues(metrics, previous)

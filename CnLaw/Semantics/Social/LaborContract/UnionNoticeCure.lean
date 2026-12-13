@@ -1,11 +1,18 @@
 import CnLaw.Generated.Social.LaborContractLaw
 import CnLaw.Generated.Social.LaborDisputeInterp1
+import CnLaw.Generated.Social.TradeUnionLaw
 import CnLaw.Generated.CorpusDigests
 import CnLaw.Kernel.TextPosition
 
 /-! Labor Contract Law (2012 amendment), arts. 39, 40 and 43, and SPC Labor
 Dispute Interpretation (I) (effective 2021-01-01), art. 47. Only the worker's
-damages claim based on omission of prior union notice is assessed. -/
+damages claim based on omission of prior union notice is assessed.
+
+The same duty to notify the union before a unilateral termination also appears
+in Trade Union Law (2021 amendment) art. 22(2); that provision is the older
+source of the duty, while Labor Contract Law art. 43 restates it. This module
+records both source locations and models the Labor Contract Law side only, since
+that is the provision the damages rules attach to. -/
 
 namespace CnLaw.Semantics.UnionNoticeCure
 
@@ -16,6 +23,11 @@ open Generated.LaborContractLaw in
 theorem source_locations_exist :
     (source sec_39).isSome ∧ (source sec_40).isSome ∧ (source sec_43).isSome ∧
     (source Generated.LaborDisputeInterp1.sec_47).isSome := by decide
+
+/-- The same duty is also stated in Trade Union Law art. 22(2); both source
+locations must resolve, since the duty has two statutory bases. -/
+theorem trade_union_source_location_exists :
+    (source Generated.TradeUnionLaw.sec_22).isSome := by decide
 
 /-- Compliance is verified externally, including notice to the worker or
 pay in lieu where required by article 40. -/

@@ -34,9 +34,11 @@ description: "Independent read-only 3-track PR audit workflow for lean-cn-law/le
 
 ### Track 1：法条忠实度、反隐藏冲突与术语相对性（Statutory Fidelity + No-Hiding）
 - [ ] **原文逐字与版本准确**：条文引文、生效日期、局部废止状态（`Status.repealed`）与 `corpus/` 及官方来源逐字一致，无编造、无删改。
+- [ ] **警惕 MCP 案号识别的幻觉**：若作者或审查过程用到了法学检索 MCP，**严禁据 `recognize_case_numbers` 一类案号识别工具的输出认定案号真实性**——实测它可能把编造案号解析成无关真实案件（已复现；也可能返回空字段，空结果与失败不可区分；详见 [`../lean-cn-law-legal-review/legal-mcp-probe.md`](../lean-cn-law-legal-review/legal-mcp-probe.md) §二）；案号必须回官方渠道逐字核对。
 - [ ] **反隐藏冲突铁律（No-Hiding Rule）**：作者是否为了凑出“通过的正面定理”，擅自添加了法定原文不存在的前置假设、收窄输入域或裁剪边界，从而掩盖了真实的边界真空、算术/罚则倒挂或跨法冲突？是否存在 `True`、`1 = 1` 或假设内循环预设矛盾的假定理？
 - [ ] **法律术语相对性（Legal Term Relativity）**：是否把不同法律/部门法中同名异义的中文术语（如善意、占有、亲属、重大损失、经营者等）强行共用为同一全局类型，而未按具体法条限定作用域？
 - [ ] **配套规范联核与诚实定性**：新增漏洞结论是否已核查生效司法解释、行政法规、部门规章及登记提交材料规范？存在多重合法解释时是否通过 [`CnLaw/Kernel/Interpretation.lean`](../../../CnLaw/Kernel/Interpretation.lean) 并列建模？是否诚实区分 `legislativeDefect` / `interpretiveGap` / `constructiveLeave`？
+- [ ] **全国法律专题登记**。对 `data/semantic_coverage/` 的每条增量，核查法条、版本、适用条件与实际定理结论的对应关系。用原文独立推导一个会改变结论的边界或例外，排除仅证明编号、照抄定义、遗漏要件或把同一通用结论换名登记的情况。区分补录旧成果、新模型及既有模型修正。
 - [ ] **版权与 DMCA 防火墙**：绝对不含受著作权保护的商业专著、《理解与适用》出版文字或商业数据库抓取片段。
 
 ### Track 2：纯内核确定性与专题 PR 隔离（Pure Kernel + Topic-PR Isolation）

@@ -67,6 +67,14 @@
 5. **工程开发 PR 与公众科普报告分离**
    - 常规形式化建模、语料收录与工具链 PR 不得混入图文公众报告（`site/public/`）；历史已冻结的一、二期研究报告与公众报告归档 HTML 严禁改动。
 
+### 按专题推进全国法律建模与证据登记
+
+每部法律只计一次。补充例外、梳理法律间的衔接和纠正已有模型，与首次建模同样重要。欢迎在[社区分工讨论](https://github.com/lean-cn-law/lean-cn-law/discussions/1735)找搭档。
+
+1. **挑一个问题。** 运行 `python scripts/semantic_coverage.py --uncovered --department Economic` 查经济法中尚无专题登记的法律，去掉部门参数可查全国。先在源码、[开放 PR](https://github.com/lean-cn-law/lean-cn-law/pulls) 和 [Project #1](https://github.com/orgs/lean-cn-law/projects/1) 查重。已有成果可以补登记。新工作按章或专题共用一张 `Statute Batch` 卡，写明适用场景、关联条款、分工和验收边界。
+2. **一起核对。** 熟悉法律的伙伴可直接在卡片关联的 PR 上说明适用版本、条件、例外，以及改变哪个事实会怎样改变结论。建模者把这些判断写入双语映射，证明可执行规则的全称性质，并用从法源独立推得的[临界结果](https://github.com/lean-cn-law/lean-cn-law/discussions/1739)检验模型。
+3. **登记并送审。** 在 `data/semantic_coverage/<topic>.json` 单独提交 JSON 数组。每条用 `law_id`、`article`（字符串）、`module`、`theorem` 指向全国目录条文、完整模块名及该模块的公开定理。运行 `python scripts/semantic_coverage.py` 核查，PR 的 CI 摘要会区分首次登记与已有法律新增条号。审查者逐项核对法律后果和证明。仅收录文本、校验条号或给同一通用结论换名均不计入。合入后把 PR 链接和待复核问题回填到原卡。
+
 ---
 
 ## 三、Lean 4 / Python 开发与 Pull Request 核验规范
@@ -83,18 +91,11 @@
    - 确保已安装与 [`lean-toolchain`](lean-toolchain) 一致的 Lean `v4.36.0` 与 Python 3.10+。运行 `python -m pip install -r scripts/search-requirements.txt` 安装边界求解器。
    - `CnLaw/Generated/`、`reports/`、`results/` 与自动生成的站点 HTML 页面只通过脚本更新；若修改了由 `build_site.py` 渲染的文档页面（如 `ROADMAP.md`、`CONTRIBUTING.md`、`developer-guide.md`、`maintainer-playbook.md`、`audit-log.md`），请运行 `python scripts/build_site.py --exclude-phase3` 同步对应 HTML。
    - 若 CI 提示生成文件未同步，可从运行摘要下载 `generated-files-patch`，在 PR 分支根目录用 `git apply` 应用并提交。
-   - 在提交审查或由 `Draft` 转为 `Ready for review` 前，请在仓库根目录依次跑通：
+   - 在提交审查或由 `Draft` 转为 `Ready for review` 前，在仓库根目录运行全量核验。将 `<base-ref>` 替换为本次 PR 要比较的本地基线提交或引用。
      ```sh
-     python scripts/build_skeleton.py --check
-     python scripts/sync_registry.py --check-topic
-     python scripts/build_defect_ledger.py --check-topic
-     python scripts/build_site.py --check-topic
-     python scripts/sync_contributors.py --check
-     python scripts/search_boundaries.py --check
-     python scripts/check_department_builds.py
-     python scripts/verify.py
-     python scripts/verify_national.py
+     python scripts/verify_all.py --base "<base-ref>"
      ```
+     在 `main` 上执行无基线核验时，改用 `python scripts/verify_all.py --no-base`。
    - 判例回放放在 `scripts/judgments/` 目录直属的 `.lean` 文件中，注明裁判来源与核对争点，提供 `main : IO UInt32`（非零退出码表示核对失败）。回放可用匿名 `example` 或私有定理；可复用的公开定理放在 `CnLaw/`。单独复测时执行 `lake build` 后运行 `lake env lean --run scripts/judgments/<文件名>.lean`。
 3. **独立审查与文档索引**
    - PR 就绪后，由一名未参与撰写的独立审查者同步覆盖法条忠实度、形式化与工程严谨性、立法技术与双语表达三个维度，实质问题解决后给出 `VERDICT: CONVERGED`；外部 Fork PR 由维护者完整审阅差异后核准 CI。

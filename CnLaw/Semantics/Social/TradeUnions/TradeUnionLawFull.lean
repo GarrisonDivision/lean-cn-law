@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Basic
 import CnLaw.Generated.Social.TradeUnionLaw
+import CnLaw.Semantics.Social.LaborContract.UnionContractExtension
 
 /-!
 # CnLaw.Semantics.TradeUnionLawFull — 中华人民共和国工会法全法形式化
@@ -475,6 +476,36 @@ theorem exclusion_overrides_both_bases (c t s : Nat) :
       termUnderArticle19 true c (judicialExtendedTerm c t s) = c ∧
         termUnderArticle19 true c (partTimeExtendedTerm c t) = c :=
   ⟨rfl, rfl, rfl⟩
+
+/-! ### 与既有模块的桥接：口径 A 的权威实现
+
+`CnLaw/Semantics/Social/LaborContract/UnionContractExtension.lean` 早已按第 19 条建模
+（`total`：专职 `remaining + service`、非专职 `max remaining term`、例外回落到
+`remaining`），其文件头明确把司法解释的期满起算留给映射层。本模块不另立一套算式，
+而是证明两处定义在正期限情形下逐点一致：口径 A 的权威实现归上游，本模块只补口径 B
+与两口径的差异。 -/
+
+/-- 专职分支：本模块的口径 A 与上游 `UnionContractExtension.total` 一致。 -/
+theorem full_time_matches_upstream (c s : Nat) (hc : 0 < c) (hs : 0 < s) :
+    fullTimeExtendedTerm c s =
+      CnLaw.Semantics.UnionContractExtension.total ⟨c, hc⟩ (.fullTime ⟨s, hs⟩)
+        CnLaw.Semantics.UnionContractExtension.clearCase := by
+  simp [fullTimeExtendedTerm, CnLaw.Semantics.UnionContractExtension.total,
+    CnLaw.Semantics.UnionContractExtension.clearCase]
+
+/-- 非专职分支：本条与上游一致（`max` 与 `if c < t then t else c` 同值）。 -/
+theorem part_time_matches_upstream (c t : Nat) (hc : 0 < c) (ht : 0 < t) :
+    partTimeExtendedTerm c t =
+      CnLaw.Semantics.UnionContractExtension.total ⟨c, hc⟩ (.nonFullTime ⟨t, ht⟩)
+        CnLaw.Semantics.UnionContractExtension.clearCase := by
+  by_cases h : c < t
+  · rw [part_time_extends_when_shorter c t h]
+    simp [CnLaw.Semantics.UnionContractExtension.total,
+      CnLaw.Semantics.UnionContractExtension.clearCase, Nat.max_eq_right (Nat.le_of_lt h)]
+  · have hle : t ≤ c := Nat.not_lt.mp h
+    rw [part_time_keeps_when_longer c t h]
+    simp [CnLaw.Semantics.UnionContractExtension.total,
+      CnLaw.Semantics.UnionContractExtension.clearCase, Nat.max_eq_left hle]
 
 /-! ## 十、第四十一条：非专职委员占用工作时间 -/
 

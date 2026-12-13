@@ -43,6 +43,32 @@
 
 非专职分支的完整刻画是：原合同剩余短于任期时延至任期期满（`part_time_extends_when_shorter`），否则保持原期限（`part_time_keeps_when_longer`），任何情形下延后期限都不早于原期限（`part_time_never_shortens`）；同一组事实下专职（口径 B）与非专职的终止时点也不同（`full_time_and_part_time_ends_differ_on_same_facts`）。但书另设两类除外事由——任职期间个人严重过失、达到法定退休年龄（`ExtensionExclusion`）——有除外事由时三种算法算出的延长都不生效，合同期限停在任职之日的剩余月数（`exclusion_blocks_extension`、`exclusion_overrides_both_bases`）。第 19 条语料本身未写起算日，司法解释口径与法条字面读法的差异按两口径并列呈现并登记为待复核事项（`interpretiveGap`），不登记为立法缺陷。
 
+### 与《劳动法》的联动
+
+《劳动法》（1994 年通过，2018 年修正）全文 100 条，其中提及工会的共 8 条：第 7、27、30、33、41、80、81、88 条。与本法逐条比对后，可由原文直接核实的差异有三类（`CnLaw/Semantics/Social/TradeUnions/UnionLaborLawCross.lean`）：
+
+| 差异 | 《劳动法》 | 《工会法》 | 核验定理 |
+|---|---|---|---|
+| 适格主体 | 第 7 条只写"劳动者" | 第 3 条加"以工资收入为主要生活来源" | 本法主体是劳动法主体的真子集（`union_scope_within_labor`、`union_scope_is_strict`） |
+| 意见权覆盖 | 第 30 条只覆盖"解除劳动合同" | 第 22 条第 1 款覆盖"处分职工"，第 2 款覆盖"单方面解除" | 两款合起来对全部处置类型不留缺口，且"解除是否算处分"这一解释取任一侧都成立（`union_articles_cover_all`）；在"不解除合同的处分"上严格更宽（`union_strictly_wider`）；只保留任一款都会留下缺口（`advice_clause_alone_leaves_termination_open`、`notice_clause_alone_leaves_reprimand_open`） |
+| 事前通知与答复义务 | 第 30 条只写"有权要求重新处理"，无事前通知、无答复义务 | 第 22 条第 2 款要求事先通知理由、研究工会意见并以书面通知处理结果 | 事前通知与答复义务只见于本法（`prior_notice_is_union_only`、`reply_duty_only_in_union_law`） |
+
+两类程序义务只在《劳动法》一侧：裁减人员须提前三十日说明情况并听取意见（第 27 条）、延长工作时间须与工会和劳动者协商（第 41 条），都属于事前程序；本法第 23 条以"违反劳动法律法规规定……侵犯职工劳动权益情形"为前提，属事后交涉，两者不重叠（`procedures_are_labor_only`、`union_remedy_is_after_the_fact`）。
+
+另有两处本法未覆盖、须回落《劳动法》：未建立工会时集体合同的签订主体（第 33 条第 2 款，`no_union_falls_back_to_labor`）、劳动争议调解委员会的组成与主任（第 80 条规定三方代表齐备且主任由工会代表担任，本法第 29 条第 1 款只写"参加"，`union_clause_alone_insufficient`）。
+
+### 工时、休息与仲裁时效
+
+《劳动法》第 36、38、39、42 条与《劳动争议调解仲裁法》第 27、43 条的可计算部分由两个模块承载。
+
+`LaborWorkingTime.lean`：第 36 条的两个上限彼此相容——周上限 2640 分钟的两倍等于日上限 480 分钟的十一倍，即四十四小时恰为每日标准工时乘以五点五日，因此不触碰第 38 条"每周至少休息一日"的底线（`caps_consistent`、`weekly_cap_leaves_rest_day`）。后段约束的是核算周期内的平均值，单周超过四十四小时本身不违反（`single_week_over_cap_allowed`）。第 38 条以"工作天数不超过六日"表达（`six_working_days_satisfy`、`seven_working_days_violate`），并给出工作天数与休息天数的互补关系（`rest_days_from_worked`）；第 39 条的变通须经劳动行政部门批准（`alternative_needs_approval`）。第 42 条的三类情形与"不属于任何一类"构成穷尽划分，不存在第四类豁免（`art42_grounds_partition`）；援引任一情形时第 41 条上限不再适用（`art42_suspends_caps`），但上限数值本身不变（`art42_does_not_change_monthly_cap`）。
+
+`LaborArbitrationLimitation.lean`：申请仲裁的时效期间由《劳动法》第 82 条的六十日改为《劳动争议调解仲裁法》第 27 条的一年，延长 305 日（`extension_days`）；起算点由"劳动争议发生之日"改为"知道或者应当知道其权利被侵害之日"。按一年期间已过时效的，按六十日期间必然也早已过（`one_year_expired_implies_sixty_days_expired`），反向不成立，第 100 日即为反例（`window_widened`）。第 27 条第 2、3 款的中断与中止都不会缩短可用期间（`interruption_extends_capacity`、`suspension_extends_capacity`）；第 4 款的拖欠劳动报酬争议在劳动关系存续期间不受一年限制（`wage_arrear_exempt_while_employed`），劳动关系终止后回到一年（`termination_starts_one_year_clock`）。裁决期限由第 82 条的一般六十日改为第 43 条的四十五日加延期十五日，上限恰好相同（`award_ceiling_unchanged`、`award_never_exceeds_sixty`）。
+
+### 监督与经费
+
+`UnionSupervisionFinance.lean`：第 20 条的纠正权以存在违反职工代表大会制度为前提（`no_violation_no_correction_right`），第二款的办理义务以法律、法规有规定为前提，法律未规定时不施加义务（`no_statute_no_duty`）。第 24 条的"同时设计、同时施工、同时投产使用"三环节缺一不可（`missing_link_fails`），且对工会意见的回应要求书面通知；第 25 条只要求"及时研究答复"，书面义务不见于该条（`written_notice_only_in_art24`），但危及职工生命安全时义务升为"必须及时作出处理决定"（`imminent_danger_imposes_stronger_duty`）。第 43 条的五项经费来源构成穷尽列举（`funding_sources_exhaustive`），税前列支只适用于用人单位按工资总额百分之二拨缴的部分（`pre_tax_only_for_employer_contribution`）。第 45 条的经费独立、预算、决算、经费审查委员会四要件缺一不可（`missing_any_requirement_unlawful`）。第 47 条的侵占、挪用、任意调拨三类禁止构成穷尽列举（`interference_types_exhaustive`）。
+
 ### 跨条援引与其余可计算条款
 
 第 51 条援引第 3 条（参加和组织工会的权利）与第 12 条（建立须报上级批准、上级工会可派员帮助指导），两条被援引的实体条款分处第一章与第二章（`art51_cites_across_chapters`），援引条号都在全文范围内（`art51_cited_in_range`）。第 55 条援引第 47 条（经费和财产不得侵占、挪用、任意调拨），后者属第五章（`art55_cites_art47`）。第 38 条援引第 36、37 条，三者同处第四章（`art38_cites_same_chapter`）。第 19 条的保护与第 53 条的救济分处第二章与第六章（`protection_and_remedy_in_different_chapters`）。

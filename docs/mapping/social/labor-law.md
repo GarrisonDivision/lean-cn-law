@@ -1,0 +1,52 @@
+## 《劳动法》的全法结构、可计算条款与跨法差异
+
+[《中华人民共和国劳动法》](https://www.mohrss.gov.cn/xxgk2020/fdzdgknr/zcfg/fl/202011/t20201102_394625.html)（1994 年 7 月 5 日第八届全国人民代表大会常务委员会第八次会议通过，经 2009 年、2018 年两次修正）共 13 章 107 条：第一章总则（第 1 至 9 条）、第二章促进就业（第 10 至 15 条）、第三章劳动合同和集体合同（第 16 至 35 条）、第四章工作时间和休息休假（第 36 至 45 条）、第五章工资（第 46 至 51 条）、第六章劳动安全卫生（第 52 至 57 条）、第七章女职工和未成年工特殊保护（第 58 至 65 条）、第八章职业培训（第 66 至 69 条）、第九章社会保险和福利（第 70 至 76 条）、第十章劳动争议（第 77 至 84 条）、第十一章监督检查（第 85 至 88 条）、第十二章法律责任（第 89 至 105 条）、第十三章附则（第 106 至 107 条）。
+
+107 条中 103 条已建语义模型，第 1、4、5、6 条为立法目的、无门槛的宣示与「提倡鼓励」类条款，不以构成要件形式出现，逐条说明了不建模的理由。
+
+### 模块分工
+
+| 模块 | 条款 | 定理数 |
+|---|---|---|
+| `LaborLawGeneralProvisions.lean` | 第 2、3、7、8、9 条（第 1、4、5、6 条不建模） | 28 |
+| `LaborLawEmploymentPromotion.lean` | 第 10 至 14 条（第 15 条第 2 款指向 `ChildLaborHiring.lean`） | 26 |
+| `LaborLawContractFormation.lean` | 第 16 至 27 条 | 86 |
+| `LaborLawContractTermination.lean` | 第 28 至 35 条 | 42 |
+| `LaborLawWorkingHoursSupplement.lean` | 第 37、40、43、45 条 | 32 |
+| `LaborLawWages.lean` | 第 46 至 51 条 | 32 |
+| `LaborLawSafety.lean` | 第 52 至 57 条 | 22 |
+| `LaborLawWomenMinors.lean` | 第 58 至 65 条 | 20 |
+| `LaborLawVocationalTraining.lean` | 第 66 至 69 条 | 23 |
+| `LaborLawSocialInsurance.lean` | 第 70 至 76 条 | 41 |
+| `LaborLawDisputes.lean` | 第 77 至 81、83、84 条（第 82 条指向 `LaborArbitrationLimitation.lean`） | 45 |
+| `LaborLawInspection.lean` | 第 85 至 88 条 | 17 |
+| `LaborLawLiability.lean` | 第 89 至 105 条 | 34 |
+| `LaborLawSupplementary.lean` | 第 106、107 条 | 16 |
+| `LaborWorkingTime.lean`（既有） | 第 36、38、39、42 条 | 14 |
+| `OvertimeHoursCap.lean`（既有） | 第 41 条 | — |
+| `Overtime.lean`（既有） | 第 44 条 | — |
+| `LaborArbitrationLimitation.lean`（既有） | 第 82 条时效与第 43 条裁决期限 | 12 |
+| `ChildLaborHiring.lean`（既有） | 第 15 条第 2 款 | — |
+
+### 与《劳动合同法》既有模型的分工
+
+《劳动合同法》方向已有四十余个模块，覆盖试用期分档、经济补偿、违法解除赔偿、裁员门槛、竞业限制、未订书面合同双倍工资等实体后果。本方向的 14 个模块**不重建这些实体**，只做三类事：一是劳动法独有条款（工时上限、计件定额、按月支付、女职工三期排班禁令、监督检查职权、法律责任映射）；二是**两法差异定理**，例如第 21 条「一律六个月」对后法分档上限的支配关系及相等条件（`laborLaw_cap_dominates_lcl`、`cap_equal_iff`）、第 25 条四项与后法第 39 条六项的双向差异（`lcl39_two_extra_grounds`、`art25_breach_scope_wider`）、第 20 条满十年续订与后法第 14 条第（一）项的强弱关系（`laborLaw_renewal_implies_lcl`、`lcl_renewal_strictly_stronger`）、第 27 条「优先录用」与后法「优先留用」（`retention_gap`）；三是把后法 `Basic.lean` 的常量以 `open` 方式复用，不另立一套。
+
+产假一项需特别区分层次：劳动法第 62 条是**不少于九十日**的法律下限，《女职工劳动保护特别规定》第七条第一款给出**九十八日**的行政法规基准，两者不是同一规则的不同表述（`ninety_days_gap`：九十日满足前者不满足后者，差八日）。
+
+### 几处结构性结论
+
+- **第 36 条两个上限相容**：周上限 2640 分钟的两倍等于日上限 480 分钟的十一倍，故四十四小时恰为每日标准工时乘五点五日，不触碰第 38 条「至少休息一日」的底线；但第 37 条的计件定额一致性本身不保证周平均合规（`art37_six_full_days_breach_weekly_cap`）。
+- **第 43 条的作用范围**：即便第 41 条要件齐备、并有第 42 条豁免，对第 61 条第 2 款、第 63 条禁止延长工时的劳动者延长仍然违法（`art43_special_protection_blocks_extension`），故第 43 条不是第四章内部的重申。
+- **第 45 条「连续」不等于「累计」**：两段各二百日、中间有间断时，累计四百日过门槛而连续二百日不过，同一事实两种口径结论相反（`art45_gap_resets_threshold`）。
+- **第 79 条程序路径**：任何到诉讼的合法路径都经过仲裁（`litigation_requires_arbitration`），但存在不经调解直接仲裁再起诉的路径（`mediation_is_not_prerequisite`）；第 84 条集体合同争议的协商则是法定前置（`negotiation_required_for_collective_only`）。
+- **第 105 条兜底**：其他法律、行政法规已规定处罚时一律转致外部规定，同一行为不得同时依本法与外部法处罚（`external_priority`、`single_source`）。
+- **第 107 条不溯及**：1995 年 1 月 1 日当日适用，施行前不适用，适用范围随日期单调扩展（`governed_on_effective_day`、`no_retroactivity`、`governed_monotone`）。
+
+### 与《工会法》的联动
+
+《劳动法》100 条中提及工会的 8 条（第 7、27、30、33、41、80、81、88 条）与《工会法》的逐条比对见 `CnLaw/Semantics/Social/TradeUnions/UnionLaborLawCross.lean`：适格主体（劳动法「劳动者」对工会法「以工资收入为主要生活来源」）、意见权覆盖（第 30 条只管解除，工会法第 22 条两款合起来覆盖全部处置类型）、事前通知与答复义务（只见于工会法）、程序时点（劳动法的裁员说明与加班协商是事前程序，工会法第 23 条是事后交涉），以及两处须回落劳动法的空白（未建会时集体合同签订主体、劳动争议调解委员会组成）。
+
+### 建模边界
+
+劳动关系与劳动合同关系的事实认定、严重违纪与严重失职的认定、医疗期与劳动能力鉴定、最低工资的具体标准、社保费率与待遇计发办法、体力劳动强度分级与禁忌劳动目录、特殊工时与年休假天数、罚款幅度、情节严重与重大事故的认定，均由外部规范或事实核定，本方向各模块以参数或布尔事实承载，不内置数值与判准。第 34 条十五日的起算是否含收到当日属解释选择，以两值参数并列并证明分歧（`art34_counting_convention_diverges`），不单方决定。
