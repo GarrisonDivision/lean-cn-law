@@ -58,6 +58,23 @@ Upstream already has three topic models for the Labour Law. This direction never
 
 All three bridges are closed by `by decide` or by citing upstream theorems directly, with no new axiom. The Article 44 bridge matters most: this direction declares percentages while upstream declares doubled multipliers, two different representations, and `art44_percent_doubled_rate_cross_check` fixes them by cross-multiplication (2 × 150 = 3 × 100) instead of division, so no rounding can enter.
 
+### Article 91 against Labour Contract Law Article 85: four differences in one institution
+
+`LaborLawWageRemedies.lean` (28 theorems) reduces the differences between Article 91 and Article 85 to computable decisions. Both provisions list the same situations and order administrative payment, yet all four of the following differ:
+
+| Difference | Labour Law Article 91 | Labour Contract Law Article 85 | Theorem |
+|---|---|---|---|
+| Item order | overtime pay at (2), minimum wage at (3) | minimum wage at (2), overtime pay at (3) | `item_index_ordering_diverges`, `second_item_is_different_matter` |
+| Trigger | ordering follows the finding, no overdue precondition | order payment within a deadline first; extra damages only on overdue | `overdue_gate_introduced_by_later_law` |
+| Nature of damages | "may order damages", discretionary, no rate | "shall order ... fifty to one hundred per cent of the amount due", mandatory with a band | `damages_strength_changes`, `extra_damages_band_is_nondegenerate` |
+| Scope of item (4) | only "rescission of the contract" | "rescission **or termination**" | `termination_added_as_covered_exit`, `art85_fourth_never_narrower` |
+
+The first is the easiest to get wrong: both statutes list four items and both mention overtime pay and minimum wage, but **the item numbers are swapped**. `second_item_is_different_matter` proves that mapping by item number conflates two different matters — Article 91(2) is overtime pay while Article 85(2) is minimum wage.
+
+The damages band is expressed by cross-multiplication (`withinExtraDamagesBand`: `2×y ≥ p ∧ y ≤ p`), with four theorems fixing that both endpoints are reachable and both overflows are not, so no division and no rounding enters.
+
+**Link to Article 44**: the subject matter of Article 91(2) is "remuneration for extended working time", and all three overtime categories of Article 44 fall within its scope (`all_art44_categories_are_extended_work_pay`, `art91_second_limb_covers_all_art44`). This is precisely the normative basis on which Article 85(3) "arranging overtime without paying overtime pay" overlaps substantively with Article 26(1) of the Labour Security Inspection Regulation "withholding or unjustifiably delaying wages" — overtime pay is not listed separately in the Regulation, but by the reference chain of Articles 44 and 91 it counts as remuneration.
+
 Maternity leave needs to be layered explicitly: Article 62 of the Labour Law sets a statutory **floor of not less than ninety days**, while Article 7(1) of the Special Provisions on Labour Protection for Female Employees gives an administrative-regulation baseline of **ninety-eight days**. These are not two expressions of one rule — ninety days satisfies the former and fails the latter, a gap of eight days (`ninety_days_gap`).
 
 ### Structural findings
