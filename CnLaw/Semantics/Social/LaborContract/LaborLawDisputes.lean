@@ -1,6 +1,7 @@
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Generated.CorpusDigests
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.TextPosition
 
 /-!
@@ -45,6 +46,7 @@ namespace CnLaw.Semantics.LaborLawDisputes
 
 /-! ## 零、条文定位核验与建模范围 -/
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 private def source (s : Sec) : Option TextPosition :=
   TextPosition.ofPath? Generated.corpusDigest? s [1]
 
@@ -58,6 +60,7 @@ theorem articles_77_to_84_located :
 
 /-- 本模块建模的条款：第 77 至 84 条中除第 82 条外的七条。第 82 条的时效与裁决期限
     由 `LaborArbitrationLimitation` 承担，本模块不重复。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def modeledArticles : List Nat := [77, 78, 79, 80, 81, 83, 84]
 
 /-- 分工的形式记录：第 82 条不在本模块的建模清单内，清单恰为七条。 -/
@@ -68,6 +71,7 @@ theorem art82_delegated_to_limitation_module :
 /-! ## 一、第 77 条：四条途径的列举及其穷尽性 -/
 
 /-- 第 77 条列举的四条争议解决途径：协商、调解、仲裁、诉讼。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Channel where
   /-- 协商解决。 -/
   | negotiation
@@ -80,6 +84,7 @@ inductive Channel where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 77 条的完整列举。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def Channel.all : List Channel := [.negotiation, .mediation, .arbitration, .litigation]
 
 /-- 穷尽性：第 77 条的四条途径之外没有第五种解决方式。 -/
@@ -94,6 +99,7 @@ theorem channel_count : Channel.all.length = 4 ∧ Channel.all.Nodup := by
 
 /-- 第 79 条的程序阶段。"协商"不是阶段：它是当事人在程序之外自行了结的方式
     （第 77 条与调解、仲裁、诉讼并列列举），不构成第 79 条程序链上的一环。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Stage where
   /-- 劳动争议发生（程序起点）。 -/
   | filed
@@ -114,6 +120,7 @@ inductive Stage where
       不再进入本条程序链（见 `advance` 与 `agreed_mediation_blocks_further_procedure`）；
     - `sue`：对仲裁裁决不服的，可以向人民法院提起诉讼
       —— 这是"仲裁是诉讼前置"的条文依据。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Move : Stage → Stage → Prop where
   /-- 第 79 条第 1 句：申请调解。 -/
   | mediate : Move .filed .mediation
@@ -126,6 +133,7 @@ inductive Move : Stage → Stage → Prop where
 
 /-- 从 `a` 出发、依次经过 `mid`、到达 `z` 的合法程序路径。`mid` 含终点、不含起点，
     故 `Walks .filed [.arbitration, .litigation] .litigation` 表示"直接申请仲裁后起诉"。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Walks : Stage → List Stage → Stage → Prop where
   /-- 空路径：停在原地。 -/
   | here (a : Stage) : Walks a [] a
@@ -235,6 +243,7 @@ theorem litigation_takes_at_most_three_steps (mid : List Stage)
 
 /-- 第 77 条第 2 款"调解原则适用于仲裁和诉讼程序"：该原则只被规定适用于仲裁与诉讼
     两个程序，不及于争议发生阶段与调解程序本身。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def mediationPrincipleApplies : Stage → Bool
   | .arbitration => true
   | .litigation => true
@@ -256,6 +265,7 @@ theorem principle_does_not_make_mediation_mandatory :
 /-! ## 三、第 78 条：合法、公正、及时三项原则 -/
 
 /-- 第 78 条的处理情况：合法依据、公正、用时与相应程序的法定期限。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Handling where
   /-- 是否有合法依据（评价性事实标记，本模块不判断其内容）。 -/
   lawfulGround : Bool
@@ -268,9 +278,11 @@ structure Handling where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 78 条的"及时"：处理用时不超过法定期限。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev timely (h : Handling) : Prop := h.elapsedDays ≤ h.deadlineDays
 
 /-- 第 78 条的三项原则同时成立。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def principled (h : Handling) : Prop :=
   h.lawfulGround = true ∧ h.impartial = true ∧ timely h
 
@@ -326,6 +338,7 @@ theorem any_missing_principle_breaks_art78 (h : Handling)
 /-! ## 四、第 80 条：劳动争议调解委员会的组成（劳动法本侧） -/
 
 /-- 第 80 条调解委员会的三方代表来源。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive RepSource where
   /-- 职工代表。 -/
   | workers
@@ -336,6 +349,7 @@ inductive RepSource where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 80 条的调解委员会：在场的代表来源与主任来源。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure MediationCommittee where
   /-- 委员会实际包含的代表来源。 -/
   present : List RepSource
@@ -345,6 +359,7 @@ structure MediationCommittee where
 
 /-- 第 80 条第 1 款的组成要件：职工代表、用人单位代表、工会代表三方齐备，
     且主任由工会代表担任。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def art80Composition (c : MediationCommittee) : Prop :=
   .workers ∈ c.present ∧ .employer ∈ c.present ∧ .union ∈ c.present ∧
     c.chair = .union
@@ -371,6 +386,7 @@ theorem art80_missing_party_breaks_composition (c : MediationCommittee) (s : Rep
 /-! ### 4.1 第 80 条第 2 款：调解协议应当履行，以及它与第 79 条的分岔 -/
 
 /-- 调解结果：达成协议或调解不成（第 79 条第 2 句、第 80 条第 2 款）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive MediationOutcome where
   /-- 调解达成协议。 -/
   | agreed
@@ -380,6 +396,7 @@ inductive MediationOutcome where
 
 /-- 调解之后的下一步：达成协议的不再有后续程序阶段（转入第 80 条第 2 款的履行），
     调解不成的才进入仲裁（第 79 条第 2 句）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def advance : MediationOutcome → Option Stage
   | .agreed => none
   | .failed => some .arbitration
@@ -403,6 +420,7 @@ theorem arbitration_after_mediation_requires_failure :
 /-! ## 五、第 81 条：劳动争议仲裁委员会的组成与主任归属 -/
 
 /-- 第 81 条仲裁委员会的三方代表来源。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive TribunalSource where
   /-- 劳动行政部门代表。 -/
   | laborAdministration
@@ -413,6 +431,7 @@ inductive TribunalSource where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 81 条的仲裁委员会：三方代表、主任来源，以及工会方面与仲裁委员会的层级。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure ArbitrationTribunal where
   /-- 委员会实际包含的代表来源。 -/
   present : List TribunalSource
@@ -426,6 +445,7 @@ structure ArbitrationTribunal where
 
 /-- 第 81 条的组成要件：劳动行政部门代表、同级工会代表、用人单位方面代表三方齐备，
     主任由劳动行政部门代表担任，且工会代表与仲裁委员会同级。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def art81Composition (t : ArbitrationTribunal) : Prop :=
   .laborAdministration ∈ t.present ∧ .unionAtSameLevel ∈ t.present ∧
     .employerSide ∈ t.present ∧ t.chair = .laborAdministration ∧
@@ -477,13 +497,16 @@ theorem art81_missing_party_breaks_composition (t : ArbitrationTribunal) (s : Tr
 /-! ## 六、第 83 条：裁决履行、十五日起诉期与强制执行 -/
 
 /-- 第 83 条（与第 84 条第 2 款相同）的起诉期间：自收到仲裁裁决书之日起十五日。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def suitPeriodDays : Nat := 15
 
 /-- 通用期间判定：经过 `elapsed` 日是否仍在 `limit` 日期间之内（含届满日）。
     用 `abbrev` 是为了让 `decide` 能经由展开找到 `Nat` 的判定实例。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev withinDays (limit elapsed : Nat) : Prop := elapsed ≤ limit
 
 /-- 第 83 条的十五日起诉期判定。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev withinSuitPeriod (elapsed : Nat) : Prop := withinDays suitPeriodDays elapsed
 
 /-- **十五日与六十日的边界对偶**：第 14 日、第 15 日在期内，第 16 日逾期；
@@ -507,6 +530,7 @@ theorem suit_period_is_stricter_than_arbitration_period :
   · simp only [withinSuitPeriod, withinDays, suitPeriodDays]; omega
 
 /-- 当事人对仲裁裁决的回应事实。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure AwardFacts where
   /-- 是否在十五日内向人民法院起诉。 -/
   suedWithinPeriod : Bool
@@ -516,12 +540,14 @@ structure AwardFacts where
 
 /-- 第 83 条第 2 款：一方当事人在法定期限内不起诉又不履行仲裁裁决的，另一方当事人
     可以申请人民法院强制执行。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def enforcementAvailable (f : AwardFacts) : Prop :=
   f.suedWithinPeriod = false ∧ f.performed = false
 
 /-- 未在期限内起诉即视为对裁决无异议，第 82 条末句的履行义务由此产生。
     第 82 条的时效与裁决期限本身见 `LaborArbitrationLimitation`，本模块只引用其
     履行义务这一效果。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def mustPerform (f : AwardFacts) : Prop := f.suedWithinPeriod = false
 
 /-- 四种回应组合下能否申请强制执行：只有"不起诉且不履行"一种可以，
@@ -563,6 +589,7 @@ theorem either_bar_blocks_enforcement (f : AwardFacts)
 /-! ## 七、第 84 条：集体合同争议的双轨处理 -/
 
 /-- 集体合同争议的两个阶段（第 84 条两款）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive CollectivePhase where
   /-- 因签订集体合同发生的争议。 -/
   | conclusion
@@ -571,6 +598,7 @@ inductive CollectivePhase where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 集体合同争议可用的处理步骤。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive CollectiveStep where
   /-- 协商解决。 -/
   | negotiate
@@ -584,6 +612,7 @@ inductive CollectiveStep where
 
 /-- 第 84 条的两条处理序列：签订争议为"协商—协调处理"，履行争议为
     "协商—仲裁—起诉"。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def collectiveRoute : CollectivePhase → List CollectiveStep
   | .conclusion => [.negotiate, .coordinate]
   | .performance => [.negotiate, .arbitrate, .sue]
@@ -617,6 +646,7 @@ theorem negotiation_required_for_collective_only :
   ⟨negotiation_is_prerequisite_for_collective, first_step_is_mediation_or_arbitration⟩
 
 /-- 集体合同争议可得的处置结果类型：协调处理不产生裁决。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive CollectiveOutcome where
   /-- 协调处理（第 84 条第 1 款）。 -/
   | coordinated
@@ -625,6 +655,7 @@ inductive CollectiveOutcome where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 各阶段可得的处置结果。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def collectiveOutcome : CollectivePhase → CollectiveOutcome
   | .conclusion => .coordinated
   | .performance => .award

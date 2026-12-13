@@ -1,6 +1,7 @@
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Generated.CorpusDigests
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.TextPosition
 
 /-!
@@ -40,6 +41,7 @@ namespace CnLaw.Semantics.LaborLawSocialInsurance
 
 /-! ## 零、条文定位核验 -/
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 private def source (s : Sec) : Option TextPosition :=
   TextPosition.ofPath? Generated.corpusDigest? s [1]
 
@@ -53,6 +55,7 @@ theorem articles_70_to_76_located :
   decide
 
 /-- 本模块建模的条款：第 70 至 76 条共七条（第九章全部），不含第十章任何条文。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def modeledArticles : List Nat := [70, 71, 72, 73, 74, 75, 76]
 
 /-- 覆盖清单恰为七条，且不越界到第十章（第 77 条及其后由第二个模块承担）。 -/
@@ -65,6 +68,7 @@ theorem coverage_scope :
 
 /-- 第 70 条列举的五类风险：年老、患病、工伤、失业、生育。原文把这五类并列为
     "使劳动者……获得帮助和补偿"的情形。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive SocialRisk where
   /-- 年老。 -/
   | oldAge
@@ -79,6 +83,7 @@ inductive SocialRisk where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 70 条的完整列举，用于穷尽性核验。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def SocialRisk.all : List SocialRisk :=
   [.oldAge, .illness, .workInjury, .unemployment, .maternity]
 
@@ -100,6 +105,7 @@ theorem risk_classification :
 /-! ## 二、第 73 条：五类待遇与第 70 条五类风险的一一对应 -/
 
 /-- 第 73 条第 1 款列举的五项社会保险待遇。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Benefit where
   /-- 第（一）项：退休。 -/
   | retirement
@@ -114,10 +120,12 @@ inductive Benefit where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 73 条第 1 款的完整列举。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def Benefit.all : List Benefit :=
   [.retirement, .sicknessInjury, .workInjuryOrDisease, .joblessness, .childbirth]
 
 /-- 第 70 条风险到第 73 条待遇的对应：五类风险各有一项待遇与之对应。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def benefitOf : SocialRisk → Benefit
   | .oldAge => .retirement
   | .illness => .sicknessInjury
@@ -126,6 +134,7 @@ def benefitOf : SocialRisk → Benefit
   | .maternity => .childbirth
 
 /-- 第 73 条待遇到第 70 条风险的逆对应。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def riskOf : Benefit → SocialRisk
   | .retirement => .oldAge
   | .sicknessInjury => .illness
@@ -145,6 +154,7 @@ theorem benefitOf_surjective : Function.Surjective benefitOf := by
 
 /-- 一一对应：既单射又满射。核心库只提供 `Function.Injective` 与
     `Function.Surjective`，此处把两者的合取显式命名为 `Bijective`。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def Bijective {α β : Type} (f : α → β) : Prop :=
   Function.Injective f ∧ Function.Surjective f
 
@@ -161,6 +171,7 @@ theorem both_lists_five : SocialRisk.all.length = Benefit.all.length := by
 
 /-- 劳动者所处的事实状态。各项为真表示该事实成立；本结构只承载第 70、73 条
     文本上出现的情形，不含其他事实。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure WorkerSituation where
   /-- 已达到年老（第 70 条）。 -/
   aged : Bool
@@ -182,6 +193,7 @@ structure WorkerSituation where
 
 /-- 第 70 条的五类情形是否发生。"年老"以退休为制度触发器，
     "工伤"含因工伤残与职业病，"患病"含患病与非因工负伤——这些细化取自第 73 条的列举。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def riskOccurs (s : WorkerSituation) : SocialRisk → Bool
   | .oldAge => s.aged || s.retired
   | .illness => s.ill || s.injured
@@ -190,6 +202,7 @@ def riskOccurs (s : WorkerSituation) : SocialRisk → Bool
   | .maternity => s.gaveBirth
 
 /-- 第 73 条的五项待遇请求权是否成立。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def benefitDue (s : WorkerSituation) : Benefit → Bool
   | .retirement => s.retired
   | .sicknessInjury => s.ill || s.injured
@@ -222,6 +235,7 @@ theorem only_old_age_differs (s : WorkerSituation) (r : SocialRisk) (h : r ≠ .
     水平须与二者相适应，即不得超出二者所能支撑的范围。原文不含任何下限含义，故两项约束
     方向一致，不存在彼此互斥的情形。三个量取同一 `Nat` 尺度，具体量值由统计与政策确定，
     本模块只建模比较关系，不内置数值。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def commensurate (development capacity level : Nat) : Prop :=
   level ≤ development ∧ level ≤ capacity
 
@@ -253,6 +267,7 @@ theorem commensurate_stable_under_capacity (d c l k : Nat) (h : commensurate d c
 
 /-- 参保与缴费的履行情况：第 72 条第 2 款把"参加社会保险"与"缴纳社会保险费"并列为
     两项义务，且义务主体是用人单位与劳动者双方，故有四个判定位。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Participation where
   /-- 用人单位是否已办理参保。 -/
   employerEnrolled : Bool
@@ -265,6 +280,7 @@ structure Participation where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 72 条第 2 款的四项法定义务全部履行。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def lawful (p : Participation) : Prop :=
   p.employerEnrolled = true ∧ p.employerPaid = true ∧
     p.workerEnrolled = true ∧ p.workerPaid = true
@@ -300,6 +316,7 @@ theorem employer_default_not_cured_by_worker_compliance :
 
 /-- 当事人的约定与履行情况一并记录。"以现金补贴代替参保"之类的约定记为
     `agreedToWaive`，它不进入第 72 条的合法性判定。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure ParticipationRecord where
   /-- 实际履行情况。 -/
   participation : Participation
@@ -308,6 +325,7 @@ structure ParticipationRecord where
   deriving DecidableEq, Repr
 
 /-- 第 72 条的合法性判定只看履行情况，不看约定。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def lawfulRecord (r : ParticipationRecord) : Prop := lawful r.participation
 
 /-- 若把"双方约定不参保"当作免责事由，会得到与第 72 条相反的结论：
@@ -323,6 +341,7 @@ theorem agreed_waiver_diverges_from_statute :
 /-! ### 4.1 第 72 条第 1 款：资金来源按保险类型确定 -/
 
 /-- 社会保险基金的出资主体类型（不含具体比例）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Contributor where
   /-- 用人单位。 -/
   | employer
@@ -334,6 +353,7 @@ inductive Contributor where
 
 /-- "按照保险类型确定资金来源"的形式含义：资金来源是保险类型的函数，
     且该函数不是常函数。具体分担由法律、法规规定，故以参数形式给出。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def fundingVariesByType (funding : SocialRisk → List Contributor) : Prop :=
   ∃ r s : SocialRisk, funding r ≠ funding s
 
@@ -349,6 +369,7 @@ theorem type_dependence_excludes_uniform_source
 /-! ### 4.2 第 72 条第 1 款："逐步实行社会统筹" -/
 
 /-- 社会统筹的推进阶段。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive PoolingStage where
   /-- 单位自保（尚未统筹）。 -/
   | unitLevel
@@ -359,6 +380,7 @@ inductive PoolingStage where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 阶段序号，用于表达"逐步"。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def PoolingStage.rank : PoolingStage → Nat
   | .unitLevel => 0
   | .partialPooling => 1
@@ -366,6 +388,7 @@ def PoolingStage.rank : PoolingStage → Nat
 
 /-- "逐步"：后一阶段不早于前一阶段。用 `abbrev` 是为了让 `decide` 能经由
     展开找到 `Nat` 的判定实例。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev advancesTo (a b : PoolingStage) : Prop := a.rank ≤ b.rank
 
 /-- 推进关系自反。 -/
@@ -400,6 +423,7 @@ theorem stepwise_chain_exists :
 /-! ## 五、第 74 条：经办与监督的职责矩阵 -/
 
 /-- 第 74 条涉及的两类机构。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Institution where
   /-- 社会保险基金经办机构。 -/
   | agency
@@ -408,6 +432,7 @@ inductive Institution where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 74 条列举的基金管理活动。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive FundActivity where
   /-- 收支。 -/
   | collectAndSpend
@@ -420,6 +445,7 @@ inductive FundActivity where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 机构就某项活动承担的角色。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Role where
   /-- 执行（经办）。 -/
   | execute
@@ -432,6 +458,7 @@ inductive Role where
 /-- 第 74 条的职责矩阵。第 1 款：经办机构依法收支、管理和运营基金，并负保值增值
     责任。第 2 款：监督机构对基金的收支、管理和运营实施监督——监督对象是列举的
     三项，不含保值增值本身。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def duty : Institution → FundActivity → Role
   | .agency, .collectAndSpend => .execute
   | .agency, .manage => .execute
@@ -473,6 +500,7 @@ theorem no_activity_uncovered (a : FundActivity) :
 /-! ### 5.1 第 74 条第 4 款：禁止挪用 -/
 
 /-- 可能动用基金的主体类型。第 4 款的主体表述是"任何组织和个人"，故这里取全域列举。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Actor where
   /-- 经办机构。 -/
   | agency
@@ -488,6 +516,7 @@ inductive Actor where
 
 /-- 一项基金用途是否落入法律授权的范围（第 1 款要求经办机构"依照法律规定"
     收支、管理和运营）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure FundUse where
   /-- 该用途是否获法律授权。 -/
   authorized : Bool
@@ -495,6 +524,7 @@ structure FundUse where
 
 /-- 主体可否办理某项用途：只取决于用途是否获法律授权，与主体身份无关
     （第 4 款"任何组织和个人"）。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def mayCarryOut (_actor : Actor) (u : FundUse) : Bool := u.authorized
 
 /-- 第 4 款的禁止是主体中立的：未获法律授权的用途，对任何主体都不得办理。
@@ -514,6 +544,7 @@ theorem authorized_use_permitted (u : FundUse) (h : u.authorized = true) :
 /-! ## 六、第 75 条：补充保险与储蓄性保险的非强制性 -/
 
 /-- 第 72 条与第 75 条确立的三层保险。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive InsuranceTier where
   /-- 第 72 条：法定社会保险。 -/
   | statutory
@@ -525,6 +556,7 @@ inductive InsuranceTier where
 
 /-- 规范强度，依原文用语确定：第 72 条用"必须"，第 75 条第 1 款用"鼓励"，
     第 2 款用"提倡"。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Strength where
   /-- 强制性。 -/
   | mandatory
@@ -535,6 +567,7 @@ inductive Strength where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 各层保险的规范强度。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def tierStrength : InsuranceTier → Strength
   | .statutory => .mandatory
   | .supplementary => .encouraged
@@ -546,6 +579,7 @@ theorem only_statutory_is_mandatory (t : InsuranceTier) :
   cases t <;> simp [tierStrength]
 
 /-- 分层合规判定：强制层设有义务，其余各层不设。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def tierCompliant (t : InsuranceTier) (inPlace : Bool) : Prop :=
   tierStrength t = .mandatory → inPlace = true
 
@@ -570,6 +604,7 @@ theorem personal_saving_tier_creates_no_duty (inPlace : Bool) :
 /-! ## 七、第 76 条：国家福利事业与用人单位集体福利 -/
 
 /-- 第 76 条两款各自的义务事项。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive WelfareDuty where
   /-- 第 1 款：国家发展社会福利事业、兴建公共福利设施。 -/
   | stateWelfareFacilities
@@ -578,17 +613,20 @@ inductive WelfareDuty where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 各款的义务主体。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def welfareBearer : WelfareDuty → String
   | .stateWelfareFacilities => "国家"
   | .employerCollectiveWelfare => "用人单位"
 
 /-- 原文是否使用"应当"这一义务用语：第 2 款用"应当创造条件"，第 1 款是国家
     发展福利事业的任务表述。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def usesObligationWord : WelfareDuty → Bool
   | .stateWelfareFacilities => false
   | .employerCollectiveWelfare => true
 
 /-- 福利事实：国家是否已兴建公共福利设施、用人单位是否已改善集体福利。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure WelfareFacts where
   /-- 第 1 款的履行情况。 -/
   publicFacilitiesBuilt : Bool
@@ -597,9 +635,11 @@ structure WelfareFacts where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 1 款的履行。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def stateDutyFulfilled (f : WelfareFacts) : Prop := f.publicFacilitiesBuilt = true
 
 /-- 第 2 款的履行。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def employerDutyFulfilled (f : WelfareFacts) : Prop := f.collectiveWelfareImproved = true
 
 /-- 第 76 条两款的主体不同，互不替代：国家的履行不能吸收用人单位的义务，

@@ -1,6 +1,7 @@
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Semantics.Social.LaborContract.OvertimeHoursCap
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 
 /-!
 # CnLaw.Semantics.LaborWorkingTime — 《劳动法》第 36、38、39、42 条的工时与休息建模
@@ -26,15 +27,19 @@ namespace CnLaw.Semantics.LaborWorkingTime
 /-! ## 一、第三十六条：两个上限及其相容性 -/
 
 /-- 一小时的分钟数，与 `OvertimeHoursCap` 同一计量口径。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def minutesPerHour : Nat := 60
 
 /-- 第三十六条前段：每日不超过八小时。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def dailyCapMinutes : Nat := 8 * minutesPerHour
 
 /-- 第三十六条后段：平均每周不超过四十四小时。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def weeklyCapMinutes : Nat := 44 * minutesPerHour
 
 /-- 一周的日数。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def daysPerWeek : Nat := 7
 
 theorem daily_cap_is_480 : dailyCapMinutes = 480 := rfl
@@ -42,10 +47,12 @@ theorem daily_cap_is_480 : dailyCapMinutes = 480 := rfl
 theorem weekly_cap_is_2640 : weeklyCapMinutes = 2640 := rfl
 
 /-- 每日工时是否符合第三十六条前段。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def dailyWithinCap (minutes : Nat) : Prop := minutes ≤ dailyCapMinutes
 
 /-- 第三十六条后段是"平均"：以乘法表达"总工时不超过上限乘以周数"，避免除法舍入
     把略微超标的周期算成合规。`weeks` 为核算周期所含周数。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def weeklyAverageWithinCap (totalMinutes weeks : Nat) : Prop :=
   totalMinutes ≤ weeklyCapMinutes * weeks
 
@@ -67,6 +74,7 @@ theorem single_week_over_cap_allowed (weeks : Nat) (hw : 1 < weeks) :
 /-! ## 二、第三十八条：每周至少休息一日 -/
 
 /-- 第三十八条：一周内至少一日休息，等价于工作天数不超过六日。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def atLeastOneRestDay (workedDays : Nat) : Prop := workedDays ≤ daysPerWeek - 1
 
 theorem six_working_days_satisfy : atLeastOneRestDay 6 := by
@@ -87,6 +95,7 @@ theorem rest_days_from_worked (worked rest : Nat) (hsum : worked + rest = daysPe
 
 /-- 第三十九条：不能实行第三十六条、第三十八条时，须经劳动行政部门批准方可实行
     其他工作和休息办法。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def alternativeWorkingTimeAllowed (approved : Bool) : Prop := approved = true
 
 theorem alternative_needs_approval : ¬ alternativeWorkingTimeAllowed false := by
@@ -97,6 +106,7 @@ theorem alternative_with_approval : alternativeWorkingTimeAllowed true := rfl
 /-! ## 四、第四十二条：第四十一条上限的豁免情形 -/
 
 /-- 第四十二条列举的三类豁免情形。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art42Ground where
   /-- 第（一）项：自然灾害、事故或其他威胁生命健康与财产安全、需紧急处理的情形。 -/
   | naturalDisasterOrAccident
@@ -107,6 +117,7 @@ inductive Art42Ground where
   deriving DecidableEq, Repr
 
 /-- 一项加班安排所援引的豁免依据；`none` 表示不属于第四十二条任何情形。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure OvertimeFact where
   ground : Option Art42Ground
   dailyMinutes : Nat
@@ -114,6 +125,7 @@ structure OvertimeFact where
   deriving DecidableEq, Repr
 
 /-- 第四十一条的上限是否仍适用于该加班安排。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art41CapsApply (f : OvertimeFact) : Bool := f.ground.isNone
 
 /-- 第四十二条的三类情形加上"不属于任何一类"，构成对全部加班事实的划分：

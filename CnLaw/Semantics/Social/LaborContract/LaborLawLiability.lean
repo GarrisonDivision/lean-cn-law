@@ -1,4 +1,5 @@
 import CnLaw.Generated.Social.LaborLaw
+import CnLaw.Kernel.LegalModel.Attributes
 
 /-!
 # 劳动法第十二章「法律责任」的责任类型与违法行为对应
@@ -42,6 +43,7 @@ open CnLaw.Generated.LaborLaw
 /-! ## 一、违法行为与责任类型 -/
 
 /-- 第 91 条列举的四项情形，对应第（一）至（四）项。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive ArrearsKind where
   /-- （一）克扣或者无故拖欠劳动者工资。 -/
   | withheldWages
@@ -54,6 +56,7 @@ inductive ArrearsKind where
   deriving DecidableEq, Repr
 
 /-- 第十二章可归责的违法行为类型。条号写在构造子注释中。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Violation where
   /-- 第 89 条：劳动规章制度违反法律、法规规定。 -/
   | rules
@@ -94,6 +97,7 @@ inductive Violation where
   deriving DecidableEq, Repr
 
 /-- 第十二章的责任类型。只用种类，不含数额与刑期。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Liability where
   /-- 警告（第 89、90、96 条）。 -/
   | warning
@@ -124,6 +128,7 @@ inductive Liability where
   deriving DecidableEq, Repr
 
 /-- 有权作出相应处理的机关。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Agency where
   /-- 劳动行政部门。 -/
   | laborAdministration
@@ -138,6 +143,7 @@ inductive Agency where
   deriving DecidableEq, Repr
 
 /-- 是否属于行政机关。用于核对罚款只能由行政机关科处。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def Agency.isAdministrative : Agency → Bool
   | .laborAdministration => true
   | .relevantDepartment => true
@@ -146,6 +152,7 @@ def Agency.isAdministrative : Agency → Bool
   | .judiciary => false
 
 /-- 第 92、94 条的「情节严重」档。其余各条不因情节严重而改变责任种类。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Severity where
   /-- 一般情形。 -/
   | ordinary
@@ -154,9 +161,11 @@ inductive Severity where
   deriving DecidableEq, Repr
 
 /-- 责任清单的包含关系。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def Included (a b : List Liability) : Prop := ∀ x, x ∈ a → x ∈ b
 
 /-- 条文对某一违法行为配置的责任，按成立要件分三档。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Config where
   /-- 无需附加事实即应作出的责任。 -/
   mandatory : List Liability
@@ -170,6 +179,7 @@ structure Config where
 /-- 责任配置表。第 91 条四项共用同一配置，差异只在支付标的（见 `paymentObject`）。
 罚款的必为与裁量按条文字面分档：第 90、92 条为「可以处以罚款」，第 94、95、101 条为
 「处以罚款」。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def configOf : Violation → Config
   | .rules =>
     ⟨[Liability.warning, Liability.orderCorrection], [Liability.compensation], []⟩
@@ -199,6 +209,7 @@ def configOf : Violation → Config
   | .embezzlement => ⟨[], [Liability.criminalLiability], []⟩
 
 /-- 情节严重档新增的责任。第 92 条加停产整顿，第 94 条加吊销营业执照。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def escalation : Severity → Violation → List Liability
   | .ordinary, _ => []
   | .serious, .safety => [Liability.shutdown]
@@ -206,11 +217,13 @@ def escalation : Severity → Violation → List Liability
   | .serious, _ => []
 
 /-- 条文为某一违法行为配置的全部责任种类。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def liabilities (v : Violation) (s : Severity) : List Liability :=
   (configOf v).mandatory ++ (configOf v).conditional ++ (configOf v).alternative ++
     escalation s v
 
 /-- 有权处理该违法行为的机关。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def agencyOf : Violation → List Agency
   | .rules => [Agency.laborAdministration]
   | .overtime => [Agency.laborAdministration]
@@ -233,6 +246,7 @@ def agencyOf : Violation → List Agency
   | .embezzlement => [Agency.judiciary]
 
 /-- 处理机关中是否有行政机关。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def hasAdministrativeAgency (v : Violation) : Bool :=
   (agencyOf v).any (fun a => a.isAdministrative)
 
@@ -240,6 +254,7 @@ def hasAdministrativeAgency (v : Violation) : Bool :=
 
 /-- 第 91 条责令支付的标的。第（一）项与第（三）项的标的同为工资，
 两者的数额关系见 `overlap_double_counts`。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive PaymentObject where
   /-- 工资报酬（第（一）项）。 -/
   | wages
@@ -252,6 +267,7 @@ inductive PaymentObject where
   deriving DecidableEq, Repr
 
 /-- 四项情形各自对应的支付标的。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def paymentObject : ArrearsKind → PaymentObject
   | .withheldWages => .wages
   | .overtimePay => .overtimeWages
@@ -298,6 +314,7 @@ theorem order_payment_mandatory (k : ArrearsKind) :
 /-! ## 三、第 91 条竞合情形的数额不重复计算 -/
 
 /-- 同一工资支付关系下的三项事实。金额取同一单位。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Wages where
   /-- 约定工资（第（一）项的比较基准）。 -/
   agreed : Nat
@@ -308,18 +325,23 @@ structure Wages where
   deriving DecidableEq, Repr
 
 /-- 依法应得数额：约定工资与最低工资标准的较高者。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def due (w : Wages) : Nat := max w.agreed w.minimum
 
 /-- 应责令支付的数额（并集口径）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def orderedAmount (w : Wages) : Nat := due w - w.paid
 
 /-- 第（一）项口径的克扣额。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def withheldAmount (w : Wages) : Nat := w.agreed - w.paid
 
 /-- 第（三）项口径的最低工资差额。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def gapAmount (w : Wages) : Nat := w.minimum - w.paid
 
 /-- 把第（一）项与第（三）项的数额直接相加。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def naivelySummed (w : Wages) : Nat := withheldAmount w + gapAmount w
 
 /-- 两项数额之和恒等于并集数额加重叠部分：直接相加多算的正是重叠的那一段。 -/
@@ -353,24 +375,28 @@ theorem single_limb_no_second_obligation (w : Wages) (h1 : w.agreed ≤ w.paid)
 /-! ## 四、第 105 条：兜底与竞合优先规则 -/
 
 /-- 第十二章各条，含第 105 条。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Provision where
   | art89 | art90 | art91 | art92 | art93 | art94 | art95 | art96
   | art97 | art98 | art99 | art100 | art101 | art102 | art103 | art104 | art105
   deriving DecidableEq, Repr
 
 /-- 第 105 条转致的对象：其他法律、行政法规。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive ExternalRule where
   | otherLaw
   | adminRegulation
   deriving DecidableEq, Repr
 
 /-- 处罚的规范来源。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive PenaltySource where
   | thisLaw (p : Provision)
   | external (r : ExternalRule)
   deriving DecidableEq, Repr
 
 /-- 一个已认定侵害劳动者合法权益的行为，其两项规范事实均由外部核定。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Dispute where
   /-- 本法就同一行为已设的专门罚则；`none` 表示本法未设专门罚则。 -/
   special : Option Provision
@@ -380,6 +406,7 @@ structure Dispute where
 
 /-- 第 105 条的适用结果：外部已有处罚时转致外部规定，否则适用本法专门条款；
 两者皆无时没有处罚依据。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def governedBy (d : Dispute) : Option PenaltySource :=
   match d.external with
   | some r => some (.external r)
@@ -443,10 +470,12 @@ theorem art96_same_menu (l : Liability) :
   simp [configOf]
 
 /-- 在「择一」约束下，实际科处的责任与候选菜单的交集至多含一个不同的责任。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def SingleChoice (applied menu : List Liability) : Prop :=
   ∀ a ∈ applied, a ∈ menu → ∀ b ∈ applied, b ∈ menu → a = b
 
 /-- 第 96 条的三档处罚菜单：拘留、罚款或者警告。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art96Alternatives : List Liability :=
   [Liability.detention, Liability.fine, Liability.warning]
 
@@ -460,6 +489,7 @@ theorem art96_detention_excludes_fine (applied : List Liability)
   exact Liability.noConfusion (h _ hd hd' _ hf hf')
 
 /-- 第 103 条的两种处理：构成犯罪追究刑事责任，不构成犯罪给予行政处分。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art103Alternatives : List Liability :=
   [Liability.criminalLiability, Liability.administrativeDiscipline]
 
@@ -531,6 +561,7 @@ theorem license_only_art94 (v : Violation) (s : Severity)
 /-! ## 八、责任主体的分离 -/
 
 /-- 责任主体。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Actor where
   /-- 用人单位。 -/
   | employer
@@ -541,6 +572,7 @@ inductive Actor where
   deriving DecidableEq, Repr
 
 /-- 各违法行为的责任主体。第十二章除第 102、103、104 条外均以用人单位为主体。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def actorOf : Violation → Actor
   | .employeeBreach => .employee
   | .official => .official
@@ -560,6 +592,7 @@ theorem official_liability_scope (v : Violation) (h : actorOf v = .official) :
 /-! ## 九、穷尽性与骨架一致性核对 -/
 
 /-- 第 91 条四项的穷尽枚举。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def arrearsKinds : List ArrearsKind :=
   [.withheldWages, .overtimePay, .minimumWageGap, .severance]
 
@@ -568,6 +601,7 @@ theorem arrears_exhaustive (k : ArrearsKind) : k ∈ arrearsKinds := by
   cases k <;> simp [arrearsKinds]
 
 /-- 第 96 条两项的穷尽枚举。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art96Violations : List Violation := [.forcedLabor, .insult]
 
 /-- 第 96 条两项在该枚举中穷尽。 -/

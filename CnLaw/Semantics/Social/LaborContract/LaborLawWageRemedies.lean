@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Generated.Social.LaborContractLaw
 import CnLaw.Semantics.Social.LaborContract.LaborLawLiability
@@ -59,6 +60,7 @@ namespace CnLaw.Semantics.LaborLawWageRemedies
 /-! ## 一、第 91 条的四项封闭列举 -/
 
 /-- 《劳动法》第 91 条列举的四项侵害情形，顺序照录原文。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art91Item where
   /-- 第（一）项：克扣或者无故拖欠劳动者工资。 -/
   | withholdingOrDelay
@@ -71,6 +73,7 @@ inductive Art91Item where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 91 条的完整列举，用于穷尽性与互斥性核验。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def Art91Item.all : List Art91Item :=
   [.withholdingOrDelay, .overtimePayRefusal, .belowMinimumWage, .severanceRefusal]
 
@@ -89,6 +92,7 @@ theorem art91_items_partition :
   ⟨art91_items_exhaustive, art91_items_nodup, by decide⟩
 
 /-- 第 91 条各项在原文中的项号。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art91Index : Art91Item → Nat
   | .withholdingOrDelay => 1
   | .overtimePayRefusal => 2
@@ -103,6 +107,7 @@ theorem art91_index_matches_position (i : Art91Item) :
 /-! ## 二、第 85 条的四项封闭列举 -/
 
 /-- 《劳动合同法》第 85 条列举的四项情形，顺序照录原文。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art85Item where
   /-- 第（一）项：未按照劳动合同的约定或者国家规定及时足额支付劳动报酬。 -/
   | notPaidInFull
@@ -114,6 +119,7 @@ inductive Art85Item where
   | severanceRefusal
   deriving DecidableEq, Repr, Inhabited
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def Art85Item.all : List Art85Item :=
   [.notPaidInFull, .belowMinimumWage, .overtimePayRefusal, .severanceRefusal]
 
@@ -128,6 +134,7 @@ theorem art85_items_partition :
       Art85Item.all.length = 4 :=
   ⟨art85_items_exhaustive, art85_items_nodup, by decide⟩
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art85Index : Art85Item → Nat
   | .notPaidInFull => 1
   | .belowMinimumWage => 2
@@ -145,6 +152,7 @@ theorem art85_index_matches_position (i : Art85Item) :
 的第一个事实。 -/
 
 /-- 两法共同的四项事项，用于跨条对比。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive RemedyGround where
   /-- 欠付劳动报酬（工资）。 -/
   | underpayment
@@ -157,6 +165,7 @@ inductive RemedyGround where
   deriving DecidableEq, Repr
 
 /-- 把第 91 条的四项映射到共同事项。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art91Ground : Art91Item → RemedyGround
   | .withholdingOrDelay => .underpayment
   | .overtimePayRefusal => .overtimePay
@@ -164,6 +173,7 @@ def art91Ground : Art91Item → RemedyGround
   | .severanceRefusal => .severance
 
 /-- 把第 85 条的四项映射到共同事项。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art85Ground : Art85Item → RemedyGround
   | .notPaidInFull => .underpayment
   | .belowMinimumWage => .belowMinimumWage
@@ -201,6 +211,7 @@ theorem second_item_is_different_matter :
 /-! ## 四、触发机制：只有后法设「逾期不支付」这一道门 -/
 
 /-- 责令支付后的赔偿金触发机制。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive TriggerMechanism where
   /-- 劳动法第 91 条：认定情形即责令支付并可责令赔偿金，无「逾期」前置。 -/
   | onFinding
@@ -209,14 +220,17 @@ inductive TriggerMechanism where
   deriving DecidableEq, Repr
 
 /-- 各条对应的触发机制。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def triggerOf : Bool → TriggerMechanism
   | true => .onDeadlineExpiry
   | false => .onFinding
 
 /-- 劳动法第 91 条是否要求「逾期不支付」。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art91RequiresOverdue : Bool := false
 
 /-- 劳动合同法第 85 条是否要求「逾期不支付」。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art85RequiresOverdue : Bool := true
 
 /-- **门禁差异**：前法无逾期前置，后法有。 -/
@@ -239,6 +253,7 @@ theorem at_pending_deadline_art85_stays_on_removal :
 /-! ## 五、赔偿金性质：从裁量到强制加区间 -/
 
 /-- 赔偿金的规范强度：前法为裁量（「可以」），后法为强制（「责令」）并给出比例区间。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive DamagesStrength where
   /-- 可以责令支付赔偿金，无比例。 -/
   | discretionary
@@ -246,8 +261,10 @@ inductive DamagesStrength where
   | mandatoryWithRate
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art91Damages : DamagesStrength := .discretionary
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art85Damages : DamagesStrength := .mandatoryWithRate
 
 /-- 前后法赔偿金规范强度不同。 -/
@@ -257,8 +274,10 @@ theorem damages_strength_changes :
 
 /-- 劳动合同法第 85 条加付赔偿金的比例区间端点，照录原文「百分之五十以上百分之一百
     以下」。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art85ExtraDamagesLowerPercent : Nat := 50
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art85ExtraDamagesUpperPercent : Nat := 100
 
 /-- 区间非退化：下限小于上限，故「百分之五十以上百分之一百以下」不是单点。 -/
@@ -268,6 +287,7 @@ theorem extra_damages_band_is_nondegenerate :
 
 /-- 区间的整数刻画：应付金额 p 分时，加付额落在 `[p×50/100, p×100/100]`。用交叉相乘表达
     以避免除法舍入：加付额 y 合法当且仅当 `2×y ≥ p` 且 `y ≤ p`。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def withinExtraDamagesBand (principal extra : Nat) : Prop :=
   2 * extra ≥ principal ∧ extra ≤ principal
 
@@ -298,6 +318,7 @@ theorem above_upper_band_rejected :
 /-! ## 六、第（四）项范围：从「解除」到「解除或者终止」 -/
 
 /-- 劳动合同退出劳动关系的方式，用于比较第（四）项的射程。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive ExitMode where
   /-- 解除劳动合同。 -/
   | dismissal
@@ -306,11 +327,13 @@ inductive ExitMode where
   deriving DecidableEq, Repr
 
 /-- 劳动法第 91 条第（四）项的射程：原文只写「解除劳动合同后」。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art91FourthCovers : ExitMode → Bool
   | .dismissal => true
   | .termination => false
 
 /-- 劳动合同法第 85 条第（四）项的射程：原文写「解除或者终止劳动合同」。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art85FourthCovers : ExitMode → Bool
   | .dismissal => true
   | .termination => true
@@ -333,6 +356,7 @@ theorem art85_fourth_never_narrower (m : ExitMode) :
 规范基础。 -/
 
 /-- 第 44 条列举的三类加班情形，顺序照录原文。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art44Category where
   /-- 第（一）项：安排延长工作时间。 -/
   | extendedWorkday
@@ -342,11 +366,13 @@ inductive Art44Category where
   | statutoryHoliday
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def Art44Category.all : List Art44Category :=
   [.extendedWorkday, .restDay, .statutoryHoliday]
 
 /-- 休息日加班是否已安排补休。第 44 条第（二）项以「不能安排补休」为支付加班费的前提，
     第（一）（三）项无此条件。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive CompRestStatus where
   /-- 已安排补休。 -/
   | arranged
@@ -359,6 +385,7 @@ inductive CompRestStatus where
     第 44 条首句把三档统一表述为「高于劳动者正常工作时间工资的工资报酬」，故三档在标的上
     同属第 91 条第（二）项；但第（二）项以「不能安排补休」为条件，已安排补休时不产生加班费，
     自然也不产生第 91 条第（二）项的支付义务。这是本判据唯一可能取假的位置。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def isExtendedWorkPay : Art44Category → CompRestStatus → Bool
   | .extendedWorkday, _ => true
   | .restDay, .arranged => false
@@ -397,6 +424,7 @@ theorem art91_second_limb_covers_all_art44 (c : Art44Category) :
     计算层面**的分列（拖欠额与最低工资差额可能重叠，由该模块的 `overlap_double_counts` 处理），
     与「原文责令支付的对象」不是同一层次。本模块沿用它的构造子，以便全仓对第 91 条只有一套
     标的类型。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art91ClaimOf : Art91Item → CnLaw.Semantics.LaborLawLiability.PaymentObject
   | .withholdingOrDelay => .wages
   | .overtimePayRefusal => .overtimeWages

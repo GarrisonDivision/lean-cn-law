@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Generated.Social.SocialInsuranceLaw
 
@@ -48,6 +49,7 @@ namespace CnLaw.Semantics.LaborLawSocialInsuranceRegistration
 /-! ## 一、三层义务：实体与程序分离 -/
 
 /-- 社会保险领域由三部条文分别设定的三层义务。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive DutyLayer where
   /-- 实体层：参加社会保险、缴纳社会保险费（劳动法第 72 条第 2 款）。 -/
   | contribution
@@ -58,6 +60,7 @@ inductive DutyLayer where
   deriving DecidableEq, Repr
 
 /-- 三层义务的来源条文。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def dutySource : DutyLayer → String
   | .contribution => "劳动法第72条第2款"
   | .entityRegistration => "社会保险法第57条第1款"
@@ -72,12 +75,14 @@ theorem three_layers_have_distinct_sources :
   decide
 
 /-- 义务的性质：实体或程序。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive DutyNature where
   | substantive
   | procedural
   deriving DecidableEq, Repr
 
 /-- 只有缴费义务是实体义务，两项登记都是程序义务。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def dutyNatureOf : DutyLayer → DutyNature
   | .contribution => .substantive
   | .entityRegistration => .procedural
@@ -93,13 +98,16 @@ theorem one_substantive_two_procedural :
 /-! ## 二、两个「三十日」：起算点不同 -/
 
 /-- 单位登记的期限：三十日，照录第 57 条第 1 款。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def registrationWindowDays : Nat := 30
 
 /-- 单位登记的到期日：成立之日起三十日。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def entityRegistrationDeadline (establishedDay : Nat) : Nat :=
   establishedDay + registrationWindowDays
 
 /-- 职工参保登记的到期日：用工之日起三十日。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def employeeRegistrationDeadline (firstWorkDay : Nat) : Nat :=
   firstWorkDay + registrationWindowDays
 
@@ -131,6 +139,7 @@ theorem window_is_positive : 0 < registrationWindowDays := by
 /-! ## 三、未登记不免除缴费义务（核心） -/
 
 /-- 职工参保登记的状态。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive RegistrationState where
   /-- 已办理登记。 -/
   | registered
@@ -140,6 +149,7 @@ inductive RegistrationState where
 
 /-- 缴费义务是否成立：**只看是否存在用工，不看登记状态**。
     这是第 72 条第 2 款「必须……缴纳」与第 58 条第 1 款「为其职工」共同给出的判据。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def contributionDutyHolds (hasEmployment : Bool) (_state : RegistrationState) : Prop :=
   hasEmployment = true
 
@@ -169,6 +179,7 @@ theorem registration_is_not_sufficient :
 /-! ## 四、兜底核定：改变数额的确定方式，不改变义务本身 -/
 
 /-- 应缴数额的确定方式。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive AmountDetermination where
   /-- 已登记：按用人单位申报确定。 -/
   | byDeclaration
@@ -177,6 +188,7 @@ inductive AmountDetermination where
   deriving DecidableEq, Repr
 
 /-- 各登记状态对应的确定方式，照录第 58 条第 1 款。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def amountDetermination : RegistrationState → AmountDetermination
   | .registered => .byDeclaration
   | .notRegistered => .byAssessment
@@ -210,6 +222,7 @@ theorem duty_and_determination_are_independent :
 /-! ## 五、强制与自愿：两类主体的射程不同 -/
 
 /-- 第 58 条涉及的参保主体类别。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive ParticipantClass where
   /-- 用人单位的职工（第 58 条第 1 款，强制）。 -/
   | employee
@@ -222,6 +235,7 @@ inductive ParticipantClass where
   deriving DecidableEq, Repr
 
 /-- 各类主体的参保是否强制。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def participationIsMandatory : ParticipantClass → Bool
   | .employee => true
   | .selfEmployedWithoutEmployees => false
@@ -256,6 +270,7 @@ theorem voluntary_classes_count :
 条文未写的依赖关系。 -/
 
 /-- 条文是否写明了「单位登记先于职工登记」这一依赖。第 57、58 条均无此表述。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def articlesStipulatePrecedence : Bool := false
 
 /-- 两条登记义务各自由独立条文设定，条文未写先后依赖。 -/
@@ -263,6 +278,7 @@ theorem no_stipulated_precedence : articlesStipulatePrecedence = false := rfl
 
 /-- 两条义务的成立条件各自独立：单位登记的触发是「成立」，职工登记的触发是「用工」，
     两者是不同的法律事实。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive RegistrationTrigger where
   /-- 单位成立的日期（第 57 条第 1 款）。 -/
   | establishmentDay
@@ -271,6 +287,7 @@ inductive RegistrationTrigger where
   deriving DecidableEq, Repr
 
 /-- 各层登记义务的触发事实。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def triggerOf : DutyLayer → Option RegistrationTrigger
   | .entityRegistration => some .establishmentDay
   | .employeeRegistration => some .firstWorkDay

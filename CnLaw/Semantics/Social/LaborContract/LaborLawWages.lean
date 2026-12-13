@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Generated.Social.LaborLaw
 
 /-!
@@ -55,27 +56,34 @@ namespace CnLaw.Semantics.LaborLawWages
 /-! ## 零、条文锚点（只引用生成骨架，不重复条文结构） -/
 
 /-- 第四十六条骨架条目（语料第 239 行，两款）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def article46 : Sec := Generated.LaborLaw.sec_46
 
 /-- 第四十七条骨架条目（语料第 243 行，一款）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def article47 : Sec := Generated.LaborLaw.sec_47
 
 /-- 第四十八条骨架条目（语料第 245 行，两款）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def article48 : Sec := Generated.LaborLaw.sec_48
 
 /-- 第四十九条骨架条目（语料第 249 行，一款五项）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def article49 : Sec := Generated.LaborLaw.sec_49
 
 /-- 第五十条骨架条目（语料第 261 行，一款）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def article50 : Sec := Generated.LaborLaw.sec_50
 
 /-- 第五十一条骨架条目（语料第 263 行，一款）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def article51 : Sec := Generated.LaborLaw.sec_51
 
 /-! ## 一、第四十六条第一款：按劳分配与同工同酬 -/
 
 /-- 一条计酬记录：岗位编号 `post`、工作量 `workload`（以件或分钟计的整数）、实付报酬
 `payFen`（分）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure PayRecord where
   post : Nat
   workload : Nat
@@ -83,10 +91,12 @@ structure PayRecord where
   deriving DecidableEq, Repr
 
 /-- 第 46 条第一款意义上的「同工」：同一岗位且同一工作量。两项都相同才构成同工。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def SameWork (a b : PayRecord) : Prop := a.post = b.post ∧ a.workload = b.workload
 
 /-- 一组计酬记录满足「同工同酬」：任意两条同工记录的报酬严格相等。注意这是逐对约束，
 不涉及平均值或总额。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def EqualPayForEqualWork (rs : List PayRecord) : Prop :=
   ∀ a, a ∈ rs → ∀ b, b ∈ rs → SameWork a b → a.payFen = b.payFen
 
@@ -146,6 +156,7 @@ theorem equal_mean_still_violates :
 /-! ## 二、第四十六条第二、三款：工资水平与工资总量 -/
 
 /-- 相邻两个年度的工资水平（分/年）与该年度经济是否增长（外部认定的布尔事实）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure WageTrend where
   prevLevelFen : Nat
   currLevelFen : Nat
@@ -153,6 +164,7 @@ structure WageTrend where
   deriving DecidableEq, Repr
 
 /-- 「工资水平在经济发展的基础上逐步提高」：经济指标上升的年度，工资水平不得下降。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def StepsUp (t : WageTrend) : Prop := t.economyGrew = true → t.prevLevelFen ≤ t.currLevelFen
 
 /-- 经济上升年份工资水平下降，违反第 46 条第二款。 -/
@@ -177,6 +189,7 @@ theorem decline_without_growth_not_covered : StepsUp ⟨100, 99, false⟩ := by
 
 /-- 用人单位行使第 47 条自主权时的事实：拟定的工资水平（分）、当地最低工资标准（分）、
 拟定方案是否保持同工同酬。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure AutonomyExercise where
   proposedLevelFen : Nat
   localStandardFen : Nat
@@ -185,6 +198,7 @@ structure AutonomyExercise where
 
 /-- 第 47 条「依法自主确定」的合法域：不得低于第 48 条第二款当地标准，且不得违反第 46 条
 同工同酬。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def AutonomyLawful (a : AutonomyExercise) : Prop :=
   a.localStandardFen ≤ a.proposedLevelFen ∧ a.respectsEqualPay = true
 
@@ -215,12 +229,14 @@ theorem autonomy_range (s k : Nat) :
 
 /-- 第 48 条第二款的比较对象：实付工资（分/月）与当地最低工资标准（分/月，由省级人民政府
 规定，本模块不建模其数值）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure WageFloor where
   paidFen : Nat
   standardFen : Nat
   deriving DecidableEq, Repr
 
 /-- 第 48 条第二款：实付工资不得低于当地最低工资标准。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def MeetsLocalFloor (w : WageFloor) : Prop := w.standardFen ≤ w.paidFen
 
 /-- 下限的差额刻画：合规当且仅当存在非负差额。第 48 条第二款是偏序下界，不是等式，也不是
@@ -275,6 +291,7 @@ theorem two_floors_take_higher (paid p s : Nat) :
 /-! ## 五、第四十九条：五项参考因素的封闭清单 -/
 
 /-- 第 49 条列举的五项参考因素，顺序与语料一致。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive MinWageFactor where
   /-- （一）劳动者本人及平均赡养人口的最低生活费用。 -/
   | livingCost
@@ -289,10 +306,12 @@ inductive MinWageFactor where
   deriving DecidableEq, Repr
 
 /-- 第 49 条的完整因素清单。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def allFactors : List MinWageFactor :=
   [.livingCost, .averageWage, .productivity, .employment, .regionalGap]
 
 /-- 「应当综合参考」：参考因素集合必须覆盖第 49 条五项。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def CoversAllFactors (l : List MinWageFactor) : Prop := ∀ f, f ∈ allFactors → f ∈ l
 
 /-- 清单的规模与纯度：五项，无重复，且任何第 49 条意义上的因素都在这五项之内——本条的列举
@@ -319,6 +338,7 @@ theorem four_factors_insufficient :
 /-! ## 六、第五十条：货币形式、支付对象与按月支付 -/
 
 /-- 支付形式：现金与银行转账属货币形式，实物与购物卡等属非货币形式。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive PayForm where
   | currency
   | bankTransfer
@@ -326,6 +346,7 @@ inductive PayForm where
   deriving DecidableEq, Repr
 
 /-- 第 50 条第一款「以货币形式」：只承认货币形态的给付，不区分现金与转账。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def MonetaryForm (f : PayForm) : Prop := f = .currency ∨ f = .bankTransfer
 
 /-- 实物折抵工资不合「以货币形式」：以实物、购物卡等替代货币给付不满足第 50 条第一款。 -/
@@ -334,12 +355,14 @@ theorem in_kind_not_monetary : ¬ MonetaryForm .inKind := by
   rcases h with h | h <;> exact absurd h (by decide)
 
 /-- 受领对象：是否支付给劳动者本人，或是否经劳动者授权由他人代领（授权存在与否属外部事实）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure PaymentTarget where
   paidToWorker : Bool
   authorizedAgent : Bool
   deriving DecidableEq, Repr
 
 /-- 第 50 条第一款「支付给劳动者本人」：本人受领，或经其授权代领。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def TargetsWorker (t : PaymentTarget) : Prop := t.paidToWorker = true ∨ t.authorizedAgent = true
 
 /-- 既非本人受领又无授权的支付不合「支付给劳动者本人」。 -/
@@ -348,11 +371,13 @@ theorem payment_to_third_party_fails : ¬ TargetsWorker ⟨false, false⟩ := by
   rcases h with h | h <;> exact absurd h (by decide)
 
 /-- 公历月份。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Month where
   | jan | feb | mar | apr | may | jun | jul | aug | sep | oct | nov | dec
   deriving DecidableEq, Repr
 
 /-- 某月的日数；`leap` 只影响二月（平年 28 日、闰年 29 日）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def daysInMonth (m : Month) (leap : Bool) : Nat :=
   match m with
   | .feb => if leap then 29 else 28
@@ -360,6 +385,7 @@ def daysInMonth (m : Month) (leap : Bool) : Nat :=
   | _ => 31
 
 /-- 「按月支付」的间隔上限：两次支付之间的间隔不得超过该自然月的日数。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def MonthlyCadence (m : Month) (leap : Bool) (intervalDays : Nat) : Prop :=
   intervalDays ≤ daysInMonth m leap
 
@@ -391,21 +417,25 @@ theorem shorter_interval_ok (m : Month) (l : Bool) (n : Nat) (h : n ≤ 28) :
   cases m <;> cases l <;> simp [MonthlyCadence, daysInMonth] <;> omega
 
 /-- 一笔扣减：金额（分）与是否有法定或约定依据（外部认定）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Deduction where
   amountFen : Nat
   justified : Bool
   deriving DecidableEq, Repr
 
 /-- 第 50 条第二款的扣减合法性：以存在法定或约定依据为前提。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def DeductionLawful (d : Deduction) : Prop := d.justified = true
 
 /-- 一笔迟延：迟延日数与是否有正当理由（外部认定）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Arrears where
   delayDays : Nat
   justified : Bool
   deriving DecidableEq, Repr
 
 /-- 第 50 条第二款的拖欠合法性：以存在正当理由为前提。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def ArrearsLawful (a : Arrears) : Prop := a.justified = true
 
 /-- 扣减的合法性不可能由金额推出：同样 5000 分的两笔扣减，一笔有依据、一笔没有，前者不构成
@@ -424,6 +454,7 @@ theorem one_day_arrears_breaks : ¬ ArrearsLawful ⟨1, false⟩ := by
   exact absurd h (by decide)
 
 /-- 第 50 条第一款的复合事实。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure PaymentDuty where
   form : PayForm
   target : PaymentTarget
@@ -433,6 +464,7 @@ structure PaymentDuty where
   deriving DecidableEq, Repr
 
 /-- 第 50 条第一款合规：货币形式、支付给本人、按月支付，三要件并列。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def Art50Compliant (d : PaymentDuty) : Prop :=
   MonetaryForm d.form ∧ TargetsWorker d.target ∧ MonthlyCadence d.month d.leap d.intervalDays
 
@@ -460,6 +492,7 @@ theorem art50_three_elements_independent :
 /-! ## 七、第五十一条：视为提供正常劳动的三类情形 -/
 
 /-- 第 51 条列举的三类情形。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive PayOccasion where
   /-- 法定休假日。 -/
   | statutoryHoliday
@@ -470,11 +503,13 @@ inductive PayOccasion where
   deriving DecidableEq, Repr
 
 /-- 第 51 条的三类情形清单。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def allOccasions : List PayOccasion :=
   [.statutoryHoliday, .marriageOrFuneralLeave, .publicActivity]
 
 /-- 计薪周期的工资事实：应出勤日数、其中属第 51 条情形的日数、其他缺勤日数、日工资（分）、
 单位实际扣减日数。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure PayPeriod where
   scheduledDays : Nat
   occasionDays : Nat
@@ -485,12 +520,15 @@ structure PayPeriod where
 
 /-- 依法应付：日工资乘「应出勤日数扣除其他缺勤日数」。第 51 条情形的日数不出现在扣减项中，
 即视为提供正常劳动。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def dueFen (p : PayPeriod) : Nat := p.dailyFen * (p.scheduledDays - p.otherAbsenceDays)
 
 /-- 单位实付：日工资乘「应出勤日数扣除实际扣减日数」。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def paidFen (p : PayPeriod) : Nat := p.dailyFen * (p.scheduledDays - p.deductedDays)
 
 /-- 第 51 条合规：实际扣减日数不得超过非本条情形的缺勤日数。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def Art51Compliant (p : PayPeriod) : Prop := p.deductedDays ≤ p.otherAbsenceDays
 
 /-- 情形穷尽性：第 51 条的三类情形构成封闭清单，任何情形都在其中，不存在第四类「视为提供

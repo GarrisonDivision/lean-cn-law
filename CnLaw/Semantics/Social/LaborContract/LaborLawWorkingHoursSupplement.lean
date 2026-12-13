@@ -3,6 +3,7 @@ import CnLaw.Semantics.Social.LaborContract.OvertimeHoursCap
 import CnLaw.Semantics.Social.LaborContract.LaborWorkingTime
 import CnLaw.Semantics.Social.LaborContract.Overtime
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 
 /-!
 # CnLaw.Semantics.LaborLawWorkingHoursSupplement — 《劳动法》第 37、40、43、45 条的补充建模与第 44 条桥接
@@ -50,9 +51,11 @@ namespace CnLaw.Semantics.LaborLawWorkingHoursSupplement
 /-! ## 一、第 37 条：计件定额与第三十六条标准工时的一致性 -/
 
 /-- 第三十六条的标准日工时（分钟）。与 `LaborWorkingTime.dailyCapMinutes` 同口径。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def standardDailyMinutes : Nat := 480
 
 /-- 第三十六条的平均周工时上限（分钟）。与 `LaborWorkingTime.weeklyCapMinutes` 同口径。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def standardWeeklyMinutes : Nat := 2640
 
 /-- 口径核验：本模块的日上限等于 `LaborWorkingTime` 依第三十六条算出的 `dailyCapMinutes`，
@@ -67,6 +70,7 @@ theorem standard_weekly_matches_art36 :
   decide
 
 /-- 第 37 条的计件事实：单位时间产量（件 / 分钟）与用人单位核定的日定额（件）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure PieceQuota where
   /-- 该劳动者单位分钟可完成的件数。 -/
   unitsPerMinute : Nat
@@ -75,9 +79,11 @@ structure PieceQuota where
   deriving DecidableEq, Repr
 
 /-- 标准工时内可完成的件数——第 37 条「根据第三十六条规定的工时制度合理确定」的算术基准。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def standardDayCapacity (q : PieceQuota) : Nat := q.unitsPerMinute * standardDailyMinutes
 
 /-- 第 37 条的一致性判据：日定额不超过标准工时内可完成量。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def quotaConsistentWithStandardHours (q : PieceQuota) : Prop :=
   q.dailyQuota ≤ standardDayCapacity q
 
@@ -136,6 +142,7 @@ theorem art37_six_full_days_breach_weekly_cap (q : PieceQuota) (hpos : 0 < q.uni
 /-- 第 40 条列举的休假节日。前四项为条文明列，第（五）项「法律、法规规定的其他休假节日」
     以认定该节日的法律法规编号承载：它不是条文封闭列举的第四项之后的终止符，而是把列举
     向条文之外的法律、法规打开。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive StatutoryHoliday where
   /-- 第（一）项：元旦。 -/
   | newYearsDay
@@ -150,6 +157,7 @@ inductive StatutoryHoliday where
   deriving DecidableEq, Repr
 
 /-- 第 40 条前四项的封闭读法：只有条文列明的四个节日。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def closedFourItemHoliday : StatutoryHoliday → Prop
   | .newYearsDay => True
   | .springFestival => True
@@ -158,6 +166,7 @@ def closedFourItemHoliday : StatutoryHoliday → Prop
   | .otherAsPrescribed _ => False
 
 /-- 第 40 条含第（五）项的开放读法：四项加上法律、法规规定的其他休假节日。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def openItemHoliday (h : StatutoryHoliday) : Prop :=
   closedFourItemHoliday h ∨ ∃ instrumentNo, h = .otherAsPrescribed instrumentNo
 
@@ -226,6 +235,7 @@ theorem art40_open_item_injective (m n : Nat) :
 /-- 第 43 条的判定输入：第 41 条的事实（程序要件、事由、健康保障、日 / 月延长分钟数）、
     第 42 条援引的豁免情形、第 39 条的变通批准，以及是否属于第 61 条第 2 款 / 第 63 条
     禁止延长工作时间的特定劳动者。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Art43Case where
   /-- 第 41 条的延长工时事实，直接复用 `OvertimeHoursCap.OvertimeSchedule`。 -/
   schedule : CnLaw.Semantics.OvertimeHoursCap.OvertimeSchedule
@@ -238,6 +248,7 @@ structure Art43Case where
   deriving DecidableEq, Repr
 
 /-- 第 43 条的判定结论：合规、违法、延长时长未核定待核。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art43Verdict where
   | compliant
   | unlawful
@@ -246,6 +257,7 @@ inductive Art43Verdict where
 
 /-- 第 41 条要件是否满足：直接读 `OvertimeHoursCap.assessOvertimeLegality` 的结论，
     只有判为 `lawful` 才算满足；判为违法或未核定均不算。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art41PrerequisitesMet (c : Art43Case) : Bool :=
   match CnLaw.Semantics.OvertimeHoursCap.assessOvertimeLegality c.schedule with
   | .lawful => true
@@ -253,12 +265,14 @@ def art41PrerequisitesMet (c : Art43Case) : Bool :=
   | .pendingVerification => false
 
 /-- 第 43 条：延长工时是否有法定依据——第 42 条豁免、第 39 条批准、第 41 条要件三者之一。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art43HasStatutoryGround (c : Art43Case) : Bool :=
   c.ground.isSome || c.art39Approved || art41PrerequisitesMet c
 
 /-- 第 43 条判定：未核定延长时长时待核（不静默归零）；延长 0 分钟不发生「延长」故不进入
     本条的违法判断；发生延长时，属于特别保护劳动者的一律违法，否则须有第 42 条豁免、
     第 39 条批准或第 41 条要件，三者皆无则违法。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def assessArt43 (c : Art43Case) : Art43Verdict :=
   match c.schedule.dailyOvertimeMinutes with
   | none => .pendingVerification
@@ -371,9 +385,11 @@ theorem art43_concrete_valid_and_invalid :
 /-! ## 四、第 45 条：带薪年休假的连续工龄门槛 -/
 
 /-- 第 45 条第 2 款的「连续工作一年」按 365 日折算；闰年折算不在本法，见模块建模边界。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def annualLeaveContinuousServiceThresholdDays : Nat := 365
 
 /-- 第 45 条第 2 款：连续工作满一年以上的劳动者享受带薪年休假。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def entitledToAnnualLeave (consecutiveServiceDays : Nat) : Prop :=
   annualLeaveContinuousServiceThresholdDays ≤ consecutiveServiceDays
 
@@ -406,21 +422,27 @@ theorem art45_two_hundred_days_below_threshold : ¬ entitledToAnnualLeave 200 :=
 /-! ## 五、第 44 条桥接：与 `Overtime.lean` 的倍数常量一致 -/
 
 /-- 第 44 条第（一）项：安排延长工作时间的，报酬不低于工资的 150%。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art44ExtendedWorkdayPercent : Nat := 150
 
 /-- 第 44 条第（二）项：休息日工作又不能安排补休的，报酬不低于工资的 200%。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art44RestDayPercent : Nat := 200
 
 /-- 第 44 条第（三）项：法定休假日安排工作的，报酬不低于工资的 300%。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art44StatutoryHolidayPercent : Nat := 300
 
 /-- 第 44 条第（一）项折成 `Overtime.lean` 的「两倍倍数」：150% → 3。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art44ExtendedWorkdayDoubledRate : Nat := 3
 
 /-- 第 44 条第（二）项折成「两倍倍数」：200% → 4。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art44RestDayDoubledRate : Nat := 4
 
 /-- 第 44 条第（三）项折成「两倍倍数」：300% → 6。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art44StatutoryHolidayDoubledRate : Nat := 6
 
 /-- 百分比与「两倍倍数」的精确对应（交叉相乘，不用除法，避免舍入）：

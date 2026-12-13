@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Semantics.Social.TradeUnions.UnionSupervisionFinance
 
@@ -55,27 +56,34 @@ namespace CnLaw.Semantics.LaborLawSafety
 /-! ## 零、条文锚点 -/
 
 /-- 第五十二条骨架条目（语料第 267 行）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def article52 : Sec := Generated.LaborLaw.sec_52
 
 /-- 第五十三条骨架条目（语料第 269 行，两款）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def article53 : Sec := Generated.LaborLaw.sec_53
 
 /-- 第五十四条骨架条目（语料第 273 行）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def article54 : Sec := Generated.LaborLaw.sec_54
 
 /-- 第五十五条骨架条目（语料第 275 行）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def article55 : Sec := Generated.LaborLaw.sec_55
 
 /-- 第五十六条骨架条目（语料第 277 行，两款）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def article56 : Sec := Generated.LaborLaw.sec_56
 
 /-- 第五十七条骨架条目（语料第 281 行）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def article57 : Sec := Generated.LaborLaw.sec_57
 
 /-! ## 一、第五十二条：三项行为义务与结果的关系 -/
 
 /-- 第 52 条的三项行为义务：建立、健全制度；严格执行国家规程与标准；对劳动者进行安全卫生
 教育。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure SafetySystem where
   hasRules : Bool
   enforcesStandards : Bool
@@ -83,6 +91,7 @@ structure SafetySystem where
   deriving DecidableEq, Repr
 
 /-- 第 52 条的履行状态：三项行为义务全部到位才算履行。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def Art52DutiesMet (s : SafetySystem) : Prop :=
   s.hasRules = true ∧ s.enforcesStandards = true ∧ s.workerEducation = true
 
@@ -102,6 +111,7 @@ theorem any_duty_missing_fails (s : SafetySystem)
     exact absurd hc.2.2 (by decide)
 
 /-- 制度履行与事故结果的事实组合：制度侧三项义务与劳动过程是否发生事故是相互独立的事实。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure SafetyOutcome where
   system : SafetySystem
   accidentOccurred : Bool
@@ -118,12 +128,14 @@ theorem measures_do_not_determine_result :
 /-- 第 53 条的事实：设施是否符合国家规定的标准（技术标准由外部核定），以及新建、改建、扩建
 工程的三同时环节。三同时结构取自
 `CnLaw/Semantics/Social/TradeUnions/UnionSupervisionFinance.lean`（工会法第 24 条）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Art53Facts where
   facilityMeetsStandard : Bool
   links : ThreeSimultaneous
   deriving DecidableEq, Repr
 
 /-- 第 53 条合规：设施符合国家标准，且三同时三环节全部到位。两款并行，不可互相替代。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def Art53Compliant (f : Art53Facts) : Prop :=
   f.facilityMeetsStandard = true ∧ threeSimultaneousMet f.links
 
@@ -155,6 +167,7 @@ theorem link_missing_fails (f : Art53Facts)
   exact missing_link_fails f.links h hc.2
 
 /-- 同一「三同时」结构在两部法律下的规范模态。本类型只标注角色，不承载跨法推论。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Modality where
   /-- 对用人单位课以作为义务（劳动法第 53 条第 2 款：「必须」）。 -/
   | employerMustDo
@@ -163,9 +176,11 @@ inductive Modality where
   deriving DecidableEq, Repr
 
 /-- 劳动法第 53 条第 2 款在三同时结构上的模态：单位的作为义务。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art53Modality : Modality := .employerMustDo
 
 /-- 工会法第 24 条在同一结构上的模态：工会的监督权。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def unionArt24Modality : Modality := .unionSupervises
 
 /-- 两项规范的模态取值不同：劳动法第 53 条第 2 款给单位设定作为义务，工会法第 24 条给工会
@@ -178,6 +193,7 @@ theorem modalities_differ_across_statutes : art53Modality ≠ unionArt24Modality
   decide
 
 /-- 三同时结构的三项要素（第 53 条第 2 款）：同时设计、同时施工、同时投入生产和使用。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure ThreeSimultaneousElements where
   /-- 安全卫生设施与主体工程同时设计。 -/
   design : Bool
@@ -189,6 +205,7 @@ structure ThreeSimultaneousElements where
 
 /-- 结构是否落实：只看三项要素是否都做到。工会是否监督过**不进入**这一判定——这是第 53 条
     第 2 款给单位设义务、而非给工会设义务的直接后果。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def structureFulfilled (t : ThreeSimultaneousElements) : Prop :=
   t.design = true ∧ t.construction = true ∧ t.commissioning = true
 
@@ -212,6 +229,7 @@ theorem all_elements_fulfil_without_supervision :
 /-- 第 54 条的事实：是否提供符合国家规定的劳动安全卫生条件、是否提供必要的劳动防护用品、
 岗位是否存在职业危害、以及定期健康检查距上次检查的间隔日数。间隔上限由技术标准规定，
 故以 `Option Nat` 承载，`none` 表示未核定或未检查。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Art54Facts where
   conditionsMet : Bool
   ppeProvided : Bool
@@ -221,10 +239,12 @@ structure Art54Facts where
 
 /-- 定期健康检查的合规判据：必须存在已核定的检查间隔且不超过外部给定的上限。证据不足
 （`none`）不得推定为合规。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def PeriodicExamOk (maxGapDays : Nat) (f : Art54Facts) : Prop :=
   ∃ g, f.lastExamGapDays = some g ∧ g ≤ maxGapDays
 
 /-- 第 54 条合规：条件达标、防护用品到位，且存在职业危害时必须满足定期健康检查。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def Art54Compliant (maxGapDays : Nat) (f : Art54Facts) : Prop :=
   f.conditionsMet = true ∧ f.ppeProvided = true ∧
     (f.occupationalHazard = true → PeriodicExamOk maxGapDays f)
@@ -278,12 +298,14 @@ theorem ppe_missing_fails (m : Nat) (hazard : Bool) (gap : Option Nat) :
 /-! ## 四、第五十五条：特种作业的资格前置 -/
 
 /-- 第 55 条的两项要件：经过专门培训、取得特种作业资格。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure SpecialOperationWorker where
   trained : Bool
   qualified : Bool
   deriving DecidableEq, Repr
 
 /-- 第 55 条的允许上岗条件：两项要件同时具备。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def MayWorkAtSpecialOperation (w : SpecialOperationWorker) : Prop :=
   w.trained = true ∧ w.qualified = true
 
@@ -305,6 +327,7 @@ theorem certificate_alone_insufficient : ¬ MayWorkAtSpecialOperation ⟨false, 
 
 /-- 第 56 条的事实：劳动者是否遵守安全操作规程、被拒绝执行的指令是否属违章指挥或强令冒险
 作业（外部认定）、是否拒绝执行、是否提出批评检举控告。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Art56Facts where
   followedRules : Bool
   orderIsUnlawfulOrRisky : Bool
@@ -313,15 +336,18 @@ structure Art56Facts where
   deriving DecidableEq, Repr
 
 /-- 第 56 条第一款的劳动者义务。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def RuleDutyMet (f : Art56Facts) : Prop := f.followedRules = true
 
 /-- 第 56 条第二款的拒绝权：对违章指挥、强令冒险作业有权拒绝执行。拒绝的合法性取决于指令
 性质，不取决于拒绝造成的后果。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def RefusalLawful (f : Art56Facts) : Prop :=
   f.refused = true ∧ f.orderIsUnlawfulOrRisky = true
 
 /-- 违纪认定：只有在指令合法时拒绝执行才可能构成违纪—第 56 条第二款把对违章指挥、强令冒险
 作业的拒绝排除在违纪之外。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def RefusalIsMisconduct (f : Art56Facts) : Prop :=
   f.refused = true ∧ f.orderIsUnlawfulOrRisky = false
 
@@ -358,15 +384,18 @@ theorem complaint_and_refusal_independent :
 
 /-- 权利主体：第 56 条第二款的拒绝权与批评检举控告权属于**劳动者本人**；工会法第 25 条的
 建议权（含建议组织撤离）属于**工会**。两者主体不同，不能互相替代或合并认定。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive RightHolder where
   | worker
   | union
   deriving DecidableEq, Repr
 
 /-- 第 56 条的权利主体。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art56Holder : RightHolder := .worker
 
 /-- 工会法第 25 条的权利主体（对照用，不表示本模块证成工会法条文）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def unionArt25Holder : RightHolder := .union
 
 /-- 两个权利主体不同：第 56 条第 2 款的拒绝权属于劳动者本人，工会法第 25 条的建议权属于工会。
@@ -376,6 +405,7 @@ theorem right_holders_differ : art56Holder ≠ unionArt25Holder := by
   decide
 
 /-- 两项权利的发生状态：劳动者是否拒绝执行 × 工会是否提出建议。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure RightsOccurrence where
   /-- 劳动者是否拒绝执行（第 56 条第 2 款）。 -/
   workerRefused : Bool
@@ -385,13 +415,16 @@ structure RightsOccurrence where
 
 /-- 劳动者拒绝权是否以工会先行建议为前提。第 56 条第 2 款原文为「有权拒绝执行」，无任何
     「经工会建议」的限定。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def workerRefusalRequiresUnionAdvice : Bool := false
 
 /-- 工会建议是否以劳动者已拒绝为前提。工会法第 25 条原文为「有权提出解决的建议」，以工会
     发现情形为触发，不以劳动者先行拒绝为条件。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def unionAdviceRequiresWorkerRefusal : Bool := false
 
 /-- 一个发生状态是否可行：只有当某权利以另一权利为前提、而该前提未满足时才不可行。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def occurrenceFeasible (o : RightsOccurrence) : Prop :=
   (workerRefusalRequiresUnionAdvice = true → o.unionAdvised = true) ∧
     (unionAdviceRequiresWorkerRefusal = true → o.workerRefused = true)
@@ -417,6 +450,7 @@ theorem advice_without_refusal_is_feasible :
 /-! ## 六、第五十七条：伤亡事故与职业病的统计、报告、处理 -/
 
 /-- 第 57 条的义务主体：县级以上人民政府劳动行政部门、有关部门、用人单位。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art57Subject where
   /-- 县级以上各级人民政府劳动行政部门。 -/
   | laborAdministration
@@ -427,10 +461,12 @@ inductive Art57Subject where
   deriving DecidableEq, Repr
 
 /-- 第 57 条的三类义务主体清单。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def allArt57Subjects : List Art57Subject :=
   [.laborAdministration, .relatedDepartment, .employer]
 
 /-- 一个主体的履行记录：统计、报告、处理三个动作是否完成。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Art57Record where
   subject : Art57Subject
   statistics : Bool
@@ -439,6 +475,7 @@ structure Art57Record where
   deriving DecidableEq, Repr
 
 /-- 第 57 条合规：统计、报告、处理三动作齐备。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def Art57Compliant (r : Art57Record) : Prop :=
   r.statistics = true ∧ r.report = true ∧ r.handling = true
 
@@ -481,6 +518,7 @@ theorem employer_duty_independent :
 
 /-- 第六章的章级状态：制度（第 52 条）、设施与三同时（第 53 条）、条件与防护与检查
 （第 54 条）、特种作业资格覆盖（第 55 条）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure ChapterSixState where
   system : SafetySystem
   facility : Art53Facts
@@ -490,6 +528,7 @@ structure ChapterSixState where
   deriving DecidableEq, Repr
 
 /-- 第六章对用人单位要求的合取：四项义务全部到位。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def ChapterSixMet (maxGapDays : Nat) (s : ChapterSixState) : Prop :=
   Art52DutiesMet s.system ∧ Art53Compliant s.facility ∧
     Art54Compliant maxGapDays s.conditions ∧ s.specialOpsCovered = true

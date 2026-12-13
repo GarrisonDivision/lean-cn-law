@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Generated.Social.SocialInsuranceLaw
 
@@ -50,6 +51,7 @@ namespace CnLaw.Semantics.LaborLawSocialInsuranceRemedies
 /-! ## 一、第 100 条的规范结构：一句原则性规定 -/
 
 /-- 第 100 条给出的三项规范要素。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Art100 where
   /-- 是否「无故」不缴纳——原文带主观要件。 -/
   unjustified : Bool
@@ -60,6 +62,7 @@ structure Art100 where
   deriving DecidableEq, Repr
 
 /-- 第 100 条的适用前提：须为「无故」不缴纳。原文的主观要件是这一条的入口。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def art100Applies (a : Art100) : Prop := a.unjustified = true
 
 /-- 有正当理由的不缴纳不落入第 100 条：法条写的是「无故」。 -/
@@ -67,11 +70,14 @@ theorem justification_excludes_art100 : ¬ art100Applies ⟨false, true, true⟩
   simp [art100Applies]
 
 /-- 第 100 条的滞纳金是「可以」加收——原文用「可以」，故为裁量，非必为。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art100LateFeeDiscretionary : Bool := true
 
 /-- 第 100 条未规定滞纳金标准，也未规定起算点。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art100SpecifiesRate : Bool := false
 
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art100SpecifiesStart : Bool := false
 
 /-- 第 100 条的三项缺失同时成立：无标准、无起算点、裁量。 -/
@@ -81,11 +87,13 @@ theorem art100_leaves_late_fee_open :
   decide
 
 /-- 第 100 条是否规定了罚款。原文无罚款，只有滞纳金。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art100SpecifiesFine : Bool := false
 
 /-! ## 二、社会保险法第 86 条的规范结构：全部填实 -/
 
 /-- 第 86 条给出的规范要素。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Art86 where
   /-- 是否「未按时足额」缴纳——纯客观标准，无主观要件。 -/
   notOnTimeInFull : Bool
@@ -96,6 +104,7 @@ structure Art86 where
   deriving DecidableEq, Repr
 
 /-- 第 86 条的适用前提：只要「未按时足额」，不问你为什么。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def art86Applies (a : Art86) : Prop := a.notOnTimeInFull = true
 
 /-- **触发口径的差异**：同一事实「有正当理由但未按时足额缴纳」，第 100 条不适用（不是
@@ -106,11 +115,14 @@ theorem objective_trigger_drops_subjective_element :
   simp [art100Applies]
 
 /-- 第 86 条的滞纳金是强制加收——原文「并……加收」，与第 100 条的「可以」相对。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art86LateFeeMandatory : Bool := true
 
 /-- 第 86 条规定了费率与起算点。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art86SpecifiesRate : Bool := true
 
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art86SpecifiesStart : Bool := true
 
 /-- 第 86 条把第 100 条的三项缺失全部补上。 -/
@@ -120,6 +132,7 @@ theorem art86_fills_all_three_gaps :
   decide
 
 /-- 第 86 条规定了罚款，第 100 条没有。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art86SpecifiesFine : Bool := true
 
 theorem fine_added_by_later_law :
@@ -129,6 +142,7 @@ theorem fine_added_by_later_law :
 /-! ## 三、责令内容：从「缴纳」到「缴纳或者补足」 -/
 
 /-- 用人单位的缴费状态。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive PaymentState where
   /-- 完全未缴纳。 -/
   | nonePaid
@@ -140,12 +154,14 @@ inductive PaymentState where
 
 /-- 第 100 条的责令内容只写「限期缴纳」：对「缴了一部分」的状态，原文没有「补足」这一
     措辞，只能靠解释扩张。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art100OrderCovers : PaymentState → Bool
   | .nonePaid => true
   | .partiallyPaid => false
   | .paidInFull => false
 
 /-- 第 86 条明写「限期缴纳**或者补足**」，部分缴纳在射程内。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art86OrderCovers : PaymentState → Bool
   | .nonePaid => true
   | .partiallyPaid => true
@@ -172,9 +188,11 @@ theorem both_cover_none_paid :
 之日——这两个要素第 100 条都没有。 -/
 
 /-- 费率的分子：五。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def lateFeeNumerator : Nat := 5
 
 /-- 费率的分母：一万。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def lateFeeDenominator : Nat := 10000
 
 /-- 费率非零且小于一：万分之五确实是「不足本金 1% 」的日费率。 -/
@@ -184,6 +202,7 @@ theorem rate_is_small_positive :
 
 /-- 滞纳金的交叉相乘刻画：`10000 × fee = 5 × principal × days`。
     用乘法表达，不做除法，故任何欠缴额与天数下都无舍入。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def lateFeeExact (principal days : Nat) : Nat :=
   principal * days * lateFeeNumerator
 
@@ -228,8 +247,10 @@ theorem one_year_fee_over_eighteen_percent (principal : Nat) (hp : 0 < principal
 /-! ## 五、罚款：从无到「一倍以上三倍以下」 -/
 
 /-- 罚款相对欠缴数额的倍数下限与上限，照录原文「一倍以上三倍以下」。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def fineLowerMultiple : Nat := 1
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def fineUpperMultiple : Nat := 3
 
 /-- 区间非退化：下限严格小于上限。 -/
@@ -237,6 +258,7 @@ theorem fine_band_nondegenerate : fineLowerMultiple < fineUpperMultiple := by
   decide
 
 /-- 罚款的区间判定：对欠缴数额 `p`，罚款额 `f` 合法当且仅当 `p ≤ f ≤ 3p`。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def withinFineBand (principal fine : Nat) : Prop :=
   fineLowerMultiple * principal ≤ fine ∧ fine ≤ fineUpperMultiple * principal
 
@@ -262,6 +284,7 @@ theorem above_upper_fine_rejected : ¬ withinFineBand 1000 3001 := by
 
 /-- 罚款与滞纳金是两项独立的金钱负担：第 86 条用分号把二者并列，滞纳金按日累计、罚款按
     欠缴数额的倍数一次计算，二者不互相抵扣。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive MoneyBurden where
   /-- 滞纳金，按日累计。 -/
   | lateFee
@@ -270,6 +293,7 @@ inductive MoneyBurden where
   deriving DecidableEq, Repr
 
 /-- 两项负担的计算基准不同。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def burdenBasis : MoneyBurden → String
   | .lateFee => "按日累计，基准为欠缴额与欠缴天数"
   | .fine => "一次计算，基准为欠缴数额"
@@ -286,6 +310,7 @@ theorem two_burdens_are_cumulative :
 事实要件。 -/
 
 /-- 第 63 条的强制执行手段，按原文顺序。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive EnforcementStep where
   /-- 向银行和其他金融机构查询存款账户。 -/
   | queryAccounts
@@ -298,6 +323,7 @@ inductive EnforcementStep where
   deriving DecidableEq, Repr
 
 /-- 第 63 条的手段顺序。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def enforcementOrder : List EnforcementStep :=
   [.queryAccounts, .applyTransfer, .requireGuarantee, .applySeizure]
 
@@ -315,8 +341,10 @@ theorem enforcement_order_fixed :
 
 /-- 第 63 条的三层以「逾期仍未缴纳或者补足」为前提：未逾期时不得动用强制执行。
     第 100 条完全没有这一层。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art63RequiresOverdue : Bool := true
 
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art100HasEnforcementChain : Bool := false
 
 /-- 强制执行链只存在于后法。 -/
@@ -326,6 +354,7 @@ theorem enforcement_chain_added_by_later_law :
 
 /-- 第 63 条与第 86 条的分工：第 63 条管「怎么收上来」（强制执行），第 86 条管「收不上来
     罚多少」（滞纳金与罚款）。两条例题在原文中分属不同条文，不是同一规则的两个版本。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive CollectionTool where
   /-- 强制执行手段（第 63 条）。 -/
   | enforcement
@@ -334,6 +363,7 @@ inductive CollectionTool where
   deriving DecidableEq, Repr
 
 /-- 各条文对应的工具类型。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def articleTool : Nat → Option CollectionTool
   | 63 => some .enforcement
   | 86 => some .moneyBurden

@@ -1,4 +1,5 @@
 import CnLaw.Generated.Social.LaborLaw
+import CnLaw.Kernel.LegalModel.Attributes
 
 /-!
 # 劳动法第十三章「附则」：实施步骤的授权与施行日
@@ -38,6 +39,7 @@ open CnLaw.Generated.LaborLaw
 /-! ## 一、第一百零六条：实施步骤的授权范围 -/
 
 /-- 第一百零六条的制定主体。省、自治区、直辖市人民政府有权，其他地方政府无权。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Prescriber where
   /-- 省人民政府。 -/
   | province
@@ -50,6 +52,7 @@ inductive Prescriber where
   deriving DecidableEq, Repr
 
 /-- 主体是否在第一百零六条的授权范围内。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def authorized : Prescriber → Bool
   | .province => true
   | .autonomousRegion => true
@@ -57,6 +60,7 @@ def authorized : Prescriber → Bool
   | .otherLocal => false
 
 /-- 第一百零六条允许规定的事项。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Matter where
   /-- 劳动合同制度的实施步骤。 -/
   | implementationSteps
@@ -65,6 +69,7 @@ inductive Matter where
   deriving DecidableEq, Repr
 
 /-- 备案对象。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive FilingTarget where
   /-- 国务院。 -/
   | stateCouncil
@@ -73,6 +78,7 @@ inductive FilingTarget where
   deriving DecidableEq, Repr
 
 /-- 一份拟定的实施步骤及其三项事实。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Instrument where
   prescriber : Prescriber
   matter : Matter
@@ -83,6 +89,7 @@ structure Instrument where
   deriving DecidableEq, Repr
 
 /-- 第一百零六条的合规判定。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Validity where
   /-- 三项要件均满足。 -/
   | valid
@@ -97,6 +104,7 @@ inductive Validity where
   deriving DecidableEq, Repr
 
 /-- 依次核对主体、事项与程序三项要件。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def check (i : Instrument) : Validity :=
   if !authorized i.prescriber then .notAuthorized
   else if i.variesFromLaw then .beyondDelegation
@@ -175,15 +183,19 @@ theorem effect_does_not_follow_from_filing (i : Instrument) (h : check i = .unfi
 /-! ## 二、第一百零七条：施行日与时间适用范围 -/
 
 /-- 第一百零七条的施行日，1995 年 1 月 1 日。以「距施行日的天数」表示，当日为 0。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art107EffectiveOffset : Int := 0
 
 /-- 本法的通过日，1994 年 7 月 5 日，距施行日 180 日。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art107AdoptionOffset : Int := -180
 
 /-- 第一百零七条原文的施行日。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art107Date : String := "1995-01-01"
 
 /-- 某日是否在本法的时间适用范围内。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def governed (offset : Int) : Bool := decide (0 ≤ offset)
 
 /-- 时间适用范围的完整刻画：施行日当日及之后适用。 -/

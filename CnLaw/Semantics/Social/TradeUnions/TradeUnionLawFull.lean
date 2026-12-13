@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Generated.Social.TradeUnionLaw
 import CnLaw.Semantics.Social.LaborContract.UnionContractExtension
 
@@ -59,6 +60,7 @@ namespace CnLaw.Semantics.TradeUnionLawFull
 /-! ## 一、全法结构：7 章 58 条 -/
 
 /-- 章的条号区间。`firstArticle` 与 `lastArticle` 均含端点。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Chapter where
   index : Nat
   firstArticle : Nat
@@ -66,6 +68,7 @@ structure Chapter where
   deriving DecidableEq, Repr
 
 /-- 工会法七章的条号区间，逐条对照语料核实。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def chapters : List Chapter :=
   [ ⟨1, 1, 9⟩,      -- 第一章 总则
     ⟨2, 10, 19⟩,    -- 第二章 工会组织
@@ -76,9 +79,11 @@ def chapters : List Chapter :=
     ⟨7, 57, 58⟩ ]   -- 第七章 附则
 
 /-- 全文条文数（第五十八条）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def articleCount : Nat := 58
 
 /-- 全文章数。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def chapterCount : Nat := 7
 
 theorem chapter_count_matches : chapters.length = chapterCount := by decide
@@ -89,12 +94,14 @@ theorem articles_covered :
   decide
 
 /-- 相邻两章首尾相接：上一章末条加一即下一章首条，无缺口无重叠。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def contiguous : Bool :=
   (chapters.zip (chapters.drop 1)).all (fun pair => pair.1.lastArticle + 1 == pair.2.firstArticle)
 
 theorem chapters_contiguous : contiguous = true := by decide
 
 /-- 条号所属的章，找不到时为 `none`。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def chapterOf (n : Nat) : Option Nat :=
   (chapters.findSome? fun c => if c.firstArticle ≤ n && n ≤ c.lastArticle then some c.index else none)
 
@@ -121,6 +128,7 @@ theorem skeleton_endpoints : sec_1.articleNo = 1 ∧ sec_58.articleNo = articleC
 
 open CnLaw.Generated.TradeUnionLaw in
 /-- 58 条骨架的显式清单：全量遍历以此为准，不用首尾抽查。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def allSections : List CnLaw.Sec :=
   [sec_1, sec_2, sec_3, sec_4, sec_5, sec_6, sec_7, sec_8, sec_9, sec_10, sec_11, sec_12, sec_13, sec_14, sec_15, sec_16, sec_17, sec_18, sec_19, sec_20, sec_21, sec_22, sec_23, sec_24, sec_25, sec_26, sec_27, sec_28, sec_29, sec_30, sec_31, sec_32, sec_33, sec_34, sec_35, sec_36, sec_37, sec_38, sec_39, sec_40, sec_41, sec_42, sec_43, sec_44, sec_45, sec_46, sec_47, sec_48, sec_49, sec_50, sec_51, sec_52, sec_53, sec_54, sec_55, sec_56, sec_57, sec_58]
 
@@ -181,6 +189,7 @@ theorem remedies_module_article_shape :
   refine ⟨?_, ?_, ?_⟩ <;> decide
 
 /-- 五个专题模块覆盖的条号。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def coveredArticles : List Nat := [11, 18, 43, 44, 52, 53]
 
 /-- 专题模块覆盖的六条都落在第二、五、六章。 -/
@@ -194,10 +203,12 @@ theorem uncovered_article_count : articleCount - coveredArticles.length = 52 := 
 /-! ## 四、第十四条：二百人门槛与"已建会"前提 -/
 
 /-- 第十四条：职工二百人以上。基数是职工人数，不是会员人数。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def fullTimeChairStaffThreshold : Nat := 200
 
 /-- 第十四条原文是"职工二百人以上的企业、事业单位、社会组织的**工会**，可以设专职工会主席"：
     规模条件与已建会前提须同时满足，且"可以"是授权而非义务。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def fullTimeChairAllowed (staff : Nat) (unionEstablished : Bool) : Prop :=
   unionEstablished = true ∧ fullTimeChairStaffThreshold ≤ staff
 
@@ -217,13 +228,16 @@ theorem chair_requires_union : ¬ fullTimeChairAllowed 500 false := by
 /-! ## 五、第十一条与第十四条的基数不可互换 -/
 
 /-- 第十一条的门槛基数：会员人数。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def committeeMemberThreshold : Nat := 25
 
 /-- 第十一条：会员二十五人以上**应当**建立基层工会委员会。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def committeeRequired (members : Nat) : Prop := committeeMemberThreshold ≤ members
 
 /-- 会员不足二十五人时，法条给的是"可以单独建立、可以联合建立、也可以选举组织员一人"
     三种并列选择，不是义务。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def committeeOptional (members : Nat) : Prop := members < committeeMemberThreshold
 
 /-- 两个分支互斥且穷尽：任一会员人数恰落入其一。 -/
@@ -262,9 +276,11 @@ theorem member_base_is_not_staff_base :
 /-! ## 六、第十六条：任期是枚举而非区间 -/
 
 /-- 第十六条：基层工会委员会每届任期三年或者五年。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def grassrootsTermYears : List Nat := [3, 5]
 
 /-- 第十六条：各级地方总工会委员会和产业工会委员会每届任期五年。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def higherTermYears : Nat := 5
 
 theorem grassroots_term_three_listed : (3 : Nat) ∈ grassrootsTermYears := by decide
@@ -291,6 +307,7 @@ theorem higher_term_is_a_grassroots_option : higherTermYears ∈ grassrootsTermY
 
 /-- 第十七条：经基层工会委员会或者三分之一以上的工会会员提议，可以临时召开会员大会
     或者会员代表大会。"三分之一以上"含本数，故门槛是向上取整。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def proposalThreshold (n : Nat) : Nat := (n + 2) / 3
 
 theorem proposal_at_3 : proposalThreshold 3 = 1 := by decide
@@ -326,6 +343,7 @@ theorem proposal_threshold_exact_on_multiples (k : Nat) :
 
 /-- 第十八条第二款：非经会员大会全体会员或者会员代表大会全体代表过半数通过，不得罢免。
     "过半数"不含半数本身，故门槛为半数加一。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def recallThreshold (n : Nat) : Nat := n / 2 + 1
 
 theorem recall_at_1 : recallThreshold 1 = 1 := by decide
@@ -373,6 +391,7 @@ theorem recall_even_boundary (k : Nat) : recallThreshold (2 * k) = k + 1 := by
 口径 A 保留为字面读法，并因语料未写起算日而登记待复核。 -/
 
 /-- 口径 A（法条字面）：延长后的合同总期限 = 任职之日剩余月数 + 实际任职期间。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def fullTimeExtendedTerm (contractLeft served : Nat) : Nat := contractLeft + served
 
 /-- 口径 A 的净增加量恰为实际任职期间，与原合同剩余无关。 -/
@@ -382,6 +401,7 @@ theorem full_time_net_increase (c s : Nat) : fullTimeExtendedTerm c s - c = s :=
 
 /-- 口径 B（司法解释第二条）：自任职期限届满日起算，延长期限等于任职期间。
     取 `max` 以保证延长不缩短原合同。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def judicialExtendedTerm (contractLeft termLeft served : Nat) : Nat :=
   if contractLeft ≤ termLeft + served then termLeft + served else contractLeft
 
@@ -427,6 +447,7 @@ theorem net_increases_agree_iff (c t s : Nat) (h : c ≤ t + s) :
   constructor <;> intro hEq <;> omega
 
 /-- 非专职人员的延长：原合同剩余短于任期时延至任期期满，否则不动。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def partTimeExtendedTerm (remainingContractMonths remainingTermMonths : Nat) : Nat :=
   if remainingContractMonths < remainingTermMonths then remainingTermMonths
   else remainingContractMonths
@@ -457,12 +478,14 @@ theorem full_time_and_part_time_ends_differ_on_same_facts :
     judicialExtendedTerm 12 36 36 ≠ partTimeExtendedTerm 12 36 := by decide
 
 /-- 第 19 条但书列举的两类除外事由：任职期间个人严重过失、达到法定退休年龄。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive ExtensionExclusion where
   | seriousMisconduct
   | retirementAge
   deriving DecidableEq, Repr
 
 /-- 有除外事由时不适用自动延长：合同期限停在任职之日的剩余月数。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def termUnderArticle19 (excluded : Bool) (contractLeft extended : Nat) : Nat :=
   if excluded then contractLeft else extended
 
@@ -511,9 +534,11 @@ theorem part_time_matches_upstream (c t : Nat) (hc : 0 < c) (ht : 0 < t) :
 
 /-- 第四十一条第二款：基层工会的非专职委员占用生产或者工作时间参加会议或者从事工会工作，
     每月不超过三个工作日。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def committeeLeaveDaysPerMonth : Nat := 3
 
 /-- 每月占用三个工作日以内。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def withinCommitteeLeave (days : Nat) : Prop := days ≤ committeeLeaveDaysPerMonth
 
 theorem three_days_within : withinCommitteeLeave 3 := by
@@ -532,6 +557,7 @@ theorem leave_cap_is_three : committeeLeaveDaysPerMonth = 3 := rfl
 
 /-- 第五十一条援引的实体条款：第三条（参加和组织工会的权利）、第十二条（建立须报批、
     上级工会可派员帮助指导）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art51Cited : List Nat := [3, 12]
 
 /-- 援引的条号都在全文范围内。 -/
@@ -546,6 +572,7 @@ theorem art51_cites_across_chapters :
 theorem art55_cites_art47 : chapterOf 47 = some 5 := by decide
 
 /-- 第三十八条援引第三十六条、第三十七条，三者同处第四章。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art38Cited : List Nat := [36, 37]
 
 theorem art38_cites_same_chapter :
@@ -559,9 +586,11 @@ theorem protection_and_remedy_in_different_chapters :
 /-! ## 十二、附则与施行 -/
 
 /-- 第五十八条：本法自公布之日起施行。2021 年修正决定自 2022-01-01 起施行。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def effectiveDate : Nat := 20220101
 
 /-- 第五十八条：1950 年 6 月 29 日中央人民政府颁布的《中华人民共和国工会法》同时废止。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def repealedPriorLawDate : Nat := 19500629
 
 /-- 被废止的旧法早于现行法施行。 -/

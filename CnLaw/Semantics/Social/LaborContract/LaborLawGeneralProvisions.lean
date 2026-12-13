@@ -1,5 +1,6 @@
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 
 /-!
 # 劳动法总则（第 1 至 9 条）— 适用范围、权利列举、工会与民主管理、行政主管
@@ -47,6 +48,7 @@ open CnLaw (Sec Status)
 
 /-- 第 2 条列举的用人单位类型：第 1 款两类（企业、个体经济组织），
 第 2 款三类（国家机关、事业组织、社会团体）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive EmployerKind where
   | enterprise            -- 企业
   | individualEconomicOrg -- 个体经济组织
@@ -62,6 +64,7 @@ inductive EmployerKind where
 必须能表示「既形成劳动关系又订立劳动合同」这一状态（`both`）；否则「企业 + 书面合同 +
 劳动关系」无法作为独立输入，只能被压到某个单边构造子上，由此得到的「文义真空」是建模
 产物而不是法条空白。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Tie where
   /-- 只形成劳动关系，未订立书面劳动合同。 -/
   | laborRelation
@@ -73,12 +76,14 @@ inductive Tie where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 该关系类型是否满足第 1 款「形成劳动关系」这一要件。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def tieHasLaborRelation : Tie → Bool
   | .laborRelation => true
   | .laborContractOnly => false
   | .both => true
 
 /-- 该关系类型是否满足第 2 款「建立劳动合同关系」这一要件。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def tieHasLaborContract : Tie → Bool
   | .laborRelation => false
   | .laborContractOnly => true
@@ -91,12 +96,14 @@ theorem contract_implies_relation : tieHasLaborContract .both = true ∧
   ⟨rfl, rfl⟩
 
 /-- 一个「主体 × 关系」组合，即第 2 条判定的输入。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Subject where
   employer : EmployerKind
   tie : Tie
   deriving DecidableEq, Repr
 
 /-- 第 2 条的三种判定结果。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Scope where
   | appliesDirectly    -- 第 1 款：适用本法
   | appliesAsProvided  -- 第 2 款：依照本法执行
@@ -104,6 +111,7 @@ inductive Scope where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 是否属于第 1 款列举的两类用人单位。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def isEnterpriseSide : EmployerKind → Bool
   | .enterprise => true
   | .individualEconomicOrg => true
@@ -114,6 +122,7 @@ def isEnterpriseSide : EmployerKind → Bool
 /-- 第 2 条的适用范围判定。第 1 款要求企业侧主体 **且** 形成劳动关系；第 2 款要求非企业
 侧主体 **且** 建立劳动合同关系。两要件由 `tieHasLaborRelation`／`tieHasLaborContract`
 分别判定，故同时满足两者的关系类型（`both`）落入与其主体类型相应的那一款，不会被漏判。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def scopeOf (s : Subject) : Scope :=
   if tieHasLaborRelation s.tie && (isEnterpriseSide s.employer = true) then
     Scope.appliesDirectly
@@ -167,6 +176,7 @@ theorem state_organ_relation_without_contract_uncovered :
   decide
 
 /-- 十五种「主体 × 关系」组合的穷尽核对：五类主体 × 三种关系类型。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def allSubjects : List Subject :=
   [⟨EmployerKind.enterprise, Tie.laborRelation⟩,
    ⟨EmployerKind.enterprise, Tie.laborContractOnly⟩,
@@ -204,6 +214,7 @@ theorem scope_partition_counts :
 /-! ## 第 3 条 劳动者的权利与义务 -/
 
 /-- 第 3 条第 1 款列举的八项权利，顺序照录原文。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive LaborRight where
   | equalEmploymentAndOccupationChoice -- 平等就业和选择职业的权利
   | remuneration                      -- 取得劳动报酬的权利
@@ -216,6 +227,7 @@ inductive LaborRight where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 3 条第 2 款列举的四项义务。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive LaborDuty where
   | completeWorkTasks                        -- 完成劳动任务
   | improveSkills                            -- 提高职业技能
@@ -224,6 +236,7 @@ inductive LaborDuty where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 八项权利的列举序号，用于核对无重复、无缺项。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def rightIndex : LaborRight → Nat
   | .equalEmploymentAndOccupationChoice => 0
   | .remuneration => 1
@@ -234,6 +247,7 @@ def rightIndex : LaborRight → Nat
   | .laborDisputeRemedy => 6
   | .otherRightsProvidedByLaw => 7
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def allRights : List LaborRight :=
   [.equalEmploymentAndOccupationChoice, .remuneration, .restAndLeave,
    .occupationalSafetyAndHealth, .vocationalTraining, .socialInsuranceAndWelfare,
@@ -271,6 +285,7 @@ theorem enumerated_rights_not_closed :
 /-- 义务项与权利项的对应关系，仅记录文义上可直接对读的两组：
 「提高职业技能」对应「接受职业技能培训」，「执行劳动安全卫生规程」对应「获得劳动安全卫生保护」。
 其余两项义务没有权利镜像。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def dutyMirror : LaborDuty → Option LaborRight
   | .improveSkills => some LaborRight.vocationalTraining
   | .followSafetyAndHealthRules => some LaborRight.occupationalSafetyAndHealth
@@ -298,12 +313,14 @@ theorem rights_and_duties_counts : (allRights.length, [LaborDuty.completeWorkTas
 /-! ## 第 7 条 参加和组织工会 -/
 
 /-- 第 7 条第 1 款赋予的两项权利。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive UnionEntitlement where
   | participate -- 参加工会
   | organize    -- 组织工会
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 7 条对单项权利的三值判定。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive UnionRuling where
   | protectedByArt7       -- 依法行使，受第 7 条第 1 款保护
   | notProtectedByArt7    -- 未依法定程序，不在「依法」范围内
@@ -311,17 +328,20 @@ inductive UnionRuling where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 单项权利的判定：法定程序是「依法」的构成要件，未满足即不受保护，未知则不推定。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def ruleUnionEntitlement : Option Bool → UnionRuling
   | some true => UnionRuling.protectedByArt7
   | some false => UnionRuling.notProtectedByArt7
   | none => UnionRuling.procedureUndetermined
 
 /-- 「参加」与「组织」是两项独立要件，故判定按项分别进行。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure UnionExercise where
   participateLawful : Option Bool -- 参加工会是否依法定程序
   organizeLawful : Option Bool    -- 组织工会是否依法定程序
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def ruleUnion (h : UnionExercise) (e : UnionEntitlement) : UnionRuling :=
   match e with
   | .participate => ruleUnionEntitlement h.participateLawful
@@ -374,6 +394,7 @@ theorem participation_and_organization_separable :
 /-! ## 第 8 条 民主管理与平等协商 -/
 
 /-- 第 8 条列举的参与形式。第三项「其他形式」是开放式兜底。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive VoiceForm where
   | staffAssembly      -- 职工大会
   | staffCongress      -- 职工代表大会
@@ -381,12 +402,14 @@ inductive VoiceForm where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 8 条列举的两个渠道，原文以「或者」连接。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive VoiceChannel where
   | democraticManagement -- 参与民主管理
   | equalConsultation    -- 就保护劳动者合法权益与用人单位平等协商
   deriving DecidableEq, Repr, Inhabited
 
 /-- 一次参与行为：形式与渠道各自可缺省。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Participation where
   form : Option VoiceForm
   channel : Option VoiceChannel
@@ -394,6 +417,7 @@ structure Participation where
 
 /-- 第 8 条的双要件判定：须有形式（职工大会、职工代表大会或其他形式）且须进入两个渠道之一。
 形式的具体合法性（例如职工代表的产生办法）属外部核定，不在本函数内。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def inArt8Scope (p : Participation) : Bool :=
   p.form.isSome && p.channel.isSome
 
@@ -437,6 +461,7 @@ theorem other_form_stays_in_scope (label : String) (c : VoiceChannel) :
 /-! ## 第 9 条 行政主管 -/
 
 /-- 第 9 条涉及的劳动行政主管机关层级。第 2 款限于「县级以上」，故乡镇级另列。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive AdminOrgan where
   | stateCouncilLaborDept -- 国务院劳动行政部门（第 1 款）
   | provinceLaborDept     -- 省级
@@ -446,6 +471,7 @@ inductive AdminOrgan where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 9 条的主管资格：「县级以上」为门槛。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def competentUnderArt9 : AdminOrgan → Bool
   | .stateCouncilLaborDept => true
   | .provinceLaborDept => true
@@ -453,6 +479,7 @@ def competentUnderArt9 : AdminOrgan → Bool
   | .countyLaborDept => true
   | .townshipLaborDept => false
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def allOrgans : List AdminOrgan :=
   [.stateCouncilLaborDept, .provinceLaborDept, .cityLaborDept, .countyLaborDept,
    .townshipLaborDept]
@@ -472,17 +499,21 @@ theorem competent_organ_count :
   decide
 
 /-- 行政区域以小整数代号表示；本模块只用它判定「是否在同一行政区域内」。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev Region := Nat
 
 /-- 一项劳动事务涉及的区域集合。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Matter where
   involved : List Region
   deriving DecidableEq, Repr
 
 /-- 第 9 条第 1 款的辖区：全国，不设区域限制。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def nationalCovers (_ : Matter) : Bool := true
 
 /-- 第 9 条第 2 款的辖区：「本行政区域」内的区域才被覆盖。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def localCovers (area : Region) (m : Matter) : Bool :=
   m.involved.all (fun r => decide (r = area))
 
@@ -512,6 +543,7 @@ theorem cross_region_no_single_local (area : Region) :
       simp only [List.all_cons, List.all_nil, e0, e1, Bool.false_and]
 
 /-- 主管资格的综合判定：层级须合格，且辖区须覆盖该事务。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def hasCompetence (o : AdminOrgan) (area : Region) (m : Matter) : Bool :=
   competentUnderArt9 o &&
     (match o with

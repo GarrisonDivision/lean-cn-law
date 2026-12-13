@@ -1,4 +1,5 @@
 import CnLaw.Generated.Social.LaborContractLaw
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Generated.Social.LaborDisputeInterp1
 import CnLaw.Generated.Social.TradeUnionLaw
 import CnLaw.Generated.CorpusDigests
@@ -16,6 +17,7 @@ that is the provision the damages rules attach to. -/
 
 namespace CnLaw.Semantics.UnionNoticeCure
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 private def source (s : Sec) : Option TextPosition :=
   TextPosition.ofPath? Generated.corpusDigest? s [1]
 
@@ -31,10 +33,12 @@ theorem trade_union_source_location_exists :
 
 /-- Compliance is verified externally, including notice to the worker or
 pay in lieu where required by article 40. -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Basis where
   | art39 | art40 | neither
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Facts where
   hasUnion : Option Bool
   basis : Option Basis
@@ -42,6 +46,7 @@ structure Facts where
   claimsDamagesForOmission : Option Bool
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Outcome where
   | pending | outsideScope | support | preSuitException
   deriving DecidableEq, Repr
@@ -49,18 +54,21 @@ inductive Outcome where
 /-- Use a common chronological scale with zero as a valid origin.
 Only enter the first effective completion. If the order within a day is
 unknown, use unknown, never equal instants. Absent requires verified absence. -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Cure where
   | unknown
   | absent
   | completed (atTime : Nat)
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def timing : Option Nat → Cure → Outcome
   | none, _ | _, .unknown => .pending
   | some _, .absent => .support
   | some filed, .completed t => if t < filed then .preSuitException else .support
 
 /-- Missing scope evidence takes priority. Timing matters only in scope. -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def assess (f : Facts) (filed : Option Nat) (c : Cure) : Outcome :=
   match f.hasUnion, f.basis, f.priorNotice, f.claimsDamagesForOmission with
   | some true, some .art39, some false, some true
@@ -68,10 +76,12 @@ def assess (f : Facts) (filed : Option Nat) (c : Cure) : Outcome :=
   | some _, some _, some _, some _ => .outsideScope
   | _, _, _, _ => .pending
 
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def eligible (f : Facts) : Prop :=
   f.hasUnion = some true ∧ (f.basis = some .art39 ∨ f.basis = some .art40) ∧
   f.priorNotice = some false ∧ f.claimsDamagesForOmission = some true
 
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def missing (f : Facts) : Prop :=
   f.hasUnion = none ∨ f.basis = none ∨ f.priorNotice = none ∨
   f.claimsDamagesForOmission = none

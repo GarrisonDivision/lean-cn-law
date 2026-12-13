@@ -1,6 +1,7 @@
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Generated.Procedural.LaborArbitrationLaw
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 
 /-!
 # CnLaw.Semantics.LaborArbitrationLimitation — 仲裁时效与裁决期限的跨法变更
@@ -27,12 +28,15 @@ namespace CnLaw.Semantics.LaborArbitrationLimitation
 /-! ## 一、时效期间：六十日与一年 -/
 
 /-- 《劳动法》第 82 条的六十日。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art82LimitDays : Nat := 60
 
 /-- 《劳动争议调解仲裁法》第 27 条第 1 款的一年，按 365 日计。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art27LimitDays : Nat := 365
 
 /-- 时效起算点。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive AccrualPoint where
   /-- 《劳动法》第 82 条：劳动争议发生之日。 -/
   | disputeOccurred
@@ -41,11 +45,13 @@ inductive AccrualPoint where
   deriving DecidableEq, Repr
 
 /-- 各起算点对应的时效期间。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def limitDays : AccrualPoint → Nat
   | .disputeOccurred => art82LimitDays
   | .rightInfringedKnown => art27LimitDays
 
 /-- 时效是否已过（严格超过期间）。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def expired (p : AccrualPoint) (elapsedDays : Nat) : Prop := limitDays p < elapsedDays
 
 /-- 后法把期间延长了 305 日。 -/
@@ -68,8 +74,10 @@ theorem one_year_expired_implies_sixty_days_expired (e : Nat) :
   omega
 
 /-- 从两个起算点分别计算时，一年期间的剩余可用天数不少于六十日期间的剩余可用天数。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def remainingFromDispute (elapsed : Nat) : Nat := art82LimitDays - elapsed
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def remainingFromKnowledge (elapsed : Nat) : Nat := art27LimitDays - elapsed
 
 theorem knowledge_clock_more_generous (e : Nat) :
@@ -81,6 +89,7 @@ theorem knowledge_clock_more_generous (e : Nat) :
 
 /-- 第 27 条第 2 款：时效因主张权利、请求救济或对方同意履行而中断，从中断时起重新计算。
     中断日已过 `elapsed` 日时，剩余可用期间按重新计算计。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def remainingAfterInterruption (elapsed interruptionDay : Nat) : Nat :=
   interruptionDay + art27LimitDays - elapsed
 
@@ -91,6 +100,7 @@ theorem interruption_extends_capacity (e i : Nat) (h : e ≤ i) :
   omega
 
 /-- 第 27 条第 3 款：中止期间不计入时效，原因消除后继续计算，故可用期间按中止天数顺延。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def remainingAfterSuspension (elapsed suspensionDays : Nat) : Nat :=
   art27LimitDays + suspensionDays - elapsed
 
@@ -103,6 +113,7 @@ theorem suspension_extends_capacity (e s : Nat) :
 
 /-- 第 27 条第 4 款：劳动关系存续期间因拖欠劳动报酬发生争议不受一年限制；
     劳动关系终止的，自终止之日起一年内提出。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def withinLimitation (stillEmployed isWageArrear : Bool) (elapsed : Nat) : Prop :=
   (stillEmployed = true ∧ isWageArrear = true) ∨ elapsed ≤ art27LimitDays
 
@@ -129,12 +140,15 @@ theorem termination_starts_one_year_clock (e : Nat) (h : art27LimitDays < e) :
 /-! ## 四、裁决期限：六十日与"四十五日加十五日" -/
 
 /-- 《劳动法》第 82 条的裁决期限：一般六十日内。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art82AwardDays : Nat := 60
 
 /-- 《劳动争议调解仲裁法》第 43 条的基础裁决期限。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art43AwardDays : Nat := 45
 
 /-- 第 43 条允许的延期上限。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art43MaxExtensionDays : Nat := 15
 
 /-- 基础期限被缩短，但加上法定延期后与旧法的一般期限完全相同。 -/

@@ -1,4 +1,5 @@
 import CnLaw.Generated.Social.LaborLaw
+import CnLaw.Kernel.LegalModel.Attributes
 
 /-!
 # CnLaw.Semantics.LaborLawVocationalTraining — 《劳动法》第八章职业培训
@@ -48,6 +49,7 @@ open CnLaw
 
 /-- 第八章涉及的四类义务主体：国家（第六十六条）、各级人民政府（第六十七条）、
 用人单位（第六十八条）、社会力量（第六十七条鼓励支持的企业、事业组织、社会团体和个人）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive DutyHolder where
   | state
   | government
@@ -56,6 +58,7 @@ inductive DutyHolder where
   deriving DecidableEq, Repr
 
 /-- 第六十六条、第六十七条的促进义务：国家采取措施发展职业培训事业，各级政府纳入规划。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def promotionDuty : DutyHolder → Bool
   | .state => true
   | .government => true
@@ -63,6 +66,7 @@ def promotionDuty : DutyHolder → Bool
   | .socialForce => false
 
 /-- 第六十八条的建制义务：只有用人单位承担建立培训制度的义务。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def institutionalDuty : DutyHolder → Bool
   | .employer => true
   | _ => false
@@ -87,6 +91,7 @@ theorem social_forces_encouraged_only :
   decide
 
 /-- 第六十六条列举的四项培训目标：开发职业技能、提高劳动者素质、增强就业能力、增强工作能力。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive TrainingAim where
   | developSkill
   | improveQuality
@@ -95,6 +100,7 @@ inductive TrainingAim where
   deriving DecidableEq, Repr
 
 /-- 第六十六条的目标清单是穷尽的四项，不存在第五项法定目标。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art66Aims : List TrainingAim :=
   [.developSkill, .improveQuality, .enhanceEmployability, .enhanceWorkCapacity]
 
@@ -104,6 +110,7 @@ theorem art66_aims_enumerated (a : TrainingAim) : a ∈ art66Aims := by
 
 /-- 第六十七条的规划事实：地方政府是否把职业培训事业发展纳入社会经济发展规划，
 以及规划期内的培训供给目标与实际培训人数（口径由规划文本确定）。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure TrainingPlan where
   /-- 规划是否覆盖职业培训事业发展 -/
   coversTraining : Bool
@@ -114,9 +121,11 @@ structure TrainingPlan where
   deriving DecidableEq, Repr
 
 /-- 第六十七条的合规判断：只取决于是否纳入规划。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def planCompliant (p : TrainingPlan) : Bool := p.coversTraining
 
 /-- 规划指标是否完成，属规划执行结果，不是第六十七条的合规要件。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def planTargetMet (p : TrainingPlan) : Bool :=
   decide (p.targetTrainedWorkers ≤ p.actualTrainedWorkers)
 
@@ -136,6 +145,7 @@ theorem target_overachieved_without_inclusion (p : TrainingPlan)
 /-! ## 二、第六十八条第一款：培训制度、经费与计划 -/
 
 /-- 第六十八条第一款的用人单位培训事实：是否建立培训制度、经费要件是否满足、是否有计划培训。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure EmployerTrainingSystem where
   /-- 是否建立职业培训制度 -/
   systemEstablished : Bool
@@ -146,6 +156,7 @@ structure EmployerTrainingSystem where
   deriving DecidableEq, Repr
 
 /-- 第六十八条第一款的合规判定：建制、经费、计划三项要件同时具备。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art68Compliant (s : EmployerTrainingSystem) : Bool :=
   s.systemEstablished && s.fundsMeets && s.plannedTraining
 
@@ -169,6 +180,7 @@ theorem missing_plan_defeats (s : EmployerTrainingSystem) (h : s.plannedTraining
 
 /-- 职业培训经费事实。提取比例由外部规定给定（分子/分母），`extracted` 为实际提取额，
 `spentOnTraining` 为实际用于职业培训的支出额。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure TrainingFund where
   /-- 工资总额 -/
   wageTotal : Nat
@@ -183,13 +195,16 @@ structure TrainingFund where
   deriving DecidableEq, Repr
 
 /-- 按外部给定比例应提取的经费。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def requiredExtraction (f : TrainingFund) : Nat :=
   f.wageTotal * f.rateNumerator / f.rateDenominator
 
 /-- 提取要件：实际提取额不低于应提额。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def extractionMeets (f : TrainingFund) : Bool := decide (requiredExtraction f ≤ f.extracted)
 
 /-- 使用要件：培训支出不超过实际提取额（专款专用，不得超支挪用）。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def spendingWithinExtraction (f : TrainingFund) : Bool :=
   decide (f.spentOnTraining ≤ f.extracted)
 
@@ -219,12 +234,14 @@ theorem overspending_defeats_use :
 /-! ## 三、第六十八条第二款：技术工种上岗前培训 -/
 
 /-- 岗位安排事实：该岗位是否属技术工种，劳动者是否在实际上岗前完成培训。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure PostAssignment where
   isTechnicalPost : Bool
   trainedBeforeTakingPost : Bool
   deriving DecidableEq, Repr
 
 /-- 第六十八条第二款：技术工种上岗前必须经过培训，非技术工种不受此限制。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def assignmentLawful (a : PostAssignment) : Bool :=
   !a.isTechnicalPost || a.trainedBeforeTakingPost
 
@@ -241,6 +258,7 @@ theorem technical_post_threshold :
       assignmentLawful ⟨true, true⟩ = true := by decide
 
 /-- 上岗与培训的时序事实。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure TrainingOrder where
   /-- 培训完成日（自单位约定的起算日计） -/
   trainingDay : Nat
@@ -249,6 +267,7 @@ structure TrainingOrder where
   deriving DecidableEq, Repr
 
 /-- 「上岗前」的时序判定：培训完成必须严格早于上岗。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def trainedBeforePost (o : TrainingOrder) : Bool :=
   decide (o.trainingDay < o.postStartDay)
 
@@ -265,6 +284,7 @@ theorem one_day_earlier_sufficient (d : Nat) : trainedBeforePost ⟨d, d + 1⟩ 
 /-- 第六十九条的鉴定事实。五项前提由外部核定：职业是否列入国家确定的职业分类中的规定职业、
 是否已制定职业技能标准、职业资格证书制度是否实行、考核鉴定机构是否经备案、
 考核鉴定是否由该备案机构实施。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure CertificationFacts where
   occupationClassified : Bool
   standardEstablished : Bool
@@ -274,6 +294,7 @@ structure CertificationFacts where
   deriving DecidableEq, Repr
 
 /-- 第六十九条意义上的职业技能考核鉴定是否成立：五项要件同时具备。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def assessmentValid (f : CertificationFacts) : Bool :=
   f.occupationClassified && f.standardEstablished && f.certificateSystem &&
     f.assessorFiled && f.assessedByFiledAssessor
@@ -317,6 +338,7 @@ theorem assessment_prerequisites :
 /-! ## 五、第八章结构覆盖 -/
 
 /-- 第八章四条在生成骨架中的登记表。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def chapterEight : List Sec :=
   [CnLaw.Generated.LaborLaw.sec_66, CnLaw.Generated.LaborLaw.sec_67,
    CnLaw.Generated.LaborLaw.sec_68, CnLaw.Generated.LaborLaw.sec_69]

@@ -1,5 +1,6 @@
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Social.LaborContract.LaborLawGeneralProvisions
 
 /-!
@@ -59,12 +60,14 @@ open CnLaw.Semantics.LaborLawGeneralProvisions
 
 /-- 第 10 条按实施主体分成两类：第 2 款的单位主体（企业、事业组织、社会团体），
 第 3 款的劳动者主体。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive SubjectClass where
   | unitSubject   -- 企业、事业组织、社会团体（第 2 款）
   | workerSubject -- 劳动者（第 3 款）
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 10 条列举的四种就业促进渠道，顺序照录原文：第 2 款两项，第 3 款两项。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive PromotionChannel where
   | establishIndustry      -- 兴办产业（第 2 款）
   | expandBusiness         -- 拓展经营（第 2 款）
@@ -73,16 +76,19 @@ inductive PromotionChannel where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 渠道与实施主体的固定归属。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def channelSubject : PromotionChannel → SubjectClass
   | .establishIndustry => .unitSubject
   | .expandBusiness => .unitSubject
   | .voluntaryOrganization => .workerSubject
   | .selfEmployment => .workerSubject
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def allChannels : List PromotionChannel :=
   [.establishIndustry, .expandBusiness, .voluntaryOrganization, .selfEmployment]
 
 /-- 第 10 条第 2 款的判定结果。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive UnitPromotionRuling where
   | encouragedWithinRange      -- 在法律法规范围内，属第 2 款鼓励对象
   | outsideLawRange            -- 超出法律法规范围，本条不构成鼓励依据
@@ -91,12 +97,14 @@ inductive UnitPromotionRuling where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 10 条第 2 款的判定输入：渠道 ＋ 是否「在法律、行政法规规定的范围内」。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure UnitPromotion where
   channel : PromotionChannel
   withinLawAndAdminRegulation : Option Bool
   deriving DecidableEq, Repr
 
 /-- 第 10 条第 2 款的判定：先核范围，再核渠道归属。范围未知则不推定受鼓励。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def ruleUnitPromotion (p : UnitPromotion) : UnitPromotionRuling :=
   match p.withinLawAndAdminRegulation with
   | none => UnitPromotionRuling.pendingRangeDetermination
@@ -161,6 +169,7 @@ theorem channel_partition_counts :
 /-! ## 第 11 条 地方各级人民政府的就业服务义务 -/
 
 /-- 地方人民政府的层级。第 11 条用「地方各级」，故乡镇级也在内。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive LocalGovernmentTier where
   | provinceGov -- 省级
   | cityGov     -- 设区的市级
@@ -169,16 +178,19 @@ inductive LocalGovernmentTier where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 政府层级的整体：中央与地方。第 11 条的主体限于地方各级。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive GovernmentTier where
   | national
   | localGov (t : LocalGovernmentTier)
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 11 条义务主体判定：地方各级人民政府有义务，中央人民政府不在本条主体范围内。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def dutyBoundUnderArt11 : GovernmentTier → Bool
   | .national => false
   | .localGov _ => true
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def allGovernmentTiers : List GovernmentTier :=
   [.national, .localGov .provinceGov, .localGov .cityGov, .localGov .countyGov, .localGov .townshipGov]
 
@@ -224,6 +236,7 @@ theorem local_tiers_duty_bound_count :
 /-! ## 第 12 条 就业歧视禁止的四项事由 -/
 
 /-- 第 12 条列举的四项歧视事由，顺序照录原文。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive DiscriminationGround where
   | ethnicity      -- 民族
   | race           -- 种族
@@ -232,27 +245,32 @@ inductive DiscriminationGround where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 四项事由的列举序号，用于核对无重复、无缺项。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def groundIndex : DiscriminationGround → Nat
   | .ethnicity => 0
   | .race => 1
   | .sex => 2
   | .religiousBelief => 3
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def allGrounds : List DiscriminationGround :=
   [.ethnicity, .race, .sex, .religiousBelief]
 
 /-- 用工方陈述的拒绝理由：或落入第 12 条列举，或属于未列举事由。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive StatedGround where
   | enumerated (g : DiscriminationGround)
   | otherReason (label : String)
   deriving DecidableEq, Repr, Inhabited
 
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art12Ruling where
   | prohibitedByArt12 (g : DiscriminationGround) -- 属第 12 条禁止的歧视
   | requireOtherSource (label : String)         -- 未列举事由，须另循法源核定
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 12 条的判定：只有四项列举事由落入本条，其余一律转外部法源。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def ruleArt12 : StatedGround → Art12Ruling
   | .enumerated g => Art12Ruling.prohibitedByArt12 g
   | .otherReason l => Art12Ruling.requireOtherSource l
@@ -292,12 +310,14 @@ theorem non_listed_reason_not_enumerated (label : String) :
 /-! ## 第 13 条 妇女的平等就业权 -/
 
 /-- 申请人的性别。第 13 条的保护对象是妇女，故须区分。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive ApplicantSex where
   | female
   | male
   deriving DecidableEq, Repr, Inhabited
 
 /-- 一次录用决定的判定输入。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure HiringDecision where
   applicant : ApplicantSex
   /-- 是否属国家规定的不适合妇女的工种或者岗位；`none` 表示未经核定。 -/
@@ -306,6 +326,7 @@ structure HiringDecision where
   raisedStandardOnSexGround : Bool -- 以性别为由提高录用标准
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art13Ruling where
   | violation              -- 违反第 13 条
   | exemptJobCategory      -- 属国家规定的例外工种或岗位，本条禁止不适用
@@ -316,6 +337,7 @@ inductive Art13Ruling where
 
 /-- 第 13 条的判定顺序：先看保护对象，再看是否存在性别为理由的行为，
 最后才看是否落入「国家规定的不适合妇女的工种或者岗位」的例外。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def ruleArt13 (d : HiringDecision) : Art13Ruling :=
   if d.applicant = ApplicantSex.male then
     Art13Ruling.outsideApplicantScope
@@ -380,31 +402,37 @@ theorem male_refusal_art12_not_art13 :
 /-! ## 第 14 条 三类人员的特别规定转致 -/
 
 /-- 第 14 条列举的三类人员，顺序照录原文。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive ProtectedGroup where
   | disabled             -- 残疾人
   | ethnicMinority       -- 少数民族人员
   | retiredServiceMember -- 退出现役的军人
   deriving DecidableEq, Repr, Inhabited
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def groupIndex : ProtectedGroup → Nat
   | .disabled => 0
   | .ethnicMinority => 1
   | .retiredServiceMember => 2
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def allGroups : List ProtectedGroup := [.disabled, .ethnicMinority, .retiredServiceMember]
 
 /-- 求职者所属群体的陈述：或为第 14 条列举的三类，或为其他群体。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive StatedGroup where
   | listed (g : ProtectedGroup)
   | notListed (label : String)
   deriving DecidableEq, Repr, Inhabited
 
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure GroupEmployment where
   group : ProtectedGroup
   /-- 法律、法规对该群体是否有特别规定；`none` 表示未经核定。 -/
   specialRuleInLawOrRegulation : Option Bool
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art14Ruling where
   | referToSpecialRule   -- 转致：从其规定（实体内容由特别法源提供）
   | generalRulesApply    -- 无特别规定，适用本法普通规则
@@ -412,6 +440,7 @@ inductive Art14Ruling where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 14 条的判定：仅当法律法规确有特别规定时才转致。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def ruleArt14 (e : GroupEmployment) : Art14Ruling :=
   match e.specialRuleInLawOrRegulation with
   | none => Art14Ruling.pendingSpecialRule
@@ -446,6 +475,7 @@ theorem non_listed_group_outside_art14 (label : String) :
 
 /-- 转致条款不自行确立实体规则：「从其规定」的结论来自特别法源，
 本模块只判定是否转致，不推定转致后的实体内容。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def settlesSubstance : Art14Ruling → Bool
   | .referToSpecialRule => false
   | .generalRulesApply => true

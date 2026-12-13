@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Generated.Social.LaborContractLaw
 
@@ -47,6 +48,7 @@ namespace CnLaw.Semantics.LaborContractLawCross
 
 /-- 一个具体的劳动者事实：因工负伤，未经劳动能力鉴定确认丧失或部分丧失劳动能力，
     仍在规定的医疗期内。三个字段都是原文表述的可判定化。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure WorkInjuryCase where
   /-- 负伤是否因工（对应「因工负伤」与「非因工负伤」的对立）。 -/
   workRelated : Bool
@@ -58,10 +60,12 @@ structure WorkInjuryCase where
 
 /-- 劳动法第 29 条第（二）项的射程：「患病或者负伤，在规定的医疗期内」，负伤不限定成因，
     故凡在医疗期内即落入该项（第（一）项另管已确认丧失劳动能力的职业病与因工负伤）。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def art29Protects (w : WorkInjuryCase) : Prop := w.inMedicalPeriod = true
 
 /-- 劳动合同法第 42 条第（三）项的射程：只覆盖「非因工负伤」；因工负伤要落入第（二）项，
     须已「被确认丧失或者部分丧失劳动能力」。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def art42Protects (w : WorkInjuryCase) : Prop :=
   w.inMedicalPeriod = true ∧ (w.workRelated = false ∨ w.lossAssessed = true)
 
@@ -90,6 +94,7 @@ theorem assessed_work_injury_both_protect :
 **没有「当事人约定的终止条件」这一项**。 -/
 
 /-- 劳动法第 23 条的终止事由。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art23Ground where
   /-- 劳动合同期满。 -/
   | expiry
@@ -98,6 +103,7 @@ inductive Art23Ground where
   deriving DecidableEq, Repr
 
 /-- 劳动合同法第 44 条的六项终止情形。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art44Ground where
   | expiry
   | pensionStarted
@@ -108,6 +114,7 @@ inductive Art44Ground where
   deriving DecidableEq, Repr
 
 /-- 把劳动法第 23 条的两类事由映射到劳动合同法第 44 条：期满有落点，约定终止条件无落点。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art44Counterpart : Art23Ground → Option Art44Ground
   | .expiry => some .expiry
   | .agreedCondition => none
@@ -133,6 +140,7 @@ theorem art23_grounds_partition :
 第 32 条（劳动者因用人单位违法而随时解除），前法第 28 条**不列**该条。 -/
 
 /-- 两法共同涉及的解除／终止事由，统一到一个类型上以便比较补偿义务。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive DismissalGround where
   /-- 协商一致解除（前法第 24 条 / 后法第 36 条）。 -/
   | mutualAgreement
@@ -151,6 +159,7 @@ inductive DismissalGround where
   deriving DecidableEq, Repr
 
 /-- 劳动法第 28 条：只补偿第 24、26、27 条三类。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art28Compensates : DismissalGround → Bool
   | .mutualAgreement => true
   | .noticeDismissal => true
@@ -158,6 +167,7 @@ def art28Compensates : DismissalGround → Bool
   | _ => false
 
 /-- 劳动合同法第 46 条：七项，覆盖前法三类并扩展。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art46Compensates : DismissalGround → Bool
   | .mutualAgreement => true
   | .noticeDismissal => true
@@ -197,6 +207,7 @@ theorem no_regression_in_compensation :
 规定的情形外，用人单位不得与劳动者约定由劳动者承担违约金」。 -/
 
 /-- 约定由劳动者承担违约金的依据事由。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive PenaltyBasis where
   /-- 服务期（劳动合同法第 22 条）。 -/
   | servicePeriod
@@ -207,9 +218,11 @@ inductive PenaltyBasis where
   deriving DecidableEq, Repr
 
 /-- 劳动法第 19 条第（七）项把违约责任列为必备条款，未限定事由，故任何事由皆可约定。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art19AllowsPenalty (_ : PenaltyBasis) : Bool := true
 
 /-- 劳动合同法第 25 条：只准服务期与竞业限制两类。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art25AllowsPenalty : PenaltyBasis → Bool
   | .servicePeriod => true
   | .nonCompete => true
@@ -244,6 +257,7 @@ theorem later_law_caps_penalty_bases :
 中劳动报酬和劳动条件等标准不得低于当地人民政府规定的最低标准」。 -/
 
 /-- 三层标准的比较事实：当地最低标准、集体合同标准、个人劳动合同标准。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure StandardLayers where
   localMinimum : Nat
   collective : Nat
@@ -251,9 +265,11 @@ structure StandardLayers where
   deriving DecidableEq, Repr
 
 /-- 劳动法第 35 条：只需个人合同不低于集体合同。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def art35Compliant (s : StandardLayers) : Prop := s.collective ≤ s.individual
 
 /-- 劳动合同法第 55 条：集体合同不低于当地最低标准，且个人合同不低于集体合同。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def art55Compliant (s : StandardLayers) : Prop :=
   s.localMinimum ≤ s.collective ∧ s.collective ≤ s.individual
 

@@ -1,4 +1,5 @@
 import CnLaw.Generated.Social.LaborLaw
+import CnLaw.Kernel.LegalModel.Attributes
 
 /-!
 # 劳动法第十一章「监督检查」的职权、级别与程序要件
@@ -45,6 +46,7 @@ open CnLaw.Generated.LaborLaw
 /-! ## 一、主体、级别与权力类型 -/
 
 /-- 政府主体的级别。第八十五、八十六条限定「县级以上」；第八十八条的工会不在其中。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive GovLevel where
   /-- 乡、民族乡、镇（低于县级）。 -/
   | township
@@ -57,6 +59,7 @@ inductive GovLevel where
   deriving DecidableEq, Repr
 
 /-- 「县级以上」的判定。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def atOrAboveCounty : GovLevel → Bool
   | .township => false
   | .county => true
@@ -64,6 +67,7 @@ def atOrAboveCounty : GovLevel → Bool
   | .provincial => true
 
 /-- 第八十五至八十八条出现的主体。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Subject where
   /-- 县级以上各级人民政府劳动行政部门（第八十五、八十六条）。 -/
   | laborAdministration
@@ -78,6 +82,7 @@ inductive Subject where
   deriving DecidableEq, Repr
 
 /-- 受「县级以上」门槛约束的主体只有两类政府主体；工会为「各级工会」。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def levelRequired : Subject → Bool
   | .laborAdministration => true
   | .otherDepartment => true
@@ -86,6 +91,7 @@ def levelRequired : Subject → Bool
   | .individual => false
 
 /-- 本章授予的行为类型。`report` 是权利而非职权，见 `report_not_competence`。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Power where
   /-- 监督（第八十五、八十七、八十八条）。 -/
   | monitor
@@ -104,6 +110,7 @@ inductive Power where
   deriving DecidableEq, Repr
 
 /-- 职权表。只有劳动行政部门有制止权与责令改正权；有关部门与工会只有监督权。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def competence (s : Subject) (p : Power) : Bool :=
   match s, p with
   | .laborAdministration, .monitor => true
@@ -117,6 +124,7 @@ def competence (s : Subject) (p : Power) : Bool :=
   | _, _ => false
 
 /-- 第八十六条第一款的三项现场权力。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def onSite : Power → Bool
   | .enter => true
   | .reviewMaterials => true
@@ -124,12 +132,14 @@ def onSite : Power → Bool
   | _ => false
 
 /-- 第八十五条的制止权与责令改正权。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def enforcement : Power → Bool
   | .stop => true
   | .orderCorrection => true
   | _ => false
 
 /-- 第八十六条第二款的三项程序义务。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Process where
   /-- 出示证件。 -/
   credentialsShown : Bool
@@ -140,10 +150,12 @@ structure Process where
   deriving DecidableEq, Repr
 
 /-- 三项程序义务须同时具备。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def Process.complete (q : Process) : Bool :=
   q.credentialsShown && q.impartial && q.followsRules
 
 /-- 级别与「各自职责范围内」两项外部事实。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Context where
   level : GovLevel
   /-- 第八十七条的「各自职责范围内」。只对有关部门产生限制，见 `scope_binds_only_department`。 -/
@@ -151,14 +163,17 @@ structure Context where
   deriving DecidableEq, Repr
 
 /-- 级别门槛：只对政府主体生效。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def levelGate (c : Context) (s : Subject) : Bool :=
   if levelRequired s then atOrAboveCounty c.level else true
 
 /-- 在职权表之上叠加第八十七条的职责范围限制。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def withinScope (c : Context) (s : Subject) (p : Power) : Bool :=
   if s = .otherDepartment then c.inOwnScope && competence s p else competence s p
 
 /-- 监督检查行为的合法性判定。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Legality where
   /-- 主体、级别与程序均无欠缺。 -/
   | authorized
@@ -169,6 +184,7 @@ inductive Legality where
   deriving DecidableEq, Repr
 
 /-- 第八十八条第二款的检举控告权不设主体、级别与程序限制，故单列一支。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def assess (c : Context) (s : Subject) (q : Process) (p : Power) : Legality :=
   if p = .report then .authorized
   else if levelGate c s then

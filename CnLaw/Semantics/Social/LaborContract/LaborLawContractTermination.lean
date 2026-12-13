@@ -2,6 +2,7 @@ import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Kernel.TextPosition
 import CnLaw.Generated.CorpusDigests
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 
 /-!
 # CnLaw.Semantics.LaborLawContractTermination — 《劳动法》第三章后半（第 28 至 35 条）
@@ -77,6 +78,7 @@ namespace CnLaw.Semantics.LaborLawContractTermination
 把骨架条款绑定到 `corpus/labor_law.md` 的摘要，确保本模块建模的条文就是语料里那一条。 -/
 
 /-- 把某条某结构路径绑定到语料摘要，得到可核验的文本位置。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def sourceOf (s : Sec) (path : StructuralPath) : Option TextPosition :=
   TextPosition.ofPath? CnLaw.Generated.corpusDigest? s path
 
@@ -113,6 +115,7 @@ theorem item_paths_resolve :
 折算见 `CnLaw/Semantics/Social/LaborContract/Basic.lean` 的 `severanceFen`。 -/
 
 /-- 劳动合同解除或终止的事实类型，按《劳动法》条文编号划分。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Ground where
   /-- 第 23 条：合同期满或者约定的终止条件出现。 -/
   | expiryArt23
@@ -131,12 +134,14 @@ inductive Ground where
   deriving DecidableEq, Repr
 
 /-- 提出协商解除的一方。第 24 条本身不区分提议方，此类型用于与《劳动合同法》对照。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Proposer where
   | employer
   | worker
   deriving DecidableEq, Repr
 
 /-- 第 28 条的补偿义务判定：仅第 24、26、27 条三类解除为 `true`。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def severanceOwed : Ground → Bool
   | .mutualAgreementArt24 => true
   | .noticeArt26 => true
@@ -144,6 +149,7 @@ def severanceOwed : Ground → Bool
   | _ => false
 
 /-- 用人单位单方解除（不以劳动者同意为要件）的三类事实。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def employerUnilateral : Ground → Bool
   | .faultArt25 => true
   | .noticeArt26 => true
@@ -175,10 +181,12 @@ theorem art28_fault_dismissal_excluded :
   ⟨.faultArt25, rfl, rfl⟩
 
 /-- 仅用于差异对照的一个维度：第 28 条文本对第 24 条协商解除不区分提议方。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def laborLawAgreementOwed (_p : Proposer) : Bool := true
 
 /-- 仅用于差异对照的一个维度：《劳动合同法》第 46 条第 2 项只把「用人单位提出」的协商
     解除列入补偿事由。此处不构成第 46 条的完整模型。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def lclAgreementOwed : Proposer → Bool
   | .employer => true
   | .worker => false
@@ -210,6 +218,7 @@ theorem art28_vs_lcl_summary_resignation :
 本条只封堵第 26、27 两条解除权，不封堵第 25 条过错解除，这一点是本节的中心。 -/
 
 /-- 第 29 条的四类保护情形。第四项是开放的兜底项。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive ProtectedStatus where
   /-- 第（一）项：患职业病或者因工负伤并被确认丧失或者部分丧失劳动能力。 -/
   | occupationalInjury
@@ -222,6 +231,7 @@ inductive ProtectedStatus where
   deriving DecidableEq, Repr
 
 /-- 用人单位一侧的解除事由，只取第 29 条点名的第 26、27 条与被排除在外的第 25 条。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive DismissalBasis where
   | faultArt25
   | noticeArt26
@@ -229,6 +239,7 @@ inductive DismissalBasis where
   deriving DecidableEq, Repr
 
 /-- 解除是否被允许：保护情形存在时，第 26、27 条两条解除权均被封堵，第 25 条不受影响。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def dismissalPermitted (b : DismissalBasis) (protection : Option ProtectedStatus) : Bool :=
   match b, protection with
   | .faultArt25, _ => true
@@ -276,6 +287,7 @@ theorem art29_closed_three_item_reading_drops_one :
 `CnLaw/Semantics/Social/TradeUnions/UnionLaborLawCross.lean` 完成，本节不重复。 -/
 
 /-- 第 30 条所依据的三项事实，均属外部核定。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure UnionFacts where
   /-- 工会认为解除不适当（第 30 条第一句）。 -/
   inappropriate : Bool
@@ -287,10 +299,12 @@ structure UnionFacts where
   workerFiled : Bool
 
 /-- 第 30 条第二句「违反法律、法规或者劳动合同」是择一要件。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev mayDemandRehandle (f : UnionFacts) : Prop :=
   f.lawViolation = true ∨ f.contractBreach = true
 
 /-- 第 30 条第三句的「应当依法给予支持和帮助」是义务，触发条件是劳动者启动程序。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev owedSupport (f : UnionFacts) : Prop :=
   f.workerFiled = true
 
@@ -336,6 +350,7 @@ theorem art30_support_independent_of_opinion :
 两条构成一般与例外的关系：第 31 条要求形式与期限，第 32 条免除期限。 -/
 
 /-- 第 32 条的三项情形。条文中没有兜底项，故为封闭列举。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art32Case where
   /-- 第（一）项：在试用期内。 -/
   | probation
@@ -346,6 +361,7 @@ inductive Art32Case where
   deriving DecidableEq, Repr
 
 /-- 第 31 条的通知形式与期限。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure ResignationNotice where
   /-- 是否采用书面形式。 -/
   written : Bool
@@ -353,16 +369,19 @@ structure ResignationNotice where
   noticeDays : Nat
 
 /-- 第 31 条的合规判定：书面形式与不少于三十日，两个要件同时具备。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev art31Compliant (n : ResignationNotice) : Prop :=
   n.written = true ∧ 30 ≤ n.noticeDays
 
 /-- 劳动者解除的两条路径：第 31 条的一般通知，或第 32 条的随时通知。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive ResignBasis where
   | noticeArt31
   | immediateArt32 (c : Art32Case)
   deriving DecidableEq, Repr
 
 /-- 各路径所需的提前通知天数：第 31 条三十年日，第 32 条为零。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def requiredNoticeDays : ResignBasis → Nat
   | .noticeArt31 => 30
   | .immediateArt32 _ => 0
@@ -398,6 +417,7 @@ theorem art32_waives_thirty_day_notice (c : Art32Case) :
 /-! ## 六、第 32 条：三项情形的结构与穷尽性 -/
 
 /-- 第 32 条所依据的四项事实（第（三）项拆成两个子情形），均属外部核定。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure Art32Facts where
   inProbation : Bool
   forcedLabor : Bool
@@ -405,10 +425,12 @@ structure Art32Facts where
   noWorkingConditions : Bool
 
 /-- 第 32 条四项子情形的布尔合并。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def anyItem (f : Art32Facts) : Bool :=
   f.inProbation || f.forcedLabor || f.unpaidWages || f.noWorkingConditions
 
 /-- 第 32 条的随时解除权（命题形式）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev summaryEntitled (f : Art32Facts) : Prop :=
   f.inProbation = true ∨ f.forcedLabor = true ∨
     f.unpaidWages = true ∨ f.noWorkingConditions = true
@@ -434,12 +456,14 @@ theorem art32_no_entitlement_without_any_item :
 
 /-- 劳动者解除的两条路径穷尽且互斥：第 32 条情形成立走随时通知，不成立则回落到第 31 条
     的三十日书面通知。对应法条：第 31 条的一般规则与第 32 条的例外规则。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive ResignRoute where
   | immediate
   | thirtyDayNotice
   deriving DecidableEq, Repr
 
 /-- 路径选择函数。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def resignRoute (f : Art32Facts) : ResignRoute :=
   if anyItem f then .immediate else .thirtyDayNotice
 
@@ -453,6 +477,7 @@ theorem art32_route_total (f : Art32Facts) :
 /-- 差异定理：第 32 条不是劳动者即时解除权的完备清单。《劳动合同法》第 38 条第 1 款第
     三项（未依法缴纳社会保险费）与第四项（规章制度违法损害劳动者权益）在《劳动法》第 32
     条中没有对应项。对应法条：第 32 条三项且无「其他情形」兜底。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive ResignGround where
   | art32 (c : Art32Case)
   | socialInsuranceArrears
@@ -460,6 +485,7 @@ inductive ResignGround where
   deriving DecidableEq, Repr
 
 /-- 第 32 条是否覆盖某一即时解除事由。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art32Covers : ResignGround → Bool
   | .art32 _ => true
   | .socialInsuranceArrears => false
@@ -496,6 +522,7 @@ theorem art32_probation_relief_is_notice_only (c : Art32Case) :
 协商事项带「等」字，是开放式列举：任何有限清单都不能封闭其范围，这是本节的核心定理。 -/
 
 /-- 第 33 条第一款的事项类型。五项为明列事项，`other` 表示「等」字覆盖的其他事项。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive CollectiveSubject where
   /-- 劳动报酬。 -/
   | remuneration
@@ -512,11 +539,13 @@ inductive CollectiveSubject where
   deriving DecidableEq, Repr
 
 /-- 事项的标签：明列五项无标签，`other` 带标签。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def CollectiveSubject.label : CollectiveSubject → Option Nat
   | .other n => some n
   | _ => none
 
 /-- 一个事项清单中出现的最大标签。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def maxOtherLabel : List CollectiveSubject → Nat
   | [] => 0
   | s :: rest => max (s.label.getD 0) (maxOtherLabel rest)
@@ -546,6 +575,7 @@ theorem art33_subject_range_not_finitely_enumerable (l : List CollectiveSubject)
 
 /-- 明列的五项事项都在协商范围内，且五项均不是 `other` 标签项。
     对应法条：第一款前半句的五项列举。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def enumeratedSubjects : List CollectiveSubject :=
   [.remuneration, .workingHours, .restAndLeave, .occupationalSafety, .insuranceAndWelfare]
 
@@ -557,6 +587,7 @@ theorem art33_enumerated_five_are_listed :
 
 /-- 草案通过的主体：职工代表大会或者全体职工，二者只需其一通过；两者都未通过则不得签订。
     对应法条：「集体合同草案应当提交职工代表大会或者全体职工讨论通过」。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure DraftVote where
   /-- 职工代表大会已讨论通过。 -/
   congressPassed : Bool
@@ -564,6 +595,7 @@ structure DraftVote where
   allStaffPassed : Bool
 
 /-- 草案是否已通过。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev draftApproved (v : DraftVote) : Prop :=
   v.congressPassed = true ∨ v.allStaffPassed = true
 
@@ -574,6 +606,7 @@ theorem art33_approval_body_disjunction :
   decide
 
 /-- 签订主体。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Signatory where
   /-- 工会代表职工签订。 -/
   | unionRep
@@ -582,10 +615,12 @@ inductive Signatory where
   deriving DecidableEq, Repr
 
 /-- 企业是否已建立工会这一外部核定事实。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure SigningContext where
   hasUnion : Bool
 
 /-- 第 33 条第二款规定的签订主体。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def requiredSignatory (c : SigningContext) : Signatory :=
   if c.hasUnion then .unionRep else .electedWorkerRep
 
@@ -599,12 +634,14 @@ theorem art33_signatory_exclusive (c : SigningContext) :
   | mk hasUnion => cases hasUnion <;> decide
 
 /-- 集体合同成立所需的两项条件：草案通过与签订主体适格。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure CollectiveContractFacts where
   vote : DraftVote
   signatory : Signatory
   context : SigningContext
 
 /-- 集体合同已依法签订。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev executed (f : CollectiveContractFacts) : Prop :=
   draftApproved f.vote ∧ requiredSignatory f.context = f.signatory
 
@@ -626,6 +663,7 @@ theorem art33_execution_requires_approval_and_signatory :
 二者在第 15 日提出异议时结论相反。 -/
 
 /-- 十五日起算的两种口径。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive CountingConvention where
   /-- 收到当日不计入，次日起算（期间起算的一般规则）。 -/
   | excludeReceiptDay
@@ -634,16 +672,19 @@ inductive CountingConvention where
   deriving DecidableEq, Repr
 
 /-- 各口径下的异议窗口天数（自收到之日的次日起算的天数上限）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def objectionWindowDays : CountingConvention → Nat
   | .excludeReceiptDay => 15
   | .includeReceiptDay => 14
 
 /-- 报送与异议的事实。`objectionDay` 为自收到次日起算的提出异议之日；`none` 表示未提异议。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure FilingFacts where
   objectionDay : Option Nat
 
 /-- 集体合同是否自动生效：未提异议则生效；提异议则不自动生效。
     对应法条：「十五日内未提出异议的，集体合同即行生效」。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def autoEffective (c : CountingConvention) (f : FilingFacts) : Bool :=
   match f.objectionDay with
   | none => true
@@ -708,12 +749,15 @@ theorem art34_counting_convention_diverges :
 称，但**不是全序**——报酬高而条件低的个人合同与集体合同不可比。 -/
 
 /-- 标准由劳动报酬（单位：分）与劳动条件等级两项构成。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev Standard := Nat × Nat
 
 /-- 第 35 条的「不得低于」：两项标准逐项不低于。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev Standard.le (a b : Standard) : Prop := a.1 ≤ b.1 ∧ a.2 ≤ b.2
 
 /-- 个人合同是否满足第 35 条第二款：个人标准不低于集体标准。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 abbrev individualConforms (collective individual : Standard) : Prop :=
   Standard.le collective individual
 

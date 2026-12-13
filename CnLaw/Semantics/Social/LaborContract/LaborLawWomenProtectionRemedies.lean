@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Generated.Social.WomenWorkersProtection
 
@@ -49,6 +50,7 @@ namespace CnLaw.Semantics.LaborLawWomenProtectionRemedies
 /-! ## 一、第 95 条的三项措施合于一条 -/
 
 /-- 第 95 条给出的三项措施，顺序照录原文。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art95Measure where
   /-- 责令改正。 -/
   | orderCorrection
@@ -59,6 +61,7 @@ inductive Art95Measure where
   deriving DecidableEq, Repr
 
 /-- 第 95 条的措施清单：三项同在一条之内。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art95Measures : List Art95Measure := [.orderCorrection, .fine, .compensation]
 
 /-- 第 95 条恰含三项措施，不多不少。 -/
@@ -74,9 +77,11 @@ theorem art95_measures_exhaustive (m : Art95Measure) : m ∈ art95Measures := by
 /-! ## 二、特别规定把三要素拆到两条 -/
 
 /-- 特别规定第 13 条承载的措施：责令限期改正与罚款。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art13Measures : List Art95Measure := [.orderCorrection, .fine]
 
 /-- 特别规定第 15 条承载的措施：赔偿（另有刑事责任，不属本模块的措施类型）。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art15Measures : List Art95Measure := [.compensation]
 
 /-- **分置**：后法把同一组三要素拆到两条，前法装在一条。第 13 条二项、第 15 条一项，
@@ -101,6 +106,7 @@ theorem compensation_moved_to_art15 :
 /-! ## 三、主管机关：从一到二 -/
 
 /-- 主管机关。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Authority where
   /-- 劳动行政部门（劳动法第 95 条的表述）。 -/
   | laborAdmin
@@ -111,9 +117,11 @@ inductive Authority where
   deriving DecidableEq, Repr
 
 /-- 第 95 条只列一个主管机关。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art95Authorities : List Authority := [.laborAdmin]
 
 /-- 特别规定第 13 条按违法行为分属两个主管机关。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art13Authorities : List Authority := [.humanResourcesSecurity, .workSafety]
 
 /-- **机关分化**：前法一个，后法两个。 -/
@@ -128,6 +136,7 @@ theorem authorities_are_distinct :
 
 /-- 分属的依据是违法行为的类别：第一、二款（第六条第二款、第七条、第九条第一款）与
     附录第一、二条归人社部门；附录第三、四条归安全生产监督管理部门。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive ViolationClass where
   /-- 第六条第二款、第七条、第九条第一款。 -/
   | protectiveDuty
@@ -138,6 +147,7 @@ inductive ViolationClass where
   deriving DecidableEq, Repr
 
 /-- 各违法类别的主管机关。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def competentAuthority : ViolationClass → Authority
   | .protectiveDuty => .humanResourcesSecurity
   | .prohibitedWorkRange => .workSafety
@@ -152,9 +162,11 @@ theorem both_authorities_have_jurisdiction :
 /-! ## 四、罚款金额：从未规定到两档 -/
 
 /-- 第 95 条是否规定了罚款金额。原文只写「处以罚款」，无金额。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art95SpecifiesFineAmount : Bool := false
 
 /-- 特别规定第 13 条是否规定了罚款金额。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art13SpecifiesFineAmount : Bool := true
 
 /-- **金额从无到有**：前法授权罚款但不给额度，后法给出两档。 -/
@@ -163,6 +175,7 @@ theorem fine_amount_added_by_regulation :
   decide
 
 /-- 罚款的两种计算基准。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive FineBasis where
   /-- 按受侵害人数计算（第 13 条第 1 款、第 2 款前半）。 -/
   | perPerson
@@ -171,6 +184,7 @@ inductive FineBasis where
   deriving DecidableEq, Repr
 
 /-- 第 13 条三档各自的基准。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art13FineBasis : ViolationClass → FineBasis
   | .protectiveDuty => .perPerson
   | .prohibitedWorkRange => .perPerson
@@ -183,8 +197,10 @@ theorem both_fine_bases_used :
   ⟨⟨.protectiveDuty, rfl⟩, ⟨.specialWorkRange, rfl⟩⟩
 
 /-- 按人计算的档位：每人在 1000 元以上 5000 元以下，照录原文。以元为单位。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def perPersonLowerYuan : Nat := 1000
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def perPersonUpperYuan : Nat := 5000
 
 /-- 按人档的区间非退化。 -/
@@ -192,8 +208,10 @@ theorem per_person_band_nondegenerate : perPersonLowerYuan < perPersonUpperYuan 
   decide
 
 /-- 定额档位：5 万元以上 30 万元以下，照录原文。以元为单位。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def lumpSumLowerYuan : Nat := 50000
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def lumpSumUpperYuan : Nat := 300000
 
 /-- 定额档的区间非退化。 -/
@@ -201,8 +219,10 @@ theorem lump_sum_band_nondegenerate : lumpSumLowerYuan < lumpSumUpperYuan := by
   decide
 
 /-- 按人档的总额随人数线性增长：n 人时的下限为 n × 1000。以交叉相乘形式固定。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def perPersonLowerTotal (workers : Nat) : Nat := perPersonLowerYuan * workers
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def perPersonUpperTotal (workers : Nat) : Nat := perPersonUpperYuan * workers
 
 /-- 无人受害时不产生按人计算的罚款。 -/
@@ -229,6 +249,7 @@ theorem basis_is_function_of_violation (c₁ c₂ : ViolationClass)
 /-! ## 五、责令内容与加严阶梯 -/
 
 /-- 责令的类型。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive OrderKind where
   /-- 责令改正（无期限修饰）。 -/
   | correct
@@ -239,12 +260,15 @@ inductive OrderKind where
   deriving DecidableEq, Repr
 
 /-- 第 95 条的责令内容：原文只写「责令改正」。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art95Order : OrderKind := .correct
 
 /-- 第 13 条第 1、2 款的责令内容：写明「限期」。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art13Order : OrderKind := .correctWithinDeadline
 
 /-- 第 13 条第 2 款后半的责令内容：写明「限期治理」。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art13ThirdOrder : OrderKind := .treatWithinDeadline
 
 /-- **期限被写入**：前法不带期限修饰，后法三处都写了期限或治理要求。 -/
@@ -254,6 +278,7 @@ theorem deadline_written_into_later_law :
   decide
 
 /-- 处罚的加严阶梯，照录第 13 条第 2 款后半原文的顺序。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Escalation where
   /-- 罚款。 -/
   | fine
@@ -264,6 +289,7 @@ inductive Escalation where
   deriving DecidableEq, Repr
 
 /-- 阶梯三层。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def art13Escalation : List Escalation := [.fine, .stopOperation, .requestClosure]
 
 /-- 阶梯恰三层且互不相同。 -/
@@ -274,6 +300,7 @@ theorem escalation_three_tiers :
 /-- 后两档以「情节严重」为共同前提：原文用分号把「处五万元以上三十万元以下的罚款」与
     「情节严重的，责令停止有关作业……」分开，故后两档不是并行于罚款，而是罚款之上的
     加重。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def escalationRequiresAggravation : Escalation → Bool
   | .fine => false
   | .stopOperation => true
@@ -298,6 +325,7 @@ theorem escalation_monotone_in_severity (e : Escalation) :
 跨法结构对照，不重算金额，故不定义任何与金额求和有关的判定。 -/
 
 /-- 本模块的职责边界标记：只做结构对照，金额算术在 `WomenWorkerPenalty`。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def scopeIsStructuralOnly : Bool := true
 
 /-- 结构对照的四项差异全部成立：编排、机关、金额、阶梯。 -/

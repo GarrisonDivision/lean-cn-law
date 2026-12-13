@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Basic
+import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Generated.Social.TradeUnionLaw
 
 /-!
@@ -27,6 +28,7 @@ namespace CnLaw.Semantics.TradeUnionSupervisionFinance
 /-! ## 一、第二十条：民主管理纠正权 -/
 
 /-- 第二十条第一款的适用前提与效果。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure DemocraticFacts where
   /-- 单位是否违反职工代表大会制度或其他民主管理制度。 -/
   violatesDemocraticSystem : Bool
@@ -35,6 +37,7 @@ structure DemocraticFacts where
   deriving DecidableEq, Repr
 
 /-- 工会要求纠正的权利以存在违反为前提；未违反时该权利无适用对象。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def correctionRightApplies (f : DemocraticFacts) : Prop := f.violatesDemocraticSystem = true
 
 theorem no_violation_no_correction_right :
@@ -43,6 +46,7 @@ theorem no_violation_no_correction_right :
 
 /-- 第二十条第二款：法律、法规规定应当提交职工大会或职工代表大会审议、通过、决定的事项，
     单位应当依法办理——即该义务以"法律、法规有规定"为前提，不是单位自选。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure StatutoryReviewItem where
   /-- 法律、法规是否规定该事项须经职工大会或职工代表大会。 -/
   requiredByStatute : Bool
@@ -50,6 +54,7 @@ structure StatutoryReviewItem where
   handled : Bool
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def statutoryReviewCompliant (i : StatutoryReviewItem) : Prop :=
   i.requiredByStatute = true → i.handled = true
 
@@ -66,6 +71,7 @@ theorem no_statute_no_duty : statutoryReviewCompliant ⟨false, false⟩ := by
 /-! ## 二、第二十四条：三同时监督 -/
 
 /-- 第二十四条的三个环节。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure ThreeSimultaneous where
   design : Bool
   construction : Bool
@@ -73,6 +79,7 @@ structure ThreeSimultaneous where
   deriving DecidableEq, Repr
 
 /-- "同时设计、同时施工、同时投产使用"要求三个环节都为真。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def threeSimultaneousMet (t : ThreeSimultaneous) : Prop :=
   t.design = true ∧ t.construction = true ∧ t.commissioning = true
 
@@ -89,11 +96,13 @@ theorem all_links_meet : threeSimultaneousMet ⟨true, true, true⟩ := by
   simp [threeSimultaneousMet]
 
 /-- 第二十四条对工会意见的回应要求：认真处理并**书面**通知工会。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art24RequiresWrittenNotice : Bool := true
 
 /-! ## 三、第二十五条：三类情形与两档回应义务 -/
 
 /-- 第二十五条列举的三类情形。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive Art25Situation where
   /-- 违章指挥、强令工人冒险作业。 -/
   | illegalCommand
@@ -104,6 +113,7 @@ inductive Art25Situation where
   deriving DecidableEq, Repr
 
 /-- 用人单位在第二十五条下的回应义务。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive EmployerDuty where
   /-- 第一款：应当及时研究答复。 -/
   | researchAndReply
@@ -111,12 +121,14 @@ inductive EmployerDuty where
   | decideAndAct
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def employerDuty : Art25Situation → EmployerDuty
   | .illegalCommand => .researchAndReply
   | .majorHazard => .researchAndReply
   | .imminentDanger => .decideAndAct
 
 /-- 第二十五条只要求第一款的"研究答复"，未要求书面通知；书面通知义务见于第二十四条。 -/
+@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
 def art25Para1RequiresWrittenNotice : Bool := false
 
 /-- 书面通知义务只见于第二十四条。 -/
@@ -125,6 +137,7 @@ theorem written_notice_only_in_art24 :
   ⟨rfl, rfl⟩
 
 /-- 两类回应义务的强度。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def dutyStrength : EmployerDuty → Nat
   | .researchAndReply => 1
   | .decideAndAct => 2
@@ -141,6 +154,7 @@ theorem same_duty_for_first_two :
 /-! ## 四、第四十三条：经费来源穷尽与使用限制 -/
 
 /-- 第四十三条第一款列举的五项经费来源。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive FundingSource where
   /-- 第（一）项：会员缴纳的会费。 -/
   | memberDues
@@ -161,6 +175,7 @@ theorem funding_sources_exhaustive (s : FundingSource) :
   cases s <;> simp
 
 /-- 第四十三条第二款：第二项的拨缴经费在税前列支。 -/
+@[legal_auxiliary "法条门槛或计量单位的直接取值"]
 def preTaxDeductible : FundingSource → Bool
   | .memberDues => false
   | .employerTwoPercent => true
@@ -177,6 +192,7 @@ theorem pre_tax_only_for_employer_contribution :
 /-! ## 五、第四十五条：经费管理的四要件 -/
 
 /-- 第四十五条要求的四项制度要件。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure FundGovernance where
   /-- 是否按经费独立原则管理。 -/
   independent : Bool
@@ -188,6 +204,7 @@ structure FundGovernance where
   auditCommittee : Bool
   deriving DecidableEq, Repr
 
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def fundGovernanceLawful (g : FundGovernance) : Prop :=
   g.independent = true ∧ g.budget = true ∧ g.finalAccounts = true ∧ g.auditCommittee = true
 
@@ -208,6 +225,7 @@ theorem missing_any_requirement_unlawful (g : FundGovernance)
 /-! ## 六、第四十七条：三项禁止 -/
 
 /-- 第四十七条禁止的三类行为。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 inductive PropertyInterference where
   /-- 侵占。 -/
   | misappropriation
@@ -227,6 +245,7 @@ theorem interference_types_exhaustive (p : PropertyInterference) :
 
     分开两个字段，是因为两条规范各自独立：第四十三条第三款限定用途，第四十七条
     禁止特定处分方式，任何一款的满足都不能替代另一款。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
 structure FundDisposition where
   /-- 用途是否符合第四十三条第三款"主要用于为职工服务和工会活动"。 -/
   purposeLawful : Bool
@@ -235,6 +254,7 @@ structure FundDisposition where
   deriving DecidableEq, Repr
 
 /-- 处分合法需两个要件同时成立：用途合规，且不落入第四十七条的禁止。 -/
+@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
 def dispositionLawful (d : FundDisposition) : Prop :=
   d.purposeLawful = true ∧ d.interference = none
 
