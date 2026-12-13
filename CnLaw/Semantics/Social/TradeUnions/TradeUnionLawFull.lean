@@ -116,16 +116,28 @@ theorem skeleton_endpoints : sec_1.articleNo = 1 ∧ sec_58.articleNo = articleC
   constructor <;> decide
 
 open CnLaw.Generated.TradeUnionLaw in
-/-- 骨架全部取自同一语料文件，未混入其他法律的条文。 -/
-theorem skeleton_single_source :
-    sec_1.sourceFile = "corpus/trade_union_law.md" ∧
-      sec_58.sourceFile = "corpus/trade_union_law.md" := by
-  constructor <;> decide
+/-- 58 条骨架的显式清单：全量遍历以此为准，不用首尾抽查。 -/
+def allSections : List CnLaw.Sec :=
+  [sec_1, sec_2, sec_3, sec_4, sec_5, sec_6, sec_7, sec_8, sec_9, sec_10, sec_11, sec_12, sec_13, sec_14, sec_15, sec_16, sec_17, sec_18, sec_19, sec_20, sec_21, sec_22, sec_23, sec_24, sec_25, sec_26, sec_27, sec_28, sec_29, sec_30, sec_31, sec_32, sec_33, sec_34, sec_35, sec_36, sec_37, sec_38, sec_39, sec_40, sec_41, sec_42, sec_43, sec_44, sec_45, sec_46, sec_47, sec_48, sec_49, sec_50, sec_51, sec_52, sec_53, sec_54, sec_55, sec_56, sec_57, sec_58]
 
-open CnLaw.Generated.TradeUnionLaw in
-/-- 骨架五十八条的条号连续无缺。 -/
-theorem skeleton_article_numbers_contiguous :
-    (List.range articleCount).all (fun i => (chapterOf (i + 1)).isSome) = true := by
+/-- 骨架清单共 58 条，与 articleCount 一致。 -/
+theorem all_sections_length : allSections.length = articleCount := by
+  decide
+
+/-- 每一条骨架都取自同一语料文件（逐条检查，非仅首尾）。 -/
+theorem all_sections_single_source :
+    allSections.all (fun s => s.sourceFile == "corpus/trade_union_law.md") = true := by
+  decide
+
+/-- 骨架条号恰为 1 至 58，无重复无缺口。 -/
+theorem all_sections_article_numbers :
+    allSections.map (fun s => s.articleNo) =
+      (List.range articleCount).map (· + 1) := by
+  decide
+
+/-- 每一条骨架的条号都能落到唯一章。 -/
+theorem all_sections_have_chapter :
+    allSections.all (fun s => (chapterOf s.articleNo).isSome) = true := by
   decide
 
 /-! ## 三、已有专题模块的条文定位核验
@@ -337,29 +349,33 @@ theorem recall_even_boundary (k : Nat) : recallThreshold (2 * k) = k + 1 := by
   unfold recallThreshold
   omega
 
-/-! ## 九、第十九条：劳动合同期限的自动延长 -/
+/-! ## 九、第十九条：劳动合同期限的自动延长
 
-/-- 第十九条对专职人员的表述：延长期限相当于其任职期间。任职期间从任职日起算，
-    实际长度由任职何时结束决定。 -/
-def fullTimeExtension (servedMonths : Nat) : Nat := servedMonths
+第 19 条两个分句都以"自任职之日起"为起点，但计量对象不同：专职计的是**延长期限**
+（相当于其任职期间），非专职计的是**终止时点**（自动延长至任期期满）。两者不能直接相减，
+必须先换算到同一时间原点——任职之日——再比较自该日起的劳动合同总期限与净增加量。
 
-/-- 第十九条对非专职人员的表述：延长至任期期满，故延长长度等于任期剩余月数。 -/
-def partTimeExtension (remainingTermMonths : Nat) : Nat := remainingTermMonths
+设 `contractLeft` 为任职之日尚未履行的合同月数、`termLeft` 为任期剩余月数、`served` 为
+实际任职月数，三者同以任职之日为零点。 -/
 
-/-- 任期完整履行时，任职期间长度恰等于任期剩余长度，两种表述给出同一延长长度。 -/
-theorem extensions_agree_when_term_served (m : Nat) :
-    fullTimeExtension m = partTimeExtension m := rfl
+/-- 专职人员：延长后的合同总期限 = 任职之日剩余月数 + 实际任职期间。 -/
+def fullTimeExtendedTerm (contractLeft served : Nat) : Nat := contractLeft + served
 
-/-- 提前离任时两者分叉：专职按实际任职期间缩短，非专职仍按任期剩余延长。 -/
-theorem extensions_diverge_on_early_departure (served term : Nat) (h : served < term) :
-    fullTimeExtension served < partTimeExtension term := by
-  unfold fullTimeExtension partTimeExtension
+/-- 专职人员的净增加量恰为实际任职期间，与原合同剩余无关。 -/
+theorem full_time_net_increase (c s : Nat) : fullTimeExtendedTerm c s - c = s := by
+  unfold fullTimeExtendedTerm
   omega
 
 /-- 非专职人员的延长：原合同剩余短于任期时延至任期期满，否则不动。 -/
 def partTimeExtendedTerm (remainingContractMonths remainingTermMonths : Nat) : Nat :=
   if remainingContractMonths < remainingTermMonths then remainingTermMonths
   else remainingContractMonths
+
+/-- 非专职人员的净增加量：原合同剩余短于任期时为任期剩余减原合同剩余，否则为零。 -/
+theorem part_time_net_increase (c t : Nat) :
+    partTimeExtendedTerm c t - c = if c < t then t - c else 0 := by
+  unfold partTimeExtendedTerm
+  split <;> omega
 
 /-- 原合同剩余短于任期时延长至任期期满。 -/
 theorem part_time_extends_when_shorter (c t : Nat) (h : c < t) :
@@ -375,6 +391,44 @@ theorem part_time_keeps_when_longer (c t : Nat) (h : ¬ c < t) :
 theorem part_time_never_shortens (c t : Nat) : c ≤ partTimeExtendedTerm c t := by
   unfold partTimeExtendedTerm
   split <;> omega
+
+/-- 反例（同一时间原点）：原合同余 12 个月、任期 36 个月、任满且无除外事由时，
+    专职净增 36 个月（总期限 48 个月），非专职净增 24 个月（总期限 36 个月）。
+    两者不相等——第 19 条两个分句的延长量不是同一个函数。 -/
+theorem extensions_diverge_on_same_origin :
+    fullTimeExtendedTerm 12 36 - 12 ≠ partTimeExtendedTerm 12 36 - 12 := by decide
+
+/-- 同一反例下终止时点也不同：专职延到第 48 个月，非专职止于第 36 个月。 -/
+theorem extension_endpoints_differ_on_same_origin :
+    fullTimeExtendedTerm 12 36 ≠ partTimeExtendedTerm 12 36 := by decide
+
+/-- 两种口径的净增加量相等，当且仅当实际任职期间恰等于任期剩余（前提：原合同剩余短于任期）。 -/
+theorem net_increases_agree_iff (c t s : Nat) (h : c < t) :
+    fullTimeExtendedTerm c s - c = partTimeExtendedTerm c t - c ↔ s = t - c := by
+  unfold fullTimeExtendedTerm partTimeExtendedTerm
+  rw [ite_eq_left h]
+  have h1 : c + s - c = s := by omega
+  rw [h1]
+
+/-- 第 19 条但书列举的两类除外事由：任职期间个人严重过失、达到法定退休年龄。 -/
+inductive ExtensionExclusion where
+  | seriousMisconduct
+  | retirementAge
+  deriving DecidableEq, Repr
+
+/-- 有除外事由时不适用自动延长：合同期限停在任职之日的剩余月数。 -/
+def termUnderArticle19 (excluded : Bool) (contractLeft extended : Nat) : Nat :=
+  if excluded then contractLeft else extended
+
+theorem exclusion_blocks_extension (c e : Nat) : termUnderArticle19 true c e = c := rfl
+
+theorem no_exclusion_allows_extension (c e : Nat) : termUnderArticle19 false c e = e := rfl
+
+/-- 除外事由存在时，两种口径算出的延长期限都不生效。 -/
+theorem exclusion_overrides_both_bases (c t s : Nat) :
+    termUnderArticle19 true c (fullTimeExtendedTerm c s) = c ∧
+      termUnderArticle19 true c (partTimeExtendedTerm c t) = c :=
+  ⟨rfl, rfl⟩
 
 /-! ## 十、第四十一条：非专职委员占用工作时间 -/
 

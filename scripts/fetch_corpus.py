@@ -92,16 +92,33 @@ TRADE_UNION_CORRECTIONS = (
 
 
 def apply_trade_union_corrections(text: str) -> str:
+    """把源页面原文改成公报勘误后的正文。
+
+    目标句必须恰好出现一次，且勘误后文本尚不存在：重复应用或原文已含勘误文本时
+    直接报错，避免同一句被改两次或被悄悄跳过。
+    """
     for old, new in TRADE_UNION_CORRECTIONS:
         if text.count(old) != 1:
             raise ValueError(f"Trade union correction target not unique: {old!r}")
+        if new in text:
+            raise ValueError(f"Trade union correction already applied: {new!r}")
         text = text.replace(old, new)
     return text
 
 
 def revert_trade_union_corrections(text: str) -> str:
-    """把已勘误的语料还原成源页面文本，供 pin 校验使用。幂等。"""
+    """把已勘误的语料还原成源页面文本，供 pin 校验使用。
+
+    与 :func:`apply_trade_union_corrections` 对称：勘误后文本必须恰好出现一次。
+    漏改（未出现）与重复（出现多次）都说明语料与勘误表不一致，直接报错——否则原版
+    与勘误版都能通过同一个 pin 校验，"勘误是否真的应用过"就无法判断。
+    """
     for old, new in TRADE_UNION_CORRECTIONS:
+        count = text.count(new)
+        if count != 1:
+            raise ValueError(
+                f"Trade union correction not applied exactly once: {new!r} (found {count})"
+            )
         text = text.replace(new, old)
     return text
 

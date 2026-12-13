@@ -9995,6 +9995,10 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.TradeUnionRemedies.two_iff
 -- CnLaw.Semantics.Social.TradeUnions.TradeUnionLawFull
 #print axioms CnLaw.Semantics.TradeUnionLawFull.agency_union_rules_delegated
+#print axioms CnLaw.Semantics.TradeUnionLawFull.all_sections_article_numbers
+#print axioms CnLaw.Semantics.TradeUnionLawFull.all_sections_have_chapter
+#print axioms CnLaw.Semantics.TradeUnionLawFull.all_sections_length
+#print axioms CnLaw.Semantics.TradeUnionLawFull.all_sections_single_source
 #print axioms CnLaw.Semantics.TradeUnionLawFull.art38_cites_same_chapter
 #print axioms CnLaw.Semantics.TradeUnionLawFull.art51_cited_in_range
 #print axioms CnLaw.Semantics.TradeUnionLawFull.art51_cites_across_chapters
@@ -10016,9 +10020,12 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.TradeUnionLawFull.committee_required_at_25
 #print axioms CnLaw.Semantics.TradeUnionLawFull.covered_articles_chapters
 #print axioms CnLaw.Semantics.TradeUnionLawFull.every_article_has_chapter
-#print axioms CnLaw.Semantics.TradeUnionLawFull.extensions_agree_when_term_served
-#print axioms CnLaw.Semantics.TradeUnionLawFull.extensions_diverge_on_early_departure
+#print axioms CnLaw.Semantics.TradeUnionLawFull.exclusion_blocks_extension
+#print axioms CnLaw.Semantics.TradeUnionLawFull.exclusion_overrides_both_bases
+#print axioms CnLaw.Semantics.TradeUnionLawFull.extension_endpoints_differ_on_same_origin
+#print axioms CnLaw.Semantics.TradeUnionLawFull.extensions_diverge_on_same_origin
 #print axioms CnLaw.Semantics.TradeUnionLawFull.four_days_beyond
+#print axioms CnLaw.Semantics.TradeUnionLawFull.full_time_net_increase
 #print axioms CnLaw.Semantics.TradeUnionLawFull.funds_module_article_shape
 #print axioms CnLaw.Semantics.TradeUnionLawFull.grassroots_term_five_listed
 #print axioms CnLaw.Semantics.TradeUnionLawFull.grassroots_term_four_not_listed
@@ -10029,8 +10036,11 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.TradeUnionLawFull.last_article_is_58
 #print axioms CnLaw.Semantics.TradeUnionLawFull.leave_cap_is_three
 #print axioms CnLaw.Semantics.TradeUnionLawFull.member_base_is_not_staff_base
+#print axioms CnLaw.Semantics.TradeUnionLawFull.net_increases_agree_iff
+#print axioms CnLaw.Semantics.TradeUnionLawFull.no_exclusion_allows_extension
 #print axioms CnLaw.Semantics.TradeUnionLawFull.part_time_extends_when_shorter
 #print axioms CnLaw.Semantics.TradeUnionLawFull.part_time_keeps_when_longer
+#print axioms CnLaw.Semantics.TradeUnionLawFull.part_time_net_increase
 #print axioms CnLaw.Semantics.TradeUnionLawFull.part_time_never_shortens
 #print axioms CnLaw.Semantics.TradeUnionLawFull.payment_order_module_article_shape
 #print axioms CnLaw.Semantics.TradeUnionLawFull.prior_law_predates_current
@@ -10050,9 +10060,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.TradeUnionLawFull.recall_is_minimal
 #print axioms CnLaw.Semantics.TradeUnionLawFull.recall_is_strict_majority
 #print axioms CnLaw.Semantics.TradeUnionLawFull.remedies_module_article_shape
-#print axioms CnLaw.Semantics.TradeUnionLawFull.skeleton_article_numbers_contiguous
 #print axioms CnLaw.Semantics.TradeUnionLawFull.skeleton_endpoints
-#print axioms CnLaw.Semantics.TradeUnionLawFull.skeleton_single_source
 #print axioms CnLaw.Semantics.TradeUnionLawFull.three_days_within
 #print axioms CnLaw.Semantics.TradeUnionLawFull.transfer_module_article_shape
 #print axioms CnLaw.Semantics.TradeUnionLawFull.two_hundred_staff_twenty_four_members

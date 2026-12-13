@@ -8336,11 +8336,13 @@ A100000 第27行（A107030 已核实的当年抵扣额）须不超过第24行减
 
 第 18 条第 2 款"过半数通过"不含半数本身，门槛为半数加一（`recallThreshold`）：一人时需一人（`recall_at_1`），两人时需两人（`recall_at_2`），一百人时需五十一人（`recall_at_100`）。门槛确为过半（`recall_is_strict_majority`）且最小（`recall_is_minimal`）。
 
-### 第 19 条两种延长基准的差异
+### 第 19 条：同一时间原点下的两种延长口径
 
-第 19 条对专职与非专职人员给了两种表述：专职"延长期限相当于其任职期间"，非专职"自动延长至任期期满"。任期完整履行时，任职期间长度恰等于任期剩余长度，两种表述给出同一延长长度（`extensions_agree_when_term_served`）；提前离任时，专职的"任职期间"随离任而缩短，非专职的"任期期满"不动，两者分叉（`extensions_diverge_on_early_departure`）。
+第 19 条对专职与非专职人员给了两种表述：专职"延长期限相当于其任职期间"，非专职"自动延长至任期期满"。两个分句的起点相同（自任职之日起），但计量对象不同——专职计的是**延长期限**，非专职计的是**终止时点**，两者不能直接相减。换算到同一时间原点（任职之日）后，专职的净增加量恰为实际任职期间（`full_time_net_increase`），非专职的净增加量为任期剩余减原合同剩余（`part_time_net_increase`）。
 
-非专职分支的完整刻画是：原合同剩余短于任期时延至任期期满（`part_time_extends_when_shorter`），否则保持原期限（`part_time_keeps_when_longer`），任何情形下延后期限都不早于原期限（`part_time_never_shortens`）。"任职期间的终点如何认定"属待核事实——工会章程与个案事实可能已经确定该终点，因此本模块只陈述算术关系，不把这一表述差异登记为立法缺陷。
+同一组事实下两者并不相等：原合同余 12 个月、任期 36 个月、任满且无除外事由时，专职净增 36 个月（总期限 48 个月），非专职净增 24 个月（总期限 36 个月）（`extensions_diverge_on_same_origin`），终止时点也不同（`extension_endpoints_differ_on_same_origin`）。两者相等当且仅当实际任职期间恰等于任期剩余（`net_increases_agree_iff`）。
+
+非专职分支的完整刻画是：原合同剩余短于任期时延至任期期满（`part_time_extends_when_shorter`），否则保持原期限（`part_time_keeps_when_longer`），任何情形下延后期限都不早于原期限（`part_time_never_shortens`）。但书另设两类除外事由——任职期间个人严重过失、达到法定退休年龄（`ExtensionExclusion`）——有除外事由时两种口径算出的延长都不生效，合同期限停在任职之日的剩余月数（`exclusion_blocks_extension`、`exclusion_overrides_both_bases`）。"任职期间的终点如何认定"仍属外部待核事实，本模块只陈述算术关系；但两种口径的净增加量差异已被显式证明，不再以"任期完整履行时两者一致"的形式掩盖。
 
 ### 跨条援引与其余可计算条款
 
