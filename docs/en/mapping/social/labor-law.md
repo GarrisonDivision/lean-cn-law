@@ -113,6 +113,22 @@ The authority item is the important one: Article 95 says only "labour administra
 
 **Two things this module deliberately does not do**: it does not place per-person and lump-sum amounts on one scale — the two bands target different violations (`basis_is_function_of_violation` fixes that the basis is a function of the violation class), and one violation falls into one band only; and it recomputes no amount summation.
 
+### Article 72 against Social Insurance Law Articles 57 and 58: substantive duty against procedural duty
+
+`LaborLawSocialInsuranceRegistration.lean` (21 theorems) separates three layers: the substantive contribution duty (Labour Law Article 72(2)), the entity's own registration duty (Social Insurance Law Article 57(1)), and the duty to register employees (Article 58(1)). Each has its own source and its own triggering fact (`three_layers_have_distinct_sources`, `registration_triggers_differ`).
+
+**The central theorem is `non_registration_does_not_excuse_contribution`**: given the same employment, the contribution duty holds whether or not registration has been made. This is precisely the normative point of the fallback assessment in the second sentence of Article 58(1) — "where social insurance registration has not been made, the social insurance agency shall assess the contributions payable" shows that the procedural design does not open an exit from paying, but secures the amount even when the procedure is missing. Three companion theorems fix the boundaries:
+
+- `registration_is_not_necessary`: employment without registration still creates the duty
+- `registration_is_not_sufficient`: registration without employment creates no duty
+- `duty_and_determination_are_independent`: the registration state changes **how the amount is determined** (by declaration when registered, by assessment when not), not whether the duty exists (`determination_differs`)
+
+The two thirty-day windows start from different points — the entity's from the date of establishment, the employee's from the first day of work — so each deadline shifts with its own start point (`employee_deadline_follows_first_work_day`) and the two cannot be merged (`windows_cannot_be_merged`).
+
+The mandatory and voluntary scopes are separated as well: the "must" of Article 72 reaches only employers and their workers, while Article 58(2) makes participation "voluntary" for self-employed persons without employees, part-time workers not covered by an employer, and other flexible workers (`mandatory_class_is_singleton` proves the mandatory class is exactly employees).
+
+**One deliberate restraint**: in practice an entity usually obtains its registration certificate before registering employees, but neither Article 57 nor Article 58 states that dependency. The module therefore only records `articlesStipulatePrecedence = false` and does not assume a precedence the text does not state — writing operational order into the norm would create a precondition the source does not contain.
+
 Maternity leave needs to be layered explicitly: Article 62 of the Labour Law sets a statutory **floor of not less than ninety days**, while Article 7(1) of the Special Provisions on Labour Protection for Female Employees gives an administrative-regulation baseline of **ninety-eight days**. These are not two expressions of one rule — ninety days satisfies the former and fails the latter, a gap of eight days (`ninety_days_gap`).
 
 ### Structural findings

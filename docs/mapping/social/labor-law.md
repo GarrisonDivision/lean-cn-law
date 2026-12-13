@@ -113,6 +113,22 @@
 
 **本模块刻意不做的两件事**：一是不把按人档与定额档的金额放在同一尺度上比较——两档针对不同违法行为（`basis_is_function_of_violation` 固定「基准由违法类别决定」这一函数性），同一行为只落入一个档；二是不重算任何金额求和。
 
+### 第 72 条与社保法第 57、58 条：实体义务与程序义务的分层
+
+`LaborLawSocialInsuranceRegistration.lean`（21 定理）把三层义务分开：实体缴费义务（劳动法第 72 条第 2 款）、单位主体登记义务（社保法第 57 条第 1 款）、职工参保登记义务（社保法第 58 条第 1 款）。三者各有独立来源与触发事实（`three_layers_have_distinct_sources`、`registration_triggers_differ`）。
+
+**核心定理是 `non_registration_does_not_excuse_contribution`**：同一用工事实下，无论登记与否，缴费义务都成立。这正是第 58 条第 1 款后半那个兜底核定的规范意义——「未办理社会保险登记的，由社会保险经办机构核定其应当缴纳的社会保险费」说明程序设计不是为了给不缴留出口，而是为了在程序缺失时仍能把数额定下来。配套三条固定边界：
+
+- `registration_is_not_necessary`：有用工而未登记，义务仍成立
+- `registration_is_not_sufficient`：已登记但无用工，义务不成立
+- `duty_and_determination_are_independent`：登记状态改变**数额的确定方式**（已登记按申报、未登记按核定），不改变义务是否成立（`determination_differs`）
+
+两个「三十日」的起算点不同：单位是「成立之日」、职工是「用工之日」，故到期日随各自起算点平移（`employee_deadline_follows_first_work_day`），不能合并计算（`windows_cannot_be_merged`）。
+
+强制与自愿的射程也分开了：第 72 条的「必须」只及于用人单位与其劳动者，第 58 条第 2 款对无雇工个体户、非全日制从业人员、其他灵活就业人员是「自愿」（`mandatory_class_is_singleton` 证强制类恰为职工一类）。
+
+**一处刻意的克制**：实务上单位通常先取得登记证件再为职工办理登记，但第 57、58 条**都没有写这个依赖**。所以本模块只建 `articlesStipulatePrecedence = false`，不推定条文未写的先后关系——把操作顺序写进规范会产生一个原文没有的前置条件。
+
 产假一项需特别区分层次：劳动法第 62 条是**不少于九十日**的法律下限，《女职工劳动保护特别规定》第七条第一款给出**九十八日**的行政法规基准，两者不是同一规则的不同表述（`ninety_days_gap`：九十日满足前者不满足后者，差八日）。
 
 ### 几处结构性结论
