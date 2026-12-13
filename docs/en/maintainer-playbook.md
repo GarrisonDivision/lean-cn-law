@@ -20,6 +20,18 @@ This playbook guides repository maintainers and AI coding agents through PR tria
    - Pushes to external fork PR branches may pause GitHub Actions in `action_required`.
    - **Security rule**: Inspect the entire fork PR diff first (checking for workflow edits, malicious scripts, or unexpected changes) before approving via `gh api -X POST repos/lean-cn-law/lean-cn-law/actions/runs/<run_id>/approve`.
 
+### Read-only merge preview for parallel PRs
+
+From the root of a trusted checkout, substitute two locally available commit IDs or refs. Git must support `merge-tree --write-tree`, `--name-only` and `--no-messages`.
+
+```sh
+python scripts/preview_merge.py branch-a branch-b
+```
+
+The command prints both commit IDs and the conflict paths reported by Git. Exit code `0` means no conflicts reported, `1` means conflicts and `2` means the preview failed (for example, a missing commit or no common history). Review sources and mixed files manually, especially `corpus/manifest.json`, the axiom audit and hand-written sections of both README and STATUS translations. Only known common whole-file outputs receive regeneration and check commands. Review all other paths manually. Inspect the combined sources and scripts before running any suggested commands.
+
+The preview uses a temporary bare repository and reads local objects without fetching, switching branches, changing the index or working tree, or running code under review. It ignores custom merge drivers, so results may differ from merges using specialized configuration. A clean preview still requires diff review and full verification.
+
 ---
 
 ## 2. Single-Reviewer Three-Dimension Adversarial Review
@@ -80,7 +92,7 @@ To keep fast-moving community PRs flowing without compromising rigor, each subst
    - The organization website publishes the project repository’s `site/` directory. Check the [website deployment history](https://github.com/lean-cn-law/lean-cn-law.github.io/actions/workflows/pages.yml) to verify publication.
 
 7. **Status Page & Semantic Releases**:
-   - `sync-status.yml` (`Sync Status & Generated Registries`) runs on every `main` merge, at minute 17 of each UTC hour, and on manual dispatch. It runs `python3 scripts/sync_registry.py --all` and `python3 scripts/build_site.py`, validates a strict file allowlist (`CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `docs/{,en/}legal-mapping.md`, `docs/{,en/}STATUS.md`, `README*.md`, `site/{,en/}index.html`, and `site/{,en/}research/phase-3.html`—never touching Lean proof code or frozen Phase-1/2 archive pages), and writes back to `main` with `[skip ci]` loop protection. If branch protection blocks direct push, it falls back cleanly to a single rolling sync PR (`bot/sync-status`) and uploads the backup patch artifact. When `ORG_PAGES_DISPATCH_TOKEN` is configured, it dispatches `Publish community website` on `lean-cn-law/lean-cn-law.github.io`; otherwise the org site's 30-minute schedule publishes automatically.
+   - `sync-status.yml` (`Sync Status & Generated Registries`) runs on every `main` merge, at minute 17 of each UTC hour, and on manual dispatch. It runs `python3 scripts/build_defect_ledger.py`, `python3 scripts/sync_registry.py --all`, and `python3 scripts/build_site.py`, validates a strict file allowlist (`CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `results/unified_defects_ledger.json`, `site/assets/defects_ledger.json`, `docs/{,en/}legal-mapping.md`, `docs/{,en/}STATUS.md`, `README*.md`, `site/{,en/}index.html`, `site/{,en/}docs/dashboard.html`, `site/{,en/}defects/index.html`, and `site/{,en/}research/phase-3.html`—never touching Lean proof code or frozen Phase-1/2 archive pages), and writes back to `main` with `[skip ci]` loop protection. If branch protection blocks direct push, it falls back cleanly to a single rolling sync PR (`bot/sync-status`) and uploads the backup patch artifact. When `ORG_PAGES_DISPATCH_TOKEN` is configured, it dispatches `Publish community website` on `lean-cn-law/lean-cn-law.github.io`; otherwise the org site's 30-minute schedule publishes automatically.
    - On milestone deliveries, public errata, or research releases, refresh [`STATUS.md`](STATUS.md) and its [Chinese edition](../STATUS.md): pin the verified `main` commit, verify counts against its corpus manifest, skeleton audit, and `AxiomAudit.lean`, link active Issues/PRs, and check off completed roadmap items.
    - Group release deliverables in GitHub Milestones and tag verified commits semantically (`v0.x.0` for new domains/capabilities, `v0.x.y` for errata fixes); human maintainers decide the initial formal tag and compatibility commitment.
 

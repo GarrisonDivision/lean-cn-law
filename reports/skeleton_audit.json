@@ -413,6 +413,23 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "trade_union_law",
+      "title_zh": "中华人民共和国工会法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "法律/工会法",
+      "articles": 58,
+      "paragraphs": 97,
+      "items": 16,
+      "open_texture_articles": 17,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 1,
+        "discretionaryMay": 10,
+        "reasonableScope": 6,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "trade_union_law_interp",
       "title_zh": "最高人民法院关于在民事审判工作中适用《中华人民共和国工会法》若干问题的解释",
       "norm_level": "judicialInterpretation",
@@ -1999,33 +2016,49 @@
       "parenthesis_issues": 0
     },
     {
-      "id": "trade_union_law",
-      "title_zh": "中华人民共和国工会法",
-      "norm_level": "nationalLaw",
-      "china_law_path": "法律/工会法",
-      "articles": 58,
-      "paragraphs": 97,
-      "items": 16,
-      "open_texture_articles": 17,
+      "id": "litigation_fee_measures",
+      "title_zh": "诉讼费用交纳办法",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 56,
+      "paragraphs": 82,
+      "items": 53,
+      "open_texture_articles": 13,
       "open_texture_breakdown": {
-        "publicOrderGoodMorals": 1,
-        "discretionaryMay": 10,
-        "reasonableScope": 6,
-        "severityThreshold": 1
+        "discretionaryMay": 9,
+        "reasonableScope": 1,
+        "indeterminateStandard": 3,
+        "publicOrderGoodMorals": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "sme_payment_regulation",
+      "title_zh": "保障中小企业款项支付条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 37,
+      "paragraphs": 62,
+      "items": 9,
+      "open_texture_articles": 14,
+      "open_texture_breakdown": {
+        "reasonableScope": 11,
+        "discretionaryMay": 3,
+        "severityThreshold": 2
       },
       "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 131,
-    "articles": 4938,
+    "corpora_count": 133,
+    "articles": 5031,
     "unnumbered_sections": 10,
-    "paragraphs": 7476,
-    "items": 2610,
-    "open_texture_articles": 1688,
+    "paragraphs": 7620,
+    "items": 2672,
+    "open_texture_articles": 1715,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1211,
-    "in_scope_resolved_refs": 1211,
+    "resolved_refs": 1224,
+    "in_scope_resolved_refs": 1224,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 0,

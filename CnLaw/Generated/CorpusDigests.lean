@@ -27,6 +27,7 @@ def corpusDigest? : String → Option String
   | "labor_dispute_interp1" => some "db612c418a0359ef1b28521be10a03a2569c999e89940246b1a89cd69b4d21d9"
   | "labor_dispute_interp2" => some "4ccd4c85abdb96c41183004340b8fae6e4ccf683e21a5b96d09c7263df6b2540"
   | "public_institution_service_reply" => some "8b1bca6072acc6daf352a4dd2266039dfedc0246a0d3d78bd5a8fc1f0e9f5ead"
+  | "trade_union_law" => some "6bf06e90a6ba463071f376743f6d9dfddc259aadd5c11a0ec8e2061fa1474410"
   | "trade_union_law_interp" => some "7ccf5462b5964e7374cde5b35b90a166bc32fd0b022a8f50529c97120b0a35ff"
   | "work_injury_admin_interp" => some "5895c4733255e95ea4e446be3c3ec1d8eb16f35c201e1295e144551b6bed5e84"
   | "enterprise_annuity_fund" => some "2b76d1e67fff5426ecc94de4dbdb8a12b30397f78d652291924c33e81bea298a"
@@ -132,7 +133,8 @@ def corpusDigest? : String → Option String
   | "pension_fund_investment" => some "0ff86090c5bf4306101b4276d40e3bb8edc2f1dc5076b1ad09be0fe2866194ac"
   | "work_injury_regulation_article_25" => some "1c8e830b2ccaf873badfa59ac15562937d9e492337425efd6286a09262de30fc"
   | "online_judicial_auction" => some "4fc0f2808bd3d0b574dc7e8a62d9ad7781409491a06fe717097c2cd10f8fab8e"
-  | "trade_union_law" => some "6bf06e90a6ba463071f376743f6d9dfddc259aadd5c11a0ec8e2061fa1474410"
+  | "litigation_fee_measures" => some "ebde3f1ac55aa3ae3e9d18f4a24b1c56889fea4dd3872cf25dc500c93dcc5e13"
+  | "sme_payment_regulation" => some "b8caaa77c49423bc2de6bfa4e2972173f3532d12e465f87ce4da6059cde02b90"
   | "legislation_law_2015" => some "b4e5672d330f9003d22908e96210f7f4e3fd9e6428a7c30e7052040b0386f2d6"
   | "labor_contract_law_2007" => some "18dc985add806fafb1735bc636b449324ce06e6082fe3cf093f426e6096c97d0"
   | _ => none
