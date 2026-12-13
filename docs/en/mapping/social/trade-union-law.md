@@ -45,7 +45,7 @@ The part-time branch is fully characterised as follows: where the remaining cont
 
 ### Cross-check against the Labour Law
 
-The Labour Law (adopted 1994, amended 2018) has 100 articles, of which eight mention trade unions: Articles 7, 27, 30, 33, 41, 80, 81 and 88. Article-by-article comparison with this Law yields three differences that are verifiable from the text alone (`CnLaw/Semantics/Social/TradeUnions/UnionLaborLawCross.lean`):
+The Labour Law (adopted 1994, amended 2018) has 107 articles, of which eight mention trade unions: Articles 7, 27, 30, 33, 41, 80, 81 and 88. Article-by-article comparison with this Law yields three differences that are verifiable from the text alone (`CnLaw/Semantics/Social/TradeUnions/UnionLaborLawCross.lean`):
 
 | Difference | Labour Law | Trade Union Law | Theorem |
 |---|---|---|---|

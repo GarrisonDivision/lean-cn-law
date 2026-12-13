@@ -217,14 +217,49 @@ inductive PropertyInterference where
   | arbitraryReallocation
   deriving DecidableEq, Repr
 
-/-- 第四十七条对三类行为一律禁止，不设例外。 -/
-def prohibited (_ : PropertyInterference) : Prop := True
-
-theorem all_three_prohibited (p : PropertyInterference) : prohibited p := trivial
-
 /-- 三类禁止行为构成穷尽列举，并覆盖"财产、经费、国家拨给使用的不动产"三种标的。 -/
 theorem interference_types_exhaustive (p : PropertyInterference) :
     p = .misappropriation ∨ p = .diversion ∨ p = .arbitraryReallocation := by
   cases p <;> simp
+
+/-- 经费处分的事实组合：用途是否符合第四十三条第三款，以及是否发生了第四十七条
+    列举的处分行为（`none` 表示三类都没有发生）。
+
+    分开两个字段，是因为两条规范各自独立：第四十三条第三款限定用途，第四十七条
+    禁止特定处分方式，任何一款的满足都不能替代另一款。 -/
+structure FundDisposition where
+  /-- 用途是否符合第四十三条第三款"主要用于为职工服务和工会活动"。 -/
+  purposeLawful : Bool
+  /-- 实际发生的处分行为，`none` 表示未发生第四十七条列举的任何一类。 -/
+  interference : Option PropertyInterference
+  deriving DecidableEq, Repr
+
+/-- 处分合法需两个要件同时成立：用途合规，且不落入第四十七条的禁止。 -/
+def dispositionLawful (d : FundDisposition) : Prop :=
+  d.purposeLawful = true ∧ d.interference = none
+
+/-- 用途正当不能使被禁止的处分合法：第四十三条第三款的合规性不豁免第四十七条。 -/
+theorem lawful_purpose_does_not_excuse_interference (p : PropertyInterference) :
+    ¬ dispositionLawful ⟨true, some p⟩ := by
+  intro h
+  exact Option.some_ne_none p h.2
+
+/-- 用途不合规时，即使没有第四十七条列举的处分行为，处分仍不合法。 -/
+theorem unlawful_purpose_still_fails : ¬ dispositionLawful ⟨false, none⟩ := by
+  intro h
+  exact Bool.false_ne_true h.1
+
+/-- 两个要件都满足时处分合法。 -/
+theorem clean_disposition_is_lawful : dispositionLawful ⟨true, none⟩ := ⟨rfl, rfl⟩
+
+/-- 任何合法处分都不含第四十七条列举的处分行为——这是全称结论，不是单点算例。 -/
+theorem lawful_disposition_has_no_interference (d : FundDisposition) :
+    dispositionLawful d → d.interference = none := fun h => h.2
+
+/-- 三类处分行为中的任意一类都单独足以使处分不合法，与用途是否合规无关。 -/
+theorem any_interference_defeats_lawfulness (p : PropertyInterference) (purpose : Bool) :
+    ¬ dispositionLawful ⟨purpose, some p⟩ := by
+  intro h
+  exact Option.some_ne_none p h.2
 
 end CnLaw.Semantics.TradeUnionSupervisionFinance
