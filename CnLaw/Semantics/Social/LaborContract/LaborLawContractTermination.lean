@@ -166,9 +166,11 @@ theorem art28_excluded_grounds :
     severanceOwed .expiryArt23 = false := by
   decide
 
-/-- 「用人单位解除」不等于「应当补偿」：存在用人单位单方解除而第 28 条不给补偿的情形。
-    对应法条：第 25 条解除未被第 28 条列入，故单方解除与补偿义务不同延。 -/
-theorem art28_gap_within_employer_unilateral :
+/-- 第 28 条不含第 25 条过失性解除：劳动者有过失时用人单位单方解除，不给经济补偿。
+    这不是立法漏洞，是立法本意——《劳动合同法》第 39 条同样把过失性解除列为无补偿情形，
+    该法第 46 条列举补偿事由时亦不含第 39 条，两法一致。故「用人单位单方解除」与
+    「应当补偿」本来就不周延，第 28 条按事由而非按解除主体划定补偿范围。 -/
+theorem art28_fault_dismissal_excluded :
     ∃ g : Ground, employerUnilateral g = true ∧ severanceOwed g = false :=
   ⟨.faultArt25, rfl, rfl⟩
 
@@ -463,7 +465,11 @@ def art32Covers : ResignGround → Bool
   | .socialInsuranceArrears => false
   | .rulesViolation => false
 
-/-- 第 32 条覆盖三项情形，但不覆盖社保欠缴与规章制度违法两类事由。 -/
+/-- 第 32 条覆盖原文列举的三项情形，不覆盖社保欠缴与规章制度违法两类事由。
+
+    这不是立法漏洞：后法《劳动合同法》第三十八条在前法三项之外扩展了即时解除事由，
+    属后法在前法基础上扩张保护，是正常的代际演进，不构成前法的文本缺陷。本定理只界分
+    本条的射程，不作违法性评价。 -/
 theorem art32_not_complete_list_of_immediate_resignation :
     art32Covers .socialInsuranceArrears = false ∧
     art32Covers .rulesViolation = false ∧
@@ -677,9 +683,12 @@ theorem art34_effectiveness_monotone (c : CountingConvention) (d₁ d₂ : Nat)
   unfold autoEffective
   exact decide_eq_true h₂
 
-/-- 起算口径分歧定理：在收到后第十五日提出异议，两种口径给出相反结论（一为不自动生效，
-    一为已自动生效）。对应法条：「自收到集体合同文本之日起十五日内」——起算日是否计入
-    条文未明，属解释选择。 -/
+/-- 起算方式的对照：在收到后第十五日提出异议，两种起算法给出不同结论（一为仍在异议期内
+    不自动生效，一为已届满生效）。对应法条：「自收到集体合同文本之日起十五日内」。
+
+    本定理只记录两种起算法的算术后果，**不是立法漏洞**：期间起算有通用的法律规则可依，
+    《民法通则》第一百五十四条与《民法典》第二百零一条均规定按日计算期间的「开始的当日
+    不计入，自下一日开始计算」，故实际适用时无需在两读法间取舍。 -/
 theorem art34_counting_convention_diverges :
     ∃ f : FilingFacts,
       autoEffective .excludeReceiptDay f ≠ autoEffective .includeReceiptDay f :=

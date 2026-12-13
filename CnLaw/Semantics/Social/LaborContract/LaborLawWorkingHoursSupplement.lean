@@ -113,8 +113,12 @@ theorem art37_full_capacity_days_within_weekly_cap (n : Nat) :
   simp only [standardDailyMinutes, standardWeeklyMinutes]
   constructor <;> intro h <;> omega
 
-/-- 第 37 条一致性本身不足以保证第三十六条周平均合规：只要日产量为正，连续 6 个排满标准日的
-    定额必然越过 2640 分钟周上限，故计件定额还须与第 38、41 条的排班一并核对。 -/
+/-- 第 37 条的一致性与第三十六条周平均之间的约束关系：只要日产量为正，连续 6 个排满标准日的
+    定额必然越过 2640 分钟周上限，故计件定额必须与第 38、41 条的排班一并核对。
+
+    这不是立法漏洞——第 37 条原文即要求「**根据本法第三十六条规定的工时制度**合理确定
+    其劳动定额」，第三十六条同时含日上限与平均周上限，故定额本就须同时满足两者；本定理说明
+    的是该双重约束不可省，而不是条文自相矛盾。 -/
 theorem art37_six_full_days_breach_weekly_cap (q : PieceQuota) (hpos : 0 < q.unitsPerMinute) :
     standardWeeklyMinutes < 6 * standardDayCapacity q := by
   have hone : 1 ≤ q.unitsPerMinute := by omega
@@ -390,18 +394,16 @@ theorem art45_entitlement_monotone (a b : Nat) (h : a ≤ b) (ha : entitledToAnn
 theorem art45_leap_year_year_also_entitled : entitledToAnnualLeave 366 :=
   art45_entitlement_monotone 365 366 (by omega) art45_threshold_boundary.2
 
-/-- 第 45 条「连续」不等于「累计」：连续工龄取各段中最长的一段，累计工龄取各段之和，
-    最长一段不超过总和。 -/
-theorem art45_continuous_not_aggregate (first second : Nat) :
-    max first second ≤ first + second := by
-  omega
+/-- 第 45 条「连续工作一年以上」的资格口径：间断即重新起算，故两段各 200 日、中间有间断时
+    连续工龄只有 200 日，未达 365 日门槛。
 
-/-- 第 45 条口径分歧的可证后果：两段各 200 日、中间有间断时，累计工龄 400 日已过门槛，
-    但连续工龄 200 日不满足门槛——同一事实在两种口径下结论相反，故门槛计算必须先定口径。 -/
-theorem art45_gap_resets_threshold :
-    entitledToAnnualLeave (200 + 200) ∧ ¬ entitledToAnnualLeave (max 200 200) := by
-  refine ⟨?_, ?_⟩ <;>
-    simp [entitledToAnnualLeave, annualLeaveContinuousServiceThresholdDays]
+    本条**不是立法漏洞**：条文只说「连续」，未说是否限于同一用人单位，该口径由外部规范
+    确定。人力资源和社会保障部《关于〈企业职工带薪年休假实施办法〉有关问题的复函》
+    （人社厅函〔2009〕149 号）明确「连续工作满 12 个月以上」既包括在同一用人单位连续满
+    12 个月，也包括在不同用人单位连续满 12 个月。本模块只建门槛（`art45_threshold_boundary`），
+    不建该口径。 -/
+theorem art45_interruption_resets_clock : ¬ entitledToAnnualLeave (max 200 200) := by
+  simp [entitledToAnnualLeave, annualLeaveContinuousServiceThresholdDays]
 
 /-! ## 五、第 44 条桥接：与 `Overtime.lean` 的倍数常量一致 -/
 

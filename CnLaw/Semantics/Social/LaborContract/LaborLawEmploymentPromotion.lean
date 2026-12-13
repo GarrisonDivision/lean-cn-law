@@ -203,24 +203,24 @@ theorem local_tiers_duty_bound_count :
     (allGovernmentTiers.filter dutyBoundUnderArt11).length = 4 := by
   decide
 
-/-- 政府层级到劳动行政部门层级的对应，用于与第 9 条第 2 款对照。 -/
-def adminOrganOf : LocalGovernmentTier → AdminOrgan
-  | .provinceGov => .provinceLaborDept
-  | .cityGov => .cityLaborDept
-  | .countyGov => .countyLaborDept
-  | .townshipGov => .townshipLaborDept
+/-- 第 9 条第 2 款与第 11 条的主体不同，两条不可互推：第 11 条的义务主体是**地方各级
+    人民政府**（「地方各级」不设层级下限，乡镇级人民政府在内），第 9 条第 2 款的主管主体是
+    **劳动行政部门**且限于「县级以上」。由「乡镇级人民政府负担第 11 条的就业服务义务」推不出
+    「乡镇级设有第 9 条意义上的主管劳动行政部门」——第 9 条对乡镇一级是否设立劳动行政部门
+    未作规定，本模块不推定其存在。
 
-/-- 同法内部两处层级口径不同：第 11 条对乡镇级人民政府设定了发展职业介绍机构、
-提供就业服务的义务，而第 9 条第 2 款的主管主体限于「县级以上」，乡镇级劳动行政部门
-不具主管资格。两个条文的口径不一致是文本事实，不据此推定任何一方应被修正。 -/
-theorem tiering_diverges_between_art11_and_art9 :
-    dutyBoundUnderArt11 (GovernmentTier.localGov .townshipGov) = true ∧
-    competentUnderArt9 (adminOrganOf .townshipGov) = false ∧
-    (∀ t : LocalGovernmentTier,
-      dutyBoundUnderArt11 (GovernmentTier.localGov t) = true) := by
-  refine ⟨by decide, by decide, ?_⟩
-  intro t
-  cases t <;> decide
+    义务主体与主管主体的分层是两条各自自洽的规范，非立法漏洞。 -/
+theorem art11_duty_and_art9_competence_are_independent (t : LocalGovernmentTier) :
+    dutyBoundUnderArt11 (GovernmentTier.localGov t) = true ∧
+    competentUnderArt9 .townshipLaborDept = false := by
+  refine ⟨by cases t <;> rfl, by decide⟩
+
+/-- 第 11 条义务及于全部四个地方层级，第 9 条第 2 款主管资格自县级起。
+    两条各自的射程在本定理中并列，不作合并解释。 -/
+theorem art11_covers_all_local_tiers
+    (t : LocalGovernmentTier) :
+    dutyBoundUnderArt11 (GovernmentTier.localGov t) = true := by
+  cases t <;> rfl
 
 /-! ## 第 12 条 就业歧视禁止的四项事由 -/
 

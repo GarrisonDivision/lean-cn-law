@@ -9,15 +9,15 @@
 | 模块 | 条款 | 定理数 |
 |---|---|---|
 | `LaborLawGeneralProvisions.lean` | 第 2、3、7、8、9 条（第 1、4、5、6 条不建模） | 28 |
-| `LaborLawEmploymentPromotion.lean` | 第 10 至 14 条（第 15 条第 2 款指向 `ChildLaborHiring.lean`） | 26 |
+| `LaborLawEmploymentPromotion.lean` | 第 10 至 14 条（第 15 条第 2 款指向 `ChildLaborHiring.lean`） | 27 |
 | `LaborLawContractFormation.lean` | 第 16 至 27 条 | 86 |
 | `LaborLawContractTermination.lean` | 第 28 至 35 条 | 42 |
-| `LaborLawWorkingHoursSupplement.lean` | 第 37、40、43、45 条 | 32 |
+| `LaborLawWorkingHoursSupplement.lean` | 第 37、40、43、45 条 | 31 |
 | `LaborLawWages.lean` | 第 46 至 51 条 | 32 |
 | `LaborLawSafety.lean` | 第 52 至 57 条 | 22 |
 | `LaborLawWomenMinors.lean` | 第 58 至 65 条 | 20 |
 | `LaborLawVocationalTraining.lean` | 第 66 至 69 条 | 23 |
-| `LaborLawSocialInsurance.lean` | 第 70 至 76 条 | 41 |
+| `LaborLawSocialInsurance.lean` | 第 70 至 76 条 | 40 |
 | `LaborLawDisputes.lean` | 第 77 至 81、83、84 条（第 82 条指向 `LaborArbitrationLimitation.lean`） | 45 |
 | `LaborLawInspection.lean` | 第 85 至 88 条 | 17 |
 | `LaborLawLiability.lean` | 第 89 至 105 条 | 34 |
@@ -38,7 +38,7 @@
 
 - **第 36 条两个上限相容**：周上限 2640 分钟的两倍等于日上限 480 分钟的十一倍，故四十四小时恰为每日标准工时乘五点五日，不触碰第 38 条「至少休息一日」的底线；但第 37 条的计件定额一致性本身不保证周平均合规（`art37_six_full_days_breach_weekly_cap`）。
 - **第 43 条的作用范围**：即便第 41 条要件齐备、并有第 42 条豁免，对第 61 条第 2 款、第 63 条禁止延长工时的劳动者延长仍然违法（`art43_special_protection_blocks_extension`），故第 43 条不是第四章内部的重申。
-- **第 45 条「连续」不等于「累计」**：两段各二百日、中间有间断时，累计四百日过门槛而连续二百日不过，同一事实两种口径结论相反（`art45_gap_resets_threshold`）。
+- **第 45 条「连续工作」的资格口径由外部规范确定**：条文只说「连续」，未说是否限于同一用人单位，故本方向只建门槛（`art45_threshold_boundary`）与间断重新起算的后果（`art45_interruption_resets_clock`），不建该口径。该口径见人力资源和社会保障部《关于〈企业职工带薪年休假实施办法〉有关问题的复函》（人社厅函〔2009〕149 号）：既包括在同一用人单位连续满 12 个月，也包括在不同用人单位连续满 12 个月。
 - **第 79 条程序路径**：任何到诉讼的合法路径都经过仲裁（`litigation_requires_arbitration`），但存在不经调解直接仲裁再起诉的路径（`mediation_is_not_prerequisite`）；第 84 条集体合同争议的协商则是法定前置（`negotiation_required_for_collective_only`）。
 - **第 105 条兜底**：其他法律、行政法规已规定处罚时一律转致外部规定，同一行为不得同时依本法与外部法处罚（`external_priority`、`single_source`）。
 - **第 107 条不溯及**：1995 年 1 月 1 日当日适用，施行前不适用，适用范围随日期单调扩展（`governed_on_effective_day`、`no_retroactivity`、`governed_monotone`）。
@@ -49,4 +49,4 @@
 
 ### 建模边界
 
-劳动关系与劳动合同关系的事实认定、严重违纪与严重失职的认定、医疗期与劳动能力鉴定、最低工资的具体标准、社保费率与待遇计发办法、体力劳动强度分级与禁忌劳动目录、特殊工时与年休假天数、罚款幅度、情节严重与重大事故的认定，均由外部规范或事实核定，本方向各模块以参数或布尔事实承载，不内置数值与判准。第 34 条十五日的起算是否含收到当日属解释选择，以两值参数并列并证明分歧（`art34_counting_convention_diverges`），不单方决定。
+劳动关系与劳动合同关系的事实认定、严重违纪与严重失职的认定、医疗期与劳动能力鉴定、最低工资的具体标准、社保费率与待遇计发办法、体力劳动强度分级与禁忌劳动目录、特殊工时与年休假天数、罚款幅度、情节严重与重大事故的认定，均由外部规范或事实核定，本方向各模块以参数或布尔事实承载，不内置数值与判准。第 34 条十五日的起算有通用规则可依——《民法通则》第一百五十四条与《民法典》第二百零一条均规定按日计算期间「开始的当日不计入，自下一日开始计算」——本方向以两值参数并列记录两种起算法的算术后果（`art34_counting_convention_diverges`），不据此主张条文缺陷。

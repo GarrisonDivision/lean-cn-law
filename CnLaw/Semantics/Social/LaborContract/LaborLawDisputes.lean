@@ -438,9 +438,12 @@ theorem art81_cross_level_union_rep_unlawful (t : ArbitrationTribunal)
   obtain ⟨_, _, _, _, hl⟩ := hc
   exact h hl
 
-/-- **主任归属的对照**：调解委员会主任必由工会代表担任（第 80 条），而仲裁委员会主任
+/-- **主任归属的对照**：调解委员会主任必由工会代表担任（第 80 条），仲裁委员会主任
     必由劳动行政部门代表担任（第 81 条），且确实存在符合第 81 条组成、主任不是工会
-    代表的仲裁委员会——两条主任规则不可互换。 -/
+    代表的仲裁委员会——两条主任规则不可互换。
+
+    这不是立法漏洞：调解属劳动关系内部协商机制，故由工会代表主持；仲裁属准司法程序，
+    故由劳动行政部门代表主持。两条按各自程序性质配置主任，是对称的制度设计而非冲突。 -/
 theorem art80_art81_chair_rules_differ :
     (∀ c : MediationCommittee, art80Composition c → c.chair = .union) ∧
       (∃ t : ArbitrationTribunal, art81Composition t ∧ t.chair ≠ .unionAtSameLevel) := by

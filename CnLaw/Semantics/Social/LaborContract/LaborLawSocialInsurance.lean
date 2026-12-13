@@ -217,47 +217,37 @@ theorem only_old_age_differs (s : WorkerSituation) (r : SocialRisk) (h : r ≠ .
 
 /-! ## 三、第 71 条：社会保险水平与社会经济发展水平、社会承受能力相适应 -/
 
-/-- 第 71 条的相适应关系：社会保险水平不高于社会经济发展水平，且不低于
-    社会承受能力的下限。"相适应"因此是一个双边夹逼条件，不是单向上限。
-    三个量取同一尺度 `Nat`；具体量值由统计与政策确定，本模块只建模比较关系。 -/
+/-- 第 71 条的相适应关系：社会保险水平不高于社会经济发展水平，也不高于社会承受能力。
+    原文「社会保险水平应当与社会经济发展水平和社会承受能力相适应」是一项**同向上限**约束：
+    水平须与二者相适应，即不得超出二者所能支撑的范围。原文不含任何下限含义，故两项约束
+    方向一致，不存在彼此互斥的情形。三个量取同一 `Nat` 尺度，具体量值由统计与政策确定，
+    本模块只建模比较关系，不内置数值。 -/
 def commensurate (development capacity level : Nat) : Prop :=
-  capacity ≤ level ∧ level ≤ development
+  level ≤ development ∧ level ≤ capacity
 
-/-- 相适应蕴含承受能力下限不高于经济发展水平：若下限已在经济发展水平之上，
-    第 71 条的两个约束就无法被任何水平同时满足。 -/
-theorem commensurate_implies_capacity_within_development (d c l : Nat)
-    (h : commensurate d c l) : c ≤ d :=
-  Nat.le_trans h.1 h.2
-
-/-- 两端重合时相适应唯一确定社会保险水平：若承受能力下限与经济发展水平同为 `d`，
-    则唯一相适应的水平就是 `d`，没有裁量空间。 -/
-theorem commensurate_tight_bounds_single_level (d l : Nat) (h : commensurate d d l) :
-    l = d := by
-  obtain ⟨h1, h2⟩ := h
+/-- 相适应等价于不超出两项上限中的较小者。 -/
+theorem commensurate_iff_le_min (d c l : Nat) :
+    commensurate d c l ↔ l ≤ min d c := by
+  unfold commensurate
   omega
 
-/-- 退化情形：若社会承受能力的下限高于社会经济发展水平，则不存在任何相适应的
-    社会保险水平——第 71 条的两个约束在此情形下互斥。 -/
-theorem no_level_when_capacity_exceeds_development (d c : Nat) (h : d < c) :
-    ∀ l : Nat, ¬ commensurate d c l := by
-  intro l hc
-  obtain ⟨h1, h2⟩ := hc
-  omega
+/-- 两项约束同向，故相适应关系永远有解（零水平恒满足）：第 71 条不产生任何无解情形。
+    非立法漏洞。 -/
+theorem commensurate_always_satisfiable (d c : Nat) : ∃ l : Nat, commensurate d c l :=
+  ⟨0, by unfold commensurate; omega⟩
 
-/-- 相适应对经济发展是单调的：经济发展水平提高不会使原已相适应的水平失去相适应。 -/
+/-- 相适应对经济发展水平单调：经济发展水平提高不会使原已相适应的水平失去相适应。 -/
 theorem commensurate_stable_under_growth (d c l k : Nat) (h : commensurate d c l) :
     commensurate (d + k) c l := by
   obtain ⟨h1, h2⟩ := h
-  exact ⟨h1, by omega⟩
+  exact ⟨by omega, h2⟩
 
-/-- 相适应对承受能力不是单调的：社会承受能力上升可能使原已相适应的水平失去相适应
-    （下限抬高而水平未变）。此处给出一个具体反例。 -/
-theorem capacity_rise_can_break_commensurability :
-    ∃ d c c' l : Nat, commensurate d c l ∧ c < c' ∧ ¬ commensurate d c' l := by
-  refine ⟨100, 10, 50, 40, ⟨by omega, by omega⟩, by omega, ?_⟩
-  intro h
-  obtain ⟨h1, _⟩ := h
-  omega
+/-- 相适应对社会承受能力同样单调：承受能力上升只会放宽上限，不会使原有关系失效。
+    两项约束同向，这正是第 71 条不会陷入互斥的直接原因。 -/
+theorem commensurate_stable_under_capacity (d c l k : Nat) (h : commensurate d c l) :
+    commensurate d (c + k) l := by
+  obtain ⟨h1, h2⟩ := h
+  exact ⟨h1, by omega⟩
 
 /-! ## 四、第 72 条：强制参保、资金来源的类型依赖与社会统筹的"逐步" -/
 

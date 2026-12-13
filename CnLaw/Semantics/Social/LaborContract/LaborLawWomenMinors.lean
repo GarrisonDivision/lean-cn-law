@@ -245,10 +245,13 @@ def specialRegulationBaseDays : Nat :=
 /-- 依《特别规定》基准判断一份产假天数是否满足。 -/
 def specialRegulationBase (days : Nat) : Bool := decide (specialRegulationBaseDays ≤ days)
 
-/-- 差异定理（劳动法第九十日下限 vs 特别规定第九十八日基准）：
-劳动法第六十二条的九十天是下限，特别规定第七条的九十八天是基准，二者相差八天。
-九十天满足劳动法下限但不满足特别规定基准；八十九天两边都不满足；九十八天两边都满足。
-因此「产假 90 日」与「产假 98 日」不是同一规则的不同表述，而是不同规范层次的两条标准。 -/
+/-- 劳动法第六十二条的九十天与特别规定第七条的九十八天分属两个规范层次：
+劳动法第六十二条设定「不少于九十天」的法律下限，特别规定第七条的九十八天是行政法规在该下限
+之上给出的基准，二者相差八天。九十天满足法律下限但不满足行政法规基准；八十九天两边都不满足；
+九十八天两边都满足。
+
+这不是立法漏洞：上位法设下限、下位法在其上提高标准是合法的规范关系，「产假 90 日」
+与「产假 98 日」因此不是同一规则的不同表述，而是两个层次各自有效的两条标准。 -/
 theorem ninety_days_gap :
     statutoryMaternityDays = 90 ∧ specialRegulationBaseDays = 98 ∧
       laborLawLeaveFloor 89 = false ∧ laborLawLeaveFloor 90 = true ∧

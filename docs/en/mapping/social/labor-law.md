@@ -9,15 +9,15 @@ Of the 107 articles, 103 have semantic models. Articles 1, 4, 5 and 6 are declar
 | Module | Articles | Theorems |
 |---|---|---|
 | `LaborLawGeneralProvisions.lean` | Articles 2, 3, 7, 8, 9 (Articles 1, 4, 5, 6 not modelled) | 28 |
-| `LaborLawEmploymentPromotion.lean` | Articles 10 to 14 (Article 15(2) delegates to `ChildLaborHiring.lean`) | 26 |
+| `LaborLawEmploymentPromotion.lean` | Articles 10 to 14 (Article 15(2) delegates to `ChildLaborHiring.lean`) | 27 |
 | `LaborLawContractFormation.lean` | Articles 16 to 27 | 86 |
 | `LaborLawContractTermination.lean` | Articles 28 to 35 | 42 |
-| `LaborLawWorkingHoursSupplement.lean` | Articles 37, 40, 43, 45 | 32 |
+| `LaborLawWorkingHoursSupplement.lean` | Articles 37, 40, 43, 45 | 31 |
 | `LaborLawWages.lean` | Articles 46 to 51 | 32 |
 | `LaborLawSafety.lean` | Articles 52 to 57 | 22 |
 | `LaborLawWomenMinors.lean` | Articles 58 to 65 | 20 |
 | `LaborLawVocationalTraining.lean` | Articles 66 to 69 | 23 |
-| `LaborLawSocialInsurance.lean` | Articles 70 to 76 | 41 |
+| `LaborLawSocialInsurance.lean` | Articles 70 to 76 | 40 |
 | `LaborLawDisputes.lean` | Articles 77 to 81, 83, 84 (Article 82 delegates to `LaborArbitrationLimitation.lean`) | 45 |
 | `LaborLawInspection.lean` | Articles 85 to 88 | 17 |
 | `LaborLawLiability.lean` | Articles 89 to 105 | 34 |
@@ -38,7 +38,7 @@ Maternity leave needs to be layered explicitly: Article 62 of the Labour Law set
 
 - **The two caps in Article 36 are consistent**: twice the weekly cap of 2640 minutes equals eleven times the daily cap of 480 minutes, so forty-four hours is exactly the daily standard times five and a half days and does not touch the Article 38 floor of at least one rest day per week; but the piece-rate consistency required by Article 37 does not by itself guarantee compliance with the weekly average (`art37_six_full_days_breach_weekly_cap`).
 - **Scope of Article 43**: even with the Article 41 requirements satisfied and an Article 42 exemption available, extending hours for workers covered by the prohibitions in Article 61(2) and Article 63 remains unlawful (`art43_special_protection_blocks_extension`), so Article 43 is not a restatement within Chapter IV.
-- **"Continuous" is not "cumulative" under Article 45**: with two spells of two hundred days each separated by a break, the cumulative four hundred days passes the threshold while the continuous two hundred does not — the same facts yield opposite conclusions under the two readings (`art45_gap_resets_threshold`).
+- **The qualifying standard for "continuous work" under Article 45 is set by external rules**: the article says only "continuous" and does not say whether the same employer is required, so this direction models only the threshold (`art45_threshold_boundary`) and the consequence that a break restarts the clock (`art45_interruption_resets_clock`). The standard itself appears in the Ministry of Human Resources and Social Security reply on the measures for paid annual leave (Ren She Ting Han [2009] No. 149): twelve continuous months with the same employer and twelve continuous months across different employers both count.
 - **Procedural path under Article 79**: every lawful route to litigation passes through arbitration (`litigation_requires_arbitration`), yet a route exists from arbitration to suit without mediation (`mediation_is_not_prerequisite`); for collective-contract disputes under Article 84, negotiation is a statutory precondition (`negotiation_required_for_collective_only`).
 - **Article 105 as a fallback**: where another statute or administrative regulation already provides a penalty, the reference is external and the same act may not be punished under both this Law and the external rule (`external_priority`, `single_source`).
 - **Article 107 is not retroactive**: it applies on 1 January 1995 itself, does not reach conduct before commencement, and the scope of application expands monotonically with the date (`governed_on_effective_day`, `no_retroactivity`, `governed_monotone`).
@@ -49,4 +49,4 @@ The eight articles of the Labour Law that mention trade unions (Articles 7, 27, 
 
 ### Modelling boundaries
 
-Fact-finding on labour relations and labour-contract relations, the determination of serious breach of discipline and serious dereliction of duty, medical periods and capacity assessments, specific minimum-wage standards, social-insurance contribution rates and benefit formulas, physical labour intensity grading and the catalogue of prohibited work, special working-hour systems and annual-leave days, fine ranges, and the determination of "serious circumstances" and "major accidents" are all supplied by external rules or fact-finding. Every module in this direction carries them as parameters or Boolean facts and builds in neither values nor criteria. Whether the fifteen-day period in Article 34 counts the day of receipt is a matter of interpretive choice, so both readings are carried side by side with the divergence proved (`art34_counting_convention_diverges`) rather than decided one way.
+Fact-finding on labour relations and labour-contract relations, the determination of serious breach of discipline and serious dereliction of duty, medical periods and capacity assessments, specific minimum-wage standards, social-insurance contribution rates and benefit formulas, physical labour intensity grading and the catalogue of prohibited work, special working-hour systems and annual-leave days, fine ranges, and the determination of "serious circumstances" and "major accidents" are all supplied by external rules or fact-finding. Every module in this direction carries them as parameters or Boolean facts and builds in neither values nor criteria. The starting point of the fifteen-day period in Article 34 has a general rule to fall back on — both Article 154 of the General Principles of Civil Law and Article 201 of the Civil Code provide that, for periods counted in days, the opening day is not counted and counting begins the next day — so this direction carries both counting conventions side by side and records their arithmetic consequences (`art34_counting_convention_diverges`) without asserting a textual defect.
