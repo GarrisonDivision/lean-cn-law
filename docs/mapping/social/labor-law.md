@@ -46,6 +46,18 @@
 
 两处最值得注意：其一，医疗期保护的射程差落在「因工负伤但未达丧失劳动能力程度、仍在医疗期内」这一片事实——按第 29 条受保护，按第 42 条不在保护范围（`art29_protects_where_art42_does_not`），而后法的保护集是前法保护集的子集（`art42_protects_implies_art29`），限缩方向单向；其二，经济补偿的扩张也是单向的（`no_regression_in_compensation`），前法给补偿的每一类事由后法都给，并新增「劳动者依第 38 条解除」与「固定期限合同期满终止」两类。
 
+### 与三个既有专题的桥接定理
+
+上游对《劳动法》已有三处专题建模，本方向一律不重建，改用桥接定理把两侧的常量钉在一起——任一侧的数值发生漂移，桥接定理即失败：
+
+| 上游模块 | 条文 | 本方向的桥接 | 固定的内容 |
+|---|---|---|---|
+| `OvertimeHoursCap.lean` | 第 41 条 | `LaborWorkingTime.art41_caps_default`、`art42_does_not_change_monthly_cap`；`LaborLawWorkingHoursSupplement` 直接复用 `assessOvertimeLegality` 三值判定 | 1 小时 / 3 小时 / 36 小时三档上限不移位；第 42 条豁免只停用该上限，不改变月上限本身 |
+| `Overtime.lean` | 第 44 条 | `art44_rates_match_overtime_module`、`art44_minimum_amounts_use_declared_rates`、`art44_compensatory_rest_branch_is_zero` | 150 / 200 / 300 与 `rateTwice` 的 3 / 4 / 6 逐一对应；金额层 `minimumFen` 取同一组倍数；休息日可补休分支为 0 也一致 |
+| `ChildLaborHiring.lean` | 第 15 条 | 不重建，第 15 条第 2 款直接指向该模块 | 未满十六周岁的招用禁止不在本方向重复建模 |
+
+三处桥接都通过 `by decide` 或直接引用上游定理完成，未引入新公理。第 44 条那条尤其关键：本方向声明的百分比与上游声明的「两倍倍数」是两套表示法，`art44_percent_doubled_rate_cross_check` 用交叉相乘（2 × 150 = 3 × 100）把两套表示法定死，避免用除法产生舍入。
+
 产假一项需特别区分层次：劳动法第 62 条是**不少于九十日**的法律下限，《女职工劳动保护特别规定》第七条第一款给出**九十八日**的行政法规基准，两者不是同一规则的不同表述（`ninety_days_gap`：九十日满足前者不满足后者，差八日）。
 
 ### 几处结构性结论

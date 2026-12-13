@@ -46,6 +46,18 @@ More than forty modules already exist for the Labour Contract Law, covering prob
 
 Two points deserve attention. First, the gap in medical-period protection falls on work-related injury that has not been assessed as total or partial loss of work capacity and is still within the medical period: protected under Article 29, outside Article 42's scope (`art29_protects_where_art42_does_not`), while the later statute's protected set is a subset of the earlier one (`art42_protects_implies_art29`) — the narrowing is one-directional. Second, the expansion of compensation is likewise one-directional (`no_regression_in_compensation`): every ground the earlier statute compensates the later one compensates too, and it adds "resignation under Article 38" and "expiry of a fixed-term contract".
 
+### Bridge theorems against the three existing topics
+
+Upstream already has three topic models for the Labour Law. This direction never rebuilds them; it pins the constants on both sides with bridge theorems, so that a drift on either side makes the bridge fail:
+
+| Upstream module | Articles | Bridges in this direction | What is pinned |
+|---|---|---|---|
+| `OvertimeHoursCap.lean` | Article 41 | `LaborWorkingTime.art41_caps_default`, `art42_does_not_change_monthly_cap`; `LaborLawWorkingHoursSupplement` reuses `assessOvertimeLegality` directly | The 1 / 3 / 36 hour caps do not shift; the Article 42 exemption suspends the caps but does not change the monthly cap itself |
+| `Overtime.lean` | Article 44 | `art44_rates_match_overtime_module`, `art44_minimum_amounts_use_declared_rates`, `art44_compensatory_rest_branch_is_zero` | 150 / 200 / 300 correspond one-to-one with the 3 / 4 / 6 of `rateTwice`; the amount layer `minimumFen` uses the same multipliers; the compensatory-rest branch being zero also agrees |
+| `ChildLaborHiring.lean` | Article 15 | Not rebuilt; Article 15(2) points to that module | The prohibition on hiring under sixteen is not re-modelled here |
+
+All three bridges are closed by `by decide` or by citing upstream theorems directly, with no new axiom. The Article 44 bridge matters most: this direction declares percentages while upstream declares doubled multipliers, two different representations, and `art44_percent_doubled_rate_cross_check` fixes them by cross-multiplication (2 × 150 = 3 × 100) instead of division, so no rounding can enter.
+
 Maternity leave needs to be layered explicitly: Article 62 of the Labour Law sets a statutory **floor of not less than ninety days**, while Article 7(1) of the Special Provisions on Labour Protection for Female Employees gives an administrative-regulation baseline of **ninety-eight days**. These are not two expressions of one rule — ninety days satisfies the former and fails the latter, a gap of eight days (`ninety_days_gap`).
 
 ### Structural findings
