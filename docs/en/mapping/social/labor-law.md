@@ -96,6 +96,23 @@ Article 63's three layers are modelled by ordering dependencies (`enforcement_or
 
 **The earlier provision has not been expressly repealed**; both remain in force, and this module treats it as the later statute filling a hollow shell rather than registering a conflict.
 
+### Article 95 against the Special Provisions on Labour Protection for Women Workers, Articles 13 and 15: four structural differences
+
+`LaborLawWomenProtectionRemedies.lean` (21 theorems) does structural comparison only and **recomputes no penalty amount** — the per-person and lump-sum bands of Article 13 are already fully modelled upstream by `WomenWorkerPenalty.lean` (`per_person_band`, `fixed_band`, `sum_bounds`, `amount_iff`), and this module does not duplicate that arithmetic.
+
+| Difference | Labour Law Article 95 | Special Provisions Articles 13, 15 | Theorem |
+|---|---|---|---|
+| Grouping of elements | correction order, fine and compensation **in one article** | penalty in Article 13, compensation in Article 15, **split across two** | `measures_split_across_two_articles`, `compensation_moved_to_art15` |
+| Competent authority | labour administrative department, **one** | human resources and social security / work safety, **split by type of violation** | `authority_splits_in_two`, `both_authorities_have_jurisdiction` |
+| Fine amount | **none stated** | 1000 to 5000 yuan per affected worker; 50,000 to 300,000 yuan lump sum | `fine_amount_added_by_regulation`, `both_fine_bases_used` |
+| Order content and escalation | "order correction" | "order correction within a time limit", "order treatment within a time limit", plus stopping operations or requesting closure where serious | `deadline_written_into_later_law`, `escalation_three_tiers` |
+
+Splitting does not change coverage: `coverage_preserved` proves both statutes cover the same set of measures, differing only in where they are placed — the earlier packs three into one article, the later spreads them over two.
+
+The authority item is the important one: Article 95 says only "labour administrative department", whereas Article 13 allocates jurisdiction by type of violation between human resources and social security and work safety (`competentAuthority` is parameterised by violation class), and both authorities do have jurisdiction (`both_authorities_have_jurisdiction`), so the single expression "labour administrative department" must already be split under the later statute.
+
+**Two things this module deliberately does not do**: it does not place per-person and lump-sum amounts on one scale — the two bands target different violations (`basis_is_function_of_violation` fixes that the basis is a function of the violation class), and one violation falls into one band only; and it recomputes no amount summation.
+
 Maternity leave needs to be layered explicitly: Article 62 of the Labour Law sets a statutory **floor of not less than ninety days**, while Article 7(1) of the Special Provisions on Labour Protection for Female Employees gives an administrative-regulation baseline of **ninety-eight days**. These are not two expressions of one rule — ninety days satisfies the former and fails the latter, a gap of eight days (`ninety_days_gap`).
 
 ### Structural findings

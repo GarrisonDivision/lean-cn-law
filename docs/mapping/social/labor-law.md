@@ -96,6 +96,23 @@
 
 **前法未被明示废止**，两法并存，本模块按「后法填实前法空壳」处理，不登记为法条冲突。
 
+### 第 95 条与《女职工劳动保护特别规定》第 13、15 条：四项结构差异
+
+`LaborLawWomenProtectionRemedies.lean`（21 定理）只做跨法结构对照，**不重算罚则金额**——第 13 条的按人计算与定额区间已由上游 `WomenWorkerPenalty.lean` 完整建模（`per_person_band`、`fixed_band`、`sum_bounds`、`amount_iff`），本模块不重复其算术。
+
+| 差异 | 劳动法第 95 条 | 特别规定第 13、15 条 | 定理 |
+|---|---|---|---|
+| 要素编排 | 责令改正、罚款、赔偿**合于一条** | 罚则入第 13 条、赔偿入第 15 条，**分置两条** | `measures_split_across_two_articles`、`compensation_moved_to_art15` |
+| 主管机关 | 劳动行政部门，**一个** | 人社部门／安全生产监督管理部门，**按违法行为分属两个** | `authority_splits_in_two`、`both_authorities_have_jurisdiction` |
+| 罚款金额 | **未规定金额** | 按人 1000 至 5000 元／人；定额 5 万至 30 万元 | `fine_amount_added_by_regulation`、`both_fine_bases_used` |
+| 责令内容与阶梯 | 「责令改正」 | 「责令限期改正」「责令限期治理」，情节严重的可责令停止作业或提请关闭 | `deadline_written_into_later_law`、`escalation_three_tiers` |
+
+分置不改变覆盖面：`coverage_preserved` 证明两法覆盖的措施集合相同，差别只在编排位置——前法一条装三样，后法拆成两条。
+
+主管机关那项是关键：第 95 条只写「劳动行政部门」，而第 13 条按违法行为把管辖分给人社部门与安全生产监督管理部门（`competentAuthority` 以违法类别为参数），两个机关都有管辖（`both_authorities_have_jurisdiction`），所以「劳动行政部门」这一单一表述在后法下已经必须拆开。
+
+**本模块刻意不做的两件事**：一是不把按人档与定额档的金额放在同一尺度上比较——两档针对不同违法行为（`basis_is_function_of_violation` 固定「基准由违法类别决定」这一函数性），同一行为只落入一个档；二是不重算任何金额求和。
+
 产假一项需特别区分层次：劳动法第 62 条是**不少于九十日**的法律下限，《女职工劳动保护特别规定》第七条第一款给出**九十八日**的行政法规基准，两者不是同一规则的不同表述（`ninety_days_gap`：九十日满足前者不满足后者，差八日）。
 
 ### 几处结构性结论
