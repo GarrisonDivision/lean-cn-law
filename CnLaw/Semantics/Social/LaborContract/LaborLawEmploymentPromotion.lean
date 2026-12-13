@@ -203,24 +203,23 @@ theorem local_tiers_duty_bound_count :
     (allGovernmentTiers.filter dutyBoundUnderArt11).length = 4 := by
   decide
 
-/-- 第 9 条第 2 款与第 11 条的主体不同，两条不可互推：第 11 条的义务主体是**地方各级
-    人民政府**（「地方各级」不设层级下限，乡镇级人民政府在内），第 9 条第 2 款的主管主体是
-    **劳动行政部门**且限于「县级以上」。由「乡镇级人民政府负担第 11 条的就业服务义务」推不出
-    「乡镇级设有第 9 条意义上的主管劳动行政部门」——第 9 条对乡镇一级是否设立劳动行政部门
-    未作规定，本模块不推定其存在。
+/-! ## 第 9 条第 2 款与第 11 条的关系（不设定理）
 
-    义务主体与主管主体的分层是两条各自自洽的规范，非立法漏洞。 -/
-theorem art11_duty_and_art9_competence_are_independent (t : LocalGovernmentTier) :
-    dutyBoundUnderArt11 (GovernmentTier.localGov t) = true ∧
-    competentUnderArt9 .townshipLaborDept = false := by
-  refine ⟨by cases t <;> rfl, by decide⟩
+第 9 条第 2 款的主语是**劳动行政部门**（「县级以上地方人民政府劳动行政部门主管本行政区域内
+的劳动工作」），第 11 条的主语是**地方各级人民政府**（「地方各级人民政府应当采取措施，发展
+多种类型的职业介绍机构，提供就业服务」）。两条的规范对象不同：前者划定劳动行政部门的主管
+层级下限，后者给各级人民政府设定就业服务义务。
 
-/-- 第 11 条义务及于全部四个地方层级，第 9 条第 2 款主管资格自县级起。
-    两条各自的射程在本定理中并列，不作合并解释。 -/
-theorem art11_covers_all_local_tiers
-    (t : LocalGovernmentTier) :
-    dutyBoundUnderArt11 (GovernmentTier.localGov t) = true := by
-  cases t <;> rfl
+由「乡镇级人民政府负担第 11 条的就业服务义务」推不出「乡镇级设有第 9 条意义上的主管劳动
+行政部门」——第 9 条对乡镇一级是否设立劳动行政部门未作规定，本模块不推定其存在；反过来，
+第 9 条也没有给任何人民政府设定就业服务义务。
+
+因为两条的量化域分别是 `AdminOrgan` 与 `GovernmentTier`，二者不是同一个命题的两个读法，
+无法在 Lean 中构造「A 推不出 B」的形式陈述而不先造出一个原文没有的映射（早先版本的
+`adminOrganOf` 就是把乡镇人民政府强行对应到一个原文未提及的乡镇劳动行政部门，属自造实体，
+已删除）。故本段只作文字界定，不设定理；第 11 条的义务范围由 `duty_bound_iff` 与
+`local_tiers_duty_bound_count` 刻画，第 9 条的主管门槛由 `competent_iff_not_township` 刻画，
+二者各自完备。 -/
 
 /-! ## 第 12 条 就业歧视禁止的四项事由 -/
 

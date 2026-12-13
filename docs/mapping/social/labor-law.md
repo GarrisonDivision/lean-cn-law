@@ -9,7 +9,7 @@
 | 模块 | 条款 | 定理数 |
 |---|---|---|
 | `LaborLawGeneralProvisions.lean` | 第 2、3、7、8、9 条（第 1、4、5、6 条不建模） | 28 |
-| `LaborLawEmploymentPromotion.lean` | 第 10 至 14 条（第 15 条第 2 款指向 `ChildLaborHiring.lean`） | 27 |
+| `LaborLawEmploymentPromotion.lean` | 第 10 至 14 条（第 15 条第 2 款指向 `ChildLaborHiring.lean`） | 25 |
 | `LaborLawContractFormation.lean` | 第 16 至 27 条 | 86 |
 | `LaborLawContractTermination.lean` | 第 28 至 35 条 | 42 |
 | `LaborLawWorkingHoursSupplement.lean` | 第 37、40、43、45 条 | 31 |

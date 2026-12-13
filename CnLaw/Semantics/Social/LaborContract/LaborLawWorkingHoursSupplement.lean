@@ -40,8 +40,9 @@ import CnLaw.Kernel.Basic
   （是否存在生产经营需要、是否确属紧急情形）不听证。
 - 第 45 条：只建「连续工作满一年」的门槛及其边界（365 日满足、364 日不满足）。
   年休假天数由《职工带薪年休假条例》规定，不在本法，也不在本模块（该条例的档位与折算
-  另见 `AnnualLeave.lean` 等国务院法规模块）。闰年折算、「连续」与「累计」的口径分歧
-  由国务院具体办法与个案认定解决，本模块只给出两种口径结论相反的可证后果。
+  另见 `AnnualLeave.lean` 等国务院法规模块）。「连续」是否限于同一用人单位，条文未作
+  规定，该口径由部门规范性文件与个案认定确定；本仓库语料未收录该文件，故本模块不建
+  口径、也不主张条文存在缺陷。
 -/
 
 namespace CnLaw.Semantics.LaborLawWorkingHoursSupplement
@@ -394,15 +395,12 @@ theorem art45_entitlement_monotone (a b : Nat) (h : a ≤ b) (ha : entitledToAnn
 theorem art45_leap_year_year_also_entitled : entitledToAnnualLeave 366 :=
   art45_entitlement_monotone 365 366 (by omega) art45_threshold_boundary.2
 
-/-- 第 45 条「连续工作一年以上」的资格口径：间断即重新起算，故两段各 200 日、中间有间断时
-    连续工龄只有 200 日，未达 365 日门槛。
+/-- 第 45 条门槛的单点：连续 200 日未达 365 日门槛。
 
-    本条**不是立法漏洞**：条文只说「连续」，未说是否限于同一用人单位，该口径由外部规范
-    确定。人力资源和社会保障部《关于〈企业职工带薪年休假实施办法〉有关问题的复函》
-    （人社厅函〔2009〕149 号）明确「连续工作满 12 个月以上」既包括在同一用人单位连续满
-    12 个月，也包括在不同用人单位连续满 12 个月。本模块只建门槛（`art45_threshold_boundary`），
-    不建该口径。 -/
-theorem art45_interruption_resets_clock : ¬ entitledToAnnualLeave (max 200 200) := by
+    本定理只是 `art45_threshold_boundary` 的一个代入实例（`max 200 200 = 200`），用于说明
+    门槛对较短工龄一律不成立，不承载「间断重置」的建模——本模块没有对「两段工龄」构造任何
+    类型，因此不声称刻画了口径。 -/
+theorem art45_two_hundred_days_below_threshold : ¬ entitledToAnnualLeave 200 := by
   simp [entitledToAnnualLeave, annualLeaveContinuousServiceThresholdDays]
 
 /-! ## 五、第 44 条桥接：与 `Overtime.lean` 的倍数常量一致 -/

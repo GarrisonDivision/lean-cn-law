@@ -9,7 +9,7 @@ Of the 107 articles, 103 have semantic models. Articles 1, 4, 5 and 6 are declar
 | Module | Articles | Theorems |
 |---|---|---|
 | `LaborLawGeneralProvisions.lean` | Articles 2, 3, 7, 8, 9 (Articles 1, 4, 5, 6 not modelled) | 28 |
-| `LaborLawEmploymentPromotion.lean` | Articles 10 to 14 (Article 15(2) delegates to `ChildLaborHiring.lean`) | 27 |
+| `LaborLawEmploymentPromotion.lean` | Articles 10 to 14 (Article 15(2) delegates to `ChildLaborHiring.lean`) | 25 |
 | `LaborLawContractFormation.lean` | Articles 16 to 27 | 86 |
 | `LaborLawContractTermination.lean` | Articles 28 to 35 | 42 |
 | `LaborLawWorkingHoursSupplement.lean` | Articles 37, 40, 43, 45 | 31 |
