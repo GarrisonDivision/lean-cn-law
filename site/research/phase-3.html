@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/style.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/style.css?v=20261213reader">
 </head>
 <body>
   <div class="progress-bar" id="progressBar"></div>
@@ -30,12 +30,12 @@
       </a>
       <nav class="header-nav" aria-label="Main navigation">
         <a href="../index.html">门户</a>
-        <a href="../docs/dashboard.html">进度仪表盘</a>
-        <a href="../defects/index.html">复核中心</a>
         <a href="../docs/about-lean.html">认识 Lean</a>
         <a href="../public/index.html">公众报告</a>
         <a href="../research/index.html" aria-current="page">研究报告</a>
         <a href="../docs/roadmap.html">演进路线</a>
+        <a href="../docs/dashboard.html">进度仪表盘</a>
+        <a href="../defects/index.html">复核中心</a>
         <a href="../docs/contributing.html">参与共建</a>
         <a class="lang-switch" href="../en/research/phase-3.html" aria-label="Switch to English">EN</a>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换阅读主题">
@@ -4174,6 +4174,27 @@
 <p><strong>证据路由与裁量边界：</strong>已确认的一条独立关系路径足够，另一条缺证或冲突不额外增加法定条件，但其问题清单仍保留。已否定的必要条件可决定本条资格不成立；其他缺证或冲突仍在清单中。没有决定性肯定或否定时，冲突优先于缺证显示。这是明确公开的诊断策略，不是证据采信规则、举证责任分配或司法裁量标准。原合同的存在、适用状态、期限、死亡事实与关系事实均须外部核定；不从未经认定的日期自行推算“租期内”，也不创设统一同住年限、房东另行同意或亲属顺位。第732条本身不计算金额，示例仅用整数分携带原租金，任意载荷投影均保持不变。</p>
 <p><strong>结论边界：</strong>“可以”只建模主体资格，不证明已经选择承租或实际承租手续已经完成。多人协调、实际行使、续租、原租期届满后其他法律依据均须另查；本条否定结果也不排除其他法律依据。本专题是规则核验，不认定 <code>legislativeDefect</code>，也不把事实未明等同于 <code>interpretiveGap</code> 或把留待个案认定的事项误报为立法漏洞。</p>
 <hr>
+<h3>附义务的遗嘱继承和遗赠</h3>
+<h4>法源与版本</h4>
+<ul><li>《中华人民共和国民法典》第1144条第一句、第二句，<br>2020年5月28日通过，2021年1月1日起施行。<br><a href="https://www.court.gov.cn/zixun/xiangqing/233181.html" target="_blank" rel="noopener">官方文本</a></li><li>《最高人民法院关于适用〈中华人民共和国民法典〉继承编的解释（一）》<br>第29条，法释〔2020〕23号，2021年1月1日起施行。<br><a href="https://www.court.gov.cn/zixun/xiangqing/282091.html" target="_blank" rel="noopener">官方文本</a></li><li>仓库语料：<code>corpus/civil_code_succession.md</code>、<br><code>corpus/civil_code_succession_interp1.md</code>。</li><li>模块：<code>CnLaw.Semantics.CivilCommercial.Succession.TestamentaryObligations</code>。</li><li>命名空间：<code>CnLaw.Semantics.Succession.TestamentaryObligations</code>。</li></ul>
+<h4>规范投影与事实前提</h4>
+<p>第1144条第一句规定附义务遗嘱继承或遗赠中的履行义务。<br>第二句规定，无正当理由不履行时，经利害关系人或有关组织<br>请求，法院可以取消原取得人接受附义务部分遗产的权利。</p>
+<p>解释（一）第29条另明示义务能够履行，以受益人或其他继承人<br>提出请求为条件，并规定取消后由提出请求的继承人或受益人<br>按遗嘱人的意愿履行义务、接受遗产。</p>
+<p>每个 <code>CaseFacts</code> 对应同一原取得人、同一遗产部分及相关义务。<br>遗嘱效力、主体身份、附义务状态、履行情况、可履行性、<br>正当理由、取消请求及实际裁判均由外部核定。</p>
+<p><code>Fact</code> 区分确认、否定、待核、矛盾四种状态。<br>确定否定阻断合取，确定肯定满足析取；<br>其他未决情形保留矛盾或待核状态。<br>该组合方式是证据状态建模约定，而非诉讼证明责任规则。</p>
+<p><code>claimant p</code> 将请求与四种独立身份绑定于同一主体标识。<br>身份可以重叠，不预设某类主体当然具有另一类身份。</p>
+<p><code>mayCancel1144</code>、<code>mayCancel29</code> 分别投影两条规范的明示条件，<br>不表示法院必须取消，也不表示权利已经取消。<br><code>actualCancellation</code> 使用外部裁判事实，并限定于附义务部分。<br><code>continuation29</code> 同时表示按遗嘱人意愿履行义务和接受遗产<br>的规范承接路径，不表示已经履行或实际取得遗产。</p>
+<h4>定理映射</h4>
+<p>下列定理均位于上述命名空间。</p>
+<div class="table-scroll"><table><thead><tr><th>定理</th><th>法源及精确结论</th></tr></thead><tbody><tr><td><code>meet_yes_iff</code></td><td>证据合取确认当且仅当两个输入均确认。</td></tr><tr><td><code>join_yes_iff</code></td><td>证据析取确认当且仅当至少一个输入确认。</td></tr><tr><td><code>neg_yes_iff</code></td><td>证据否定确认当且仅当原输入确定否定。</td></tr><tr><td><code>meet_no_left</code></td><td>合取左项确定否定时，结果确定否定。</td></tr><tr><td><code>meet_no_right</code></td><td>合取右项确定否定时，结果确定否定。</td></tr><tr><td><code>scope_yes_iff</code></td><td>1144条、29条：适用类型确认当且仅当为遗嘱继承或遗赠。</td></tr><tr><td><code>court_yes_iff</code></td><td>实际取消裁判状态确认当且仅当输入为已取消。</td></tr><tr><td><code>duty_iff</code></td><td>1144条第一句：履行义务确认当且仅当属于适用类型且确认附有义务。</td></tr><tr><td><code>default_iff</code></td><td>1144条第二句、29条：共有不履行要件确认当且仅当存在该履行义务、确定未履行且确定无正当理由。</td></tr><tr><td><code>request1144_iff</code></td><td>1144条第二句：同一主体确已请求且具有利害关系人或有关组织身份，当且仅当该条请求要件确认。</td></tr><tr><td><code>request29_iff</code></td><td>29条：同一主体确已请求且具有受益人或其他继承人身份，当且仅当该条请求要件确认。</td></tr><tr><td><code>may_cancel1144_iff</code></td><td>1144条第二句：法院可以取消的文本要件确认，当且仅当共有不履行要件及该条请求要件均确认。</td></tr><tr><td><code>may_cancel29_iff</code></td><td>29条：法院可以取消的文本要件确认，当且仅当共有不履行要件、可履行性及该条请求要件均确认。</td></tr><tr><td><code>actual_cancellation_iff</code></td><td>本专题实际取消确认，当且仅当适用的附义务部分已被法院实际取消接受权利。</td></tr><tr><td><code>successor_path_iff</code></td><td>29条：当前请求人的承接路径确认，当且仅当实际取消及该请求人的29条取消条件均确认。</td></tr><tr><td><code>continuation_coupled</code></td><td>29条：同一请求人的按遗嘱人意愿履行与接受附义务部分遗产，两项输出均等于其承接路径状态。</td></tr><tr><td><code>code_feasibility_independent</code></td><td>单独改变可履行性输入，不改变1144条第二句的文本投影。</td></tr><tr><td><code>impossible_blocks29</code></td><td>确定义务不能履行时，29条取消条件及承接路径均否定。</td></tr><tr><td><code>justified_blocks</code></td><td>确有正当理由时，两条取消条件及29条承接路径均否定。</td></tr><tr><td><code>performed_blocks</code></td><td>确认已经履行时，两条取消条件及29条承接路径均否定。</td></tr><tr><td><code>no_request_blocks</code></td><td>当前主体确定未提出请求时，其两条取消条件及承接路径均否定。</td></tr><tr><td><code>no_cancellation_before_ruling</code></td><td>尚未裁判或法院拒绝取消时，实际取消及29条承接路径均否定。</td></tr><tr><td><code>unburdened_unaffected</code></td><td>确认未附义务时，本专题履行义务、两条取消条件、实际取消及承接路径均否定。</td></tr><tr><td><code>other_claimants_irrelevant</code></td><td>保持当前主体记录及其他案件字段不变，任意替换主体记录函数不改变当前主体的两条取消条件及承接路径。</td></tr><tr><td><code>both_transfer_kinds</code></td><td>封闭见证：遗嘱继承和遗赠均可产生履行义务；遗赠满足两条取消条件；域外类型不产生本专题义务。</td></tr><tr><td><code>permission_not_cancellation</code></td><td>两条取消条件均满足，尚未裁判时仍未实际取消且无承接路径；法院拒绝取消亦未实际取消。</td></tr><tr><td><code>actual_cancellation_enables_continuation</code></td><td>29条条件满足的见证中，实际取消后，同一请求人的履行及接受路径均确认。</td></tr><tr><td><code>feasibility_projection_difference</code></td><td>固定其余输入，义务不能履行时，1144条文本投影确认而29条投影否定。</td></tr><tr><td><code>organization_only_difference</code></td><td>仅有有关组织身份的请求人满足1144条条件，但不满足29条条件；即使实际取消，也不当然取得29条承接路径。</td></tr><tr><td><code>other_heir_projection_difference</code></td><td>独立身份输入中，仅其他继承人身份确认时，1144条投影否定、29条投影及取消后承接路径确认。</td></tr><tr><td><code>split_claimants_cannot_combine</code></td><td>一人具备相关身份但未请求，另一人请求但不具备相关身份，不能拼接满足任一请求规则或承接路径。</td></tr><tr><td><code>missing_evidence_boundaries</code></td><td>正当理由、履行、可履行性或裁判待核的指定见证保留待核；可履行性待核不改变1144条投影。</td></tr><tr><td><code>conflicting_evidence_boundaries</code></td><td>正当理由、可履行性或裁判证据矛盾的指定见证保留矛盾状态。</td></tr><tr><td><code>request_evidence_boundaries</code></td><td>在其他输入如见证所设时，请求待核、29条身份待核或身份矛盾分别保留相应状态。</td></tr><tr><td><code>actual_ruling_independent_of_permission</code></td><td>实际取消记录与正当理由确认可以同时输入；取消条件否定不抹除实际裁判记录。</td></tr><tr><td><code>attached_part_only</code></td><td>同一见证改为未附义务部分后，本专题实际取消及承接路径均否定。</td></tr></tbody></table></div>
+<h4>文本差异与待复核边界</h4>
+<p>两条规范分别保留其明示主体范围和可履行性要件。<br><code>feasibility_projection_difference</code>、<br><code>organization_only_difference</code> 和<br><code>other_heir_projection_difference</code> 显示同一形式输入上的<br>文本投影差异，不宣称两条现行规范存在实质冲突。</p>
+<p>独立身份输入允许研究不同事实组合，不证明现实法律身份互斥。<br>不能履行与无正当理由的关系亦由外部法学判断核定，<br>不得通过预设两者关系消除文本差异。</p>
+<p>待法学复核：有关组织请求后的具体遗产处理方式、<br>两条规范请求主体范围的衔接，以及可履行性在第1144条<br>适用中的解释关系。</p>
+<p>法院裁量不是自动取消机制。多人满足承接条件时，<br>模型仅分别标记规范路径，不赋予每人全部遗产，<br>不决定请求竞合、承接顺序或份额。</p>
+<p>不处理遗嘱效力认定、义务合法性及事实认定、<br>第1125条继承权丧失、遗赠扶养协议、遗产实际交付、<br>物权变动和其他未附义务部分的独立处分依据。</p>
+<p>本专题不提出已证成的立法缺陷结论。<br>待复核事项关联<a href="https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&amp;amp;itemId=339511441" target="_blank" rel="noopener">专题看板</a>。</p>
+<hr>
 <h3>第三人代偿后，谁对债务人享有债权？</h3>
 <p><a href="https://gdca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_573d6ef5018b46b6a4e1f31ca085a710.html" target="_blank" rel="noopener">《中华人民共和国民法典》</a>（2021 年 1 月 1 日施行）第 524 条两款与<a href="https://www.court.gov.cn/zixun/xiangqing/419382.html" target="_blank" rel="noopener">合同编通则解释</a>（法释〔2023〕13 号）第 30 条对应 <code>CnLaw.Semantics.ThirdPartyPayment</code>。按解释第 69 条，限民法典施行后的法律事实引起、解释施行（2023 年 12 月 5 日）后尚未终审的民事案件，排除施行前已终审后申请或决定再审的案件。时际适用与事实均须先核定。</p>
 <p>仅取单笔到期未履行的金钱债务。法院可以认定担保财产受让人等具有合法利益（第 30 条第 1 款第 2 项为受让人例），模型要求已认定。性质、当事人约定或法律任一要求债务人亲自履行，均排除代履行路径。默认移转还要求债权人接受且债务人与第三人没有另约。</p>
@@ -4325,6 +4346,10 @@
 <p>限制人身自由时，另核第十八条适用程序（紧急报批按第十九、二十条处理）和其他法律规定的程序。家属须在当场获告知，或在实施后立即获通知，内容包括实施机关、地点和期限。同一路径应完整告知。持续时间不得超过外部核定的法定期限，目的达到或条件消失任一发生即须立即解除（<code>family_iff</code>、<code>additional_iff</code>）。</p>
 <p>同一组报告和补办记录还须满足返机关后立即办理。固定个案无不当拖延的判断后，两项时间要求能同时满足，当且仅当返机关不晚于第 86,400 秒（<code>filing_exists_iff</code>）。这不设定返机关期限，也不评价另有提前报告或多次办理的案件。各处“立即”由个案认定，待核事实用三值逻辑保留。调用前须核清措施类型、时点、通知内容及解除触发事实，缺办与材料不详须区分。</p>
 <hr>
+<h3>行政法规历史异文复核清单</h3>
+<ul><li><strong>待核原件</strong>。《中华人民共和国烟草专卖法实施条例》1997 年发布本第六十条（2013 年首次修订前）。<a href="https://xzfg.moj.gov.cn/front/law/detail?LawID=1185&amp;amp;Query=" target="_blank" rel="noopener">国家行政法规库</a>与<a href="https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/199707/t19970703_780539.html" target="_blank" rel="noopener">北京市政府转载</a>的下限分别为 50% 和 5%。<code>CnLaw.AdminVersionRegression.reversed_0</code> 证明前一种读数与 10% 上限在任意正基数下无法同时满足。以分计，定理中的 <code>amount</code> 为罚款额乘 100，<code>base</code> 为进货总额。</li><li><strong>待核原件</strong>。《中华人民共和国船舶登记条例》1994 年发布本第五十条第三项（1995 年 1 月 1 日施行，2014 年修订前）。<a href="https://xzfg.moj.gov.cn/front/law/detail?LawID=1329" target="_blank" rel="noopener">国家行政法规库</a>与<a href="https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=38517" target="_blank" rel="noopener">商务部转载</a>的罚款上限相差一万倍。<code>CnLaw.AdminVersionRegression.all_bands</code> 覆盖镜像两版上限的差异区间。需同时复核第五十一至五十三条转引的数额。</li></ul>
+<p>两项先查同期国务院公报、原令与勘误，再判断属于文本转录问题还是规范本身的问题。</p>
+<hr>
 <h3>行政许可的撤销与信赖保护（<code>CnLaw/Semantics/Administrative/Licensing/LicenseRevocation.lean</code>）</h3>
 <p><a href="https://qhca.miit.gov.cn/zwgk/zcwj/flfg/art/2022/art_954fae3da24640c396747eb94c697709.html" target="_blank" rel="noopener">《中华人民共和国行政许可法》</a>（2019 年 4 月 23 日修正施行）第六十九条。对应全国库 <code>S043.s_69</code> 与 <code>S043</code> 的 <code>i_110</code> 至 <code>i_113</code>。以已经授予许可、相关事实已查明为前提。</p>
 <div class="table-scroll"><table><thead><tr><th>款次</th><th>条件与证明</th></tr></thead><tbody><tr><td>第一款</td><td><code>Ground</code> 依次表示工作人员滥用职权或玩忽职守、越权、违反法定程序、申请人不具备申请资格或不符合法定条件、其他依法可撤销情形。<code>first_iff</code> 要求至少一项成立，由作出许可决定的机关或其上级机关依利害关系人请求或依职权启动。</td></tr><tr><td>第二款</td><td><code>obtainedBy</code> 记录被许可人实际藉以取得许可的欺骗、贿赂等不正当手段。<code>may_iff</code> 与 <code>must_iff</code> 区分裁量与义务。两款事由并存时，第一款的裁量不能免除第二款义务。模型不推断第二款的管辖机关。</td></tr><tr><td>第三款</td><td><code>public_interest_iff</code> 要求至少一条路径适用，且撤销可能对公共利益造成重大损害。风险由外部认定。<code>outside_iff</code> 表明两条路径均不适用时本条不作判断。</td></tr><tr><td>第四款</td><td><code>compensation_iff</code> 要求实际依第一款撤销且被许可人的合法权益因此受损。<code>benefits_iff</code> 将不保护限定于实际依第二款撤销后基于许可取得的利益。</td></tr></tbody></table></div>
@@ -4408,6 +4433,10 @@
 <h3>同一条个人信息处理链中，哪一环还缺同意或评估？</h3>
 <p><a href="https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_f374e8245320413181742e6d1baf4366.html" target="_blank" rel="noopener">个人信息保护法</a>（2021 年 11 月 1 日起施行），对照<a href="https://www.cac.gov.cn/2025-02/14/c_1741233507681519.htm" target="_blank" rel="noopener">个人信息保护合规审计管理办法</a>（2025 年 5 月 1 日起施行）附件第 5–8 项。<a href="https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/PersonalInformation/HandlingChain.lean" target="_blank" rel="noopener">模型</a>限境内一般个人信息，不涉及公开、跨境或告知豁免。角色、事实、证据完整性和适用的法律基础由外部核实。每次处理分别归类，同一业务涉及多项行为就逐环核验。</p>
 <ul><li>第 20 条第 1 款。两个以上处理者共同决定目的和方式时，核对各自权利义务约定（<code>joint_iff</code>）。约定不限制个人向其中任何一方行使权利，不在此认定侵权或连带责任。</li><li>第 21、59 条。委托条款须覆盖目的、期限、方式、种类、保护措施及双方权利义务等。另查监督、按约处理、安全与协助、转委托的处理者同意。合同不生效、无效、被撤销或终止时，返还或删除后仍有留存也不满足（<code>mandate_iff</code>、<code>retained_copy</code>、<code>no_authority</code>）。</li><li>第 13 条第 2 款、第 22–23 条。合并等承继转移核对接收方名称或姓名、联系方式告知及义务延续。向其他处理者提供还要告知目的、方式和种类，核对在原范围内处理及提供时的单独同意。若接收方拟变更目的或方式，另查重新同意，原先的单独同意不能替代。两次各按其法律基础判断，第 13 条第 1 款第 2–7 项事由已确认时该次免同意，基础未明则待核（<code>permission_iff</code>、<code>succession_iff</code>、<code>provision_iff</code>、<code>separate_not_renewal</code>）。不判断新范围的其他义务。</li><li>第 55 条第 3 项、第 56 条。委托与提供均须事前评估并记录，其他触发事由另行输入。核对合法正当必要性、权益影响及安全风险、保护措施三方面均有评估。已届满的留存窗口按报告与记录各自实际完整保留的周年核验（<code>assessment_iff</code>、<code>short_retention</code>）。例如两者各三年通过此项，报告两年、记录四年仍有缺项。</li><li><code>chain_iff</code>、<code>chain_gap_iff</code>、<code>chain_review_iff</code> 对任意非空链证明，已确认的缺项优先，其余情形中任一环待核则全链待核。仅在所查项目全部满足时返回 <code>met</code>。<a href="https://app.www.gov.cn/govdata/gov/202409/30/520076/article.html" target="_blank" rel="noopener">网络数据安全管理条例</a>（2025 年 1 月 1 日起施行）第 12、14 条的网络数据义务另核，不能据此推出整体合规。</li></ul>
+<hr>
+<h3>经营者集中申报标准的两版对照</h3>
+<p>《国务院关于经营者集中申报标准的规定》第三条第一款第一、二项。<a href="https://xzfg.moj.gov.cn/mobile/law/detail?LawID=282" target="_blank" rel="noopener">2018 年修订本</a>与<a href="https://www.samr.gov.cn/fldes/jyzjzsbxbz/art/2024/art_eb4235b9a196486c8df15c7a61d51744.html" target="_blank" rel="noopener">2024 年修订本</a>分别按 2018 年 9 月 18 日和 2024 年 1 月 22 日的文本比较。</p>
+<ul><li><code>CnLaw.Semantics.MergerNotification</code> 按已去重、核定的上一会计年度营业额逐人计数。<code>rejected_iff</code> 刻画输入缺口，<code>one_participant_insufficient</code> 核对共同人数条件，<code>boundary_iff</code> 核对两项合计门槛的等号与一分差额。</li><li><code>raising_thresholds</code>、<code>no_new_trigger</code> 和 <code>exits_iff</code> 分别证明提高门槛的单调性、两版达标集合的包含关系和退出条件。<code>CnLaw.AdminVersionRegression.v2018_matches</code> 与 <code>v2024_matches</code> 将两组参数接到镜像证书。第四条的另行申报要求需单独判断。</li></ul>
 <hr>
 <h3>新能源乘用车的两期购置税优惠何时触顶</h3>
 <p><a href="https://www.mof.gov.cn/zhengwuxinxi/caizhengxinwen/201901/t20190102_3112026.htm" target="_blank" rel="noopener">《车辆购置税法》</a>（2019 年 7 月 1 日起施行）与<a href="https://fgk.chinatax.gov.cn/zcfgk/c102416/c5207352/content.html" target="_blank" rel="noopener">财政部、税务总局、工业和信息化部公告 2023 年第 10 号</a>第一至三项。<a href="https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Economic/Taxation/NevPurchaseRelief.lean" target="_blank" rel="noopener">NevPurchaseRelief</a> 的 <code>source_locations</code> 核验全国层经济法 S054 的条款位置。</p>
@@ -4574,6 +4603,29 @@
 <div class="table-scroll"><table><thead><tr><th>违法行为</th><th>初始措施</th><th>逾期未改时可处罚款</th></tr></thead><tbody><tr><td>第 52 条，未按规定制作或保存工资支付表，未按规定提供工资清单，或现金发薪未提供工资支付表供员工签收</td><td>警告并责令限期改正</td><td>2 万至 5 万元</td></tr><tr><td>第 53 条第 1 款，低于最低工资标准支付，克扣或无故拖欠工资，或以实物等非货币形式支付工资</td><td>责令限期改正</td><td>视情节轻重，3 万至 5 万元</td></tr></tbody></table></div>
 <p><code>checkFine</code> 以整数分核验拟罚金额，含两端。金额越界时直接排除，在区间内且逾期事实未明时返回 <code>none</code>。期限尚未届满和按期改正均未触发这两条的罚款条件。模型不决定是否实际处罚，也不合并多个违法行为。</p>
 <p>第 53 条第 2 款还要求依法责令加付赔偿金。<code>additionalOrder</code> 只核验前款第 1、2 项的列举范围。适用<a href="https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_0abfdd261c03417b949df19d869add8d.html" target="_blank" rel="noopener">劳动合同法</a>（2012 年修正）第 85 条时，限期支付、逾期不支付等要件另核，不能用罚款区间计算赔偿金。</p>
+<hr>
+<h3>工会法的全法结构与组织规模门槛</h3>
+<p><a href="https://www.mohrss.gov.cn/xxgk2020/fdzdgknr/zcfg/fl/202011/t20201102_394624.html" target="_blank" rel="noopener">《工会法》</a>（1992 年 4 月 3 日第七届全国人民代表大会第五次会议通过，经 2001 年、2009 年、2021 年三次修正，2021 年修正文本自 2022 年 1 月 1 日起施行）共 7 章 58 条。第一章总则（第 1 至 9 条）、第二章工会组织（第 10 至 19 条）、第三章工会的权利和义务（第 20 至 35 条）、第四章基层工会组织（第 36 至 42 条）、第五章工会的经费和财产（第 43 至 49 条）、第六章法律责任（第 50 至 56 条）、第七章附则（第 57 至 58 条）。</p>
+<p><a href="https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/Social/TradeUnions/TradeUnionLawFull.lean" target="_blank" rel="noopener"><code>TradeUnionLawFull.lean</code></a> 把七章的条号区间写成可计算结构，证明条号 1 至 58 与章区间一一对应、无缺口无重叠（<code>articles_covered</code>、<code>chapters_contiguous</code>、<code>every_article_has_chapter</code>、<code>boundary_articles</code>），并把自动生成的 58 个结构骨架接入形态证明（<code>skeleton_endpoints</code>、<code>skeleton_single_source</code>）。</p>
+<h4>与既有专题模块的分工</h4>
+<p><code>CnLaw/Semantics/Social/TradeUnions/</code> 下五个模块处理具体条款，本模块补齐全法结构与其余可计算条款：</p>
+<div class="table-scroll"><table><thead><tr><th>模块</th><th>处理条款</th></tr></thead><tbody><tr><td><code>Committee.lean</code></td><td>第 11 条第 1 款（会员人数与建会形式）</td></tr><tr><td><code>Transfer.lean</code></td><td>第 18 条第 1 款、第 52 条第 1 款（工作调动与打击报复）</td></tr><tr><td><code>Funds.lean</code></td><td>第 43 条第 1 款第（一）（二）项（会费与百分之二拨缴）</td></tr><tr><td><code>PaymentOrder.lean</code></td><td>第 44 条（支付令与强制执行）</td></tr><tr><td><code>Remedies.lean</code></td><td>第 53 条第（一）（二）项（责令恢复工作与年收入二倍赔偿）</td></tr><tr><td>本模块</td><td>第 14、16、17、18 条第 2 款、19、41、51、55 条及全法结构</td></tr></tbody></table></div>
+<p>上述五个模块只导入 <code>CnLaw.Kernel.Basic</code>，条号此前仅由文件头注释声明。本模块用骨架的款数与项数把定位钉成可核验事实：第 11 条五款且带裁量标记（<code>committee_module_article_shape</code>）、第 18 与 52 条各两款（<code>transfer_module_article_shape</code>）、第 43 条三款且第一款下五项（<code>funds_module_article_shape</code>）、第 44 条单款带裁量标记（<code>payment_order_module_article_shape</code>）、第 53 条单款下两项（<code>remedies_module_article_shape</code>）。六个被覆盖条号分处第二、五、六章（<code>covered_articles_chapters</code>），其余 52 条尚无专题语义模型（<code>uncovered_article_count</code>）。</p>
+<h4>两处基数不可互换</h4>
+<p>第 11 条的门槛基数是<strong>会员人数</strong>（二十五人），第 14 条的门槛基数是<strong>职工人数</strong>（二百人）。会员是职工中自愿加入的部分，职工二百人并不推出会员二十五人；第 14 条的原文是"职工二百人以上的企业、事业单位、社会组织的<strong>工会</strong>，可以设专职工会主席"，前提是该单位已建立工会，未建会时该条不适用。</p>
+<p>因此"职工二百人、会员二十四人"这一组合同时成立：第 14 条的规模条件满足，第 11 条的"应当建立基层工会委员会"义务却未触发（<code>two_hundred_staff_twenty_four_members</code>、<code>member_base_is_not_staff_base</code>）。第 11 条在会员不足二十五人时给的是"可以单独建立、可以联合建立、也可以选举组织员一人"三种并列选择，不是义务；两个分支互斥且穷尽（<code>committee_regime_exhaustive</code>、<code>committee_regime_exclusive</code>），二十四人不触发义务（<code>committee_not_required_at_24</code>），二十五人触发（<code>committee_required_at_25</code>）。第 14 条的"可以"是授权而非义务，一百九十九人不满足规模条件（<code>chair_not_at_199</code>），未建会时规模再大也不触发（<code>chair_requires_union</code>）。</p>
+<h4>任期、提议与罢免的门槛算术</h4>
+<p>第 16 条的任期是<strong>枚举</strong>而非区间：基层工会委员会每届三年或者五年（<code>grassroots_terms_are_two</code>），四年不是法定任期（<code>grassroots_term_four_not_listed</code>）；地方总工会与产业工会每届五年（<code>higher_term_is_five</code>），该数值恰是基层可选任期之一（<code>higher_term_is_a_grassroots_option</code>），两处重合不构成冲突。</p>
+<p>第 17 条"三分之一以上的工会会员提议"含本数，故门槛为向上取整（<code>proposalThreshold</code>）：三人时一人即可（<code>proposal_at_3</code>），四人时需两人（<code>proposal_at_4</code>），一百人时需三十四人（<code>proposal_at_100</code>）。门槛确实够三分之一（<code>proposal_threshold_suffices</code>），且是最小的——再少一人即不足（<code>proposal_threshold_tight</code>）；会员总数恰为三的倍数时整除（<code>proposal_threshold_exact_on_multiples</code>）。</p>
+<p>第 18 条第 2 款"过半数通过"不含半数本身，门槛为半数加一（<code>recallThreshold</code>）：一人时需一人（<code>recall_at_1</code>），两人时需两人（<code>recall_at_2</code>），一百人时需五十一人（<code>recall_at_100</code>）。门槛确为过半（<code>recall_is_strict_majority</code>）且最小（<code>recall_is_minimal</code>）。</p>
+<h4>第 19 条：同一时间原点下的两种延长口径</h4>
+<p>第 19 条对专职与非专职人员给了两种表述：专职"延长期限相当于其任职期间"，非专职"自动延长至任期期满"。两个分句的起点相同（自任职之日起），但计量对象不同——专职计的是<strong>延长期限</strong>，非专职计的是<strong>终止时点</strong>，两者不能直接相减。换算到同一时间原点（任职之日）后，专职的净增加量恰为实际任职期间（<code>full_time_net_increase</code>），非专职的净增加量为任期剩余减原合同剩余（<code>part_time_net_increase</code>）。</p>
+<p>同一组事实下两者并不相等：原合同余 12 个月、任期 36 个月、任满且无除外事由时，专职净增 36 个月（总期限 48 个月），非专职净增 24 个月（总期限 36 个月）（<code>extensions_diverge_on_same_origin</code>），终止时点也不同（<code>extension_endpoints_differ_on_same_origin</code>）。两者相等当且仅当实际任职期间恰等于任期剩余（<code>net_increases_agree_iff</code>）。</p>
+<p>非专职分支的完整刻画是：原合同剩余短于任期时延至任期期满（<code>part_time_extends_when_shorter</code>），否则保持原期限（<code>part_time_keeps_when_longer</code>），任何情形下延后期限都不早于原期限（<code>part_time_never_shortens</code>）。但书另设两类除外事由——任职期间个人严重过失、达到法定退休年龄（<code>ExtensionExclusion</code>）——有除外事由时两种口径算出的延长都不生效，合同期限停在任职之日的剩余月数（<code>exclusion_blocks_extension</code>、<code>exclusion_overrides_both_bases</code>）。"任职期间的终点如何认定"仍属外部待核事实，本模块只陈述算术关系；但两种口径的净增加量差异已被显式证明，不再以"任期完整履行时两者一致"的形式掩盖。</p>
+<h4>跨条援引与其余可计算条款</h4>
+<p>第 51 条援引第 3 条（参加和组织工会的权利）与第 12 条（建立须报上级批准、上级工会可派员帮助指导），两条被援引的实体条款分处第一章与第二章（<code>art51_cites_across_chapters</code>），援引条号都在全文范围内（<code>art51_cited_in_range</code>）。第 55 条援引第 47 条（经费和财产不得侵占、挪用、任意调拨），后者属第五章（<code>art55_cites_art47</code>）。第 38 条援引第 36、37 条，三者同处第四章（<code>art38_cites_same_chapter</code>）。第 19 条的保护与第 53 条的救济分处第二章与第六章（<code>protection_and_remedy_in_different_chapters</code>）。</p>
+<p>第 41 条第 2 款允许基层工会非专职委员每月占用生产或者工作时间从事工会工作不超过三个工作日（<code>three_days_within</code>），四个工作日越界（<code>four_days_beyond</code>）。第 58 条明定本法自公布之日起施行、1950 年 6 月 29 日中央人民政府颁布的《工会法》同时废止（<code>prior_law_predates_current</code>）；第 57 条把机关工会的实施办法授权给中华全国总工会会同有关国家机关制定（<code>agency_union_rules_delegated</code>）。</p>
+<p>是否成立工会、会员名册、工资总额、任职期间起止、何为"无正当理由"与"情节严重"，均由外部核定，不在本模块建模。</p>
 <hr>
 <h3>没收全部财产时的家属份额与偿债顺序（刑法第 59、60 条）</h3>
 <p><a href="https://czt.ln.gov.cn/czt/attachDir/2026/05/2026050715041524122.pdf" target="_blank" rel="noopener">刑法（2023 年修正，2024 年 3 月 1 日起施行）</a>第 59 条两款及第 60 条对应 <code>CriminalConfiscation.allocate</code>。以分计，权属已厘清。本人在裁判生效时合法所有的现金为 20 万元，家属所有或应有的 10 万元全部排除。为本人及其扶养的家属保留核定的 3 万元后，从 17 万元中先偿符合条件的 5 万元，余 12 万元可没收（<code>sample_allocation</code>）。</p>
@@ -4888,7 +4940,7 @@
         </button>
       </div>
       <div class="footer-links">
-        <a href="../index.html">门户首页</a><a href="../docs/dashboard.html">进度仪表盘</a><a href="../defects/index.html">复核中心</a><a href="../public/index.html">公众报告</a><a href="../research/index.html">研究报告</a><a href="https://github.com/lean-cn-law/lean-cn-law" target="_blank" rel="noopener">GitHub 仓库</a><a href="mailto:hello@lean-cn-law.com">hello@lean-cn-law.com</a>
+        <a href="../index.html">门户首页</a><a href="../public/index.html">公众报告</a><a href="../research/index.html">研究报告</a><a href="../docs/dashboard.html">进度仪表盘</a><a href="../defects/index.html">复核中心</a><a href="https://github.com/lean-cn-law/lean-cn-law" target="_blank" rel="noopener">GitHub 仓库</a><a href="mailto:hello@lean-cn-law.com">hello@lean-cn-law.com</a>
       </div>
     </div>
   </footer>
