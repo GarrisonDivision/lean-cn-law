@@ -75,6 +75,27 @@ The damages band is expressed by cross-multiplication (`withinExtraDamagesBand`:
 
 **Link to Article 44**: the subject matter of Article 91(2) is "remuneration for extended working time", and all three overtime categories of Article 44 fall within its scope (`all_art44_categories_are_extended_work_pay`, `art91_second_limb_covers_all_art44`). This is precisely the normative basis on which Article 85(3) "arranging overtime without paying overtime pay" overlaps substantively with Article 26(1) of the Labour Security Inspection Regulation "withholding or unjustifiably delaying wages" — overtime pay is not listed separately in the Regulation, but by the reference chain of Articles 44 and 91 it counts as remuneration.
 
+### Article 100 against Social Insurance Law Articles 63 and 86: one hollow shell, six fillings
+
+Article 100 of the Labour Law says only: "Where an employer, without justified reason, fails to pay social insurance contributions, the labour administrative department shall order it to pay within a time limit; where it still fails to pay after the deadline, a late fee may be charged." Every enforcement instrument is supplied by Articles 63 and 86 of the Social Insurance Law. `LaborLawSocialInsuranceRemedies.lean` (25 theorems) reduces the six differences to computable decisions:
+
+| Difference | Labour Law Article 100 | Social Insurance Law Articles 86, 63 | Theorem |
+|---|---|---|---|
+| Competent authority | labour administrative department | social insurance premium collection agency | `article_tool_assignment` |
+| Trigger | "without justified reason", a subjective element | "fails to pay on time and in full", purely objective | `objective_trigger_drops_subjective_element` |
+| Order content | pay within a time limit | pay **or make up the shortfall** (partial payment is covered) | `supplement_added_for_partial_payment`, `art86_order_never_narrower` |
+| Late fee | "may" charge, no rate, no starting point | "from the date of arrears, five ten-thousandths per day", mandatory | `art100_leaves_late_fee_open`, `art86_fills_all_three_gaps` |
+| Fine | none | where still unpaid after the deadline, one to three times the amount in arrears | `fine_added_by_later_law`, `fine_band_nondegenerate` |
+| Enforcement | none | Article 63 in three layers: account inquiry and transfer application, then guarantee or deferred-payment agreement, then court seizure and auction | `enforcement_chain_added_by_later_law`, `enforcement_order_fixed` |
+
+**The trigger is the easiest to overlook**: Article 100 says "without justified reason", asking why; Article 86 says "fails to pay on time and in full", looking only at the objective state. On the same facts — a justified reason but late and short payment — the earlier provision does not apply while the later one does, fixed by `objective_trigger_drops_subjective_element`.
+
+The late-fee arithmetic is expressed as a numerator identity rather than a division: `lateFeeExact p n = p * n * 5`, so `one_year_fee_numerator` states directly that 365 days yield 1825 times the principal, i.e. 18.25% annualised. `fee_strictly_increases_with_days` proves the fee is strictly increasing in the number of days when the principal is positive — the formal statement of "the longer the arrears, the dearer".
+
+Article 63's three layers are modelled by ordering dependencies (`enforcement_order_fixed`: inquiry before transfer, transfer before guarantee, guarantee before auction), and Articles 63 and 86 are two different instruments — the former governs how the money is collected, the latter how much is charged when it is not (`two_burdens_are_cumulative`). Article 100 has neither.
+
+**The earlier provision has not been expressly repealed**; both remain in force, and this module treats it as the later statute filling a hollow shell rather than registering a conflict.
+
 Maternity leave needs to be layered explicitly: Article 62 of the Labour Law sets a statutory **floor of not less than ninety days**, while Article 7(1) of the Special Provisions on Labour Protection for Female Employees gives an administrative-regulation baseline of **ninety-eight days**. These are not two expressions of one rule — ninety days satisfies the former and fails the latter, a gap of eight days (`ninety_days_gap`).
 
 ### Structural findings
