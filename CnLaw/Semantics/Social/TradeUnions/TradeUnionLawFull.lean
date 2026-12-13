@@ -41,13 +41,16 @@ import CnLaw.Generated.Social.TradeUnionLaw
 因此"职工二百人、会员二十四人"这一组合同时成立：第十四条的规模条件满足，第十一条的
 "应当建立基层工会委员会"义务却未触发。`two_hundred_staff_twenty_four_members` 钉住这一点。
 
-## 第十九条两种延长基准的差异（待解释，非缺陷）
+## 第十九条延长起算日的两种口径（待复核，非缺陷）
 
 第十九条对专职与非专职人员给了两种表述：专职"延长期限相当于其任职期间"，非专职
-"自动延长至任期期满"。任期完整履行时两者给出同一长度；提前离任时，专职的"任职期间"
-随离任而缩短，非专职的"任期期满"不动。本模块只陈述这一算术关系，并把"任职期间的终点
-如何认定"留作待核事实（`interpretiveGap`），不登记为立法缺陷——工会章程与个案事实可能
-已经确定该终点。
+"自动延长至任期期满"。法条只写"自任职之日起"，未写延长期限的起算日；最高人民法院
+《关于在民事审判工作中适用〈中华人民共和国工会法〉若干问题的解释》（法释〔2003〕11 号，
+法释〔2020〕17 号修正）第二条补充为"自上述人员工会职务任职期限届满之日起计算"，延长的
+期限等于其任职期间。本模块并列两种口径——法条字面的口径 A 接续原合同剩余，司法解释的
+口径 B 自届满日起算——并证明两者净增差异恰为"任期届满日与原合同到期日之差"；按口径 B
+给出司法适用算式，把"语料未写起算日"登记为待复核事项（`interpretiveGap`），不登记为
+立法缺陷。
 -/
 
 namespace CnLaw.Semantics.TradeUnionLawFull
@@ -352,19 +355,75 @@ theorem recall_even_boundary (k : Nat) : recallThreshold (2 * k) = k + 1 := by
 /-! ## 九、第十九条：劳动合同期限的自动延长
 
 第 19 条两个分句都以"自任职之日起"为起点，但计量对象不同：专职计的是**延长期限**
-（相当于其任职期间），非专职计的是**终止时点**（自动延长至任期期满）。两者不能直接相减，
-必须先换算到同一时间原点——任职之日——再比较自该日起的劳动合同总期限与净增加量。
+（相当于其任职期间），非专职计的是**终止时点**（自动延长至任期期满）。
 
-设 `contractLeft` 为任职之日尚未履行的合同月数、`termLeft` 为任期剩余月数、`served` 为
-实际任职月数，三者同以任职之日为零点。 -/
+法条本身未写延长期限的起算日。最高人民法院《关于在民事审判工作中适用〈中华人民共和国
+工会法〉若干问题的解释》（法释〔2003〕11 号，法释〔2020〕17 号修正）第二条对专职分支
+补充为："应当自上述人员工会职务任职期限届满之日起计算，延长的期限等于其工会职务任职
+的期间。"
 
-/-- 专职人员：延长后的合同总期限 = 任职之日剩余月数 + 实际任职期间。 -/
+由此专职分支存在两种起算口径，本模块并列呈现并证明其差异：
+
+- 口径 A（法条字面）：延长期限接续任职之日尚未履行的合同期限，终点 `c + s`；
+- 口径 B（司法解释）：自任职期限届满日起算，终点 `t + s`，且不缩短原合同。
+
+设 `c` 为任职之日尚未履行的合同月数、`t` 为任期剩余月数、`s` 为实际任职月数，三者同以
+任职之日为零点。两者净增差异恰为 `t - c`（`bases_differ_by_term_gap`）；司法适用取口径 B，
+口径 A 保留为字面读法，并因语料未写起算日而登记待复核。 -/
+
+/-- 口径 A（法条字面）：延长后的合同总期限 = 任职之日剩余月数 + 实际任职期间。 -/
 def fullTimeExtendedTerm (contractLeft served : Nat) : Nat := contractLeft + served
 
-/-- 专职人员的净增加量恰为实际任职期间，与原合同剩余无关。 -/
+/-- 口径 A 的净增加量恰为实际任职期间，与原合同剩余无关。 -/
 theorem full_time_net_increase (c s : Nat) : fullTimeExtendedTerm c s - c = s := by
   unfold fullTimeExtendedTerm
   omega
+
+/-- 口径 B（司法解释第二条）：自任职期限届满日起算，延长期限等于任职期间。
+    取 `max` 以保证延长不缩短原合同。 -/
+def judicialExtendedTerm (contractLeft termLeft served : Nat) : Nat :=
+  if contractLeft ≤ termLeft + served then termLeft + served else contractLeft
+
+/-- 司法解释口径下原合同不会被缩短。 -/
+theorem judicial_never_shortens (c t s : Nat) : c ≤ judicialExtendedTerm c t s := by
+  unfold judicialExtendedTerm
+  split <;> omega
+
+/-- 原合同终点不晚于"届满日加任职期间"时，终点就是届满日加任职期间。 -/
+theorem judicial_extended_term_eq (c t s : Nat) (h : c ≤ t + s) :
+    judicialExtendedTerm c t s = t + s := by
+  unfold judicialExtendedTerm
+  rw [ite_eq_left h]
+
+/-- 司法解释口径下的净增加量：届满日加任职期间，再减去原合同剩余。 -/
+theorem judicial_net_increase (c t s : Nat) (h : c ≤ t + s) :
+    judicialExtendedTerm c t s - c = t + s - c := by
+  rw [judicial_extended_term_eq c t s h]
+
+/-- 两种口径的净增加量之差恰为"任期届满日与原合同到期日之差"。 -/
+theorem bases_differ_by_term_gap (c t s : Nat) (h : c ≤ t + s) :
+    (judicialExtendedTerm c t s - c) - (fullTimeExtendedTerm c s - c) = t - c := by
+  rw [judicial_net_increase c t s h]
+  unfold fullTimeExtendedTerm
+  omega
+
+/-- 反例：原合同余 12 个月、任期 36 个月、任满 36 个月且无除外事由时，
+    口径 A 净增 36 个月（总期限 48 个月），口径 B 净增 60 个月（总期限 72 个月）。 -/
+theorem bases_diverge_on_same_facts :
+    judicialExtendedTerm 12 36 36 - 12 ≠ fullTimeExtendedTerm 12 36 - 12 := by decide
+
+/-- 同一反例下的终止时点也不同：口径 B 延到第 72 个月，口径 A 止于第 48 个月。 -/
+theorem ends_differ_on_same_facts :
+    judicialExtendedTerm 12 36 36 ≠ fullTimeExtendedTerm 12 36 := by decide
+
+/-- 两种口径的净增加量相等，当且仅当原合同剩余恰等于任期剩余，
+    即合同到期日与任职届满日重合。 -/
+theorem net_increases_agree_iff (c t s : Nat) (h : c ≤ t + s) :
+    judicialExtendedTerm c t s - c = fullTimeExtendedTerm c s - c ↔ c = t := by
+  have hJ : judicialExtendedTerm c t s - c = t + s - c := judicial_net_increase c t s h
+  have hF : fullTimeExtendedTerm c s - c = s := full_time_net_increase c s
+  rw [hJ, hF]
+  constructor <;> intro hEq <;> omega
 
 /-- 非专职人员的延长：原合同剩余短于任期时延至任期期满，否则不动。 -/
 def partTimeExtendedTerm (remainingContractMonths remainingTermMonths : Nat) : Nat :=
@@ -392,23 +451,9 @@ theorem part_time_never_shortens (c t : Nat) : c ≤ partTimeExtendedTerm c t :=
   unfold partTimeExtendedTerm
   split <;> omega
 
-/-- 反例（同一时间原点）：原合同余 12 个月、任期 36 个月、任满且无除外事由时，
-    专职净增 36 个月（总期限 48 个月），非专职净增 24 个月（总期限 36 个月）。
-    两者不相等——第 19 条两个分句的延长量不是同一个函数。 -/
-theorem extensions_diverge_on_same_origin :
-    fullTimeExtendedTerm 12 36 - 12 ≠ partTimeExtendedTerm 12 36 - 12 := by decide
-
-/-- 同一反例下终止时点也不同：专职延到第 48 个月，非专职止于第 36 个月。 -/
-theorem extension_endpoints_differ_on_same_origin :
-    fullTimeExtendedTerm 12 36 ≠ partTimeExtendedTerm 12 36 := by decide
-
-/-- 两种口径的净增加量相等，当且仅当实际任职期间恰等于任期剩余（前提：原合同剩余短于任期）。 -/
-theorem net_increases_agree_iff (c t s : Nat) (h : c < t) :
-    fullTimeExtendedTerm c s - c = partTimeExtendedTerm c t - c ↔ s = t - c := by
-  unfold fullTimeExtendedTerm partTimeExtendedTerm
-  rw [ite_eq_left h]
-  have h1 : c + s - c = s := by omega
-  rw [h1]
+/-- 同一组事实下，专职（司法解释口径）与非专职的终止时点也不同：72 对 36。 -/
+theorem full_time_and_part_time_ends_differ_on_same_facts :
+    judicialExtendedTerm 12 36 36 ≠ partTimeExtendedTerm 12 36 := by decide
 
 /-- 第 19 条但书列举的两类除外事由：任职期间个人严重过失、达到法定退休年龄。 -/
 inductive ExtensionExclusion where
@@ -424,11 +469,12 @@ theorem exclusion_blocks_extension (c e : Nat) : termUnderArticle19 true c e = c
 
 theorem no_exclusion_allows_extension (c e : Nat) : termUnderArticle19 false c e = e := rfl
 
-/-- 除外事由存在时，两种口径算出的延长期限都不生效。 -/
+/-- 除外事由存在时，三种口径算出的延长期限都不生效。 -/
 theorem exclusion_overrides_both_bases (c t s : Nat) :
     termUnderArticle19 true c (fullTimeExtendedTerm c s) = c ∧
-      termUnderArticle19 true c (partTimeExtendedTerm c t) = c :=
-  ⟨rfl, rfl⟩
+      termUnderArticle19 true c (judicialExtendedTerm c t s) = c ∧
+        termUnderArticle19 true c (partTimeExtendedTerm c t) = c :=
+  ⟨rfl, rfl, rfl⟩
 
 /-! ## 十、第四十一条：非专职委员占用工作时间 -/
 

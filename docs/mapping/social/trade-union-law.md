@@ -2,7 +2,7 @@
 
 [《工会法》](https://www.mohrss.gov.cn/xxgk2020/fdzdgknr/zcfg/fl/202011/t20201102_394624.html)（1992 年 4 月 3 日第七届全国人民代表大会第五次会议通过，经 2001 年、2009 年、2021 年三次修正，2021 年修正文本自 2022 年 1 月 1 日起施行）共 7 章 58 条。第一章总则（第 1 至 9 条）、第二章工会组织（第 10 至 19 条）、第三章工会的权利和义务（第 20 至 35 条）、第四章基层工会组织（第 36 至 42 条）、第五章工会的经费和财产（第 43 至 49 条）、第六章法律责任（第 50 至 56 条）、第七章附则（第 57 至 58 条）。
 
-[`TradeUnionLawFull.lean`](../../../CnLaw/Semantics/Social/TradeUnions/TradeUnionLawFull.lean) 把七章的条号区间写成可计算结构，证明条号 1 至 58 与章区间一一对应、无缺口无重叠（`articles_covered`、`chapters_contiguous`、`every_article_has_chapter`、`boundary_articles`），并把自动生成的 58 个结构骨架接入形态证明（`skeleton_endpoints`、`skeleton_single_source`）。
+[`TradeUnionLawFull.lean`](../../../CnLaw/Semantics/Social/TradeUnions/TradeUnionLawFull.lean) 把七章的条号区间写成可计算结构，证明条号 1 至 58 与章区间一一对应、无缺口无重叠（`articles_covered`、`chapters_contiguous`、`every_article_has_chapter`、`boundary_articles`），并把自动生成的 58 个结构骨架接入形态证明（`skeleton_endpoints`、`all_sections_single_source`、`all_sections_article_numbers`）。
 
 ### 与既有专题模块的分工
 
@@ -29,17 +29,19 @@
 
 第 16 条的任期是**枚举**而非区间：基层工会委员会每届三年或者五年（`grassroots_terms_are_two`），四年不是法定任期（`grassroots_term_four_not_listed`）；地方总工会与产业工会每届五年（`higher_term_is_five`），该数值恰是基层可选任期之一（`higher_term_is_a_grassroots_option`），两处重合不构成冲突。
 
-第 17 条"三分之一以上的工会会员提议"含本数，故门槛为向上取整（`proposalThreshold`）：三人时一人即可（`proposal_at_3`），四人时需两人（`proposal_at_4`），一百人时需三十四人（`proposal_at_100`）。门槛确实够三分之一（`proposal_threshold_suffices`），且是最小的——再少一人即不足（`proposal_threshold_tight`）；会员总数恰为三的倍数时整除（`proposal_threshold_exact_on_multiples`）。
+第 17 条给临时会员大会或会员代表大会设了两条并列的提议路径：基层工会委员会本身，或者"三分之一以上的工会会员"。本模块只对会员提议这一支建模：该门槛含本数，故为向上取整（`proposalThreshold`）——三人时一人即可（`proposal_at_3`），四人时需两人（`proposal_at_4`），一百人时需三十四人（`proposal_at_100`）。门槛确实够三分之一（`proposal_threshold_suffices`），且是最小的——再少一人即不足（`proposal_threshold_tight`）；会员总数恰为三的倍数时整除（`proposal_threshold_exact_on_multiples`）。委员会提议是独立路径，不受会员人数门槛约束。
 
 第 18 条第 2 款"过半数通过"不含半数本身，门槛为半数加一（`recallThreshold`）：一人时需一人（`recall_at_1`），两人时需两人（`recall_at_2`），一百人时需五十一人（`recall_at_100`）。门槛确为过半（`recall_is_strict_majority`）且最小（`recall_is_minimal`）。
 
-### 第 19 条：同一时间原点下的两种延长口径
+### 第 19 条：延长起算日的两种口径
 
-第 19 条对专职与非专职人员给了两种表述：专职"延长期限相当于其任职期间"，非专职"自动延长至任期期满"。两个分句的起点相同（自任职之日起），但计量对象不同——专职计的是**延长期限**，非专职计的是**终止时点**，两者不能直接相减。换算到同一时间原点（任职之日）后，专职的净增加量恰为实际任职期间（`full_time_net_increase`），非专职的净增加量为任期剩余减原合同剩余（`part_time_net_increase`）。
+第 19 条对专职与非专职人员给了两种表述：专职"延长期限相当于其任职期间"，非专职"自动延长至任期期满"。法条只写"自任职之日起"，未写延长期限的起算日；最高人民法院《关于在民事审判工作中适用〈中华人民共和国工会法〉若干问题的解释》（法释〔2003〕11 号，法释〔2020〕17 号修正）第二条把专职分支的起算日补为"自上述人员工会职务任职期限届满之日起计算"，延长的期限等于其任职期间。
 
-同一组事实下两者并不相等：原合同余 12 个月、任期 36 个月、任满且无除外事由时，专职净增 36 个月（总期限 48 个月），非专职净增 24 个月（总期限 36 个月）（`extensions_diverge_on_same_origin`），终止时点也不同（`extension_endpoints_differ_on_same_origin`）。两者相等当且仅当实际任职期间恰等于任期剩余（`net_increases_agree_iff`）。
+本模块并列两种口径。**口径 A（法条字面）** 把延长期限接续任职之日尚未履行的合同期限，终点为原合同剩余加实际任职期间（`fullTimeExtendedTerm`），净增恰为实际任职期间（`full_time_net_increase`）。**口径 B（司法解释）** 自任职期限届满日起算，终点为任期剩余加实际任职期间，且不缩短原合同（`judicialExtendedTerm`、`judicial_never_shortens`），净增为届满日加任职期间再减原合同剩余（`judicial_net_increase`）。
 
-非专职分支的完整刻画是：原合同剩余短于任期时延至任期期满（`part_time_extends_when_shorter`），否则保持原期限（`part_time_keeps_when_longer`），任何情形下延后期限都不早于原期限（`part_time_never_shortens`）。但书另设两类除外事由——任职期间个人严重过失、达到法定退休年龄（`ExtensionExclusion`）——有除外事由时两种口径算出的延长都不生效，合同期限停在任职之日的剩余月数（`exclusion_blocks_extension`、`exclusion_overrides_both_bases`）。"任职期间的终点如何认定"仍属外部待核事实，本模块只陈述算术关系；但两种口径的净增加量差异已被显式证明，不再以"任期完整履行时两者一致"的形式掩盖。
+设原合同剩余 `c`、任期剩余 `t`、实际任职 `s`，同以任职之日为零点。两口径净增之差恰为 `t - c`，即"任期届满日与原合同到期日之差"（`bases_differ_by_term_gap`）。原合同余 12 个月、任期 36 个月、任满 36 个月且无除外事由时，口径 A 净增 36 个月（总期限 48 个月），口径 B 净增 60 个月（总期限 72 个月），终点分别为第 48 与第 72 个月（`bases_diverge_on_same_facts`、`ends_differ_on_same_facts`）。两者相等当且仅当原合同剩余恰等于任期剩余，即合同到期日与任职届满日重合（`net_increases_agree_iff`）。
+
+非专职分支的完整刻画是：原合同剩余短于任期时延至任期期满（`part_time_extends_when_shorter`），否则保持原期限（`part_time_keeps_when_longer`），任何情形下延后期限都不早于原期限（`part_time_never_shortens`）；同一组事实下专职（口径 B）与非专职的终止时点也不同（`full_time_and_part_time_ends_differ_on_same_facts`）。但书另设两类除外事由——任职期间个人严重过失、达到法定退休年龄（`ExtensionExclusion`）——有除外事由时三种算法算出的延长都不生效，合同期限停在任职之日的剩余月数（`exclusion_blocks_extension`、`exclusion_overrides_both_bases`）。第 19 条语料本身未写起算日，司法解释口径与法条字面读法的差异按两口径并列呈现并登记为待复核事项（`interpretiveGap`），不登记为立法缺陷。
 
 ### 跨条援引与其余可计算条款
 

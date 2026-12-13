@@ -104,6 +104,16 @@ def is_open(row):
     return row.get("status") not in {"confirmed", "independent", "adopted", "decision"}
 
 
+GROUP_NAMES = ("premises", "pairs", "arithmetic", "references")
+
+
+def available(row, focus=""):
+    """Select unclaimed questions using the same status rules as the public queue."""
+    if not is_open(row) or (row.get("claimed") and row.get("status") != "reopened"):
+        return False
+    return not focus or any(focus in field for field in (row["dep"], row["title"], row["id"], *row.get("aliases", [])))
+
+
 def sample(pairs):
     buckets = defaultdict(list)
     for row in pairs:
@@ -177,7 +187,7 @@ def semantic_records(root, edition):
     result = []
     for x in candidates:
         p = proof[x["id"]]
-        title = x["refined_title"] or x["headline"]
+        title = p.get("scope_title") or x["refined_title"] or x["headline"]
         for zid in p.get("z3_finding_ids", []) + ([p["z3_finding_id"]] if p.get("z3_finding_id") else []):
             zlinks[zid].append(x["id"])
         name, line, num = p["location"]
@@ -264,8 +274,8 @@ def render(root, data, lang, pilot, portable=False):
     site = root / "site"
     en = lang == "en"
     name = "pilot.html" if pilot else "review.html"
-    title = (("Review sample" if en else "条款复核试点") if pilot else
-             ("Review index" if en else "法条复核索引"))
+    title = (("Three-Question Review Pilot" if en else "三题一轮 · 条款复核试点") if pilot else
+             ("Review Provisions by Question" if en else "按问题复核法条"))
     home = read(site / ("en" if en else "") / "index.html")
     header = home[home.index('<div class="progress-bar"'):home.index("<main")]
     header = header.replace(' aria-current="page"', '')
@@ -285,6 +295,9 @@ def render(root, data, lang, pilot, portable=False):
         footer = re.sub(r'href="([^"]+)"', online, footer)
     payload = dict(data)
     payload["practice"] = pilot
+    center = "defects/index.html"
+    payload["reviewCenter"] = ("https://lean-cn-law.com/" + ("en/" if en else "") + center
+                               if portable else center)
     payload["pilot"] = [x["id"] for x in data["pilot"]]
     raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     styles, scripts = "", ""

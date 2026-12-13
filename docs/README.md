@@ -33,6 +33,7 @@
 | [`docs/STATUS.md`](STATUS.md) | **自动同步的实时仪表盘**（由 `scripts/sync_registry.py --sync-status` 生成，勿手改数字） |
 | [在线详细进度仪表盘](https://lean-cn-law.com/docs/dashboard.html)（[`site/docs/dashboard.html`](../site/docs/dashboard.html)） | **官方八大法律部门覆盖矩阵**、基础形式化 vs 逐条深度形式化拆解、五通道缺陷去重漏斗与纯内核公理审计 |
 | [在线《疑似漏洞复核中心》](https://lean-cn-law.com/defects/index.html)（[`site/defects/index.html`](../site/defects/index.html)） | **零代码双桶缺陷复核工作台**（数据源 [`results/unified_defects_ledger.json`](../results/unified_defects_ledger.json)，由 [`scripts/build_defect_ledger.py`](../scripts/build_defect_ledger.py) 确定性构建） |
+| [按问题复核](https://lean-cn-law.com/review.html) · [抽三题试试](https://lean-cn-law.com/pilot.html)（[`docs/review/README.md`](review/README.md)） | **按问题引导的零代码复核试点**：四类日常法学问题抽题试手、完整示范案例（[`docs/review/examples.md`](review/examples.md)）与可复现分流说明 |
 
 ## 四、核心研究报告、内部技术报告与跨法复核记录
 
@@ -41,6 +42,7 @@
 | [`reports/national_310_static_audit.md`](../reports/national_310_static_audit.md) | **内部技术报告**：全国 300 部现行法律零大模型确定性静态体检（附[九大部门法定义评审包](../reports/expert_review_packets/)） |
 | [`reports/national_300_semantic_audit/README.md`](../reports/national_300_semantic_audit/README.md) | **内部技术报告与认领队列**：全国 300 部现行法律双推理模型全量语义扫雷与对抗盲审分部门核查清单（附[393 项法学复核追踪表](../reports/national_300_semantic_audit/review-ledger.md)） |
 | [`reports/national_300_norm_coverage.md`](../reports/national_300_norm_coverage.md) | **内部技术报告**：全国 300 部现行法律 Layer-2 `Norm` IR 全量编译覆盖报告 |
+| [`docs/element-evaluation.md`](element-evaluation.md) | **M3.3 六字段规范要件盲评基线**：从 Lean 编译库回读 48,546 条规范评测 1,930 款样本与人工独立双标与裁定接入指南（附[参考集设计](element-reference.md)与[评测总表](../reports/element_evaluation.md)） |
 | [`reports/national_300_z3_audit.md`](../reports/national_300_z3_audit.md) | **内部技术报告**：全国 300 部现行法律全网 Z3 数值与边界求解扫描报告（附 [`NationalZ3Discoveries.lean`](../CnLaw/Findings/NationalZ3Discoveries.lean)） |
 | [`reports/peer_ecosystem_integration.md`](../reports/peer_ecosystem_integration.md) | **内部技术报告**：国内中文形式化法学开源生态（MIT / Apache-2.0）兼容深融与纯内核重构记录 |
 | [`results/admin_regs/summary.json`](../results/admin_regs/summary.json) | **M3.2 静态体检基线**：584 部现行国务院行政法规确定性静态体检与线索统计 |
@@ -51,7 +53,9 @@
 | [`docs/findings-for-public.md`](findings-for-public.md) | 现行登记发现与法学三类定性总表（同步渲染至在线站点） |
 | [`docs/legal-mapping.md`](legal-mapping.md) | 法条条文 ↔ Lean 4 定理全量双向映射索引（专题增量请写入 [`docs/mapping/`](mapping/README.md) 分片目录） |
 | [`docs/amendment-proposals.md`](amendment-proposals.md) | 候选修法补丁与 2026 年《企业破产法》二审稿事前压力测试对照 |
+| [`docs/draft-stress.md`](draft-stress.md) | **Stage-4 立法草案事前压力测试引擎（命令行原型）**：新旧草案条文对照、下游引用回查、Z3 分段表断崖求解与 Lean 4 算术重放（附[《劳动合同法》回放](../results/draft_labor/report.md)与[合成分段表示例](../results/draft_schedule/report.md)） |
 | [`docs/interpretation-crosscheck.md`](interpretation-crosscheck.md) | 配套司法解释与登记发现的双向复核清单 |
+| [`docs/judicial-links.md`](judicial-links.md) | **M3.2/M3.5 两高司法解释条号联核与跨版本对齐**：727 个两高目录关联 393 项候选（附[24 项优先初读](judicial-triage.md)、[跨版本历史条号说明](edition-links.md)、[联核总表](../reports/judicial_links.md)与[定位变化表](../reports/edition_links.md)） |
 | [`docs/rule-pairs.md`](rule-pairs.md) | 跨法条逻辑冲突与 Z3 + Lean 自动反例见证记录 |
 | [`docs/audit-log.md`](audit-log.md) | 历次独立交叉审查与收敛归档日志 |
 

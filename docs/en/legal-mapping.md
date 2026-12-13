@@ -5942,12 +5942,13 @@ These checks cover ordinary domestic paper instruments. We compared the [Negotia
 
 ---
 
-## Who remains a recourse target when proof of dishonour is missing?
+## Recourse after late presentment for acceptance or missing proof of dishonour
 
-[Negotiable Instruments Law](https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509878.html), Chapter II, Section 7, as amended and effective on 28 August 2004, and the [SPC Provisions on Negotiable Instrument Disputes](https://cicc.court.gov.cn/html/1/218/62/84/12842.html), revised in 2020 and effective on 1 January 2021. [BillSettlement](../../CnLaw/Semantics/CivilCommercial/Bills/RecourseSettlement.lean) checks national S009 locations in `source_locations`. The model covers domestic paper bills of exchange. Holder status, signature order, limitation periods and defences require separate findings. It excludes late endorsements and the special cases in Article 3 of the Provisions.
+[Negotiable Instruments Law](https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509878.html), Article 40 and Chapter II, Section 6, as amended and effective on 28 August 2004, and the [SPC Provisions on Negotiable Instrument Disputes](https://cicc.court.gov.cn/html/1/218/62/84/12842.html), revised in 2020 and effective on 1 January 2021. [BillSettlement](../../CnLaw/Semantics/CivilCommercial/Bills/RecourseSettlement.lean) checks national S009 locations in `source_locations`. The model covers domestic paper bills of exchange. Holder status, signature order, limitation periods and defences require separate findings. It excludes late endorsements and the special cases in Article 3 of the Provisions.
 
 - Article 61 and Articles 4–5 of the Provisions. Refusal of payment at maturity after demand is separate from pre-maturity refusal of acceptance, death or flight of the acceptor or drawee, a bankruptcy declaration, or an order to cease business for a violation. Admissibility and deadlines under Articles 62–64 and Articles 10 and 70 of the Provisions are external findings. Under `matching_substitute`, the documents in Article 64 must match their respective grounds. A mismatch calls for review. Other timely, legally recognised substitute evidence has its own input.
 - Articles 65 and 69 and Article 18 of the Provisions. First exclude a drawer holding the bill against a prior party and an endorser holding it against a subsequent party (`position_iff`). Remaining pairs cover ordinary holders or endorsers proceeding upstream against the drawer or a prior endorser. For an established refusal at maturity, a confirmed failure to produce the required proof or supply other lawful proof in time defeats recourse against a prior endorser but preserves it against the drawer (`loss_iff`, `drawer_exception`). Unverified evidence does not establish loss of recourse. The drawer exception does not waive the burden of proof.
+- Candidate `c0892530751c`. Articles 40(1)–(3), 61(2), 63 and 65 and Article 18 of the Provisions. A bill payable at a fixed period after sight requires presentment for acceptance within one month of issue. Verify the calendar and default separately. A sight bill needs no such presentment. Even with timely lawful substitute proof of a drawee’s flight before maturity, check the target and Article 40(2) separately. `combined_loss_iff` combines the two grounds for loss. Under `drawer_unchanged` neither ground bars recourse against the drawer. `flight_with_substitute` separates outcomes for a prior endorser. Use `unresolved` when the effect of being unable to present the bill is unsettled. Passing this screen only clears these two grounds. For a joint assessment use `combinedScreen` per target. The original `eligible` list does not check presentment for acceptance.
 - Article 68(2)–(3). While the debt remains unpaid, `eligible_iff` tests each candidate, including others approached later. Each ID represents a verified role. Reordering or splitting a list of any length preserves the result (`order_independent`, `additional_targets`). Passing this screen addresses only the trigger, party relationship and loss of recourse. It neither multiplies the joint debt nor decides liability of acceptors, drawees or guarantors.
 - Articles 70(1) and 71(1) and Article 21 of the Provisions. Amounts assume full dishonour at maturity, established liability and verified expenses. The two interest amounts use the face amount and the full first settlement respectively, with statutory periods and rates checked externally. A face amount of 100 fen, interest of 3, proof costs of 4 and notice costs of 2 total 109 fen. After full settlement, further interest of 5 and notice costs of 1 give 115 fen. Proof costs enter once (`full_payment_link`, `no_double_count`). A zero face amount, absent settlement or mismatched sum yields no further amount. Partial settlements need separate review.
 
@@ -6199,6 +6200,27 @@ The [Company Law](https://jiangsu.chinatax.gov.cn/art/2023/12/29/art_23636_979.h
 ## Operating loans after acceptance of a bankruptcy petition
 
 [Article 2(1) of Bankruptcy Interpretation III (2020 revision)](https://www.court.gov.cn/fabu/xiangqing/282631.html) refers to [Enterprise Bankruptcy Law Article 42(4)](../../corpus/enterprise_bankruptcy_law.md). `ContinuationLoan.eligible_iff` checks the borrower, purpose and prior authorization by resolution or by court permission before the first creditors' meeting. `relative_priority` distinguishes ordinary claims from claims already secured on specific property. Article 2(2) addresses a separate mortgage. See the [model boundaries](https://github.com/lean-cn-law/lean-cn-law/blob/main/docs/en/topics/civil-commercial/continuation-loan.md).
+
+---
+
+## SPC Interpretation on Civil Code General Contract Rules: Core Linked Semantics (`CnLaw/Semantics/CivilCommercial/Contracts/ContractGeneralInterpCore.lean`)
+
+[Official text](https://www.court.gov.cn/zixun/xiangqing/419382.html) · [Interpretation corpus](../../corpus/civil_code_contract_general_interp.md) · [Civil Code Contracts corpus](../../corpus/civil_code_contracts.md) · [Lean model](../../CnLaw/Semantics/CivilCommercial/Contracts/ContractGeneralInterpCore.lean)
+
+This module formalizes Articles 6–8, 32, 51, 64–65, and 67–68 of the Supreme People's Court *Interpretation on Several Issues Concerning the Application of the General Provisions of the Contracts Book of the Civil Code* (Fa Shi [2023] No. 13, adopted 23 May 2023, effective 5 December 2023), linked directly to Civil Code Articles 495, 533, 551–552, 585–588, 590, and 700 (effective 1 January 2021) as well as Security Interpretation Article 36. It bridges the existing `LiquidatedDamagesAdjustment`, `ContractDeposit`, `DebtAssumption`, `CreditSupport`, and `ForceMajeureExemption` modules. All 23 public theorems pass pure Lean 4.36.0 kernel verification with exact integer fen and fifth-fen arithmetic (zero rounding error).
+
+| Linked provisions | Main-statute gap filled or sharp boundary | Key theorems |
+|---|---|---|
+| Interp. Arts. 6–8 ↔ Civil Code Art. 495 | Separates letters of intent, preliminary contracts, and main contracts; fills Civil Code Art. 495(2)'s silence on preliminary-contract damages (agreed damages govern directly; unagreed cases enter judicial calibration based on completeness and condition fulfillment) | `art6_accepted_performance_upgrades_to_main`, `art6_intent_letter_excluded`, `art8_agreed_damages_preempt_calibration`, `art8_fills_art495_and_separates_intent_letter`, `art6_art8_stage_boundary_concrete` |
+| Interp. Art. 32 ↔ Civil Code Arts. 533, 590 | Invalidates prior clauses excluding change of circumstances; bars courts from terminating a contract when only modification is requested; excludes active volatile commodities and risk-investment financial instruments (stocks, futures), proving an exact divergence from Civil Code Art. 590 force majeure | `art32_prior_exclusion_clause_invalid`, `art32_active_market_bars_hardship`, `art32_modify_only_forbids_termination`, `art32_split_request_allows_fair_choice`, `art32_vs_art590_active_market_divergence` |
+| Interp. Art. 51 ↔ Civil Code Arts. 552, 700 & Security Interp. Art. 36 | Fills Civil Code Art. 552's silence on a debt-joiner's internal recourse: enforces agreed or unjust-enrichment recourse minus debtor defenses against the creditor, bars recourse where an unagreed joiner knew or ought to have known joining harms the debtor, and proves exact divergence from a Civil Code Art. 700 guarantor | `art51_recourse_defense_conservation`, `art51_debtor_defense_monotone`, `art51_known_harm_bars_unagreed_recourse`, `art51_joiner_vs_art700_guarantor_divergence`, `art51_bridge_to_debt_assumption_and_security_concrete` |
+| Interp. Arts. 64–65, 67–68 ↔ Civil Code Arts. 585–588 | Exact one-fen phase transition around the 130% excessive liquidated-damages threshold; non-deposit labels require explicit earnest-money agreement; mutual fundamental breach bars earnest-money penalties while a minor breach by the claimant does not; exact proportional partial-performance conservation vs. whole-contract purpose-defeat cliff; force-majeure bar | `art65_exact_thirty_percent_phase_transition`, `art67_label_and_default_breach_earnest`, `art68_mutual_fundamental_bars_but_minor_preserves`, `art68_proportional_penalty_conserved`, `art68_purpose_defeat_whole_vs_proportional_cliff`, `art68_force_majeure_bars_earnest_penalty`, `art64_art68_integrated_remedy_concrete` |
+
+**Concrete benchmarks and scope boundaries**:
+
+- **The 30% liquidated-damages line and partial-performance earnest money**: With RMB 100,000 (10,000,000 fen) in proven loss, agreed liquidated damages of RMB 130,000.00 stay at the threshold, while RMB 130,000.01 crosses Article 65(2)'s excessive-damages reference line. On a RMB 100,000 contract with RMB 25,000 delivered as earnest money, Civil Code Article 586(2) caps effective earnest money at RMB 20,000; if 60% of the contract is performed and accepted without defeating contract purpose, the penalty scales proportionally to RMB 8,000, whereas if the unperformed 40% defeats contract purpose, the penalty jumps to the full RMB 20,000.
+- **Legal Term Relativity between debt joining and guarantee**: On a RMB 100,000 debt where a third party joins RMB 40,000 and pays RMB 40,000 to the creditor while the debtor holds a RMB 5,000 defense against the creditor, agreed or good-faith unagreed recourse recovers RMB 35,000. If there was no recourse agreement and the joiner knew joining harmed the debtor, Article 51(1) reduces recovery to zero, whereas a Civil Code Article 700 guarantor under matching payment and defense facts retains RMB 35,000 in statutory recourse. This deliberate institutional distinction (`constructiveLeave`) is preserved by keeping both concepts strictly scoped to their respective provisions.
+- **Modeling boundary**: Judicial calibration of unagreed preliminary-contract damages, factual assessment of manifest unfairness under change of circumstances, bad-faith negotiation findings, and final reduced liquidated-damages awards remain explicit external inputs.
 
 ---
 
@@ -6869,6 +6891,101 @@ Related [project task](https://github.com/orgs/lean-cn-law/projects/1/views/1?pa
 
 ---
 
+## Estate Partition Methods and Disposition Rights of a Remarried Surviving Spouse
+
+### Legal Sources
+
+- Civil Code of the People's Republic of China, Article 1156, paragraphs 1 and 2, and Article 1157, effective January 1, 2021. [Official text](https://ipc.court.gov.cn/zh-cn/news/view-371.html)
+- Supreme People's Court Interpretation (I) on the Application of the Succession Book of the Civil Code, Fa Shi [2020] No. 23, Article 42, effective January 1, 2021. [Official text](https://www.court.gov.cn/zixun/xiangqing/282091.html)
+- Repository corpus: `corpus/civil_code_succession.md` and `corpus/civil_code_succession_interp1.md`.
+- Lean module: `CnLaw/Semantics/CivilCommercial/Succession/EstatePartitionMethods.lean`.
+- Namespace: `CnLaw.Semantics.EstatePartitionMethods`.
+
+### Factual Preconditions and Evidence Semantics
+
+Inputs represent partition proposals after the estate has been identified, property classifications, relevant actors, and externally assessed facts. The model does not redetermine ownership.
+
+`Evidence` distinguishes confirmed affirmation, confirmed negation, pending verification, and conflicting evidence. Aggregation of requirements prioritizes conflicts, then confirmed failures, then pending verification. Aggregation of applicability conditions excludes the provision when any necessary condition is conclusively absent. These are modeling conventions rather than statutory rules of evidentiary priority.
+
+In `Option Evidence`, `none` denotes inapplicability of the modeled provision, not the absence of rights under other legal grounds.
+
+### Article 1156, Paragraph 1: General Partition Requirements
+
+The general requirements concern production and living needs and preservation of the estate's utility. Judicial involvement is not a prerequisite.
+
+`generalReview` receives an overall assessment of production and living needs and an assessment of preservation of utility. No specific weighting of interests is prescribed.
+
+### Article 1156, Paragraph 2: Property Unsuitable for Partition
+
+`methodRoute` distinguishes valuation-based settlement, compensation, co-ownership, and other methods.
+
+Where unsuitability for partition is confirmed, valuation-based settlement, co-ownership, and compensation confirmed to be appropriate qualify as expressly enumerated candidate methods.
+
+Candidate status does not mandate selection or establish overall legality. Unenumerated methods remain unresolved: omission from the enumeration implies neither prohibition nor permission. Appropriateness of compensation is externally assessed; no amount is calculated.
+
+### Succession Interpretation (I), Article 42: Judicial Partition of Special Property
+
+`courtScope` covers partition by a people's court of houses, means of production, or property required for a particular occupation.
+
+Property classifications are externally established applicability labels. The categories may overlap in reality; confirmed membership in any one category suffices. The `other` label denotes confirmed exclusion from all three categories.
+
+`courtReview` separately assesses whether the handling is based on beneficial utilization of the property and the heirs' actual needs, and whether the interests of all heirs are taken into account.
+
+Nonjudicial partition falls outside this specific provision but remains subject to the general requirements of Article 1156. The model establishes no priority among methods and does not automatically select a recipient.
+
+### Article 1157: Disposition Rights and Noninterference
+
+`spouseScope` separately verifies the death of a spouse, remarriage of the surviving spouse after that death, and whether the property has already been inherited by the surviving spouse.
+
+`dispositionRight` represents the specific statutory protection of disposition rights. `nonInterferenceDuty` represents the prohibition against interference by organizations or individuals. `interferenceReview` separately evaluates the factual occurrence of interference.
+
+Absence of remarriage or of the inherited-property condition only excludes this particular protection route. It does not imply the absence of disposition rights.
+
+### Theorem Mapping
+
+All theorems below belong to the namespace identified above.
+
+| Lean theorem | Legal basis and formalized conclusion |
+|---|---|
+| `meet_yes_iff` | Aggregation of two requirements is affirmatively satisfied if and only if both requirements are affirmatively satisfied. |
+| `meet_conflict_iff` | Aggregation of two requirements reports conflicting evidence if and only if at least one requirement has conflicting evidence. |
+| `scope_meet_yes_iff` | Aggregation of two applicability conditions is affirmative if and only if both conditions are confirmed. |
+| `all_three_yes_iff` | Aggregation of three requirements is affirmatively satisfied if and only if all three are affirmatively satisfied. |
+| `general_review_iff` | Article 1156(1): the general requirements are affirmatively satisfied if and only if benefit to production and living needs and preservation of estate utility are both confirmed. |
+| `method_named_iff` | Article 1156(2): enumerated candidate status holds if and only if unsuitability for partition is confirmed and the method is valuation-based settlement, co-ownership, or compensation confirmed to be appropriate. |
+| `method_outside_iff` | The special-method route is inapplicable if and only if unsuitability for partition is conclusively absent. |
+| `method_open_iff` | The method remains openly unresolved if and only if unsuitability for partition is confirmed and the method is unenumerated. |
+| `method_evidence_boundaries` | For every method and compensation assessment, pending or conflicting evidence of unsuitability produces the corresponding pending or conflicting result. |
+| `compensation_evidence_boundaries` | With unsuitability confirmed, inappropriate compensation, pending appropriateness, and conflicting evidence of appropriateness produce their respective results. |
+| `named_method_not_general_compliance` | Co-ownership can qualify as an enumerated candidate while impairment of utility fails the general requirements; pending and conflicting evidence are not silently converted into satisfaction. |
+| `scoped_review_yes_iff` | A scoped review returns affirmative satisfaction if and only if both applicability and affirmative satisfaction of the underlying assessment are confirmed. |
+| `special_asset_iff` | Confirmed membership in the categories enumerated by Article 42 holds if and only if the label denotes a house, means of production, or property required for a particular occupation. |
+| `court_scope_iff` | Article 42 applies if and only if judicial partition is confirmed and the property belongs to one of the three categories. |
+| `court_review_iff` | Article 42 requirements are affirmatively satisfied if and only if applicability, the utilization basis, the actual-needs basis, and consideration of all heirs' interests are confirmed. |
+| `court_nonjudicial` | Confirmed nonjudicial partition falls outside the special Article 42 route regardless of property classification or the three assessments. |
+| `court_other_asset` | Confirmed exclusion from all three categories places the property outside the special Article 42 route. |
+| `court_interests_omission` | Where Article 42 applies and the first two requirements are satisfied, confirmed omission, pending verification, or conflicting evidence regarding consideration of all heirs' interests produces failure, pending verification, or conflict, respectively. |
+| `court_scope_boundaries` | Pending judicial involvement and conflicting classification retain their respective statuses; each of the three property categories passes the Article 42 review when judicial partition and all requirements are confirmed. |
+| `spouse_scope_iff` | Article 1157 applies if and only if the spouse's death, subsequent remarriage, and inherited-property status are all confirmed. |
+| `disposition_right_iff` | The specific disposition-right protection under Article 1157 is confirmed if and only if all three applicability conditions are confirmed. |
+| `noninterference_duty_iff` | For every organization or individual, the Article 1157 noninterference requirement is confirmed if and only if all three applicability conditions are confirmed. |
+| `interference_prohibited_iff` | For every organization or individual, interference prohibited by this article is confirmed if and only if applicability and the interference itself are confirmed. |
+| `no_remarriage_outside` | For every death assessment, inherited-property assessment, and actor, confirmed absence of remarriage after the spouse's death excludes both specific protection routes. |
+| `protected_without_interference` | When all applicability conditions are confirmed, disposition-right protection and the noninterference requirement remain established even if actual interference is absent, pending, or disputed; the interference review preserves those respective statuses. |
+| `inherited_property_boundaries` | With death and subsequent remarriage confirmed, negative, pending, or conflicting inherited-property evidence respectively produces inapplicability, pending verification, or conflict for the disposition-right route. Actual interference cannot substitute for inherited-property status; confirmed interference with all applicability conditions established produces the prohibited-interference result. |
+
+### Modeling Boundaries
+
+The open enumeration in Article 1156 and the judicial discretion preserved by Article 42 are areas of normative evaluation, not automatically classified as legislative defects.
+
+The module does not determine the legality of particular unenumerated methods, automatically select a partition proposal, assign weights to utility or interests, calculate valuations, compensation amounts or inheritance shares, determine ownership or disposition validity, or resolve liability and remedies for interference.
+
+Prior separation of property under Article 1153 is addressed by `EstatePartitionFirst.lean` and is not duplicated here.
+
+The formalized conclusions concern logical relationships between the specified inputs and rule outputs. They do not substitute for factual findings or adjudication of individual cases.
+
+---
+
 ## Bankruptcy expenses first, with pro rata payments within each class
 
 [Enterprise Bankruptcy Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d60b9e67b65240e4a739143cca5b57a6.html) (adopted in 2006, effective 1 June 2007), Articles 41–43. [EstateProRata](../../CnLaw/Semantics/CivilCommercial/Bankruptcy/EstateProRata.lean) uses the first two classes of the existing `liquidate` function. The available assets and all items due at the same time are verified in fen. Items arose after acceptance of the bankruptcy petition and have been classified under Articles 41 and 42.
@@ -6962,6 +7079,89 @@ Article 765 does not determine general contractual validity.
 Excluded are mixed competitions under Article 66 of the security
 interpretation, surplus collections under Articles 766–767,
 competitions involving more than two factors, currency rounding and other claims.
+
+---
+
+## Reservation, recovery and destination of fetal inheritance shares: Civil Code Arts. 16 and 1155; Succession Interpretation (I), Art. 31
+
+### Authorities and module
+
+- Civil Code of the People's Republic of China, Arts. 16 and 1155, effective 1 January 2021. [Official text](https://ipc.court.gov.cn/zh-cn/news/view-371.html).
+- Supreme People's Court Interpretation (I) on Book VI (Succession) of the Civil Code, Art. 31, Fa Shi [2020] No. 23, effective 1 January 2021. [Official text](https://www.court.gov.cn/zixun/xiangqing/282091.html).
+- Corpus: `corpus/civil_code_general.md`, line 47; `corpus/civil_code_succession.md`, line 181; `corpus/civil_code_succession_interp1.md`, lines 91–93.
+- Module: `CnLaw/Semantics/CivilCommercial/Succession/FetalShareDestination.lean`.
+- Namespace: `CnLaw.Semantics.FetalShareDestination`.
+
+### Distinct statutory rules
+
+Art. 16 deems a fetus to possess civil-rights capacity for protecting fetal interests in contexts including inheritance. Where delivery results in stillbirth, that capacity is deemed never to have existed.
+
+Art. 1155 requires reservation of the fetal inheritance share when dividing the estate. In the event of stillbirth, the reserved share is handled through statutory succession.
+
+Interpretation (I), Art. 31, paragraph 1, requires recovery of an omitted share from the estate inherited by the heirs. Paragraph 2 distinguishes death following live birth from stillbirth: the former routes the share to the child's heirs, whereas the latter routes it to the original decedent's heirs.
+
+The module independently assesses compliance with the reservation requirement at division, the capacity effect under Art. 16, and the subsequent destination. Omission does not establish destination, and recovery is not equivalent to final distribution.
+
+### Facts and outcomes
+
+The domain consists of inheritance shares legally required to be reserved for fetuses at division. Opening of the original succession, fetal status at division, inheritance eligibility and the required share are externally established.
+
+| Input | Meaning |
+|---|---|
+| `ReservationEvidence` | Reservation, omission, pending evidence or conflicting evidence at division. For partial omission, recovery concerns only the omitted portion. |
+| `BirthEvidence.unborn` | Confirmed unborn at the subsequent assessment time. |
+| `liveAlive` | Confirmed live birth and survival at assessment. |
+| `liveThenDead` | Confirmed death following live birth. |
+| `stillborn` | Confirmed stillbirth. |
+| `liveStatusPending` / `liveStatusConflict` | Live birth established, but subsequent survival or death is unresolved or subject to conflicting evidence. |
+| `pending` / `conflict` | Necessary birth facts remain unresolved or subject to conflicting evidence. |
+
+`reservationAssessment` evaluates historical reservation facts. `recoverFromInheritedEstate` identifies the recovery route under Art. 31, paragraph 1. It establishes neither completed recovery nor whether actual payment remains necessary in a subsequent settlement.
+
+`capacityEffect` concerns only the deeming and retrospective effects of Art. 16 in inheritance. `liveBirthEstablished` excludes the retrospective negation associated with stillbirth; it does not imply continuing civil-rights capacity after death.
+
+`destination` identifies continued protection before birth, entitlement of the child, succession by the child's heirs, statutory succession of the original decedent, or pending or conflicting evidence. These are normative routes, not completed transfers of assets.
+
+`CaseFacts` indexes independently identified fetuses within the same original decedent's case. Different identifiers are assessed separately. A missing record returns `none`, distinct from every recorded evidence state.
+
+### Theorem mapping
+
+All 21 public theorems belong to the namespace identified above.
+
+| Lean theorem | Premises and conclusion | Authority |
+|---|---|---|
+| `reserved_iff` | Reservation compliance is returned iff reservation at division is established. | Art. 1155, sentence 1 |
+| `recovery_iff` | Recovery from the estate inherited by the heirs is returned iff omission at division is established. | Interpretation Art. 31(1) |
+| `reservation_evidence_iff` | Pending and conflicting reservation assessments occur iff the corresponding historical evidence is pending and conflicting, respectively. | Evidence boundaries |
+| `deemed_iff` | Deemed fetal capacity for inheritance is returned iff the fetus is confirmed unborn. | Art. 16, sentence 1 |
+| `live_birth_capacity_iff` | The established-live-birth capacity effect is returned iff one of the four established-live-birth states applies. | Art. 16 |
+| `absent_from_start_iff` | Capacity is deemed never to have existed iff stillbirth is established. | Art. 16, sentence 2 |
+| `capacity_evidence_iff` | Pending and conflicting capacity effects occur iff necessary birth facts are pending and conflicting, respectively. | Art. 16; evidence boundaries |
+| `hold_iff` | Continued protection of the fetal share is returned iff the fetus is confirmed unborn. | Arts. 16, 1155 |
+| `child_iff` | The share is routed to the child iff live birth and survival are established. | Arts. 16, 1155 |
+| `child_heirs_iff` | The share is routed to the child's heirs iff death following live birth is established. | Interpretation Art. 31(2) |
+| `original_heirs_iff` | Statutory succession of the original decedent is returned iff stillbirth is established. | Art. 1155, sentence 2; Interpretation Art. 31(2) |
+| `destination_evidence_iff` | Destination is pending iff birth facts or survival following established live birth are pending; the corresponding equivalence holds for conflicting evidence. | Evidence boundaries |
+| `stillbirth_capacity_destination_iff` | The original decedent's statutory succession route is returned iff capacity is deemed never to have existed. | Arts. 16, 1155; Interpretation Art. 31 |
+| `reservation_independent` | With reservation facts fixed, arbitrary changes to subsequent birth evidence preserve the reservation assessment. | Temporal and rule separation |
+| `destination_independent` | With birth evidence fixed, arbitrary changes to reservation facts preserve destination and capacity effects. | Rule independence |
+| `missing_fetus` | An identifier without a record produces no assessment. | Missing-record boundary |
+| `updated_fetus` | Updating an identifier produces the assessment of its new facts. | Individual assessment |
+| `other_fetus_unchanged` | Updating any identifier preserves the assessments of all distinct identifiers. | Multiple-fetus isolation |
+| `omission_boundaries` | With omission fixed, unborn status, survival following live birth, death following live birth and stillbirth produce their distinct destinations and corresponding capacity effects while preserving the recovery assessment. | Arts. 16, 1155; Interpretation Art. 31 |
+| `evidence_boundaries` | Four cross-evidence examples preserve independent unresolved states and show that established live birth is not negated by pending or conflicting subsequent survival evidence. | Evidence boundaries |
+| `mixed_twins` | Two fetuses in one case have distinct assessments: reservation with death following live birth, and omission with stillbirth. Updating the first preserves the second; a missing third identifier has no assessment. | Individual destination and isolation |
+
+### Scope limitations
+
+- The module neither modifies nor duplicates the share calculations in `Basic.lean`, including `fetusSlot`, `fetusReserveShare` and `statutoryDistribute`. Its existing Boolean fetal slot is not treated as a multiple-fetus allocation algorithm.
+- No medical determination of live birth, stillbirth or time of death is made, and no minimum survival duration is imposed.
+- Pending or conflicting birth facts are not presumed to establish stillbirth. Death following live birth is not treated as stillbirth.
+- Recovery proportions, reservation amounts, multiple-fetus shares, redistribution and final net payments are not calculated.
+- The module does not determine the membership, eligibility or priority of either group of heirs, or ultimate disposition where no heirs exist.
+- Identifier uniqueness, consistency across observation times and evidentiary adjudication are externally established. The update example tests record isolation rather than implying reversal of an established death.
+
+The module establishes rule effects and boundaries within its factual model. It does not purport to prove a legislative defect.
 
 ---
 
@@ -7749,6 +7949,27 @@ Supply established facts and claims for one act after checking temporal applicab
 
 ---
 
+## SPC Marriage and Family Interpretation (I): Child Support Compression, Concealed-Property Limitation, and Marital Debt Boundaries (`CnLaw/Semantics/CivilCommercial/Family/MarriageInterpCore.lean`)
+
+[Official text](https://www.court.gov.cn/zixun/xiangqing/282071.html) · [Interpretation corpus](../../corpus/civil_code_family_interp1.md) · [Civil Code Family corpus](../../corpus/civil_code_family.md) · [Lean model](../../CnLaw/Semantics/CivilCommercial/Family/MarriageInterpCore.lean)
+
+This module formalizes Articles 33–36, 49, 53, and 83–84 of the Supreme People's Court *Interpretation (I) on the Application of the Marriage and Family Book of the Civil Code* (Fa Shi [2020] No. 22, adopted 25 December 2020, effective 1 January 2021; cross-checked against Interpretation (II), Fa Shi [2025] No. 1, effective 1 February 2025, confirming all modeled articles remain in force). It links directly to Civil Code Articles 188, 1060, 1064, 1085, and 1092 and bridges the existing `ChildSupportRatio`, `HiddenCommonPropertyPenalty`, and `SpousalJointDebt` modules. All 15 public theorems pass pure Lean 4.36.0 kernel verification with exact integer fen and exact month counts (3 years = 36 months; 20 years = 240 months).
+
+| Linked provisions | Main-statute gap filled, structural cliff, or interpretive split | Key theorems |
+|---|---|---|
+| Interp. (I) Arts. 49, 53 ↔ Civil Code Art. 1085 | Fills Civil Code Art. 1085's lack of numerical child-support percentages; proves 2 children at 20% each fit under the 50% cap while 30% each exceed it, and proves that for **3 or more children** on any positive income it is mathematically impossible for each child to receive the single-child 20% floor without breaching the 50% aggregate cap; models Art. 53's age-16 and age-18 duration thresholds | `art49_two_children_twenty_feasible_thirty_infeasible`, `art49_three_child_per_child_compression`, `art49_general_ratio_preserves_payer_subsistence`, `art53_age_sixteen_and_eighteen_boundaries` |
+| Interp. (I) Arts. 83–84 ↔ Civil Code Arts. 1092, 188 | Supplies the exact 3-year (36-month) discovery-triggered limitation period left open in Civil Code Art. 1092 and `HiddenCommonPropertyPenalty`; proves an explicit `CnLaw.Interpretation.DisagreeOn` split (`interpretiveGap`) between reading Art. 84 alone vs. applying Civil Code Art. 188(2)'s 20-year long-stop from divorce; contrasts Art. 83 ordinary omitted-property division surviving past the 3-year penalty bar | `art84_three_year_exact_boundary`, `art84_requires_art1092_claim`, `art84_vs_art188_long_stop_divergence`, `art83_omitted_property_survives_after_art84_expiry` |
+| Interp. (I) Arts. 33–36 ↔ Civil Code Arts. 1060, 1064 | Proves Civil Code Art. 1060(2)'s rule that internal spousal limits on daily household agency cannot bind a bona fide counterparty; bridges Art. 1064 joint-signature vs. beyond-daily-needs proof; formalizes Art. 33's pre-marital burden-of-proof cliff, Art. 35's external-creditor independence and internal post-payment recourse conservation, and Art. 36's surviving-spouse liability | `art1060_internal_restriction_vs_good_faith`, `art1064_joint_signature_vs_beyond_daily_bridge`, `art33_premarital_vs_during_marriage_burden_cliff`, `art35_external_independence_and_internal_recourse_conserved`, `art36_death_preserves_joint_debt_liability`, `marriage_interp_integrated_concrete` |
+
+**Concrete benchmarks and doctrinal classification**:
+
+- **Three-child compression and age thresholds**: On a monthly income of RMB 10,000, supporting 2 children at 20% each (RMB 2,000 per child) totals RMB 4,000 and stays within the 50% ceiling (RMB 5,000), whereas supporting 3 children at RMB 2,000 each reaches RMB 6,000 and breaches the general 50% cap. This reflects a deliberate policy balance (`constructiveLeave`) between children's needs and the paying parent's subsistence, subject to Article 49(4)'s special-circumstances adjustment. Under Article 53, a 15-year-old remains entitled to support even with earned income, while a 16-year-old permits early cessation only when labor income is both the primary livelihood and sufficient to meet local living standards.
+- **3-year limitation vs. 20-year long-stop vs. omitted property**: Discovering concealed marital property in month 20 allows timely filing through month 56 (36 months) and becomes time-barred under Article 84 in month 57 (37 months), while an ordinary Article 83 claim for unaddressed marital property still survives. If a couple divorces in month 10 and concealment is first discovered in month 260 (20 years and 10 months later), filing in month 266 without a court extension is timely under an Article 84-only reading yet barred if Civil Code Article 188(2)'s 20-year long-stop applies—modeled honestly as an open `interpretiveGap` under the No-Hiding Rule.
+- **Divorce debt allocation vs. external creditor recovery**: Where a divorce agreement splits a RMB 100,000 marital joint debt as RMB 30,000 to Spouse A and RMB 70,000 to Spouse B, the creditor may still claim the full RMB 100,000 from Spouse A under Article 35(1). If Spouse A pays RMB 80,000, Spouse A has internal recourse of RMB 50,000 against Spouse B under Article 35(2) (conserving `30,000 + 50,000 = 80,000`).
+- **Modeling boundary**: Balancing local living costs, evaluating counterparty good faith, and granting discretionary extensions beyond the 20-year long-stop remain external factual determinations.
+
+---
+
 ## Proportional property indemnity and the separate mitigation expense limit
 
 [Insurance Law](https://fw.scjgj.sh.gov.cn/alc/law/11/1/20240117133006.html) (amended 24 April 2015), Articles 55 and 57, and [SPC Interpretation IV](https://www.court.gov.cn/fabu/xiangqing/282631.html) (2020 amendment effective 1 January 2021), Article 6. [MitigationExpense](../../CnLaw/Semantics/CivilCommercial/Insurance/MitigationExpense.lean) covers a single insured property event under one policy governed by these versions, without overlapping insurance, a deductible, special indemnity terms or other defences. Amounts are in fen.
@@ -8102,6 +8323,27 @@ See also section II of the [notice implementing open licensing](https://www.cnip
 | Passing implies the original headcount check passes. The converse fails. Even when each pair of pages shares two witnesses, only one may have signed all three | `toCounts`, `twoPages` | `implies_counts`, `same_counts_different_signers`, `pairwise_is_not_global` |
 
 `some false` means a consistent roster but an unmet necessary condition. Identity, presence as a witness, signature authenticity and relationships are externally established facts. The model checks date completeness only. Calendar validity, the effect of additional witnesses missing a page and the ultimate validity of the will remain outside its scope.
+
+---
+
+## SPC Private Lending Provisions: 4x LPR Cap, Pre-Deduction Amplification, Variable-Rate Compounding, and Combined-Fee Cap (`CnLaw/Semantics/CivilCommercial/Contracts/PrivateLendingRates.lean`)
+
+[Official text](https://www.court.gov.cn/zixun/xiangqing/282621.html) · [Interpretation corpus](../../corpus/private_lending_interp.md) · [Civil Code Contracts corpus](../../corpus/civil_code_contracts.md) · [Lean model](../../CnLaw/Semantics/CivilCommercial/Contracts/PrivateLendingRates.lean)
+
+This module formalizes Articles 24–31 of the Supreme People's Court *Provisions on Several Issues Concerning the Application of Law in the Trial of Private Lending Cases* (Second 2020 Revision, Fa Shi [2020] No. 17, adopted 23 December 2020, effective 1 January 2021), linked directly to Civil Code Articles 670, 679, and 680 (effective 1 January 2021) and bridging the existing `LoanInterestStructure` and `PrivateLending` modules. All 18 public theorems pass pure Lean 4.36.0 kernel and standard-axiom verification using exact integer fen and basis points (`bps`) with zero rounding error.
+
+| Linked provisions | Main-statute gap filled or arithmetic boundary | Key theorems |
+|---|---|---|
+| Interp. Art. 25 ↔ Civil Code Art. 680(1) | Fills Civil Code Art. 680(1)'s numerical silence ("must not violate relevant state provisions", which returns `none` in `LoanInterestStructure` when no cap is supplied) by instantiating 4x the 1-year LPR at contract formation, proving numerator split conservation and an exact 1-bps ceiling cliff | `art25_fills_civil_code_art680_cap_gap`, `art25_exact_one_bps_ceiling_cliff`, `art25_interest_numerator_split_conserved`, `art25_protected_interest_monotone` |
+| Interp. Art. 26 ↔ Civil Code Art. 670 | Proves joint conservation of reduced principal and reduced interest under pre-deducted interest ("head-chopping interest") and proves that even a nominal 0% "interest-free" loan violates the 4x LPR ceiling whenever `(face - pre) * (4 * lprBps) < pre * 10_000` | `art26_principal_and_interest_reduction_conserved`, `art26_zero_nominal_interest_can_be_hidden_usury`, `art26_invalid_prededuction_fail_closed` |
+| Interp. Art. 27 | Generalizes compound-interest rollovers from fixed rates to arbitrary per-period rate lists `List Nat` (equal-length periods), proving exact equivalence to `PrivateLending` on uniform lists, pointwise monotonicity, unconditional dominance of paragraph 2's simple-interest cap, and strict clipping whenever `periods >= 2` and every period reaches a positive 4x LPR cap | `art27_variable_matches_uniform`, `art27_variable_monotone_in_rates`, `art27_variable_overall_cap_always_holds`, `art27_variable_single_period_unclipped`, `art27_variable_maxed_periods_strictly_clipped` |
+| Interp. Arts. 28–29, 31 | Proves anti-splitting invariance under Art. 29 (repackaging interest as liquidated damages or service fees cannot add a single basis point above 4x LPR) and zero marginal gain once overdue interest hits the cap; explicitly proves benchmark-date divergence between Art. 25 (formation-time LPR) and Art. 31(2) (filing-time LPR) when LPR moves | `art29_combined_claim_split_conserved`, `art29_splitting_cannot_evade_cap`, `art29_saturated_overdue_zero_extra_for_penalties`, `art31_benchmark_date_divergence_when_lpr_changes`, `private_lending_rates_integrated_concrete` |
+
+**Concrete benchmarks and scope boundaries**:
+
+- **Hidden usury at 0% nominal interest**: On a RMB 100,000 note with 1-year LPR at 3.45% (4x LPR = 13.80%, or `1380 bps`), even a paper rate of 0% becomes hidden usury if the lender pre-deducts RMB 15,000 (disbursing RMB 85,000 while demanding RMB 100,000 back—an effective annual cost of ~17.65%, strictly above 13.80%). Pre-deducting RMB 10,000 (disbursing RMB 90,000, ~11.11%) stays below the 13.80% ceiling.
+- **Variable-rate rollovers and anti-splitting invariance**: On RMB 100,000 over two equal periods with agreed rates `[12.00%, 18.00%]`, paragraph 1 trims the second period to 13.80%, yielding RMB 127,456.00—still below paragraph 2's two-period simple-interest cap of RMB 127,600.00, so it survives intact. With `[15.00%, 18.00%]` (both periods capped at 13.80%), compound growth hits RMB 129,504.40 and is strictly clipped back to RMB 127,600.00. Claiming 9% overdue interest + 4% liquidated damages + 3% fees (16% total) produces the exact same 13.80% protected ceiling (2.20% disallowed) as claiming 16% overdue interest alone.
+- **Transitional benchmark divergence and scope**: For pre-20 August 2020 contracts sued after that date, Article 31(2) measures the post-cutoff period against filing-time LPR (e.g., 3.45% -> 13.80%) rather than Article 25's formation-time LPR (e.g., 3.85% -> 15.40%). This transitional design choice (`constructiveLeave`) is modeled explicitly without hiding the divergence. Irregular period lengths, professional-lender invalidation, and partial-repayment allocation remain outside scope.
 
 ---
 
@@ -9616,7 +9858,7 @@ Art. 33 verbatim: "出口经营者未取得相关管制物项的出口经营资�
 Article 3(1), items 1 and 2, of the State Council Provisions on Notification Thresholds for Concentrations of Undertakings. Compare the [18 September 2018](https://xzfg.moj.gov.cn/mobile/law/detail?LawID=282) and [22 January 2024](https://www.samr.gov.cn/fldes/jyzjzsbxbz/art/2024/art_eb4235b9a196486c8df15c7a61d51744.html) texts.
 
 - `CnLaw.Semantics.MergerNotification` counts distinct participants using verified turnover from the preceding accounting year. `rejected_iff` characterizes invalid inputs, `one_participant_insufficient` checks the common count requirement and `boundary_iff` checks equality and one-fen changes at the two aggregate thresholds.
-- `raising_thresholds`, `no_new_trigger` and `exits_iff` prove monotonicity, inclusion and the exact exit conditions. `CnLaw.AdminVersionRegression.v2018_matches` and `v2024_matches` link the parameters to the mirror certificate. Article 4 requires separate review.
+- `raising_thresholds`, `no_new_trigger` and `exits_iff` prove monotonicity, inclusion and the exact exit conditions. `CnLaw.AdminVersionRegression.v2018_matches` and `v2024_matches` link the parameters to the mirror certificate. The power to require notification under Article 4 of the 2024 edition requires separate review.
 
 ---
 
@@ -9928,6 +10170,27 @@ An unresolved evidence inquiry differs from a finding that the specified proof i
 
 ---
 
+## SPC Labor Dispute Interpretation (I): Non-Compete Floors, Rescission, and Early-Termination Cost Inversion (`CnLaw/Semantics/Social/Labor/LaborDisputeInterpCore.lean`)
+
+[Official text](https://www.court.gov.cn/zixun/xiangqing/282121.html) · [Interpretation (I) corpus](../../corpus/labor_dispute_interp1.md) · [Labor Contract Law corpus](../../corpus/labor_contract_law.md) · [Lean model](../../CnLaw/Semantics/Social/Labor/LaborDisputeInterpCore.lean)
+
+This module formalizes Articles 36–40 of the Supreme People's Court *Interpretation (I) on the Application of Law in Labor Disputes* (Fa Shi [2020] No. 26, issued 29 December 2020, effective 1 January 2021), linked directly to Articles 23–24 of the *Labor Contract Law* (amended 28 December 2012, effective 1 July 2013) and cross-checked against *Interpretation (II)* (Fa Shi [2025] No. 12, effective 1 September 2025, Arts. 13, 15, and 21, confirming Articles 36–40 of Interpretation (I) remain fully in force). It bridges the existing `NoncompeteCompensation` and `LaborNoncompete` modules. All 17 public theorems pass pure Lean 4.36.0 kernel and standard-axiom verification using exact `1/120`-fen units with zero rounding error.
+
+| Linked provisions | Main-statute gap filled, exact crossover, or interpretive split | Key theorems |
+|---|---|---|
+| Labor Contract Law Arts. 23–24 + Interp. (II) Art. 13 | Proves exact conservation of the 24-month statutory ceiling (24 months valid vs. 25 months trimmed by 1 month); excludes non-confidentiality staff under Art. 24(1) and bridges Interp. (II) Art. 13 so nominal technical staff with zero trade-secret/IP exposure trigger `.nonEffect` upon worker request | `art24_term_cap_conserved_and_boundary`, `art24_and_interp2_art13_exposure_gate` |
+| Interp. (I) Art. 36 ↔ Labor Contract Law Art. 23 | Fills Labor Contract Law Art. 23(2)'s silence when a non-compete omits compensation; proves the local minimum wage strictly governs over 30% of prior 12-month average wage **if and only if** total prior 12-month wages are strictly below `40x` the local monthly minimum wage (`monthly avg < 10/3 x min wage`); explicitly proves divergence (`interpretiveGap`) when parties agree on token compensation below the minimum wage | `art36_bridges_noncompete_compensation`, `art36_dominates_both_floors`, `art36_minimum_wage_crossover_iff`, `art36_monotone_in_wages_and_min_wage`, `art36_low_agreed_amount_divergence` |
+| Interp. (I) Art. 38 | Bridges `NoncompeteCompensation.article38Request`, proving the exact 2-vs-3-month boundary and employer-attribution gate; under the No-Hiding Rule, proves a `CnLaw.Interpretation.DisagreeOn` split (`interpretiveGap`) over Art. 38's literal phrase "agreed on non-compete *and economic compensation*" when compensation was omitted (Art. 36 scenario) and unpaid for 3+ months | `art38_bridges_existing_when_comp_agreed`, `art38_three_month_exact_boundary_and_attribution`, `art38_omitted_compensation_interpretive_divergence` |
+| Interp. (I) Arts. 39–40 ↔ Labor Contract Law Art. 24 | Formalizes employer unilateral termination + 3 months' extra compensation: when `>= 3` months remain, both readings agree and early termination saves `(remaining - 3)` months; **when only 1 or 2 months remain, literal Art. 39(2) makes early release strictly more expensive than letting the full term run—and on a 24-month covenant terminated at month 22 or 23, total payout reaches 25 or 26 months (exceeding Art. 24's 24-month cap!)**, diverging via `DisagreeOn` from remaining-term capping; proves Art. 40 liquidated-damages payment does not extinguish continued performance | `art39_expired_agreement_fail_closed`, `art39_at_least_three_remaining_agrees_and_saves`, `art39_short_remaining_term_cost_inversion`, `art39_short_remaining_interpretive_divergence`, `art40_breach_penalty_does_not_extinguish_continued_performance`, `labor_dispute_interp_integrated_concrete` |
+
+**Concrete benchmarks and scope boundaries**:
+
+- **The exact `40x` minimum-wage crossover under Article 36**: With a local monthly minimum wage of RMB 2,500 (250,000 fen), the exact break-even point is RMB 100,000 in total wages over the prior 12 months (RMB 8,333.33… per month). At RMB 99,999.99 total annual wages, 30% of the monthly average is RMB 2,499.99975, so the RMB 2,500 local minimum wage governs (`30,000,000` units of 1/120 fen). At RMB 100,000.01, 30% of the monthly average (`30,000,003` units) takes over without a single rounding error.
+- **Early-termination cost inversion under Article 39**: On a 24-month non-compete, unilateral employer termination at month 6 pays 9 months total (saving 15 months), and termination at month 21 pays 24 months (breaking even). Terminating at month 22 (with only 2 months left) requires 25 months of pay under literal Article 39(2)—more expensive than keeping the covenant alive and exceeding Labor Contract Law Article 24's 24-month ceiling. The model keeps both the literal reading and the remaining-term-capped reading visible side by side as an `interpretiveGap` for doctrinal review.
+- **Modeling boundary**: Reasonableness of geographic/industry scope, liquidated-damages reduction, and regional special rules (such as Shenzhen's 50% technical-secrets floor) remain handled separately by `Noncompete`, `NoncompeteCompensation`, or external judicial fact-finding.
+
+---
+
 ## Legal aid means condition and verification
 
 The [PRC Legal Aid Law](https://www.shanghai.gov.cn/zjfcgj/20250919/55e60eb8ae9a44e9b8ed7d9f71392ce5.html) (promulgated 20 August 2021, effective 1 January 2022) maps to `CnLaw.Semantics.LegalAidMeans`. Using the generated skeleton, `source_items` checks paragraph status and all nine item paths in Articles 32 and 42. Each call to `evaluate` covers one application. Callers must supply complete facts and establish the link between the claim and the relevant person, act or case.
@@ -10024,7 +10287,7 @@ Article 53, second paragraph, also requires an order for additional compensation
 
 The [Trade Union Law](https://www.mohrss.gov.cn/xxgk2020/fdzdgknr/zcfg/fl/202011/t20201102_394624.html) (adopted April 3, 1992 by the Fifth Session of the Seventh National People's Congress, amended in 2001, 2009 and 2021, with the 2021 text in force since January 1, 2022) has 7 chapters and 58 articles. Chapter 1 General Provisions (articles 1 to 9), Chapter 2 Trade Union Organisations (articles 10 to 19), Chapter 3 Rights and Obligations of Trade Unions (articles 20 to 35), Chapter 4 Grassroots Trade Union Organisations (articles 36 to 42), Chapter 5 Funds and Property of Trade Unions (articles 43 to 49), Chapter 6 Legal Liability (articles 50 to 56), Chapter 7 Supplementary Provisions (articles 57 to 58).
 
-[`TradeUnionLawFull.lean`](../../CnLaw/Semantics/Social/TradeUnions/TradeUnionLawFull.lean) encodes the article intervals of all seven chapters as computable structure, proving that articles 1 to 58 map one-to-one onto the chapter intervals with no gap and no overlap (`articles_covered`, `chapters_contiguous`, `every_article_has_chapter`, `boundary_articles`), and connects the 58 generated structural skeletons to the shape proofs (`skeleton_endpoints`, `skeleton_single_source`).
+[`TradeUnionLawFull.lean`](../../CnLaw/Semantics/Social/TradeUnions/TradeUnionLawFull.lean) encodes the article intervals of all seven chapters as computable structure, proving that articles 1 to 58 map one-to-one onto the chapter intervals with no gap and no overlap (`articles_covered`, `chapters_contiguous`, `every_article_has_chapter`, `boundary_articles`), and connects the 58 generated structural skeletons to the shape proofs (`skeleton_endpoints`, `all_sections_single_source`, `all_sections_article_numbers`).
 
 ### Division of labour with the existing topical modules
 
@@ -10051,17 +10314,19 @@ Hence "two hundred staff and twenty-four members" is a consistent combination: t
 
 Article 16 makes the term an **enumeration** rather than an interval: a grassroots committee serves three or five years (`grassroots_terms_are_two`), four years is not a lawful term (`grassroots_term_four_not_listed`), and local federations and industrial unions serve five years (`higher_term_is_five`), which happens to be one of the grassroots options (`higher_term_is_a_grassroots_option`); the overlap is not a conflict.
 
-Article 17 requires a proposal by "one third or more" of the members, inclusive, so the threshold rounds up (`proposalThreshold`): one member suffices out of three (`proposal_at_3`), two out of four (`proposal_at_4`), thirty-four out of one hundred (`proposal_at_100`). The threshold really reaches one third (`proposal_threshold_suffices`) and is minimal — one member fewer falls short (`proposal_threshold_tight`); it divides exactly when the membership is a multiple of three (`proposal_threshold_exact_on_multiples`).
+Article 17 gives two parallel routes to a temporary members' meeting or delegates' meeting: the grassroots committee itself, or "one third or more" of the members. This module models only the members' route: the threshold is inclusive, so it rounds up (`proposalThreshold`) — one member suffices out of three (`proposal_at_3`), two out of four (`proposal_at_4`), thirty-four out of one hundred (`proposal_at_100`). The threshold really reaches one third (`proposal_threshold_suffices`) and is minimal — one member fewer falls short (`proposal_threshold_tight`); it divides exactly when the membership is a multiple of three (`proposal_threshold_exact_on_multiples`). A proposal by the committee is an independent route and is not subject to the membership threshold.
 
 Article 18 paragraph 2 requires "more than half" of all members or all delegates, which excludes exactly half, so the threshold is half plus one (`recallThreshold`): one out of one (`recall_at_1`), two out of two (`recall_at_2`), fifty-one out of one hundred (`recall_at_100`). The threshold is a strict majority (`recall_is_strict_majority`) and is minimal (`recall_is_minimal`).
 
-### Article 19: two extension bases on one time origin
+### Article 19: two readings of the starting day
 
-Article 19 uses two formulations: for full-time officers the contract is extended "for a period equivalent to the tenure", and for part-time officers "until the term expires". Both clauses start on the same day (the day the officer takes office), but they measure different things: the full-time clause measures the **length of the extension**, the part-time clause measures the **end point of the contract**, so the two cannot be subtracted directly. Once both are restated on the same time origin (the day of taking office), the full-time net increase is exactly the months actually served (`full_time_net_increase`), and the part-time net increase is the remaining term minus the remaining contract (`part_time_net_increase`).
+Article 19 gives two formulations: for full-time officers the contract is extended "for a period equivalent to the tenure", and for part-time officers "until the term expires". The statute writes only "from the day of taking office" and does not fix the starting day of the extension period; Article 2 of the Supreme People's Court Interpretation on Several Issues Concerning the Application of the Trade Union Law of the People's Republic of China in Civil Trials (Fa Shi [2003] No. 11, amended by Fa Shi [2020] No. 17) supplies it for the full-time branch: "the period shall be counted from the day on which the term of the trade-union post expires, and the extended period shall equal the period of service in that post."
 
-On the same facts the two are not equal: with 12 months left on the contract, a 36-month term served in full and no statutory exclusion, the full-time clause adds 36 months (total 48), while the part-time clause adds 24 months (total 36) (`extensions_diverge_on_same_origin`), and the end points differ as well (`extension_endpoints_differ_on_same_origin`). They agree exactly when the months actually served equal the remaining term (`net_increases_agree_iff`).
+This module states both readings side by side. **Reading A (statutory text)** continues the extension from the contract months still unperformed on the day of taking office, giving the remaining contract plus the months served (`fullTimeExtendedTerm`), with a net increase of exactly the months served (`full_time_net_increase`). **Reading B (judicial interpretation)** counts from the expiry of the post's term, giving the remaining term plus the months served and never shortening the original contract (`judicialExtendedTerm`, `judicial_never_shortens`), with a net increase of the expiry day plus the period served minus the remaining contract (`judicial_net_increase`).
 
-The part-time branch is fully characterised as follows: where the remaining contract is shorter than the term it extends to the term's expiry (`part_time_extends_when_shorter`), otherwise the original term stands (`part_time_keeps_when_longer`), and in no case does the extension shorten the original term (`part_time_never_shortens`). The proviso adds two exclusions — serious personal misconduct during the tenure, and reaching the statutory retirement age (`ExtensionExclusion`); when an exclusion applies neither basis extends the contract, which stays at the months remaining on the day of taking office (`exclusion_blocks_extension`, `exclusion_overrides_both_bases`). How the endpoint of a tenure is determined remains an external finding to be established, and this module states only the arithmetic — but the divergence between the two bases is now proved explicitly rather than papered over by "the two agree when the term is served in full".
+With remaining contract `c`, remaining term `t` and months served `s`, all measured from the day of taking office, the two readings differ by exactly `t - c` — the gap between the expiry of the post's term and the expiry of the original contract (`bases_differ_by_term_gap`). With 12 months left on the contract, a 36-month term served in full and no statutory exclusion, reading A adds 36 months (total 48), reading B adds 60 months (total 72), ending at months 48 and 72 respectively (`bases_diverge_on_same_facts`, `ends_differ_on_same_facts`). They agree exactly when the remaining contract equals the remaining term, that is, when the contract expires on the same day as the post's term (`net_increases_agree_iff`).
+
+The part-time branch is fully characterised as follows: where the remaining contract is shorter than the term it extends to the term's expiry (`part_time_extends_when_shorter`), otherwise the original term stands (`part_time_keeps_when_longer`), and in no case does the extension shorten the original term (`part_time_never_shortens`); on the same facts the full-time end point under reading B and the part-time end point also differ (`full_time_and_part_time_ends_differ_on_same_facts`). The proviso adds two exclusions — serious personal misconduct during the tenure, and reaching the statutory retirement age (`ExtensionExclusion`); when an exclusion applies none of the three computations extends the contract, which stays at the months remaining on the day of taking office (`exclusion_blocks_extension`, `exclusion_overrides_both_bases`). The text of Article 19 does not itself fix the starting day, so the divergence between the judicial reading and the statutory-text reading is presented as two parallel readings and registered as an item awaiting review (`interpretiveGap`) rather than as a legislative defect.
 
 ### Cross-references and remaining computable provisions
 
@@ -10739,7 +11004,7 @@ Covering all **182** surviving semantic-audit candidates across **Economic Law, 
 |---|---|---|---|
 | Economic Law (`CnLaw.Findings.NationalAudit.Economic.*`) | *Highway Law* Art. 74 (Z3 `ec46f3daec35`), *Anti-Money Laundering Law* Art. 55, *Export Control Law* Arts. 34 & 36, *Vessel Tonnage Tax Law* Arts. 4 & 9, *Tariff Law* Art. 14 | Proves zero-gain RMB 20k vs. RMB 1-gain RMB 3 inversion over `(0, 20000/3)`; +RMB 1.5M minimum-fine cliff and overlap band `[10M, 50M)` at Art. 55; +RMB 2M / +RMB 200k export-control cliffs; infinite zero-tax renewal band for `4–23` net-ton vessels; and in-quota vs. out-of-quota tariff inversion with monotone patches. | `highway_art74_inversion_band`, `aml_art55_cliff_and_overlap_witness`, `exportControl_art34_cliff_witness`, `tonnageTax_art4_art9_exemption_arbitrage_band`, `tariff_art14_universal_inversion_and_patch` |
 | Economic Law (`CnLaw.Findings.NationalAudit.Economic.*`) | *Resource Tax Law* Arts. 3/4/6/16, *Individual Income Tax Law* Arts. 2/3/12/13, *Budget Law* Arts. 77/82, *Data Security Law* Arts. 45/48, 8 repealed-law references & 6 zero-base fine collapses | Proves price-reversal non-comparability between ad-valorem and specific tax rates; SI dimension vector proof that statutory `mPa/s` `(1,-1,-3)` mismatches dynamic viscosity `mPa·s` `(1,-1,-1)`; non-resident 4-category rate vacuum & 91-day foreign-business filing clash; missing township standing committee under Budget Law Art. 82; individual fine-tier inversion; and 6 zero-base proportional fine collapses. | `resourceTax_art4_advalorem_vs_specific_incomparable`, `resourceTax_art16_viscosity_dimension_mismatch`, `pit_art2_art3_nonresident_four_categories_rate_vacuum`, `budget_art82_township_reapproval_empty`, `zero_base_proportional_fine_collapses`, `economic_stale_external_refs_all_inactive` |
-| Social Law (`CnLaw.Findings.NationalAudit.Social.*`) | *Work Safety Law* Art. 92, *Overseas NGO Management Law* Art. 31, *Labor Contract Law* Art. 97, *Anti-Domestic Violence Law* Arts. 30–32, *Mine Safety Law* Art. 37, *Charity Law* Art. 58 | Proves +RMB 100k minimum-fine cliff at RMB 100k; integer unsat of Art. 31 filing when supervisory opinion arrives after March 31; pre-2008 employee double-wage window falling entirely before effective date; protection-order 5-day reconsideration expiring before late service; mutually exclusive investigators for fatal general mine accidents; and Charity Law Art. 58 De Morgan conflict. | `workSafety_art92_min_fine_cliff_witness`, `ngo_art31_late_opinion_unsat`, `laborContract_art97_legacy_employee_sanction_vacuum`, `domesticViolence_art30_art31_art32_expired_before_service`, `mineSafety_art37_clashes_with_reg_art19_when_casualties`, `charity_art58_or_de_morgan_conflict_and_patch` |
+| Social Law (`CnLaw.Findings.NationalAudit.Social.*`) | *Work Safety Law* Art. 92, *Overseas NGO Management Law* Art. 31, *Labor Contract Law* Art. 97, *Anti-Domestic Violence Law* Arts. 30–32, *Mine Safety Law* Art. 37, *Charity Law* Art. 58 | Proves +RMB 100k minimum-fine cliff at RMB 100k; integer unsat of Art. 31 filing when supervisory opinion arrives after March 31; the modeled Art. 82 window ends before the effective month exactly for starts through January 2007, with the one-year mark in the effective month for January 2007 starts; protection-order 5-day reconsideration expiring before late service; mutually exclusive investigators for fatal general mine accidents; and Charity Law Art. 58 De Morgan conflict. | `workSafety_art92_min_fine_cliff_witness`, `ngo_art31_late_opinion_unsat`, `laborContract_art97_legacy_employee_sanction_vacuum`, `laborContract_art97_month_boundary`, `domesticViolence_art30_art31_art32_expired_before_service`, `mineSafety_art37_clashes_with_reg_art19_when_casualties`, `charity_art58_or_de_morgan_conflict_and_patch` |
 | Ecological Law (`CnLaw.Findings.NationalAudit.Ecological.*`) | *Grassland Law* Arts. 66–69 (Z3 `c1a663a83fa4`, `42d2947c0492`, `4b325d8ddf50`), *Forest Law* Art. 77 (Z3 `39900e7dd2bd`), *Soil & Water Conservation Law* Arts. 20/23/51 (Z3 `506df5d98e5d`), *Qinghai-Tibet Plateau Law* Art. 56, *Ecological Environment Code* Arts. 92/93/1174/1183/1226 | Proves all 5 residual ecological Z3 zero-fallback inversions plus Grassland Law Art. 69 parametric output-vs-gain inversion (RMB 1.2M vs. RMB 2); +RMB 900k minimum-fine cliff; 25-degree slope boundary overlap; carbon-quota unit-vs-total fine divergence; zero-base collapses; and matrix/branch omissions across island, wildlife, land, forest, and ecological code rules. | `grassland_art66_art67_inversion_witness_and_band`, `grassland_art69_witness_and_universal_band`, `forest_art77_inversion_witness_and_band`, `soilWater_art51_inversion_witness_and_band`, `qinghaiTibet_art56_min_fine_cliff_witness`, `ecoCode_art1226_unit_vs_total_divergence`, `soilWater_art20_art23_overlap_at_25_and_patch` |
 | Criminal Law (`CnLaw.Findings.NationalAudit.CriminalProcedural.*`) | *Criminal Law* Arts. 37-1, 69, 145–148, 165, 205/206/208, *Counter-Espionage Law* Art. 62, *Anti-Organized Crime Law* Arts. 36/37 | Proves imprisonment absorbing detention strictly reduces total incarceration across `6 ≤ im < det ≤ 12` (12 mo → 6 mo); buying forged VAT invoices (5 yr) exceeds forging/selling (3 yr) and adding false issuance drops ceiling to 3 yr; zero-sales proportional fine collapse for Arts. 145–148; empty probation start date under Art. 37-1; loss-vs-gain mismatch in Art. 165; and unique uncovered state in the 16-state Art. 62 truth table. | `criminal_art69_universal_inversion_and_patch`, `criminal_art208_double_sentencing_inversion`, `criminal_art145_to_148_zero_sales_no_positive_fine`, `criminal_art37_1_probation_start_date_empty`, `criminal_art165_para2_guilty_without_para1_tier`, `counterEspionage_art62_non_confiscable_related_property_gap` |
 | Procedural Law (`CnLaw.Findings.NationalAudit.CriminalProcedural.*`) | *Special Maritime Procedure Law* Arts. 86 & 108, *Extradition Law* Arts. 18 & 25 (Z3 `241d186f57b0`), *Arbitration Law* Arts. 47/51/67/82, *Criminal Procedure Law* Arts. 40/96/156/160/172/175/193/236/268, *Civil Procedure Law* Arts. 37–39/200, *Rural Land Arbitration Law* Arts. 24/25/31/34/35 | Proves Art. 86 De Morgan contradiction (`(A ∨ B)` vs. `(¬A ∨ ¬B)`); Art. 25 7-day submission vs. 10-day objection conflict window (`days 8–10`); impossible institutional seal for ad-hoc awards; 5-workday hearing notice cutting off 10-day defense period; counterclaim claimant-default deadlock; empty Art. 200 representative pool; private-prosecution lawyer file-access inversion; and Art. 108 double-interest / indeterminate guarantee divergence. | `maritimeProcedure_art86_de_morgan_contradiction_and_patch`, `extradition_art25_premature_approval_witness_and_window`, `arbitration_art67_art82_adhoc_seal_impossible`, `ruralLandArb_art25_art31_hearing_cuts_defense_period`, `civilProc_art200_empty_representative_pool`, `maritimeProcedure_art108_guarantee_double_interest_or_indeterminate` |

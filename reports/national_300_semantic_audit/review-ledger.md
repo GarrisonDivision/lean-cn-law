@@ -1,12 +1,14 @@
-# 全国法律语义体检 · 法学复核追踪 / Legal review ledger
+# 全国 300 部法律语义体检 · 法学复核追踪台账 / Legal Review Ledger
 
-共 393 项。新增证明索引 277 项，既有证明索引 28 项，单列法学判断 88 项。已有认领或意见关联 21 项。
+本追踪台账汇总了全国 300 部现行法律双模型语义体检筛出的 **393 项**候选线索（其中 **305 项**已关联 Lean 4 证明：新增证明 277 项、既有证明 28 项；另有 **88 项**单列为法学判断待核线索），目前已有 **21 项**关联社区认领或复核意见。
 
-证明仅针对模型前提。下表记录意见和认领，处置以链接中的独立复核记录为准。空白表示尚无关联记录。点击分册序号查看候选，点击证明查看首条定理。检索编号可在 [A 组](../../results/national_300_semantic_audit/proof_index_part_a.json) 或 [B 组](../../results/national_300_semantic_audit/proof_index_part_b.json) 查看完整证明列表。
+**无需看代码即可参与复核**：欢迎直接打开在线 [**《疑似漏洞复核中心》**](https://lean-cn-law.com/defects/index.html) 按部门与证明状态筛选，或前往 [**按问题参与复核（`review.html`）**](https://lean-cn-law.com/review.html) 体验三题一轮的轻量核对。
 
-Proof links concern model assumptions. Claims and opinions do not establish legal conclusions. Open the linked discussion to challenge a premise or supply evidence.
+**阅读与口径说明**：Lean 4 证明严格针对模型写明的前提条件，认领与讨论意见本身不直接确立法律漏洞结论，最终定性以链接中的独立法学复核记录为准。下表「意见与进度」留白表示本台账暂无关联记录，认领前请核对项目看板和相关讨论。点击分册序号可直达对应候选正文，点击「证明」可定位首条 Lean 定理，如需查阅某编号关联的全部定理，可按候选编号检索 [A 组证明索引](../../results/national_300_semantic_audit/proof_index_part_a.json) 或 [B 组证明索引](../../results/national_300_semantic_audit/proof_index_part_b.json)。
 
-生成方法见[维护手册](../../docs/maintainer-playbook.md) · [Maintenance](../../docs/en/maintainer-playbook.md)
+> **English**: This ledger tracks all **393** candidates from the 300-statute semantic audit (305 linked to Lean 4 proofs, 88 flagged for doctrinal review, 21 with recorded community claims or comments). Browse interactively in the online [**Defect Review Center**](https://lean-cn-law.com/en/defects/index.html) or [**Review by Question (`review.html`)**](https://lean-cn-law.com/en/review.html). Proof links verify logical consequences under explicit model assumptions; claims and comments do not establish final legal conclusions. A blank cell indicates no linked record here. Check the project board and discussions before claiming a task.
+
+台账生成与事件登记规范见 [维护手册](../../docs/maintainer-playbook.md) · [Maintainer Playbook](../../docs/en/maintainer-playbook.md)。
 
 ## 宪法 · [讨论 #442](https://github.com/lean-cn-law/lean-cn-law/issues/442)
 
@@ -320,7 +322,7 @@ Proof links concern model assumptions. Claims and opinions do not establish lega
 
 | 分册 | 候选编号 | 法条 | 模型 | 意见与进度 |
 |---|---|---|---|---|
-| [1](06_social.md?plain=1#L26) | `6fc6e93306fe` | 劳动合同法第47条 | [证明](../../CnLaw/Semantics/Social/LaborContract/Basic.lean#L354) |  |
+| [1](06_social.md?plain=1#L26) | `6fc6e93306fe` | 劳动合同法第47条 | [证明](../../CnLaw/Semantics/Social/LaborContract/Basic.lean#L367) |  |
 | [2](06_social.md?plain=1#L38) | `391b833bb005` | 安全生产法第92条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L26) |  |
 | [3](06_social.md?plain=1#L50) | `fb08a5bb7034` | 母婴保健法第10条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L60) |  |
 | [4](06_social.md?plain=1#L62) | `80178bf0154d` | 特种设备安全法第72条、第73条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L99) |  |
@@ -331,24 +333,24 @@ Proof links concern model assumptions. Claims and opinions do not establish lega
 | [9](06_social.md?plain=1#L122) | `6add42b40190` | 矿山安全法第37条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L195) |  |
 | [10](06_social.md?plain=1#L134) | `569fad88239f` | 境外非政府组织境内活动管理法第31条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L213) |  |
 | [11](06_social.md?plain=1#L146) | `50a1196575c1` | 特种设备安全法第95条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L149) |  |
-| [12](06_social.md?plain=1#L158) | `896a74238945` | 劳动合同法第97条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L243) |  |
-| [13](06_social.md?plain=1#L172) | `824098bb3ad3` | 反家庭暴力法第30条、第31条、第32条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L273) |  |
-| [14](06_social.md?plain=1#L184) | `cf4b47b5b2ac` | 工会法第16条、第17条、第18条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L306) |  |
+| [12](06_social.md?plain=1#L158) | `896a74238945` | 劳动合同法第97条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L254) |  |
+| [13](06_social.md?plain=1#L172) | `824098bb3ad3` | 反家庭暴力法第30条、第31条、第32条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L293) |  |
+| [14](06_social.md?plain=1#L184) | `cf4b47b5b2ac` | 工会法第16条、第17条、第18条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L326) |  |
 | [15](06_social.md?plain=1#L196) | `8ad6198150ae` | 特种设备安全法第5条、第23条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L173) |  |
 | [16](06_social.md?plain=1#L208) | `e80891bfa68a` | 科学技术普及法第55条 | 单列法学判断 |  |
-| [17](06_social.md?plain=1#L220) | `623195326e6d` | 工会法第3条、第23条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L328) |  |
-| [18](06_social.md?plain=1#L232) | `0eb60b433639` | 法律援助法第65条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L338) |  |
-| [19](06_social.md?plain=1#L244) | `f6789060b5f0` | 危险化学品安全法第71条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L358) |  |
+| [17](06_social.md?plain=1#L220) | `623195326e6d` | 工会法第3条、第23条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L348) |  |
+| [18](06_social.md?plain=1#L232) | `0eb60b433639` | 法律援助法第65条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L358) |  |
+| [19](06_social.md?plain=1#L244) | `f6789060b5f0` | 危险化学品安全法第71条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L378) |  |
 | [20](06_social.md?plain=1#L256) | `14ab1fc4f0e8` | 境外非政府组织境内活动管理法第31条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L213) |  |
 | [21](06_social.md?plain=1#L268) | `e7129b60f5b0` | 慈善法第18条 | 单列法学判断 |  |
 | [22](06_social.md?plain=1#L280) | `2cf832569d27` | 慈善法第41条 | 单列法学判断 |  |
 | [23](06_social.md?plain=1#L292) | `ae8231661021` | 社会保险法第56条 | 单列法学判断 |  |
-| [24](06_social.md?plain=1#L304) | `5ae682b033f3` | 预防未成年人犯罪法第45条、第46条、第59条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L375) |  |
+| [24](06_social.md?plain=1#L304) | `5ae682b033f3` | 预防未成年人犯罪法第45条、第46条、第59条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L395) |  |
 | [25](06_social.md?plain=1#L316) | `c05f17aae3df` | 危险化学品安全法第124条 | 单列法学判断 |  |
-| [26](06_social.md?plain=1#L328) | `ef5a6e5e51ca` | 慈善法第58条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L392) |  |
-| [27](06_social.md?plain=1#L340) | `e861aa7bfbed` | 军人保险法第39条、第43条、第45条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L415) |  |
+| [26](06_social.md?plain=1#L328) | `ef5a6e5e51ca` | 慈善法第58条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L412) |  |
+| [27](06_social.md?plain=1#L340) | `e861aa7bfbed` | 军人保险法第39条、第43条、第45条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L435) |  |
 | [28](06_social.md?plain=1#L352) | `720893a206ab` | 境外非政府组织境内活动管理法第17条 | 单列法学判断 |  |
-| [29](06_social.md?plain=1#L364) | `0eeff64a2626` | 慈善法第16条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L436) |  |
+| [29](06_social.md?plain=1#L364) | `0eeff64a2626` | 慈善法第16条 | [证明](../../CnLaw/Findings/NationalAudit/Social.lean#L456) |  |
 
 ## 生态环境法 · [讨论 #447](https://github.com/lean-cn-law/lean-cn-law/issues/447)
 
