@@ -168,11 +168,44 @@ def art53Modality : Modality := .employerMustDo
 /-- 工会法第 24 条在同一结构上的模态：工会的监督权。 -/
 def unionArt24Modality : Modality := .unionSupervises
 
-/-- 分工定理：两部法律引用同一三同时结构，但规范模态不同——劳动法侧是单位的作为义务，工会法
-侧是工会的监督权。因结构相同，仅凭结构无法区分两条规范的适用：适用时必须指明主体，不能把
-工会的监督权当作单位的履行，也不能把单位的违反当作工会的请求依据。 -/
-theorem same_structure_different_subject : art53Modality ≠ unionArt24Modality := by
+/-- 两项规范的模态取值不同：劳动法第 53 条第 2 款给单位设定作为义务，工会法第 24 条给工会
+设定监督权。
+
+本定理只固定**两个模态取值不同**这一事实。「两条引用同一结构」是本模块对两条原文事项的
+描述（见上文第 53 条与工会法第 24 条的对照），不是本定理的命题内容——早先的定理名
+`same_structure_different_subject` 声称了命题里没有的东西，已改。 -/
+theorem modalities_differ_across_statutes : art53Modality ≠ unionArt24Modality := by
   decide
+
+/-- 三同时结构的三项要素（第 53 条第 2 款）：同时设计、同时施工、同时投入生产和使用。 -/
+structure ThreeSimultaneousElements where
+  /-- 安全卫生设施与主体工程同时设计。 -/
+  design : Bool
+  /-- 同时施工。 -/
+  construction : Bool
+  /-- 同时投入生产和使用。 -/
+  commissioning : Bool
+  deriving DecidableEq, Repr
+
+/-- 结构是否落实：只看三项要素是否都做到。工会是否监督过**不进入**这一判定——这是第 53 条
+    第 2 款给单位设义务、而非给工会设义务的直接后果。 -/
+def structureFulfilled (t : ThreeSimultaneousElements) : Prop :=
+  t.design = true ∧ t.construction = true ∧ t.commissioning = true
+
+/-- **监督不替代履行**：三要素缺任一，结构即未落实，与工会是否已行使监督权无关。这是两条
+    规范模态不同的实际后果，也是「不能把工会的监督权当作单位的履行」的形式表述——早先只用
+    两个枚举值不等来承载这一点，命题里没有这个内容。 -/
+theorem supervision_does_not_satisfy_the_duty (t : ThreeSimultaneousElements)
+    (h : t.design = false ∨ t.construction = false ∨ t.commissioning = false) :
+    ¬ structureFulfilled t := by
+  obtain ⟨d, c, m⟩ := t
+  simp only [structureFulfilled] at h ⊢
+  rcases h with h | h | h <;> simp [h]
+
+/-- 三要素全部到位才算落实，且此时与工会是否监督无关。 -/
+theorem all_elements_fulfil_without_supervision :
+    structureFulfilled ⟨true, true, true⟩ := by
+  simp [structureFulfilled]
 
 /-! ## 三、第五十四条：安全卫生条件、防护用品与定期健康检查 -/
 
@@ -336,11 +369,50 @@ def art56Holder : RightHolder := .worker
 /-- 工会法第 25 条的权利主体（对照用，不表示本模块证成工会法条文）。 -/
 def unionArt25Holder : RightHolder := .union
 
-/-- 主体区分定理：第 56 条第二款的权利主体与工会法第 25 条的建议权主体不同。故「劳动者拒
-绝执行」与「工会提出建议」是两个独立的法律事实，工会的建议不能替代劳动者的拒绝，劳动者的
-拒绝也不以工会先行建议为前提。 -/
-theorem worker_right_not_union_right : art56Holder ≠ unionArt25Holder := by
+/-- 两个权利主体不同：第 56 条第 2 款的拒绝权属于劳动者本人，工会法第 25 条的建议权属于工会。
+
+本定理只固定**两个主体取值不同**这一事实；「不能互相替代」的实质内容是下一条定理。 -/
+theorem right_holders_differ : art56Holder ≠ unionArt25Holder := by
   decide
+
+/-- 两项权利的发生状态：劳动者是否拒绝执行 × 工会是否提出建议。 -/
+structure RightsOccurrence where
+  /-- 劳动者是否拒绝执行（第 56 条第 2 款）。 -/
+  workerRefused : Bool
+  /-- 工会是否提出建议（工会法第 25 条，作对照）。 -/
+  unionAdvised : Bool
+  deriving DecidableEq, Repr
+
+/-- 劳动者拒绝权是否以工会先行建议为前提。第 56 条第 2 款原文为「有权拒绝执行」，无任何
+    「经工会建议」的限定。 -/
+def workerRefusalRequiresUnionAdvice : Bool := false
+
+/-- 工会建议是否以劳动者已拒绝为前提。工会法第 25 条原文为「有权提出解决的建议」，以工会
+    发现情形为触发，不以劳动者先行拒绝为条件。 -/
+def unionAdviceRequiresWorkerRefusal : Bool := false
+
+/-- 一个发生状态是否可行：只有当某权利以另一权利为前提、而该前提未满足时才不可行。 -/
+def occurrenceFeasible (o : RightsOccurrence) : Prop :=
+  (workerRefusalRequiresUnionAdvice = true → o.unionAdvised = true) ∧
+    (unionAdviceRequiresWorkerRefusal = true → o.workerRefused = true)
+
+/-- **互不为前提**：四种发生组合全部可行——劳动者未待工会建议即拒绝、工会未待劳动者拒绝
+    即建议、两者都发生、两者都不发生，都不被排除。这就是「不能互相替代」的形式表述：任何
+    一方的发生都不以另一方为条件，因此也不构成对方的替代。 -/
+theorem rights_are_mutually_independent (o : RightsOccurrence) : occurrenceFeasible o := by
+  obtain ⟨w, u⟩ := o
+  unfold occurrenceFeasible workerRefusalRequiresUnionAdvice unionAdviceRequiresWorkerRefusal
+  simp
+
+/-- 前提缺失的直接后果：工会建议为假时，劳动者仍可拒绝（不因缺工会建议而受阻）。 -/
+theorem refusal_without_union_advice_is_feasible :
+    occurrenceFeasible ⟨true, false⟩ :=
+  rights_are_mutually_independent ⟨true, false⟩
+
+/-- 对称方向：劳动者未拒绝时，工会仍可提出建议。 -/
+theorem advice_without_refusal_is_feasible :
+    occurrenceFeasible ⟨false, true⟩ :=
+  rights_are_mutually_independent ⟨false, true⟩
 
 /-! ## 六、第五十七条：伤亡事故与职业病的统计、报告、处理 -/
 

@@ -55,12 +55,40 @@ inductive EmployerKind where
   | socialGroup           -- 社会团体
   deriving DecidableEq, Repr, Inhabited
 
-/-- 第 2 条两款各自要求的关系类型：第 1 款要求「形成劳动关系」，
-第 2 款要求「建立劳动合同关系」。两者是不同的文义要件，不可互换。 -/
+/-- 第 2 条两款的关系要件：第 1 款要求「形成劳动关系」，第 2 款要求「建立劳动合同关系」。
+
+这两种关系在原文中**不是互斥的**：第 16 条明定「劳动合同是劳动者与用人单位确立劳动
+关系、明确双方权利和义务的协议」，订立劳动合同正是形成劳动关系的方式之一。因此本模型
+必须能表示「既形成劳动关系又订立劳动合同」这一状态（`both`）；否则「企业 + 书面合同 +
+劳动关系」无法作为独立输入，只能被压到某个单边构造子上，由此得到的「文义真空」是建模
+产物而不是法条空白。 -/
 inductive Tie where
-  | laborRelation      -- 形成劳动关系（第 1 款）
-  | laborContractOnly  -- 建立劳动合同关系（第 2 款）
+  /-- 只形成劳动关系，未订立书面劳动合同。 -/
+  | laborRelation
+  /-- 只建立劳动合同关系而不同时形成劳动关系。此组合由第 16 条排除（订立合同即确立劳动
+关系），保留该构造子只为完整表示判定输入，不代表一个可能成立的现实状态。 -/
+  | laborContractOnly
+  /-- 既形成劳动关系又建立劳动合同关系：第 16 条所说的常态。 -/
+  | both
   deriving DecidableEq, Repr, Inhabited
+
+/-- 该关系类型是否满足第 1 款「形成劳动关系」这一要件。 -/
+def tieHasLaborRelation : Tie → Bool
+  | .laborRelation => true
+  | .laborContractOnly => false
+  | .both => true
+
+/-- 该关系类型是否满足第 2 款「建立劳动合同关系」这一要件。 -/
+def tieHasLaborContract : Tie → Bool
+  | .laborRelation => false
+  | .laborContractOnly => true
+  | .both => true
+
+/-- 第 16 条与第 2 条要件之间的衔接：订立劳动合同即确立劳动关系，故同时满足「成立合同
+要件」与「成立关系要件」。本定理供下文区分真文义空白与模型空集。 -/
+theorem contract_implies_relation : tieHasLaborContract .both = true ∧
+    tieHasLaborRelation .both = true :=
+  ⟨rfl, rfl⟩
 
 /-- 一个「主体 × 关系」组合，即第 2 条判定的输入。 -/
 structure Subject where
@@ -83,12 +111,13 @@ def isEnterpriseSide : EmployerKind → Bool
   | .publicInstitution => false
   | .socialGroup => false
 
-/-- 第 2 条的适用范围判定。第 1 款要求企业侧主体 **且** 形成劳动关系；
-第 2 款要求非企业侧主体 **且** 建立劳动合同关系。其余组合落入文义真空。 -/
+/-- 第 2 条的适用范围判定。第 1 款要求企业侧主体 **且** 形成劳动关系；第 2 款要求非企业
+侧主体 **且** 建立劳动合同关系。两要件由 `tieHasLaborRelation`／`tieHasLaborContract`
+分别判定，故同时满足两者的关系类型（`both`）落入与其主体类型相应的那一款，不会被漏判。 -/
 def scopeOf (s : Subject) : Scope :=
-  if (s.tie == Tie.laborRelation) && (isEnterpriseSide s.employer = true) then
+  if tieHasLaborRelation s.tie && (isEnterpriseSide s.employer = true) then
     Scope.appliesDirectly
-  else if (s.tie == Tie.laborContractOnly) && (isEnterpriseSide s.employer = false) then
+  else if tieHasLaborContract s.tie && (isEnterpriseSide s.employer = false) then
     Scope.appliesAsProvided
   else
     Scope.uncoveredByText
@@ -98,7 +127,7 @@ def scopeOf (s : Subject) : Scope :=
 theorem direct_applies_iff (s : Subject) :
     scopeOf s = Scope.appliesDirectly ↔
       (s.employer = EmployerKind.enterprise ∨ s.employer = EmployerKind.individualEconomicOrg) ∧
-      s.tie = Tie.laborRelation := by
+      tieHasLaborRelation s.tie = true := by
   obtain ⟨e, t⟩ := s
   cases e <;> cases t <;> decide
 
@@ -108,42 +137,67 @@ theorem as_provided_iff (s : Subject) :
     scopeOf s = Scope.appliesAsProvided ↔
       (s.employer = EmployerKind.stateOrgan ∨ s.employer = EmployerKind.publicInstitution ∨
         s.employer = EmployerKind.socialGroup) ∧
-      s.tie = Tie.laborContractOnly := by
+      tieHasLaborContract s.tie = true := by
   obtain ⟨e, t⟩ := s
   cases e <;> cases t <;> decide
 
-/-- 反例：企业与劳动者虽已订立劳动合同、但未形成劳动关系的，第 1 款要求「形成劳动关系」，
-第 2 款的主体清单不含企业，故该组合在文义上未被任何一款涵盖。 -/
-theorem enterprise_contract_without_relation_uncovered :
+/-- **第 16 条与第 2 条第 1 款的衔接**：企业与劳动者订立书面劳动合同的（`both`），即形成
+劳动关系，直接适用本法。这是最常见的用工形态，在本模型中是一个可表示的输入，不落入任何
+「文义真空」——早先把该形态压进 `laborContractOnly` 而误判为未涵盖，此处已纠正。 -/
+theorem enterprise_with_contract_applies_directly :
+    scopeOf ⟨EmployerKind.enterprise, Tie.both⟩ = Scope.appliesDirectly := by
+  decide
+
+/-- 「只订立劳动合同而不同时形成劳动关系」这一组合没有落入任何一款的适用范围，但**它不是
+法条空白**：第 16 条明定劳动合同即是确立劳动关系的协议，故该状态本身不成立。本定理记录
+的是模型对该空集的分类结果，用以说明 `Tie.laborContractOnly` 的边界，不作为文义真空的
+立法缺陷证据。 -/
+theorem contract_only_is_excluded_by_art16 :
     scopeOf ⟨EmployerKind.enterprise, Tie.laborContractOnly⟩ = Scope.uncoveredByText := by
   decide
 
 /-- 反例：国家机关与劳动者形成劳动关系但未订立劳动合同的，第 1 款主体清单不含国家机关，
-第 2 款要求「建立劳动合同关系」，故该组合同样落在两款文义之外。 -/
+第 2 款要求「建立劳动合同关系」，故该组合同样落在两款文义之外。
+
+这一处是**真正的**解释起点：第 2 款是否要求书面合同（还是只要用工即可「依照本法执行」），
+条文未明。与上文 `contract_only_is_excluded_by_art16` 的模型空集不同，此处没有第 16 条那样
+的排除规则可以援引。 -/
 theorem state_organ_relation_without_contract_uncovered :
     scopeOf ⟨EmployerKind.stateOrgan, Tie.laborRelation⟩ = Scope.uncoveredByText := by
   decide
 
-/-- 十种「主体 × 关系」组合的穷尽核对。 -/
+/-- 十五种「主体 × 关系」组合的穷尽核对：五类主体 × 三种关系类型。 -/
 def allSubjects : List Subject :=
   [⟨EmployerKind.enterprise, Tie.laborRelation⟩,
    ⟨EmployerKind.enterprise, Tie.laborContractOnly⟩,
+   ⟨EmployerKind.enterprise, Tie.both⟩,
    ⟨EmployerKind.individualEconomicOrg, Tie.laborRelation⟩,
    ⟨EmployerKind.individualEconomicOrg, Tie.laborContractOnly⟩,
+   ⟨EmployerKind.individualEconomicOrg, Tie.both⟩,
    ⟨EmployerKind.stateOrgan, Tie.laborRelation⟩,
    ⟨EmployerKind.stateOrgan, Tie.laborContractOnly⟩,
+   ⟨EmployerKind.stateOrgan, Tie.both⟩,
    ⟨EmployerKind.publicInstitution, Tie.laborRelation⟩,
    ⟨EmployerKind.publicInstitution, Tie.laborContractOnly⟩,
+   ⟨EmployerKind.publicInstitution, Tie.both⟩,
    ⟨EmployerKind.socialGroup, Tie.laborRelation⟩,
-   ⟨EmployerKind.socialGroup, Tie.laborContractOnly⟩]
+   ⟨EmployerKind.socialGroup, Tie.laborContractOnly⟩,
+   ⟨EmployerKind.socialGroup, Tie.both⟩]
 
-/-- 穷尽性与计数：五类主体 × 两种关系共十种组合；其中直接适用二种（两类企业侧主体 × 劳动关系），
-依照执行三种（三类非企业侧主体 × 劳动合同关系），其余五种落在文义真空。
-边界：二种与三种之和为五，恰为覆盖总数；不存在同时落入两款的组合。 -/
+/-- 穷尽性与计数：五类主体 × 三种关系类型共十五种组合。其中直接适用四种（两类企业侧主体 ×
+两种满足「形成劳动关系」的关系类型），依照执行六种（三类非企业侧主体 × 两种满足「建立劳动
+合同关系」的关系类型），其余五种不落入任何一款的适用范围。
+
+这五种里，两种是「企业侧 + 只订立合同」——由第 16 条排除，属模型空集而非法条空白；三种是
+「非企业侧 + 只形成劳动关系、未订立合同」——第 2 款要求「建立劳动合同关系」，故这些组合
+确实落在两款文义之外，属于真正的解释起点。
+
+边界：四加六加五等于十五，恰为组合总数；不存在同时落入两款的组合（`both` 由主体类型决定
+落在哪一款，不被重复计入）。 -/
 theorem scope_partition_counts :
-    allSubjects.length = 10 ∧
-    (allSubjects.filter (fun s => scopeOf s == Scope.appliesDirectly)).length = 2 ∧
-    (allSubjects.filter (fun s => scopeOf s == Scope.appliesAsProvided)).length = 3 ∧
+    allSubjects.length = 15 ∧
+    (allSubjects.filter (fun s => scopeOf s == Scope.appliesDirectly)).length = 4 ∧
+    (allSubjects.filter (fun s => scopeOf s == Scope.appliesAsProvided)).length = 6 ∧
     (allSubjects.filter (fun s => scopeOf s == Scope.uncoveredByText)).length = 5 := by
   decide
 

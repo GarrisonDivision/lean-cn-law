@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Basic
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Generated.Social.LaborContractLaw
+import CnLaw.Semantics.Social.LaborContract.LaborLawLiability
 
 /-!
 # CnLaw.Semantics.LaborLawWageRemedies — 第 91 条工资救济与《劳动合同法》第 85 条对照
@@ -344,54 +345,82 @@ inductive Art44Category where
 def Art44Category.all : List Art44Category :=
   [.extendedWorkday, .restDay, .statutoryHoliday]
 
-/-- 第 44 条三类全部属于第 91 条第（二）项「延长工作时间工资报酬」的射程。 -/
-def isExtendedWorkPay (_ : Art44Category) : Bool := true
+/-- 休息日加班是否已安排补休。第 44 条第（二）项以「不能安排补休」为支付加班费的前提，
+    第（一）（三）项无此条件。 -/
+inductive CompRestStatus where
+  /-- 已安排补休。 -/
+  | arranged
+  /-- 不能安排补休。 -/
+  | cannotArrange
+  deriving DecidableEq, Repr
 
-/-- **衔接定理**：第 44 条的每一类加班都落入第 91 条第（二）项的标的范围。 -/
-theorem all_art44_categories_are_extended_work_pay (c : Art44Category) :
-    isExtendedWorkPay c = true := by
-  cases c <;> rfl
+/-- 该档加班是否产生「延长工作时间工资报酬」——即第 91 条第（二）项的标的。
+
+    第 44 条首句把三档统一表述为「高于劳动者正常工作时间工资的工资报酬」，故三档在标的上
+    同属第 91 条第（二）项；但第（二）项以「不能安排补休」为条件，已安排补休时不产生加班费，
+    自然也不产生第 91 条第（二）项的支付义务。这是本判据唯一可能取假的位置。 -/
+def isExtendedWorkPay : Art44Category → CompRestStatus → Bool
+  | .extendedWorkday, _ => true
+  | .restDay, .arranged => false
+  | .restDay, .cannotArrange => true
+  | .statutoryHoliday, _ => true
+
+/-- 工作日延长与法定休假日工作两档不带补休条件：无论是否补休，都产生加班费。 -/
+theorem unconditional_categories_always_pay (r : CompRestStatus) :
+    isExtendedWorkPay .extendedWorkday r = true ∧
+      isExtendedWorkPay .statutoryHoliday r = true := by
+  cases r <;> decide
+
+/-- 休息日一档带条件：不能安排补休时产生加班费，已安排补休时不产生。这一条是该判据有内容
+    的地方——若把三档一律判真（早先的恒真定义），本定理即不成立。 -/
+theorem rest_day_pay_requires_cannot_arrange :
+    isExtendedWorkPay .restDay .cannotArrange = true ∧
+      isExtendedWorkPay .restDay .arranged = false := by
+  decide
 
 /-- 三类的穷尽性：第 44 条没有第四类加班情形。 -/
 theorem art44_categories_exhaustive (c : Art44Category) : c ∈ Art44Category.all := by
   cases c <;> decide
 
-/-- 因此第 91 条第（二）项的标的覆盖第 44 条全部三档加班费：把第 44 条任一类代入第 91 条
-    第（二）项的判定，结论都为真。 -/
+/-- **衔接定理**：在「不能安排补休」这一前提下（休息日一档的成立条件），第 44 条全部三档都
+    产生加班费，故都落入第 91 条第（二）项的标的范围。 -/
 theorem art91_second_limb_covers_all_art44 (c : Art44Category) :
-    isExtendedWorkPay c = true ∧ c ∈ Art44Category.all :=
-  ⟨all_art44_categories_are_extended_work_pay c, art44_categories_exhaustive c⟩
+    isExtendedWorkPay c .cannotArrange = true ∧ c ∈ Art44Category.all :=
+  ⟨by cases c <;> decide, art44_categories_exhaustive c⟩
 
-/-- 反向不成立：第 91 条第（一）项的「工资」与第（二）项的「延长工作时间工资报酬」是并列
-    的两项标的，前者不涵盖后者——否则第（二）项没有必要单列。这两项在原文中分列，故在本
-    模型中保持为不同类型。 -/
-inductive Art91Claim where
-  /-- 第（一）（三）项的工资（含最低工资差额）。 -/
-  | wages
-  /-- 第（二）项的延长工作时间工资报酬。 -/
-  | extendedWorkPay
-  /-- 第（四）项的经济补偿。 -/
-  | severance
-  deriving DecidableEq, Repr
+/-- 第 91 条责令支付的标的，**直接复用** `LaborLawLiability.PaymentObject`，不在本模块另立
+    一套分类：同一法条若在本模块与 `LaborLawLiability` 各有一套标的类型，两处必须逐点一致，
+    否则同一条文会出现两种互斥的「责令支付什么」。
 
-/-- 第 91 条责令支付的标的类型。 -/
-def art91ClaimOf : Art91Item → Art91Claim
+    需要说明一处措辞：`LaborLawLiability.PaymentObject` 的 docstring 说第（一）项与第（三）项
+    的标的「同为工资」，但它给出的是 `.wages` 与 `.minimumWageGap` 两个构造子——那是**数额
+    计算层面**的分列（拖欠额与最低工资差额可能重叠，由该模块的 `overlap_double_counts` 处理），
+    与「原文责令支付的对象」不是同一层次。本模块沿用它的构造子，以便全仓对第 91 条只有一套
+    标的类型。 -/
+def art91ClaimOf : Art91Item → CnLaw.Semantics.LaborLawLiability.PaymentObject
   | .withholdingOrDelay => .wages
-  | .overtimePayRefusal => .extendedWorkPay
-  | .belowMinimumWage => .wages
+  | .overtimePayRefusal => .overtimeWages
+  | .belowMinimumWage => .minimumWageGap
   | .severanceRefusal => .severance
 
-/-- 第（一）项与第（三）项共用「工资」这一标的，第（二）项与第（四）项各自独立。 -/
-theorem art91_claim_classes :
-    art91ClaimOf .withholdingOrDelay = art91ClaimOf .belowMinimumWage ∧
-      art91ClaimOf .overtimePayRefusal ≠ art91ClaimOf .withholdingOrDelay ∧
-      art91ClaimOf .severanceRefusal ≠ art91ClaimOf .overtimePayRefusal := by
-  decide
+/-- 四项情形对四项标的，一一对应：与 `LaborLawLiability.paymentObject_injective` 同构，
+    故两处不会各自漂移。 -/
+theorem art91_claim_injective : Function.Injective art91ClaimOf := by
+  intro a b h
+  cases a <;> cases b <;> simp [art91ClaimOf] at h ⊢
 
-/-- 标的类型恰好三种，故第 91 条的责令支付对象不是四种并列，而是三类的并集。 -/
-theorem art91_three_claim_classes :
+/-- 不同情形不得以同一标的重复责令支付——与 `LaborLawLiability.distinct_kinds_distinct_objects`
+    一致，全仓对第 91 条只给一套分类。 -/
+theorem art91_demands_are_distinct (a b : Art91Item) (h : a ≠ b) :
+    art91ClaimOf a ≠ art91ClaimOf b :=
+  fun hh => h (art91_claim_injective hh)
+
+/-- 标的类型恰好四种，故第 91 条的责令支付对象是四项并列，不是三类的并集——这一结论与早先
+    把第（一）（三）项合并为「工资」的写法相反，改动理由是 `LaborLawLiability` 对数额计算
+    已作分列，两处必须统一。 -/
+theorem art91_four_claim_objects :
     ([Art91Item.withholdingOrDelay, .overtimePayRefusal, .belowMinimumWage, .severanceRefusal].map
-        art91ClaimOf).eraseDups.length = 3 := by
+        art91ClaimOf).eraseDups.length = 4 := by
   decide
 
 end CnLaw.Semantics.LaborLawWageRemedies
