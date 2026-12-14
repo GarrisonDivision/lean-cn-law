@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 733,
+    "total_deduplicated": 734,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 717,
-    "candidate_with_lean_proof": 507,
+    "candidate_to_review_total": 718,
+    "candidate_with_lean_proof": 508,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 523,
+    "total_with_lean_proof": 524,
     "review_progress_pct": 2.18,
     "raw_channel_counts": {
       "core_deep_audit": 23,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 43,
+      "deep_semantics_exposed": 44,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 807,
+    "raw_total_before_dedup": 808,
     "deduplicated_merged_count": 74,
     "channel_dedup_presence": {
       "core_deep_audit": 23,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 37,
+      "deep_semantics_exposed": 38,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 43,
-    "deep_semantics_exposed_new_unique": 16
+    "deep_semantics_exposed_scanned": 44,
+    "deep_semantics_exposed_new_unique": 17
   },
   "by_department": [
     {
@@ -83,10 +83,10 @@
       "slug": "civil-commercial",
       "issue_number": 443,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "total": 183,
+      "total": 184,
       "confirmed": 11,
-      "candidate_to_review": 172,
-      "candidate_with_lean_proof": 103,
+      "candidate_to_review": 173,
+      "candidate_with_lean_proof": 104,
       "candidate_doctrinal_only": 69
     },
     {
@@ -2731,6 +2731,63 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8AMaritimeShipSecurity%E3%80%8B%E7%AC%AC19%E6%9D%A1%20%28f54a70f66d25%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Maritime/MaritimeShipSecurity.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:726dd5348ca0",
+      "primary_id": "726dd5348ca0",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "MaritimeTowageAndCollision",
+      "articles": [
+        22,
+        23,
+        164,
+        165,
+        166,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        178,
+        179
+      ],
+      "citation_zh": "《MaritimeTowageAndCollision》第22条、第23条、第164条、第165条、第166条、第170条、第171条、第172条、第173条、第174条、第175条、第176条、第178条、第179条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "obligation_or_ambiguity_gap",
+      "topic_label_zh": "权利义务、解释口径或救济空白",
+      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
+      "priority": "high",
+      "title_zh": "损失为 1（分）时，向下取整为 0、向上取整为 1，两种读法金额不同",
+      "summary_zh": "损失为 1（分）时，向下取整为 0、向上取整为 1，两种读法金额不同。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeTowageAndCollision.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Maritime/MaritimeTowageAndCollision.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTowageAndCollision.average_rounding_readings_diverge"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "726dd5348ca0"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8AMaritimeTowageAndCollision%E3%80%8B%E7%AC%AC22%E6%9D%A1%E3%80%81%E7%AC%AC23%E6%9D%A1%E3%80%81%E7%AC%AC164%E6%9D%A1%E3%80%81%E7%AC%AC165%E6%9D%A1%E3%80%81%E7%AC%AC166%E6%9D%A1%E3%80%81%E7%AC%AC170%E6%9D%A1%E3%80%81%E7%AC%AC171%E6%9D%A1%E3%80%81%E7%AC%AC172%E6%9D%A1%E3%80%81%E7%AC%AC173%E6%9D%A1%E3%80%81%E7%AC%AC174%E6%9D%A1%E3%80%81%E7%AC%AC175%E6%9D%A1%E3%80%81%E7%AC%AC176%E6%9D%A1%E3%80%81%E7%AC%AC178%E6%9D%A1%E3%80%81%E7%AC%AC179%E6%9D%A1%20%28726dd5348ca0%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Maritime/MaritimeTowageAndCollision.lean"
     },
     {
       "id": "admin_regs_z3:0e74159fe768",

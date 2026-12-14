@@ -507,6 +507,7 @@ import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimePassengerCarriage
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipCharter
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity
+import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTowageAndCollision
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillActs
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillDates
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
