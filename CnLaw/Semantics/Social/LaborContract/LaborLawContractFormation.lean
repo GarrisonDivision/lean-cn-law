@@ -1272,7 +1272,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块所依据条文的原文与版本定位。 -/
 @[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨19, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_010", "2018-12-29", 19, "1"⟩
   quotation := "劳动合同应当以书面形式订立，并具备以下条款："
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/

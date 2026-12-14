@@ -617,7 +617,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块所依据条文的原文与版本定位。 -/
 @[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨3, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_010", "2018-12-29", 3, "1"⟩
   quotation := "劳动者享有平等就业和选择职业的权利、取得劳动报酬的权利、休息休假的权利、获得劳动安全卫生保护的权利、接受职业技能培训的权利、享受社会保险和福利的权利、提请劳动争议处理的权利以及法律规定的其他劳动权利。"
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。

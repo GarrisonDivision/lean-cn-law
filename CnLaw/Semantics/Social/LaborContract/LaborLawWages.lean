@@ -591,7 +591,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块所依据条文的原文与版本定位。 -/
 @[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨46, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_010", "2018-12-29", 46, "1"⟩
   quotation := "工资分配应当遵循按劳分配原则，实行同工同酬。"
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/

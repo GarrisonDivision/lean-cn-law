@@ -631,7 +631,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块所依据条文的原文与版本定位。 -/
 @[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_006", "2021-12-24", ⟨19, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_006", "2021-12-24", 19, "1"⟩
   quotation := "基层工会专职主席、副主席或者委员自任职之日起，其劳动合同期限自动延长，延长期限相当于其任职期间；非专职主席、副主席或者委员自任职之日起，其尚未履行的劳动合同期限短于任期的，劳动合同期限自动延长至任期期满。"
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/

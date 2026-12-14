@@ -551,7 +551,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块所依据条文的原文与版本定位。 -/
 @[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨52, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_010", "2018-12-29", 52, "1"⟩
   quotation := "用人单位必须建立、健全劳动安全卫生制度，严格执行国家劳动安全卫生规程和标准，对劳动者进行劳动安全卫生教育，防止劳动过程中的事故，减少职业危害。"
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/

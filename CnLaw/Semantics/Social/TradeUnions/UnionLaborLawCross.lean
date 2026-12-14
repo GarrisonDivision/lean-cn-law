@@ -247,7 +247,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块所依据条文的原文与版本定位。 -/
 @[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_006", "2021-12-24", ⟨22, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_006", "2021-12-24", 22, "1"⟩
   quotation := "企业、事业单位、社会组织处分职工，工会认为不适当的，有权提出意见。"
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/

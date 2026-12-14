@@ -292,7 +292,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块所依据条文的原文与版本定位。 -/
 @[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_006", "2021-12-24", ⟨20, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_006", "2021-12-24", 20, "1"⟩
   quotation := "企业、事业单位、社会组织违反职工代表大会制度和其他民主管理制度，工会有权要求纠正，保障职工依法行使民主管理的权利。"
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/

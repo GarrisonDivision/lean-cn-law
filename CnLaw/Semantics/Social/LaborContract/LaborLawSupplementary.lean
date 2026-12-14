@@ -250,7 +250,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块所依据条文的原文与版本定位。 -/
 @[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨106, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_010", "2018-12-29", 106, "1"⟩
   quotation := "省、自治区、直辖市人民政府根据本法和本地区的实际情况，规定劳动合同制度的实施步骤，报国务院备案。"
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/

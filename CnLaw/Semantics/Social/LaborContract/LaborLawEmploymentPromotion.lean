@@ -538,7 +538,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块所依据条文的原文与版本定位。 -/
 @[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨12, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_010", "2018-12-29", 12, "1"⟩
   quotation := "劳动者就业，不因民族、种族、性别、宗教信仰不同而受歧视。"
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/

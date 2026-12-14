@@ -127,7 +127,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块所依据条文的原文与版本定位。 -/
 @[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_018", "2012-12-28", ⟨43, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_018", "2012-12-28", 43, "1"⟩
   quotation := "用人单位单方解除劳动合同，应当事先将理由通知工会。"
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/

@@ -466,7 +466,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块所依据条文的原文与版本定位。 -/
 @[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨91, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_010", "2018-12-29", 91, "1"⟩
   quotation := "用人单位有下列侵害劳动者合法权益情形之一的，由劳动行政部门责令支付劳动者的工资报酬、经济补偿，并可以责令支付赔偿金："
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/

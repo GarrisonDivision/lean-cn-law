@@ -326,7 +326,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块所依据条文的原文与版本定位。 -/
 @[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨72, 0⟩, "1"⟩
+  provision := ⟨.registered "cn_06_010", "2018-12-29", 72, "1"⟩
   quotation := "社会保险基金按照保险类型确定资金来源，逐步实行社会统筹。"
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
