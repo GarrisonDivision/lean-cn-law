@@ -453,6 +453,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.civil_limitation_interp_numbering_ok
 #print axioms CnLaw.Generated.collective_contract_rules_increasing_ok
 #print axioms CnLaw.Generated.collective_contract_rules_numbering_ok
+#print axioms CnLaw.Generated.collective_economic_organization_law_increasing_ok
+#print axioms CnLaw.Generated.collective_economic_organization_law_numbering_ok
 #print axioms CnLaw.Generated.company_law_increasing_ok
 #print axioms CnLaw.Generated.company_law_numbering_ok
 #print axioms CnLaw.Generated.condominium_ownership_interp_increasing_ok
@@ -536,6 +538,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.legislation_law_numbering_ok
 #print axioms CnLaw.Generated.litigation_fee_measures_increasing_ok
 #print axioms CnLaw.Generated.litigation_fee_measures_numbering_ok
+#print axioms CnLaw.Generated.maritime_law_increasing_ok
+#print axioms CnLaw.Generated.maritime_law_numbering_ok
 #print axioms CnLaw.Generated.medical_leave_regulation_increasing_ok
 #print axioms CnLaw.Generated.medical_leave_regulation_numbering_ok
 #print axioms CnLaw.Generated.medical_security_fund_regulation_increasing_ok

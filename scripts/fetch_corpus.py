@@ -2261,6 +2261,59 @@ SPECS.append(CorpusSpec(
     ),
 ))
 
+# 两部新法的语料正文取自官方页面逐块提取，并做了段落归一化（小节标题内的空格合并、
+# 列举项与所属条款合段）。因此下列 expected_text_sha256 pin 记录的是归一化后的正文摘要，
+# 与「原样重抓再直接拼接」的结果不同；重新抓取时必须同步重新归一化并重新 pin。
+SPECS.append(CorpusSpec(
+    id="maritime_law",
+    department="CivilCommercial",
+    local_file="maritime_law.md",
+    lawrefbook_path="",
+    china_law_path="法律/海商法",
+    title_zh="中华人民共和国海商法",
+    title_en="Maritime Law of the People's Republic of China",
+    norm_level="nationalLaw",
+    enacted_date="1992-11-07",
+    amended_date="2025-10-28",
+    effective_date="2026-05-01",
+    expected_start_article=1,
+    document_number="（1992年11月7日第七届全国人民代表大会常务委员会第二十八次会议通过 "
+                     "2025年10月28日第十四届全国人民代表大会常务委员会第十八次会议修订）",
+    official_source=OfficialSource(
+        url="http://www.npc.gov.cn/c2/c30834/202510/t20251028_449061.html",
+        body_selector="class:content",
+        start_marker="第一章 总则",
+        start_occurrence=2,
+        end_marker="第三百一十条 本法自2026年5月1日起施行。",
+        expected_text_sha256="7ab565d49469f02a1f362007ac49afff08e9ad87f592a035aecebbdbab186490",
+    ),
+))
+
+
+SPECS.append(CorpusSpec(
+    id="collective_economic_organization_law",
+    department="CivilCommercial",
+    local_file="collective_economic_organization_law.md",
+    lawrefbook_path="",
+    china_law_path="法律/农村集体经济组织法",
+    title_zh="中华人民共和国农村集体经济组织法",
+    title_en="Law of the People's Republic of China on Rural Collective Economic Organizations",
+    norm_level="nationalLaw",
+    enacted_date="2024-06-28",
+    amended_date="2024-06-28",
+    effective_date="2025-05-01",
+    expected_start_article=1,
+    document_number="（2024年6月28日第十四届全国人民代表大会常务委员会第十次会议通过）",
+    official_source=OfficialSource(
+        url="https://www.gov.cn/yaowen/liebiao/202406/content_6960131.htm",
+        body_selector="id:UCAP-CONTENT",
+        start_marker="第一章 总则",
+        start_occurrence=2,
+        end_marker="第六十七条 本法自2025年5月1日起施行。",
+        expected_text_sha256="03d97d3748ec4ae7a23cfb8e19ad982a9843e126a70ab10cfb6fdc5c5c51dc2e",
+    ),
+))
+
 SPECS.extend(pinned_specs(CorpusSpec))
 
 

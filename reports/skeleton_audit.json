@@ -2047,21 +2047,58 @@
         "severityThreshold": 2
       },
       "parenthesis_issues": 0
+    },
+    {
+      "id": "maritime_law",
+      "title_zh": "中华人民共和国海商法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "法律/海商法",
+      "articles": 310,
+      "paragraphs": 511,
+      "items": 169,
+      "open_texture_articles": 99,
+      "open_texture_breakdown": {
+        "discretionaryMay": 70,
+        "reasonableScope": 38,
+        "indeterminateStandard": 3,
+        "fairnessOrGoodFaith": 1,
+        "publicOrderGoodMorals": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "collective_economic_organization_law",
+      "title_zh": "中华人民共和国农村集体经济组织法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "法律/农村集体经济组织法",
+      "articles": 67,
+      "paragraphs": 133,
+      "items": 92,
+      "open_texture_articles": 34,
+      "open_texture_breakdown": {
+        "reasonableScope": 9,
+        "discretionaryMay": 24,
+        "publicOrderGoodMorals": 2,
+        "indeterminateStandard": 1,
+        "fairnessOrGoodFaith": 1,
+        "severityThreshold": 2
+      },
+      "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 133,
-    "articles": 5031,
+    "corpora_count": 135,
+    "articles": 5408,
     "unnumbered_sections": 10,
-    "paragraphs": 7620,
-    "items": 2672,
-    "open_texture_articles": 1715,
+    "paragraphs": 8264,
+    "items": 2933,
+    "open_texture_articles": 1848,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1224,
-    "in_scope_resolved_refs": 1224,
+    "resolved_refs": 1361,
+    "in_scope_resolved_refs": 1361,
     "located_historical_refs": 1,
     "external_refs": 1,
-    "unresolved_refs": 0,
+    "unresolved_refs": 1,
     "parenthesis_issues": 0,
     "numbering_issues": 0
   },

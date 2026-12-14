@@ -37,6 +37,7 @@ def editionVersion_civil_code_tort_interp1 : Version := ⟨"civil_code_tort_inte
 def editionVersion_civil_criminal_overlap : Version := ⟨"civil_criminal_overlap", "civil_criminal_overlap", "261a42b0b331bc51d5f3e56665b0390fcd0a245f5d34ab8518b1c8660ab012f1", 20260922, none⟩
 def editionVersion_civil_limitation_interp : Version := ⟨"civil_limitation_interp", "civil_limitation_interp", "3999c2a6b624318f98c23c98725edaac16b99185c16bc968ff37342e1953634b", 20210101, none⟩
 def editionVersion_collective_contract_rules : Version := ⟨"collective_contract_rules", "collective_contract_rules", "4a6fb5c1c1e67380dfd4e45a45f88b337d14f0a28fb51dec0fa0751897e3e595", 20040501, none⟩
+def editionVersion_collective_economic_organization_law : Version := ⟨"collective_economic_organization_law", "collective_economic_organization_law", "cc58f437686d6cbaeb7da5cdc98c2376a1ad89e1ef81a8476d44c35432a74dd5", 20250501, none⟩
 def editionVersion_company_law : Version := ⟨"company_law", "company_law", "9eb5d5fff2cb4f6afddb839bd5b3bd69c84c263916029c4f635455d5bac1d22f", 20240701, none⟩
 def editionVersion_condominium_ownership_interp : Version := ⟨"condominium_ownership_interp", "condominium_ownership_interp", "4b2dbee689e84c6254e16eea2b50b01093fac7c99a71d315fa013637e9098474", 20210101, none⟩
 def editionVersion_construction_contract_interp1 : Version := ⟨"construction_contract_interp1", "construction_contract_interp1", "f931bdc3dea05a5df7cd33adf525a679a7fe77bcb280df835502595cda9a2060", 20210101, none⟩
@@ -79,6 +80,7 @@ def editionVersion_legal_aid_law : Version := ⟨"legal_aid_law", "legal_aid_law
 def editionVersion_legislation_law : Version := ⟨"legislation_law", "legislation_law", "06a35b0c02323123b49267574ecbd72ace1f99b8d6d6a98d4744f61f531717ce", 20230315, none⟩
 def editionVersion_legislation_law_2015 : Version := ⟨"legislation_law", "legislation_law_2015", "b4e5672d330f9003d22908e96210f7f4e3fd9e6428a7c30e7052040b0386f2d6", 20150315, some (20230315, .superseded)⟩
 def editionVersion_litigation_fee_measures : Version := ⟨"litigation_fee_measures", "litigation_fee_measures", "ebde3f1ac55aa3ae3e9d18f4a24b1c56889fea4dd3872cf25dc500c93dcc5e13", 20070401, none⟩
+def editionVersion_maritime_law : Version := ⟨"maritime_law", "maritime_law", "abf81b94b40b35d79af5c2b0ecb59abd3b2037e71ffa1d3a949066bc1d4b8c8a", 20260501, none⟩
 def editionVersion_medical_leave_regulation : Version := ⟨"medical_leave_regulation", "medical_leave_regulation", "11e0f1a2f57b07b22e2dc4f6a606659d12888f94e48b5cba9958e5d5c7448bb5", 19950101, none⟩
 def editionVersion_medical_security_fund_regulation : Version := ⟨"medical_security_fund_regulation", "medical_security_fund_regulation", "ba6b6a94597b3fb5cefd1ecdb13a7ddc8ea9b8e1ff0dae57affd46d3ccec3876", 20210501, none⟩
 def editionVersion_migrant_worker_wage_payment_regulation : Version := ⟨"migrant_worker_wage_payment_regulation", "migrant_worker_wage_payment_regulation", "90a68184ecd110661fad81bbf472e0375eb0f3520f008afd6b16ce46dac734a1", 20200501, none⟩
@@ -174,6 +176,7 @@ def versions : List Version := [
   editionVersion_civil_criminal_overlap,
   editionVersion_civil_limitation_interp,
   editionVersion_collective_contract_rules,
+  editionVersion_collective_economic_organization_law,
   editionVersion_company_law,
   editionVersion_condominium_ownership_interp,
   editionVersion_construction_contract_interp1,
@@ -216,6 +219,7 @@ def versions : List Version := [
   editionVersion_legislation_law,
   editionVersion_legislation_law_2015,
   editionVersion_litigation_fee_measures,
+  editionVersion_maritime_law,
   editionVersion_medical_leave_regulation,
   editionVersion_medical_security_fund_regulation,
   editionVersion_migrant_worker_wage_payment_regulation,

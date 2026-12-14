@@ -44,6 +44,8 @@ def edition_civil_criminal_overlap_2025_08_25 : CnLaw.Edition.Reference := ⟨"c
 
 def edition_cn_02_055_2026_03_12 : CnLaw.Edition.Reference := ⟨"cn_02_055", "2026-03-12"⟩
 
+def edition_collective_economic_organization_law_2024_06_28 : CnLaw.Edition.Reference := ⟨"collective_economic_organization_law", "2024-06-28"⟩
+
 def edition_company_law_2023_12_29 : CnLaw.Edition.Reference := ⟨"company_law", "2023-12-29"⟩
 
 def edition_construction_contract_interp1_2020_12_25 : CnLaw.Edition.Reference := ⟨"construction_contract_interp1", "2020-12-25"⟩
@@ -72,6 +74,8 @@ def edition_labor_dispute_interp2_2025_07_31 : CnLaw.Edition.Reference := ⟨"la
 
 def edition_litigation_fee_measures_2006_12_19 : CnLaw.Edition.Reference := ⟨"litigation_fee_measures", "2006-12-19"⟩
 
+def edition_maritime_law_2025_10_28 : CnLaw.Edition.Reference := ⟨"maritime_law", "2025-10-28"⟩
+
 def edition_medical_security_fund_regulation_2021_01_15 : CnLaw.Edition.Reference := ⟨"medical_security_fund_regulation", "2021-01-15"⟩
 
 def edition_migrant_worker_wage_payment_regulation_2019_12_30 : CnLaw.Edition.Reference := ⟨"migrant_worker_wage_payment_regulation", "2019-12-30"⟩
@@ -99,6 +103,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_civil_code_tort_interp1_2023_12_18,
   edition_civil_criminal_overlap_2025_08_25,
   edition_cn_02_055_2026_03_12,
+  edition_collective_economic_organization_law_2024_06_28,
   edition_company_law_2023_12_29,
   edition_construction_contract_interp1_2020_12_25,
   edition_construction_contract_interp2_2026_03_17,
@@ -113,6 +118,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_labor_dispute_interp1_2020_12_29,
   edition_labor_dispute_interp2_2025_07_31,
   edition_litigation_fee_measures_2006_12_19,
+  edition_maritime_law_2025_10_28,
   edition_medical_security_fund_regulation_2021_01_15,
   edition_migrant_worker_wage_payment_regulation_2019_12_30,
   edition_online_consumer_interp1_2022_02_15,
@@ -165,6 +171,9 @@ def review_civil_criminal_overlap_2025_08_25_24_1 : ReviewedValidity :=
 def review_cn_02_055_2026_03_12_65_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_cn_02_055_2026_03_12 ⟨65, 0⟩ "1" "本法自2026年7月1日起施行。"), ⟨[⟨.corpus "cn_02_055", 20260701, .commencement⟩]⟩, true⟩
 
+def review_collective_economic_organization_law_2024_06_28_67_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_collective_economic_organization_law_2024_06_28 ⟨67, 0⟩ "1" "本法自2025年5月1日起施行。"), ⟨[⟨.corpus "collective_economic_organization_law", 20250501, .commencement⟩]⟩, true⟩
+
 def review_company_law_2023_12_29_266_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_company_law_2023_12_29 ⟨266, 0⟩ "1" "本法自2024年7月1日起施行。"), ⟨[⟨.corpus "company_law", 20240701, .commencement⟩]⟩, true⟩
 
@@ -207,6 +216,9 @@ def review_labor_dispute_interp2_2025_07_31_21_1 : ReviewedValidity :=
 def review_litigation_fee_measures_2006_12_19_56_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_litigation_fee_measures_2006_12_19 ⟨56, 0⟩ "1" "本办法自2007年4月1日起施行。"), ⟨[⟨.corpus "litigation_fee_measures", 20070401, .commencement⟩]⟩, true⟩
 
+def review_maritime_law_2025_10_28_310_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_maritime_law_2025_10_28 ⟨310, 0⟩ "1" "本法自2026年5月1日起施行。"), ⟨[⟨.corpus "maritime_law", 20260501, .commencement⟩]⟩, true⟩
+
 def review_medical_security_fund_regulation_2021_01_15_50_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_medical_security_fund_regulation_2021_01_15 ⟨50, 0⟩ "1" "本条例自2021年5月1日起施行。"), ⟨[⟨.corpus "medical_security_fund_regulation", 20210501, .commencement⟩]⟩, true⟩
 
@@ -240,6 +252,7 @@ def reviewed : List ReviewedValidity := [
   review_civil_code_tort_interp1_2023_12_18_26_1,
   review_civil_criminal_overlap_2025_08_25_24_1,
   review_cn_02_055_2026_03_12_65_1,
+  review_collective_economic_organization_law_2024_06_28_67_1,
   review_company_law_2023_12_29_266_1,
   review_construction_contract_interp1_2020_12_25_45_1,
   review_construction_contract_interp2_2026_03_17_23_1,
@@ -254,6 +267,7 @@ def reviewed : List ReviewedValidity := [
   review_labor_dispute_interp1_2020_12_29_54_1,
   review_labor_dispute_interp2_2025_07_31_21_1,
   review_litigation_fee_measures_2006_12_19_56_1,
+  review_maritime_law_2025_10_28_310_1,
   review_medical_security_fund_regulation_2021_01_15_50_1,
   review_migrant_worker_wage_payment_regulation_2019_12_30_64_1,
   review_online_consumer_interp1_2022_02_15_20_1,
