@@ -469,6 +469,7 @@ import CnLaw.Semantics.CivilCommercial.Insurance.CommercialInsurance
 import CnLaw.Semantics.CivilCommercial.Insurance.DeathInsuranceConsent
 import CnLaw.Semantics.CivilCommercial.Insurance.Disclosure
 import CnLaw.Semantics.CivilCommercial.Insurance.DoubleInsurance
+import CnLaw.Semantics.CivilCommercial.Insurance.InsuranceLawDoubleInsurance
 import CnLaw.Semantics.CivilCommercial.Insurance.InsuranceNotice
 import CnLaw.Semantics.CivilCommercial.Insurance.LiabilityInsurance
 import CnLaw.Semantics.CivilCommercial.Insurance.MitigationExpense
