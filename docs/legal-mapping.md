@@ -6440,6 +6440,262 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396642
 
 ---
 
+## 《农村集体经济组织法》的成员身份与表决门槛
+
+第十一条用三个要件定义成员，第十二条给出确认程序与两条强度不同的确认规则，第十五条允许非成员取得**部分**权利，第十七条与第十八条分别列举丧失与不丧失身份的情形。模块 `CollectiveEconomicOrganizationMembers.lean` 覆盖第 11 至 18、26、27、28、31、66 条，共 80 条定理。
+
+### 三要件是合取，不是择一
+
+`isMember` 建成「户籍在或者曾经在本组织」「稳定的权利义务关系」「以集体土地等财产为基本生活保障」三项合取，逐项必要性各有定理（`no_household_not_member`、`no_stable_relation_not_member`、`no_basic_livelihood_not_member`），并有反例台账固定「仅户籍一项不足」（`household_alone_insufficient`）。第十一条因此不是户籍单一标准。
+
+### 确认规则的强度阶梯
+
+第十二条第二款两句不同：生育「应当确认」，结婚、收养、政策性移民「一般应当确认」。模块把强度建成有序枚举（`ConfirmationStrength.must` / `.should`）与序位 `strengthRank`，并证明阶梯确实存在且唯一：`birth_stricter_than_marriage`，以及 `birth_strictly_strongest`（生育严格强于其余三类）。这一差异属立法有意留白（`constructiveLeave`），模块**不**把两者拉平成同一条规则，也不把它登记为矛盾。
+
+### 非成员的权利子集是封闭的
+
+第十五条只给非成员三项权利：第十三条第七项（参与分配集体收益）、第九项（享受服务和福利）、第十项（其他权利）。模块用 `nonMemberEntitled` 逐项判定，并以定理固定六处排除（选举权、表决权、查阅权、承包权、宅基地权，以及**土地补偿费分配权**）。其中最能落地的是一条不对称：`non_member_income_but_not_land_compensation` —— 非成员可参与集体收益分配，却**不得**参与土地补偿费分配。第七项与第八项在第十三条里相邻，第十五条只列第七项，按列举封闭性，第八项即被排除。此外 `non_member_rights_count` 固定可选权利恰为三项，`non_member_rights_proper_subset` 固定它是成员权利集合的真子集。
+
+### 自愿退出不是单方形成权
+
+第十六条第一款要求「书面申请**并经**组织同意」，故 `voluntaryExitEffective` 是合取：仅有申请不生效（`application_alone_insufficient`），未申请不发生退出（`no_application_no_exit`）。第二款的「但是不得要求分割集体财产」建成绝对禁止 `mayDemandPropertyDivision = false`，不因协商而开放（`no_property_division_on_exit`）。
+
+### 丧失与不丧失的两套清单
+
+第十七条第一款五项情形建成 `membershipLost`，并把「但是聘任制公务员除外」写进第四项的内部结构（`becameCivilServant && !appointedCivilServant`）。由此得到三条反直觉但正确的结论：聘任制公务员不因第四项丧失身份（`appointed_civil_servant_alone_stays`）、成为公务员且非聘任制即丧失（`civil_servant_loses_membership`）、取得其他组织成员身份即丧失（`other_membership_loses_membership`，身份不重复）。
+
+第二款的保留权益只覆盖第一款第三项与第四项：`retentionAvailableOnLoss` 在死亡与丧失国籍两种情形下为假（`no_retention_on_death`、`no_retention_on_nationality_loss`），在取得其他组织身份时为真（`retention_on_other_membership`）。这是「丧偶、离婚不丧失」与「丧失国籍不得保留」两条规则的分界。
+
+第十八条反向封闭七类事由（就学、服役、务工、经商、离婚、丧偶、服刑），`statusAfterEvent` 恒等映射即「不因这些事由丧失」；第二款另设禁止：结婚而未取得其他组织成员身份的，原组织不得取消（`marriage_cannot_be_cancelled_without_other_membership`）。
+
+### 三个表决分母不可混用
+
+成员大会以「全体成员」为分母（第二十七条第三款），出席门槛是全体具有完全民事行为能力成员的三分之二；成员代表大会以「全体成员代表」为分母（第二十八条第五款）；理事会以「全体理事」为分母，出席门槛另为三分之二（第三十一条）。模块把分母做成显式参数，并证明「以全体为分母」严格强于「以出席为分母」：`all_members_denominator_stricter`，反向不成立有反例（`attending_denominator_weaker`：九名成员四人同意，满足出席分母不满足全体分母）。
+
+三分之二与四分之三两个门槛都以闭区间表达（`quorum_boundary`、`three_quarters_boundary`），并以 `below_quorum_fails`、`below_three_quarters_fails` 固定下端。
+
+### 章程只能加严不能放松
+
+第二十七条第三款「有更严格规定的，从其规定」建成单向性：`charterMayRelaxThreshold = false`（`charter_cannot_relax_assembly_threshold`）。这是把「从其规定」读成单向加严的显式选择，模块不掩藏这一读法。
+
+### 成员代表大会的职权排除与人数结构
+
+第二十八条第四款排除第一、三、八、十、十二项。模块逐项固定五处排除（章程修改、成员确认、收益权份额方案、土地补偿费办法、合并分立），并以 `congress_exercisable_powers_count` 固定可行使职权恰为八项。人数侧另有三条：二十名代表不足（`twenty_reps_insufficient`，条文写「多于二十人」）、二十一名达到（`twenty_one_reps_sufficient`）、十六户只选一名代表即低于「每五户至十五户选一人」的区间（`sixteen_households_one_rep_insufficient`）。
+
+### 理事会的两个门槛可以同时成立，也不互相蕴含
+
+第三十一条「三分之二以上出席」与「全体理事过半数同意」是两个独立条件。`quorum_without_majority` 给出具体情形：九名理事出席六人、四人同意 —— 出席达标而决定不通过。这条定理排除了把两个门槛混成一个的读法；它不是缺陷，是两条规则各自的分母不同所致。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationMembers.lean` | `collective_economic_organization_law` | 2024-06-28 | 第 11 至 18、26、27、28、31、66 条 |
+
+`statuteText` 以第十一条为主法源，其余十二条以 `supporting` 登记；`moduleJudgments` 登记 36 项实质判断。第六十六条的过渡另有一条与第十二条的交互：`pre_confirmed_no_reconfirmation`（施行前已确认者不需重新确认）与 `unconfirmed_still_needs_confirmation`（未确认者仍须确认），且过渡不免除第十二条第三款的合法性要求（`transition_does_not_waive_lawfulness`）。
+
+### 不建模的部分
+
+退出补偿的具体数额（第十六条第二款「适当补偿」）、成员名册的格式与备案流程细节、第十二条第五款省级规定的具体内容（只登记授权层级 `memberConfirmationDelegation`）均不在本模块射程；户籍状态、稳定关系、基本生活保障三项事实属 `externalFacts`。
+
+---
+
+## 《农村集体经济组织法》全法盘点与四类归口
+
+[《中华人民共和国农村集体经济组织法》](https://www.gov.cn/yaowen/liebiao/202406/content_6960131.htm)（2024 年 6 月 28 日第十四届全国人民代表大会常务委员会第十次会议通过，2025 年 5 月 1 日施行）共 8 章 67 条、133 款。本专题按章逐条归入四类，再按「一条一归口」划分模块；语料为 `corpus/collective_economic_organization_law.md`（31,513 字节，315 行）。
+
+### 四类口径
+
+| 类 | 含义 | 处理方式 |
+|---|---|---|
+| `model` | 有构成要件、可判定谓词、可计算规则或可证命题 | 建成类型与谓词，给出定理 |
+| `declarative` | 立法目的、基本原则、无构成要件的表述 | 只登记，不造谓词 |
+| `external` | 依赖事实认定、行政裁量、专业判断 | 登记为 `externalFacts` 或 `delegation`，不代判 |
+| `delegation` | 授权下位法（「由国务院规定」「按国家标准」） | 只登记授权主体与层级 |
+
+### 统计
+
+| 类 | 条数 | 条文 |
+|---|---|---|
+| model | 47 | 2, 5, 6, 8, 11 至 28, 31, 36, 38, 39, 40, 42, 44, 45, 46, 56 至 61, 63, 64, 65, 66 |
+| declarative | 12 | 1, 3, 4, 7, 9, 41, 48, 49, 52, 53, 54, 55 |
+| external | 3 | 10, 62, 67 |
+| delegation | 5 | 37, 43, 47, 50, 51 |
+
+合计 67 条。
+
+### 模块划分与本批覆盖
+
+| 模块 | 覆盖条 | 定理数 |
+|---|---|---|
+| `CollectiveEconomicOrganizationStatus.lean` | 2, 6, 19, 20, 21, 22, 23, 24, 25, 64, 65 | 91 |
+| `CollectiveEconomicOrganizationMembers.lean` | 11 至 18, 26, 27, 28, 31, 66 | 80 |
+| `CollectiveEconomicOrganizationProperty.lean` | 5, 36, 38, 39, 40, 42, 44, 45, 46 | 45 |
+| `CollectiveEconomicOrganizationRemedies.lean` | 8, 56, 57, 58, 59, 60, 61, 63 | 47 |
+
+四个模块合计 263 条定理，覆盖 47 条 `model` 条中的 41 条。**尚未覆盖的六条**为第二十九条（理事会构成）、第三十条（理事会职权）、第三十二条（监事会与监事）、第三十三条（会议记录）、第三十四条（交叉任职与任职回避）、第三十五条（忠实勤勉义务与十项禁止行为）——这六条构成「组织机构与管理人员义务」的一个完整簇，留作下一批单独建模，本批不拆散零散登记。
+
+### 三类规范现象的分流口径
+
+- **`legislativeDefect`（立法技术瑕疵）**：只在条文自己跟自己矛盾、或同一事实同一主体得出相反结论时才算。本批**未登记任何** `legislativeDefect`：第 15 条的「只列第七、九、十项而不列第八项」是列举的封闭结果，不是自相矛盾；第 31 条「三分之二出席、过半数的全体理事同意」两个门槛各自独立、可以同时满足，不构成死锁。
+- **`interpretiveGap`（待填补的解释空白）**：本批**未登记**。第 12 条第 2 款「应当」与「一般应当」的强度差、第 27 条第 3 款「更严格规定」的认定，均由条文文义与章程自治可以确定，不需要司法解释填补；把它们登记成空白会夸大立法缺口。
+- **`constructiveLeave`（立法有意留白／政策性阶梯）**：登记两处——第 12 条第 2 款的「一般应当」阶梯（生育无裁量、结婚收养移民留例外），与第 16 条第 2 款「适当补偿」的数额留白。两处都以定理固定「留白存在且位置确定」，不代填内容。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationStatus.lean` | `collective_economic_organization_law` | 2024-06-28 | 第 2、6、19、20、21、22、23、24、25、64、65 条 |
+| `CollectiveEconomicOrganizationMembers.lean` | `collective_economic_organization_law` | 2024-06-28 | 第 11 至 18、26、27、28、31、66 条 |
+| `CollectiveEconomicOrganizationProperty.lean` | `collective_economic_organization_law` | 2024-06-28 | 第 5、36、38、39、40、42、44、45、46 条 |
+| `CollectiveEconomicOrganizationRemedies.lean` | `collective_economic_organization_law` | 2024-06-28 | 第 8、56、57、58、59、60、61、63 条 |
+
+法源编号取生成层 `CnLaw/Generated/ValidityEvents.lean` 已登记的 `instrument`（`collective_economic_organization_law`）与版别键（`2024-06-28`），引文逐字取自语料并按款以空行分隔照录。第 67 条（施行日期）的效力登记已由该生成层承担，本专题不重复声明同一位置，以免同位置双登记。
+
+---
+
+## 《农村集体经济组织法》的财产范围、收益权份额与收益分配
+
+第三十六条第二款规定集体财产「不得分割到成员个人」，第四十条第一款却允许把经营性财产的**收益权**以份额形式量化到成员。两句不是矛盾，而是所有权与收益权的分工。模块 `CollectiveEconomicOrganizationProperty.lean` 覆盖第 5、36、38、39、40、42、44、45、46 条，共 45 条定理。
+
+### 不可分割的是所有权，可量化的是收益权
+
+`mayDivideCollectivePropertyToIndividuals = false` 与 `incomeRightQuantifiable = true` 同时成立（`shares_are_income_rights_not_ownership`）。这条定理的作用是防止两种相反的错误：把份额当成所有权分割（违反第三十六条第二款），或者把「不得分割」当成「不得量化」（架空第四十条）。
+
+### 可量化财产的范围是封闭列举
+
+第四十条第二款把量化对象限定为第三十六条第一款**第一项中可以依法入市、流转的财产用益物权**，加上第二项、第四项至第七项。模块因此设两层判据：`inQuantifiableBase` 判类别，`landQuantifiable` 判土地类财产是否属于「可依法入市、流转的用益物权」。由此得到三处排除：第三项（教育、科技、文化、卫生、体育、交通等设施与农村人居环境基础设施）不在范围（`public_facilities_not_quantifiable`）、第八项（其他财产）不在范围（`other_property_not_quantifiable`）、不可依法入市流转的土地类财产不在范围（`non_transferable_land_not_quantifiable`）。`quantifiable_categories_count` 固定可量化类别恰为六类（八类减二），`quantifiable_proper_subset` 固定它是真子集。
+
+**第八项不构成兜底**：条文用「第二项、第四项至第七项」的封闭列举，若把第八项读成兜底，第四十条第二款的列举将失去意义。
+
+### 分配的守恒与上限
+
+第四十二条的结构是两步：先从当年收益提取公积公益金，再把剩余的可分配收益按份额分配。模块把提取建成 `extractedReserve = min 应提额 当年收益`，因此提取既不超过收益（`reserve_within_income`）也不超过应提额（`reserve_within_stipulated`）；`distributableIncome = 当年收益 − 提取额` 必不超过当年收益（`distributable_within_income`），亏损时为零（`no_income_no_distribution`），提取额不低于收益时归零（`full_reserve_no_distribution`）。
+
+分配按「分子／分母」保存精确比例，不做除法：分子是 `可分配收益 × 份额`，分母是总份额。`numerators_conserve` 给出守恒式 —— 各成员分子之和等于「可分配收益 × 总份额」，既不多分也不少分；`distribution_capped_by_income` 再把可分配收益的上限传下去：分子总和亦不超过「当年收益 × 总份额」。这是「按份额分配不会超发」的精确表述。
+
+单调性另有两级：份额更多者分子不少于份额更少者（`numerator_monotone_in_units`），可分配收益为正时严格更多（`numerator_strictly_monotone`），故份额为零者不产生分子（`zero_total_shares_no_distribution`）。
+
+### 经营方式的射程
+
+第三十八条只适用于「依法应当实行家庭承包的耕地、林地、草地**以外**的其他农村土地」，故 `directOperationAllowed` 取反：家庭承包地不得由组织直接组织经营（`family_contract_land_not_directly_operated`），这类土地留给第三十七条的承包经营。第三十九条的「优先」是顺序规则而非唯一用途，用于乡村产业与依法有偿出让出租两种用途都被允许（`construction_land_two_uses`）。
+
+### 财务会计与资金账户
+
+第四十四条第三款「集体所有的资金不得存入以个人名义开立的账户」是禁止性规则，`fundAccountCompliant = !个人账户`，存入个人账户即违反（`personal_account_prohibited`）。第二款的会计安排是选择性义务：设会计机构，或者设会计人员并指定会计主管人员，也可以委托代理记账，故 `accountingArrangementOk` 为析取；两者皆无即违反（`no_accounting_arrangement_breaches`）。
+
+### 公布与查阅的期限方向相反
+
+第四十五条要求定期公布财务情况与**及时**公布重大事项，两项都是义务（只做定期公布不构成完整履行，`periodic_only_insufficient`），且理事会须保证真实性（`untruthful_disclosure_breaches`）。第四十六条要求年度经营报告、年度财务会计报告与收益分配方案于会议召开**十日前**提供给成员查阅，模块以 `提供日 + 10 ≤ 会议日` 表达：恰好提前十日仍属及时（`provide_exactly_ten_days_before`），只提前九日即违反（`provide_nine_days_before_late`），当日提供当然违反（`provide_on_meeting_day_late`）。这条期限与第二十七条的会前通知期限同为十日，但方向相反：一个是通知，一个是提供资料。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationProperty.lean` | `collective_economic_organization_law` | 2024-06-28 | 第 5、36、38、39、40、42、44、45、46 条 |
+
+`statuteText` 以第三十六条为主法源，其余八条以 `supporting` 登记；`moduleJudgments` 登记 22 项实质判断。
+
+### 不建模的部分
+
+第三十七条（各类财产使用管理所依据的下位法）、第四十一条（探索途径）、第四十三条（省级财产管理具体办法）、第四十七条（审计办法）均为授权下位法，只登记授权主体；第四十四条第一款的财务会计制度主体登记为 `accountingRuleAuthority`。当年收益的核算结果、章程规定的提取比例、各成员持有的份额、集体经营性建设用地的规划用途均属 `externalFacts`。
+
+---
+
+## 《农村集体经济组织法》的争议解决、决定撤销与责任
+
+第五十六条给出调解、仲裁、诉讼三者之间的选择结构，第五十七条给决定撤销之诉加了两道除斥期间，第五十八条把责任拆成四段阶梯并另设担保无效，第六十条的派生诉讼带两个硬门槛。模块 `CollectiveEconomicOrganizationRemedies.lean` 覆盖第 8、56 至 61、63 条，共 47 条定理。
+
+### 调解不是仲裁与诉讼的前置
+
+`routeAvailable` 把「不愿调解」与「调解不成」建成两个独立触发事实：任一声明或发生，仲裁与诉讼同时开启（`declined_mediation_opens_both`、`failed_mediation_opens_both`）；两者都未出现时仲裁与诉讼尚未开启（`pending_mediation_keeps_routes_closed`）。更能定性的一条是 `arbitration_not_prerequisite_for_litigation`：仲裁与诉讼在条文里并列（「可以……也可以直接向人民法院提起诉讼」），不存在「先裁后审」的层级。调解本身自始可用（`mediation_always_available`），这与「调解是前置」是两件事。
+
+### 检察公益诉讼受公共利益限定
+
+第五十六条第二款要求两个要件同时具备：确认成员身份时侵害妇女合法权益，**且**导致社会公共利益受损。`procuratorateMayAct` 因此是合取：仅侵害妇女权益而未损及公共利益，不触发检察建议与公益诉讼（`procuratorate_requires_public_interest`）。这条限定防止把公益诉讼读成对成员身份争议的一般监督通道（`procuratorate_requires_harm_to_women`）。
+
+### 两道除斥期间各自独立
+
+第五十七条第二款有两个起算点不同的期间：自知道或者应当知道撤销事由之日起一年，自该决定作出之日起五年，**任一**届满撤销权即消灭。模块以日为单位（`withinOneYear`、`withinFiveYears`），逐点固定四个边界：第 365 日仍在期内、第 366 日已逾期、第 1825 日仍在期内、第 1826 日已逾期。两条独立性定理最能防止实务误算：一年内但已过五年的仍然消灭（`five_year_cap_independent`），五年内但已过一年的同样消灭（`one_year_cap_independent`）。
+
+「一年按 365 日、五年按 1825 日计」是建模换算，已登记为 `assumptions`，不说成法条明文。
+
+### 撤销与善意相对人保护是两件事
+
+第五十七条第一款后半句只保护「按照该决定与善意相对人形成的民事法律关系」，不阻止撤销决定本身。模块把两者建成独立判断并以 `revocation_and_protection_separable` 固定其分离性：撤销权成立（前提是原告为受侵害成员、决定侵害其权益、期间未届满）不因存在善意相对人而受阻；保护只作用于已经形成的法律关系。原告不适格（`non_member_cannot_revoke`）或决定未侵害权益（`no_infringement_no_revocation`）时，撤销请求不成立。
+
+### 责任阶梯的四段都以同一前提开头
+
+第五十八条第一款四段后果——责令限期改正、情节严重的处分或行政处罚、造成损失的赔偿责任、构成犯罪的刑事责任——都以「有第三十五条第二款所列行为」为前提，故 `no_act_no_liability` 一次性排除四种责任。其余三条固定阶梯的层次：责令改正不要求情节严重（`correction_without_seriousness`）、未达严重不进入处分与处罚（`no_disciplinary_without_seriousness`）、未造成损失不产生赔偿责任（`no_compensation_without_loss`）；处分与赔偿可以并用，不是择一（`discipline_and_compensation_coexist`）。
+
+第二款的担保无效是**绝对**无效：以集体财产为本人或者他人债务提供担保的，担保无效，条文没有设善意例外，模块不代设（`collective_property_guarantee_invalid`）。
+
+### 派生诉讼的两个硬门槛
+
+第六十条第二款要求「十名以上具有完全民事行为能力的成员」书面请求：九名不足（`nine_members_insufficient`），十名达到（`ten_members_qualified`）。第三款的开启条件是拒绝起诉**或者**自收到请求之日起十五日内未起诉：第十五日届满（`fifteenth_day_expired`），第十四日尚未届满（`fourteenth_day_not_expired`）；拒绝起诉即刻开启、无须等满十五日（`refusal_opens_immediately`），两者都未出现时成员不得提前起诉（`waiting_period_blocks_premature_suit`）。派生诉讼的利益归组织（`derivative_action_for_organization`），这也是它与成员个人诉讼的分界。
+
+### 其余通道
+
+第五十九条给组织自身诉权（存在侵害即可起诉）；第六十一条对违法章程与决定设责令改正，两种违法任一成立即触发（`correctionOrderAvailable`），合法时不动用（`lawful_no_correction`）；第六十三条给针对行政行为的行政复议与行政诉讼，它与第五十六条的内部争议通道互不重叠（`administrative_and_internal_channels_distinct`）。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationRemedies.lean` | `collective_economic_organization_law` | 2024-06-28 | 第 8、56、57、58、59、60、61、63 条 |
+
+`statuteText` 以第八条为主法源（第八条第三款的妇女权益平等保护与第五十六条第二款的公益诉讼共用同一组事实），其余七条以 `supporting` 登记；`moduleJudgments` 登记 25 项实质判断。
+
+### 不建模的部分
+
+第三十五条第二款十项禁止行为本身在组织机构模块登记，本模块只使用「有该款行为」这一结论性事实；处分、行政处罚与刑事责任的具体种类与幅度属监察、行政处罚与刑法的射程；第六十二条对政府非法干预的认定属行政审查，不在本模块。当事人是否不愿调解、何时知道撤销事由、相对人是否善意、监事会何时收到请求均属 `externalFacts`。
+
+---
+
+## 《农村集体经济组织法》的法人地位与组织登记
+
+第二条把农村集体经济组织限定为「以土地集体所有为基础、依法代表成员集体行使所有权、实行家庭承包经营为基础统分结合双层经营体制的区域性经济组织」，并闭合列举乡镇级、村级、组级三级；第六条第一款则规定「依照本法登记，取得特别法人资格」。两处合起来决定了一个建模口径：**法人资格不是组织的固有属性，而是登记的后果**。模块 `CollectiveEconomicOrganizationStatus.lean` 覆盖第 2、6、19 至 25、64、65 条，共 91 条定理。
+
+### 登记作为构成要件
+
+`hasSpecialLegalPersonStatus` 建成「设立条件具备」与「已登记」的合取，由此得到三条互为反面的结论：未登记即无资格（`unregistered_no_legal_person_status`）、条件齐备但未登记仍无资格（`qualified_but_unregistered`）、资格成立则登记为真（`legal_person_status_implies_registration`）。第三条是反方向的必要件，不是同义反复——它排除了「条件具备即自动取得资格」的读法。
+
+### 名称规则经由第十九条第四项进入设立条件
+
+第二十一条自设两条规则：名称须标明「集体经济组织」字样与所在行政区划名称；住所为主要办事机构所在地。第十九条第四项只要求「符合本法规定的名称和住所」，不另设标准。模块把这条接缝做成 `formationWith`：把名称与住所的合规性代入第四项，于是跨条依赖变成可证的 —— `noncompliant_name_blocks_establishment`（名称不合第二十一条即设立条件整体不成立）与 `noncompliant_domicile_blocks_establishment`（住所同理）。这不是把两条并成一条，而是把「第四项指向第二十一条」这一结构显性化。
+
+### 出资为限的责任是硬上限
+
+第六条第三款「以其出资为限」建成 `marketEntityLiability = min 债务 出资`，四条定理分别固定：责任恒不超过出资（`liability_within_contribution`）、债务未超出资时责任等于债务（`liability_full_when_debt_within_contribution`）、债务超出时责任恰为出资（`liability_capped_when_debt_exceeds`）、未出资即无责任（`zero_contribution_zero_liability`）。金额一律以「分」的 `Nat` 计。
+
+### 合并的承继守恒与分立的连带默认
+
+第二十三条第四款的概括承继建成加总 `mergedSuccessionClaims`，守恒定理给出「承继总额等于各方之和」，并有 `merger_succession_covers_both`（承继后不少于任一方）。第二十四条第四款采不同结构：默认连带（`jointLiability false = true`），书面协议是**唯一**出口（`written_agreement_excludes_joint`）；无书面协议时债权人可向任一分立后组织主张全额（`joint_liability_full_recovery`）。两条的差异是立法有意的制度分工，模块分别建模，不用一个「承继」概念笼统覆盖。
+
+分立另有一条守恒：清产核资总额减去已分配额为未分配余额（`undistributedProperty`），分配完毕与余额为零等价（`distribution_complete_iff`），分配不足时余额为正（`partial_distribution_leaves_balance`）。
+
+### 十日期限的边界
+
+第二十三条第三款、第二十四条第三款的「十日内」建成 `noticeDay ≤ approvalDay + 10`，并逐点固定：第十日当日通知仍属及时（`notice_on_tenth_day`）、第十一日即逾期（`notice_after_ten_days`）、批准当日通知也在期限内（`notice_on_approval_day`）。起算日是否计入属民法典期间规则的射程，模块把它登记为 `assumptions`，不在此另立规则。
+
+### 代行与成员大会依据的互斥与穷尽
+
+第六十四条第一款以「未设立」为代行前提。模块把「成员大会决定」（第二十六条）与「村民委员会、村民小组代行」（第六十四条）建成两种决定依据，并证明两条性质：**互斥**（`decision_bases_exclusive`，同一设立状态下不可能两者同时可用）与**穷尽**（`decision_basis_exhaustive`，任何设立状态下至少一种可用）。后者排除了「既未设立又无代行主体」的空白，前者排除了「已设立仍由村民委员会代行集体财产事项」的重叠。
+
+### 法源与模型登记
+
+| 模块 | 法源编号 | 版本 | 登记条文 |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationStatus.lean` | `collective_economic_organization_law` | 2024-06-28 | 第 2、6、19、20、21、22、23、24、25、64、65 条 |
+
+`statuteText` 以第二条为主法源，其余十条以 `supporting` 逐条登记（每条附射程说明）；`moduleJudgments` 登记 32 项实质判断，覆盖层级、设立条件、名称住所、章程、法人资格、责任上限、登记前置、合并与分立的程序与期限、变更登记与终止、代行与过渡。
+
+### 不建模的部分
+
+第二十条第三款的示范章程、第二十二条第二款的登记办法属授权下位法，只登记制定主体（`modelCharterAuthority`、`registrationRuleAuthority`）；合并分立的清产核资结果、债权人通知的实际送达之日属事实认定，登记为 `externalFacts`。
+
+---
+
 ## 《民法典》第957条：行纪委托物两路提存资格（#1532）
 
 [官方全文](https://gdca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_573d6ef5018b46b6a4e1f31ca085a710.html)（2020年5月28日通过，2021年1月1日起施行）与 `corpus/civil_code_contracts.md` 第957条两款逐字核对。模型为 [`CommissionDeposit.lean`](../CnLaw/Semantics/CivilCommercial/Contracts/CommissionDeposit.lean)，25条公开定理逐一登记公理审计；仅作现行规则核验，不新增缺陷登记或修法建议。

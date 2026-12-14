@@ -6442,6 +6442,262 @@ In `joint_example`, A and B contest the same claim of C. A sues and B applies to
 
 ---
 
+## Membership and voting thresholds under the Rural Collective Economic Organizations Law
+
+Article 11 defines membership by three elements, Article 12 sets the confirmation procedure with two rules of different strength, Article 15 lets non-members acquire **part** of the rights, and Articles 17 and 18 list the situations that do and do not terminate membership. `CollectiveEconomicOrganizationMembers.lean` covers Articles 11 to 18, 26, 27, 28, 31 and 66, with 80 theorems.
+
+### The three elements are conjunctive
+
+`isMember` is the conjunction of household registration (present or past), a stable relation of rights and duties, and basic livelihood from collectively owned land and other property. Each element is separately necessary (`no_household_not_member`, `no_stable_relation_not_member`, `no_basic_livelihood_not_member`), and a counterexample ledger fixes that registration alone is insufficient (`household_alone_insufficient`). Article 11 is therefore not a single-criterion household-registration test.
+
+### A gradation in the confirmation rules
+
+Article 12(2) does not use one standard twice: increases through births "shall be confirmed", while increases through marriage, adoption or policy resettlement "shall in general be confirmed". The module models the strength as an ordered enumeration (`ConfirmationStrength.must` / `.should`) with a rank, and proves that the gradation exists and is unique: `birth_stricter_than_marriage`, and `birth_strictly_strongest` (births strictly stronger than the other three). The difference is deliberate legislative silence (`constructiveLeave`); the module does not flatten it into one rule nor register it as a contradiction.
+
+### The non-member entitlement set is closed
+
+Article 15 gives non-members exactly three rights: item (7) of Article 13 (sharing collective income), item (9) (services and welfare) and item (10) (other rights). `nonMemberEntitled` decides each item, and theorems fix six exclusions: the electoral right, the voting right, the inspection right, the land-contract right, the homestead right, and **the right to share land compensation**. The sharpest result is `non_member_income_but_not_land_compensation`: a non-member may share collective income yet may not share land compensation. Items (7) and (8) are adjacent in Article 13 and Article 15 lists only item (7), so under a closed enumeration item (8) is excluded. `non_member_rights_count` fixes the entitlement at exactly three items and `non_member_rights_proper_subset` fixes that it is a proper subset of members' rights.
+
+### Voluntary exit is not a unilateral right
+
+Article 16(1) requires a written application **and** the organisation's consent, so `voluntaryExitEffective` is a conjunction: an application alone has no effect (`application_alone_insufficient`) and without an application there is no exit (`no_application_no_exit`). The "but may not demand division of collective property" in Article 16(2) is modelled as an absolute prohibition `mayDemandPropertyDivision = false` that negotiation cannot open (`no_property_division_on_exit`).
+
+### Two lists: loss and preservation
+
+The five situations of Article 17(1) become `membershipLost`, with the proviso "except appointed civil servants" written into the internal structure of item (4) (`becameCivilServant && !appointedCivilServant`). Three results are counter-intuitive but correct: an appointed civil servant does not lose membership under item (4) (`appointed_civil_servant_alone_stays`), becoming a civil servant without appointment does (`civil_servant_loses_membership`), and acquiring membership of another organisation does (`other_membership_loses_membership` — membership is not duplicated).
+
+Retention of rights under Article 17(2) covers only items (3) and (4): `retentionAvailableOnLoss` is false on death and on loss of nationality (`no_retention_on_death`, `no_retention_on_nationality_loss`) and true on acquiring another organisation's membership (`retention_on_other_membership`). That is the line between "divorce or widowhood does not terminate membership" and "loss of nationality permits no retention".
+
+Article 18 closes seven situations in the opposite direction (schooling, military service, work, business, divorce, widowhood, serving a sentence); `statusAfterEvent` is the identity map, i.e. none of them terminates membership. Paragraph 2 adds a prohibition: where a member marries without acquiring membership of another organisation, the original organisation may not cancel it (`marriage_cannot_be_cancelled_without_other_membership`).
+
+### Three denominators that must not be mixed
+
+The members' assembly uses **all members** as denominator (Article 27(3)) and requires two-thirds of members with full capacity to attend; the members' representative assembly uses **all representatives** (Article 28(5)); the council uses **all directors**, with a separate two-thirds attendance threshold (Article 31). The module makes the denominator an explicit parameter and proves that the all-members denominator is strictly stronger than the attending-members denominator (`all_members_denominator_stricter`), the converse failing by counterexample (`attending_denominator_weaker`: four of nine members satisfies the attending denominator but not the all-members one).
+
+Both the two-thirds and the three-quarters thresholds are closed at the boundary (`quorum_boundary`, `three_quarters_boundary`), with `below_quorum_fails` and `below_three_quarters_fails` fixing the lower side.
+
+### Charters may only tighten
+
+Article 27(3)'s "where a stricter provision applies, that provision applies" is modelled as one-directional: `charterMayRelaxThreshold = false` (`charter_cannot_relax_assembly_threshold`). This is an explicit choice to read the clause as tightening only, and the module does not hide the choice.
+
+### Representative assembly: exclusions and size
+
+Article 28(4) excludes items (1), (3), (8), (10) and (12). The module fixes each exclusion (charter amendment, member confirmation, share-quantification plans, land-compensation measures, merger and split) and `congress_exercisable_powers_count` fixes that exactly eight powers remain exercisable. On size: twenty representatives are insufficient (`twenty_reps_insufficient`, since the text says "more than twenty"), twenty-one suffice (`twenty_one_reps_sufficient`), and one representative for sixteen households falls below the "one representative per five to fifteen households" band (`sixteen_households_one_rep_insufficient`).
+
+### Two council thresholds that neither collapse nor imply each other
+
+Article 31's "two-thirds or more in attendance" and "a majority of all directors in favour" are independent. `quorum_without_majority` gives a concrete case: nine directors, six attending, four in favour — quorum met, decision not adopted. The theorem excludes any reading that merges the two thresholds; it is not a defect but the consequence of two different denominators.
+
+### Source and model registration
+
+| Module | Law identity | Edition | Registered provisions |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationMembers.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 11 to 18, 26, 27, 28, 31, 66 |
+
+`statuteText` takes Article 11 as the primary source and registers the other thirteen through `supporting`; `moduleJudgments` registers 36 substantive judgments. The Article 66 transition also interacts with Article 12: `pre_confirmed_no_reconfirmation` (members confirmed before commencement need no re-confirmation) and `unconfirmed_still_needs_confirmation`, with the transition not waiving the lawfulness requirement of Article 12(3) (`transition_does_not_waive_lawfulness`).
+
+### Out of scope
+
+The amount of "appropriate compensation" under Article 16(2), the format and filing detail of the members' register, and the content of provincial rules under Article 12(5) (only the delegating level is registered as `memberConfirmationDelegation`) are outside this module. Household registration, the stability of the rights-and-duties relation and basic livelihood are `externalFacts`.
+
+---
+
+## Inventory of the Rural Collective Economic Organizations Law and its Four-Class Routing
+
+The [Law of the People's Republic of China on Rural Collective Economic Organizations](https://www.gov.cn/yaowen/liebiao/202406/content_6960131.htm) (adopted 28 June 2024 by the 10th session of the Standing Committee of the 14th National People's Congress; in force 1 May 2025) contains 8 chapters, 67 articles and 133 paragraphs. This topic classifies every article into one of four classes and then groups the articles into modules; the corpus is `corpus/collective_economic_organization_law.md` (31,513 bytes, 315 lines).
+
+### The four classes
+
+| Class | Meaning | Treatment |
+|---|---|---|
+| `model` | has elements, a decidable predicate, a computable rule or a provable proposition | modelled as types and predicates, with theorems |
+| `declarative` | purpose clauses, basic principles, statements without elements | registered only |
+| `external` | depends on fact-finding, administrative discretion or expert judgment | registered as `externalFacts` or `delegation` |
+| `delegation` | authorises subordinate legislation | only the delegating authority and level are registered |
+
+### Statistics
+
+| Class | Articles | Articles (numbers) |
+|---|---|---|
+| model | 47 | 2, 5, 6, 8, 11 to 28, 31, 36, 38, 39, 40, 42, 44, 45, 46, 56 to 61, 63, 64, 65, 66 |
+| declarative | 12 | 1, 3, 4, 7, 9, 41, 48, 49, 52, 53, 54, 55 |
+| external | 3 | 10, 62, 67 |
+| delegation | 5 | 37, 43, 47, 50, 51 |
+
+Total: 67 articles.
+
+### Module split and coverage of this batch
+
+| Module | Articles | Theorems |
+|---|---|---|
+| `CollectiveEconomicOrganizationStatus.lean` | 2, 6, 19, 20, 21, 22, 23, 24, 25, 64, 65 | 91 |
+| `CollectiveEconomicOrganizationMembers.lean` | 11 to 18, 26, 27, 28, 31, 66 | 80 |
+| `CollectiveEconomicOrganizationProperty.lean` | 5, 36, 38, 39, 40, 42, 44, 45, 46 | 45 |
+| `CollectiveEconomicOrganizationRemedies.lean` | 8, 56, 57, 58, 59, 60, 61, 63 | 47 |
+
+The four modules contain 263 theorems and cover 41 of the 47 `model` articles. **Six articles remain uncovered**: Article 29 (composition of the council), Article 30 (council powers), Article 32 (supervisory board and supervisor), Article 33 (meeting minutes), Article 34 (concurrent office and disqualification), and Article 35 (duty of loyalty and diligence plus the ten prohibitions). Those six form one coherent cluster — the organs and the duties of office-holders — and are left for a separate batch rather than scattered across this one.
+
+### Routing of the three normative phenomena
+
+- **`legislativeDefect` (drafting defect)**: only when a provision contradicts itself, or the same facts about the same subject yield opposite conclusions. **None is registered here**: Article 15 listing items (7), (9) and (10) but not (8) is the ordinary consequence of a closed enumeration, not a self-contradiction; Article 31's two-thirds attendance and majority-of-all-directors are independent thresholds that can be satisfied together, so they do not deadlock.
+- **`interpretiveGap`**: **none registered**. The strength difference between "shall" and "shall in general" in Article 12(2), and the identification of a "stricter provision" under Article 27(3), are determinable from the text and from charter autonomy; registering them as gaps would overstate the legislative hole.
+- **`constructiveLeave` (deliberate silence or policy gradation)**: registered twice — the "shall in general" gradation in Article 12(2) (no discretion for births, an exception for marriage, adoption and policy resettlement) and the open amount of "appropriate compensation" in Article 16(2). Both are fixed by theorems as to their existence and location, without filling in content.
+
+### Source and model registration
+
+| Module | Law identity | Edition | Registered provisions |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationStatus.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 2, 6, 19, 20, 21, 22, 23, 24, 25, 64, 65 |
+| `CollectiveEconomicOrganizationMembers.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 11 to 18, 26, 27, 28, 31, 66 |
+| `CollectiveEconomicOrganizationProperty.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 5, 36, 38, 39, 40, 42, 44, 45, 46 |
+| `CollectiveEconomicOrganizationRemedies.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 8, 56, 57, 58, 59, 60, 61, 63 |
+
+The law identity and edition key are the ones already registered by the generated layer `CnLaw/Generated/ValidityEvents.lean` (`collective_economic_organization_law`, `2024-06-28`); quotations are taken verbatim from the corpus with paragraphs separated by blank lines. The validity of Article 67 (commencement) is already registered there, so this topic does not declare the same position again and avoid a duplicate registration.
+
+---
+
+## Property scope, income-right shares and distribution under the Rural Collective Economic Organizations Law
+
+Article 36(2) provides that collective property "may not be divided among individual members", while Article 40(1) allows the **income rights** over operating property to be quantified into shares. The two are not in tension: they divide ownership from income rights. `CollectiveEconomicOrganizationProperty.lean` covers Articles 5, 36, 38, 39, 40, 42, 44, 45 and 46, with 45 theorems.
+
+### Ownership is indivisible, income rights are quantifiable
+
+`mayDivideCollectivePropertyToIndividuals = false` and `incomeRightQuantifiable = true` hold together (`shares_are_income_rights_not_ownership`). The theorem guards against two opposite mistakes: treating a share as a division of ownership (contrary to Article 36(2)), or treating "no division" as "no quantification" (which would empty Article 40).
+
+### The quantifiable base is a closed list
+
+Article 40(2) limits quantification to the **usufructuary rights over property that may lawfully enter the market and circulate** within Article 36(1) item (1), plus items (2) and (4) to (7). The module therefore uses two predicates: `inQuantifiableBase` for the category, and `landQuantifiable` for whether land-type property is such a circulating usufruct. Three exclusions follow: item (3) (education, science, culture, health, sport, transport facilities and rural living-environment infrastructure) is out of scope (`public_facilities_not_quantifiable`), item (8) (other property) is out of scope (`other_property_not_quantifiable`), and land-type property that may not lawfully circulate is out of scope (`non_transferable_land_not_quantifiable`). `quantifiable_categories_count` fixes the base at exactly six of the eight categories and `quantifiable_proper_subset` fixes that it is a proper subset.
+
+**Item (8) is not a catch-all**: the text enumerates "items (2) and (4) to (7)", so reading item (8) as a residual category would make the enumeration pointless.
+
+### Conservation and caps in distribution
+
+Article 42 has two steps: extract the public reserve and welfare fund from the current year's income, then distribute the remainder according to shares. Extraction is `extractedReserve = min stipulated income`, so it never exceeds the income (`reserve_within_income`) nor the stipulated amount (`reserve_within_stipulated`); `distributableIncome = income − extracted` never exceeds the income (`distributable_within_income`), is zero on a loss (`no_income_no_distribution`), and is zero where the reserve equals or exceeds the income (`full_reserve_no_distribution`).
+
+Distribution keeps exact ratios as numerator over denominator, without division: the numerator is `distributable income × units` and the denominator is total units. `numerators_conserve` states the conservation law — the sum of members' numerators equals "distributable income × total units", so nothing is over- or under-allocated; `distribution_capped_by_income` carries the cap through: the sum of numerators is at most "income × total units". That is the precise statement of "distribution by shares cannot over-issue".
+
+Monotonicity comes in two grades: more units never yields a smaller numerator (`numerator_monotone_in_units`), and with positive distributable income strictly more (`numerator_strictly_monotone`), so zero units produce nothing (`zero_total_shares_no_distribution`).
+
+### Scope of the operating modes
+
+Article 38 applies only to rural land **other than** cultivated land, forest land and grassland subject to household contracting, so `directOperationAllowed` is the negation: family-contracted land may not be directly operated by the organisation (`family_contract_land_not_directly_operated`) and is left to the contracting regime of Article 37. The "priority" in Article 39 is an ordering rule rather than a single permitted use: both use for rural industry and lawful paid transfer are allowed (`construction_land_two_uses`).
+
+### Accounting and the funds account
+
+Article 44(3)'s prohibition on depositing collective funds in an account opened in an individual's name is modelled as `fundAccountCompliant = !personalAccount`, with `personal_account_prohibited`. Paragraph 2 is a disjunctive duty — an accounting office, or accounting staff with a designated chief, or entrusted agency bookkeeping — so `accountingArrangementOk` is a disjunction and having neither breaches the provision (`no_accounting_arrangement_breaches`).
+
+### Disclosure and inspection run in opposite directions
+
+Article 45 requires periodic disclosure of financial matters **and** timely disclosure of major matters (periodic disclosure alone is incomplete, `periodic_only_insufficient`), with the council guaranteeing truthfulness (`untruthful_disclosure_breaches`). Article 46 requires the annual operation report, the annual financial report and the distribution plan to be provided for members' inspection **ten days before** the meeting, modelled as `provideDay + 10 ≤ meetingDay`: exactly ten days early is timely (`provide_exactly_ten_days_before`), nine days is late (`provide_nine_days_before_late`), and same-day provision certainly is (`provide_on_meeting_day_late`). The period matches the ten-day meeting notice of Article 27, but in the opposite direction: notice versus delivery of materials.
+
+### Source and model registration
+
+| Module | Law identity | Edition | Registered provisions |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationProperty.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 5, 36, 38, 39, 40, 42, 44, 45, 46 |
+
+`statuteText` takes Article 36 as the primary source and registers the other eight through `supporting`; `moduleJudgments` registers 22 substantive judgments.
+
+### Out of scope
+
+Articles 37 (subordinate law for the use and management of each property type), 41 (exploratory channels), 43 (provincial property-management rules) and 47 (audit rules) are delegated legislation, so only the delegating authority is registered; the accounting rule-maker under Article 44(1) is registered as `accountingRuleAuthority`. The year's income, the charter's reserve ratio, the units held by each member, and the planned use of collective operating construction land are `externalFacts`.
+
+---
+
+## Dispute resolution, revocation of decisions and liability under the Rural Collective Economic Organizations Law
+
+Article 56 structures the choice among mediation, arbitration and litigation; Article 57 adds two limitation periods to the action to revoke a decision; Article 58 splits liability into four tiers and adds the invalidity of a guarantee; Article 60's derivative action carries two hard thresholds. `CollectiveEconomicOrganizationRemedies.lean` covers Articles 8, 56 to 61 and 63, with 47 theorems.
+
+### Mediation is not a precondition for arbitration or litigation
+
+`routeAvailable` models "unwilling to mediate" and "mediation failed" as two independent triggers: either one opens arbitration and litigation together (`declined_mediation_opens_both`, `failed_mediation_opens_both`); while neither has occurred, arbitration and litigation are not yet open (`pending_mediation_keeps_routes_closed`). The most decisive result is `arbitration_not_prerequisite_for_litigation`: the text puts arbitration and litigation side by side ("may apply for arbitration, or may directly bring a suit"), so there is no arbitrate-then-litigate hierarchy. That mediation itself is always available (`mediation_always_available`) is a different matter from mediation being a precondition.
+
+### Public-interest litigation is conditioned on public harm
+
+Article 56(2) requires two elements together: infringement of women's lawful rights when confirming membership, **and** harm to the public interest. `procuratorateMayAct` is therefore a conjunction: infringing women's rights without harm to the public interest does not trigger a procuratorial recommendation or public-interest action (`procuratorate_requires_public_interest`), and absent harm to women the provision does not apply at all (`procuratorate_requires_harm_to_women`). The condition prevents reading public-interest litigation as a general supervisory channel over membership disputes.
+
+### Two limitation periods, each independent
+
+Article 57(2) has two periods with different starting points: one year from knowing or being deemed to know the ground for revocation, and five years from the decision; **either** expiry extinguishes the right. The module counts days (`withinOneYear`, `withinFiveYears`) and fixes four boundaries: day 365 still inside, day 366 expired, day 1825 still inside, day 1826 expired. Two independence theorems are what matters in practice: inside one year but beyond five years still extinguishes (`five_year_cap_independent`), and inside five years but beyond one year likewise (`one_year_cap_independent`).
+
+Treating one year as 365 days and five years as 1825 days is a modelling conversion, registered as an `assumption` rather than presented as statutory text.
+
+### Revocation and protection of good-faith third parties are separate
+
+The second sentence of Article 57(1) protects only the civil-law relations formed with good-faith third parties in reliance on the decision; it does not bar revocation itself. The module keeps them as independent judgments and fixes the separation with `revocation_and_protection_separable`: revocation is not blocked by the existence of good-faith third parties, and protection operates only on relations already formed. Where the plaintiff is not an injured member (`non_member_cannot_revoke`) or the decision does not infringe members' rights (`no_infringement_no_revocation`), the claim fails.
+
+### All four liability tiers share one antecedent
+
+The four consequences in Article 58(1) — an order to correct within a time limit, disciplinary or administrative sanction where the circumstances are serious, compensation where collective property is lost, and criminal liability where an offence is constituted — all presuppose conduct listed in Article 35(2), so `no_act_no_liability` excludes all four at once. Three further theorems fix the tiers: an order to correct does not require seriousness (`correction_without_seriousness`), no sanction without seriousness (`no_disciplinary_without_seriousness`), no compensation without loss (`no_compensation_without_loss`); sanction and compensation may be combined rather than being alternatives (`discipline_and_compensation_coexist`).
+
+The invalidity in paragraph 2 is **absolute**: a guarantee given with collective property for one's own or another's debt is invalid, the text provides no good-faith exception, and the module does not invent one (`collective_property_guarantee_invalid`).
+
+### Two hard thresholds in the derivative action
+
+Article 60(2) requires a written request by "ten or more members with full civil capacity": nine are insufficient (`nine_members_insufficient`), ten qualify (`ten_members_qualified`). Paragraph 3 opens the action where the supervisor refuses, **or** where no suit is brought within fifteen days of the request: day fifteen has expired (`fifteenth_day_expired`), day fourteen has not (`fourteenth_day_not_expired`); refusal opens the action immediately without waiting (`refusal_opens_immediately`), and while neither has occurred members may not sue early (`waiting_period_blocks_premature_suit`). The benefit of the derivative action belongs to the organisation (`derivative_action_for_organization`), which is also what distinguishes it from a member's personal suit.
+
+### The remaining channels
+
+Article 59 gives the organisation its own right of action; Article 61 provides an order to correct for an unlawful charter or decision, triggered by either (`correctionOrderAvailable`) and not used where both are lawful (`lawful_no_correction`); Article 63 provides administrative reconsideration and administrative litigation against administrative acts, which does not overlap with the internal dispute channel of Article 56 (`administrative_and_internal_channels_distinct`).
+
+### Source and model registration
+
+| Module | Law identity | Edition | Registered provisions |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationRemedies.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 8, 56, 57, 58, 59, 60, 61, 63 |
+
+`statuteText` takes Article 8 as the primary source (its paragraph 3 on women's equal rights shares the same facts as the public-interest action in Article 56(2)) and registers the other seven through `supporting`; `moduleJudgments` registers 25 substantive judgments.
+
+### Out of scope
+
+The ten prohibitions in Article 35(2) are registered in the organs module; this module only uses the conclusion that such conduct occurred. The kinds and ranges of disciplinary measures, administrative penalties and criminal liability belong to supervision, administrative-penalty and criminal law; the finding of unlawful administrative interference under Article 62 is a matter of administrative review. Whether a party is unwilling to mediate, when it knew the ground for revocation, whether a third party was in good faith, and when the supervisor received the request are `externalFacts`.
+
+---
+
+## Legal-person status and organisation registration under the Rural Collective Economic Organizations Law
+
+Article 2 confines a rural collective economic organisation to a "regional economic organisation based on collective land ownership, lawfully exercising ownership on behalf of the members' collective, and operating a two-tier system with household contract management as the base", and closes the list at township, village and group level. Article 6(1) then provides that it "obtains the status of a special legal person upon registration under this Law". Together they fix the modelling stance: **legal-person status is a consequence of registration, not an inherent attribute**. `CollectiveEconomicOrganizationStatus.lean` covers Articles 2, 6, 19 to 25, 64 and 65, with 91 theorems.
+
+### Registration as a constitutive element
+
+`hasSpecialLegalPersonStatus` is the conjunction of "formation conditions met" and "registered", which yields three mutually opposing results: no registration, no status (`unregistered_no_legal_person_status`); conditions met but unregistered, still no status (`qualified_but_unregistered`); status implies registration (`legal_person_status_implies_registration`). The third is a genuine necessary condition rather than a tautology — it excludes the reading that qualification alone confers status.
+
+### The naming rule enters the formation conditions through Article 19(4)
+
+Article 21 sets two rules of its own: the name must carry the phrase "collective economic organisation" and the name of the county, county-level city, district, township, ethnic township, town, village or group; the domicile is the place of the principal office. Article 19(4) only requires a "name and domicile complying with this Law" and sets no further standard. The module makes that seam explicit with `formationWith`, which substitutes name and domicile compliance into item (4), so the cross-article dependency becomes provable: `noncompliant_name_blocks_establishment` (a name failing Article 21 defeats the formation conditions entirely) and `noncompliant_domicile_blocks_establishment`. This does not merge two articles; it exposes the reference structure.
+
+### Liability limited to the contribution is a hard cap
+
+Article 6(3) is modelled as `marketEntityLiability = min debt contribution`, with four theorems: liability never exceeds the contribution (`liability_within_contribution`), equals the debt when the debt is within the contribution (`liability_full_when_debt_within_contribution`), equals the contribution when the debt exceeds it (`liability_capped_when_debt_exceeds`), and is zero where nothing was contributed (`zero_contribution_zero_liability`). All amounts are `Nat` in fen.
+
+### Succession on merger and joint liability on split
+
+Article 23(4) is modelled as an additive succession `mergedSuccessionClaims`, with conservation ("the total after succession is the sum of the parties") and `merger_succession_covers_both`. Article 24(4) uses a different structure: joint liability by default (`jointLiability false = true`), with a written agreement as the **only** exit (`written_agreement_excludes_joint`); absent an agreement a creditor may claim the full amount from any successor (`joint_liability_full_recovery`). The two provisions are a deliberate division of labour, so each is modelled on its own rather than collapsed into one notion of succession.
+
+The split also carries a conservation rule: the verified total minus the distributed amount is the undistributed balance (`undistributedProperty`), with completion equivalent to a zero balance (`distribution_complete_iff`) and an incomplete distribution leaving a positive balance (`partial_distribution_leaves_balance`).
+
+### Boundaries of the ten-day period
+
+The "within ten days" of Articles 23(3) and 24(3) is modelled as `noticeDay ≤ approvalDay + 10`, with each point fixed: notice on the tenth day is still timely (`notice_on_tenth_day`), the eleventh day is late (`notice_after_ten_days`), and notice on the approval day is within the period (`notice_on_approval_day`). Whether the first day counts is a matter for the Civil Code period rules; the module registers this as an `assumption` instead of legislating it.
+
+### Acting in place of the organisation: exclusive and exhaustive
+
+Article 64(1) makes "not yet established" the precondition for acting. The module models two decision bases — the members' assembly (Article 26) and the village committee or village group acting in place (Article 64) — and proves two properties: **exclusivity** (`decision_bases_exclusive`: both cannot be available in the same establishment state) and **exhaustiveness** (`decision_basis_exhaustive`: at least one is always available). The latter rules out a gap where the organisation is neither established nor represented; the former rules out an overlap where an established organisation's property matters are still decided by the village committee.
+
+### Source and model registration
+
+| Module | Law identity | Edition | Registered provisions |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationStatus.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 2, 6, 19, 20, 21, 22, 23, 24, 25, 64, 65 |
+
+`statuteText` takes Article 2 as the primary source and registers the other ten through `supporting`, each with a scope note; `moduleJudgments` registers 32 substantive judgments covering levels, formation conditions, name and domicile, charter, legal-person status, the liability cap, registration prerequisites, merger and split procedure and periods, change registration and termination, acting in place, and the transitional rule.
+
+### Out of scope
+
+The model charter under Article 20(3) and the registration rules under Article 22(2) are delegated legislation, so only the delegating authority is registered (`modelCharterAuthority`, `registrationRuleAuthority`). The capital-verification results and the actual date of creditor notice are questions of fact, registered as `externalFacts`.
+
+---
+
 ## Civil Code Article 957: two commission-agent deposit routes (#1532)
 
 The two paragraphs were checked against the [official text](https://gdca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_573d6ef5018b46b6a4e1f31ca085a710.html) (adopted 28 May 2020, effective 1 January 2021) and Article 957 in `corpus/civil_code_contracts.md`. [`CommissionDeposit.lean`](../../CnLaw/Semantics/CivilCommercial/Contracts/CommissionDeposit.lean) registers all 25 public theorems for axiom audit. This is positive verification of the existing rule, with no new defect classification or amendment proposal. The Chinese source quotations in the module and Chinese mapping are verbatim; this English mapping is explanatory, not an official translation.

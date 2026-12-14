@@ -262,6 +262,10 @@ import CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriods
 import CnLaw.Semantics.CivilCommercial.Bills.RecourseSettlement
 import CnLaw.Semantics.CivilCommercial.CivilCode
 import CnLaw.Semantics.CivilCommercial.CivilCodeSupplement
+import CnLaw.Semantics.CivilCommercial.CollectiveEconomicOrganizationMembers
+import CnLaw.Semantics.CivilCommercial.CollectiveEconomicOrganizationProperty
+import CnLaw.Semantics.CivilCommercial.CollectiveEconomicOrganizationRemedies
+import CnLaw.Semantics.CivilCommercial.CollectiveEconomicOrganizationStatus
 import CnLaw.Semantics.CivilCommercial.Company.Absorption
 import CnLaw.Semantics.CivilCommercial.Company.Assistance
 import CnLaw.Semantics.CivilCommercial.Company.Basic
