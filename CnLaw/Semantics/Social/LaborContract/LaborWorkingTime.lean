@@ -27,19 +27,19 @@ namespace CnLaw.Semantics.LaborWorkingTime
 /-! ## 一、第三十六条：两个上限及其相容性 -/
 
 /-- 一小时的分钟数，与 `OvertimeHoursCap` 同一计量口径。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def minutesPerHour : Nat := 60
 
 /-- 第三十六条前段：每日不超过八小时。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def dailyCapMinutes : Nat := 8 * minutesPerHour
 
 /-- 第三十六条后段：平均每周不超过四十四小时。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def weeklyCapMinutes : Nat := 44 * minutesPerHour
 
 /-- 一周的日数。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def daysPerWeek : Nat := 7
 
 theorem daily_cap_is_480 : dailyCapMinutes = 480 := rfl
@@ -52,7 +52,7 @@ def dailyWithinCap (minutes : Nat) : Prop := minutes ≤ dailyCapMinutes
 
 /-- 第三十六条后段是"平均"：以乘法表达"总工时不超过上限乘以周数"，避免除法舍入
     把略微超标的周期算成合规。`weeks` 为核算周期所含周数。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def weeklyAverageWithinCap (totalMinutes weeks : Nat) : Prop :=
   totalMinutes ≤ weeklyCapMinutes * weeks
 
@@ -74,7 +74,7 @@ theorem single_week_over_cap_allowed (weeks : Nat) (hw : 1 < weeks) :
 /-! ## 二、第三十八条：每周至少休息一日 -/
 
 /-- 第三十八条：一周内至少一日休息，等价于工作天数不超过六日。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def atLeastOneRestDay (workedDays : Nat) : Prop := workedDays ≤ daysPerWeek - 1
 
 theorem six_working_days_satisfy : atLeastOneRestDay 6 := by
@@ -95,7 +95,7 @@ theorem rest_days_from_worked (worked rest : Nat) (hsum : worked + rest = daysPe
 
 /-- 第三十九条：不能实行第三十六条、第三十八条时，须经劳动行政部门批准方可实行
     其他工作和休息办法。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def alternativeWorkingTimeAllowed (approved : Bool) : Prop := approved = true
 
 theorem alternative_needs_approval : ¬ alternativeWorkingTimeAllowed false := by
@@ -125,11 +125,12 @@ structure OvertimeFact where
   deriving DecidableEq, Repr
 
 /-- 第四十一条的上限是否仍适用于该加班安排。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def art41CapsApply (f : OvertimeFact) : Bool := f.ground.isNone
 
 /-- 第四十二条的三类情形加上"不属于任何一类"，构成对全部加班事实的划分：
     不存在第四类豁免。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art42_grounds_partition (f : OvertimeFact) :
     f.ground = none ∨ f.ground = some .naturalDisasterOrAccident ∨
       f.ground = some .facilityBreakdown ∨ f.ground = some .otherStatutoryGround := by
@@ -162,5 +163,31 @@ theorem art42_does_not_change_monthly_cap :
     CnLaw.Semantics.OvertimeHoursCap.monthlyCapMinutes = 36 * minutesPerHour := by
   unfold CnLaw.Semantics.OvertimeHoursCap.monthlyCapMinutes minutesPerHour
   decide
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨36, 0⟩, "1"⟩
+  quotation := "国家实行劳动者每日工作时间不超过八小时、平均每周工作时间不超过四十四小时的工时制度。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (alternativeWorkingTimeAllowed, art41CapsApply, atLeastOneRestDay, dailyCapMinutes, daysPerWeek, minutesPerHour, weeklyAverageWithinCap, weeklyCapMinutes)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 36、38、39、42 条核对标准工时、休息日与例外"
+      scopeNote := "两个工时限量为并存上限，第 38 条休息日要求与第 42 条例外分别核对"
+      assumptions := ["日工时与周平均工时分别计算，不互相折算"]
+      externalFacts := ["每日实际工时、每周平均工时与休息日安排"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborWorkingTime

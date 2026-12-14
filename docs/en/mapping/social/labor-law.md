@@ -147,3 +147,44 @@ The eight articles of the Labour Law that mention trade unions (Articles 7, 27, 
 ### Modelling boundaries
 
 Fact-finding on labour relations and labour-contract relations, the determination of serious breach of discipline and serious dereliction of duty, medical periods and capacity assessments, specific minimum-wage standards, social-insurance contribution rates and benefit formulas, physical labour intensity grading and the catalogue of prohibited work, special working-hour systems and annual-leave days, fine ranges, and the determination of "serious circumstances" and "major accidents" are all supplied by external rules or fact-finding. Every module in this direction carries them as parameters or Boolean facts and builds in neither values nor criteria. The starting point of the fifteen-day period in Article 34 has a general rule to fall back on — both Article 154 of the General Principles of Civil Law and Article 201 of the Civil Code provide that, for periods counted in days, the opening day is not counted and counting begins the next day — so this direction carries both counting conventions side by side and records their arithmetic consequences (`art34_counting_convention_diverges`) without asserting a textual defect.
+
+### Source and legal-model registration
+
+Each module in this topic registers the provision it relies on as a source
+(`statuteText`, tagged `@[legal_source]`) and builds a complete legal model
+(`statuteModel`, tagged `@[legal_model]`), binding the verbatim quotation, the
+edition date, the interpretive methods and the module's own computed judgments
+(`moduleJudgments`) in one place, so every theorem statement resolves to a
+specific paragraph of a specific edition. The table lists the registered
+provision per module.
+
+| Module | Source ID | Edition | Provision |
+|---|---|---|---|
+| `LaborArbitrationLimitation.lean` | `cn_06_010` | 2018-12-29 | Art. 82, para. 1 |
+| `LaborContractLawCross.lean` | `cn_06_010` | 2018-12-29 | Art. 28, para. 1 |
+| `LaborLawContractFormation.lean` | `cn_06_010` | 2018-12-29 | Art. 19, para. 1 |
+| `LaborLawContractTermination.lean` | `cn_06_010` | 2018-12-29 | Art. 30, para. 1 |
+| `LaborLawDisputes.lean` | `cn_06_010` | 2018-12-29 | Art. 79, para. 1 |
+| `LaborLawEmploymentPromotion.lean` | `cn_06_010` | 2018-12-29 | Art. 12, para. 1 |
+| `LaborLawGeneralProvisions.lean` | `cn_06_010` | 2018-12-29 | Art. 3, para. 1 |
+| `LaborLawInspection.lean` | `cn_06_010` | 2018-12-29 | Art. 86, para. 1 |
+| `LaborLawLiability.lean` | `cn_06_010` | 2018-12-29 | Art. 91, para. 1 |
+| `LaborLawSafety.lean` | `cn_06_010` | 2018-12-29 | Art. 52, para. 1 |
+| `LaborLawSocialInsurance.lean` | `cn_06_010` | 2018-12-29 | Art. 72, para. 1 |
+| `LaborLawSocialInsuranceRegistration.lean` | `cn_06_010` | 2018-12-29 | Art. 72, para. 1 |
+| `LaborLawSocialInsuranceRemedies.lean` | `cn_06_010` | 2018-12-29 | Art. 100, para. 1 |
+| `LaborLawSupplementary.lean` | `cn_06_010` | 2018-12-29 | Art. 106, para. 1 |
+| `LaborLawVocationalTraining.lean` | `cn_06_010` | 2018-12-29 | Art. 66, para. 1 |
+| `LaborLawWageRemedies.lean` | `cn_06_010` | 2018-12-29 | Art. 91, para. 1 |
+| `LaborLawWages.lean` | `cn_06_010` | 2018-12-29 | Art. 46, para. 1 |
+| `LaborLawWomenMinors.lean` | `cn_06_010` | 2018-12-29 | Art. 58, para. 1 |
+| `LaborLawWomenProtectionRemedies.lean` | `cn_06_010` | 2018-12-29 | Art. 95, para. 1 |
+| `LaborLawWorkingHoursSupplement.lean` | `cn_06_010` | 2018-12-29 | Art. 41, para. 1 |
+| `LaborWorkingTime.lean` | `cn_06_010` | 2018-12-29 | Art. 36, para. 1 |
+
+Modules that rely on other statutes keep their source registration in the matching
+topic document; this table covers only the provisions registered as `@[legal_source]`
+in the current round. Source IDs follow `law_id` in
+`reports/national_300_skeleton_index.json`; the edition date is that of the amended
+text the module models, and every quotation is taken verbatim from the matching
+`corpus/` file.

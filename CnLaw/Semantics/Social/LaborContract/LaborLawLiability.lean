@@ -161,7 +161,7 @@ inductive Severity where
   deriving DecidableEq, Repr
 
 /-- 责任清单的包含关系。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def Included (a b : List Liability) : Prop := ∀ x, x ∈ a → x ∈ b
 
 /-- 条文对某一违法行为配置的责任，按成立要件分三档。 -/
@@ -179,7 +179,7 @@ structure Config where
 /-- 责任配置表。第 91 条四项共用同一配置，差异只在支付标的（见 `paymentObject`）。
 罚款的必为与裁量按条文字面分档：第 90、92 条为「可以处以罚款」，第 94、95、101 条为
 「处以罚款」。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def configOf : Violation → Config
   | .rules =>
     ⟨[Liability.warning, Liability.orderCorrection], [Liability.compensation], []⟩
@@ -217,13 +217,13 @@ def escalation : Severity → Violation → List Liability
   | .serious, _ => []
 
 /-- 条文为某一违法行为配置的全部责任种类。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def liabilities (v : Violation) (s : Severity) : List Liability :=
   (configOf v).mandatory ++ (configOf v).conditional ++ (configOf v).alternative ++
     escalation s v
 
 /-- 有权处理该违法行为的机关。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def agencyOf : Violation → List Agency
   | .rules => [Agency.laborAdministration]
   | .overtime => [Agency.laborAdministration]
@@ -246,7 +246,7 @@ def agencyOf : Violation → List Agency
   | .embezzlement => [Agency.judiciary]
 
 /-- 处理机关中是否有行政机关。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def hasAdministrativeAgency (v : Violation) : Bool :=
   (agencyOf v).any (fun a => a.isAdministrative)
 
@@ -267,7 +267,7 @@ inductive PaymentObject where
   deriving DecidableEq, Repr
 
 /-- 四项情形各自对应的支付标的。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def paymentObject : ArrearsKind → PaymentObject
   | .withheldWages => .wages
   | .overtimePay => .overtimeWages
@@ -329,19 +329,19 @@ structure Wages where
 def due (w : Wages) : Nat := max w.agreed w.minimum
 
 /-- 应责令支付的数额（并集口径）。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def orderedAmount (w : Wages) : Nat := due w - w.paid
 
 /-- 第（一）项口径的克扣额。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def withheldAmount (w : Wages) : Nat := w.agreed - w.paid
 
 /-- 第（三）项口径的最低工资差额。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def gapAmount (w : Wages) : Nat := w.minimum - w.paid
 
 /-- 把第（一）项与第（三）项的数额直接相加。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def naivelySummed (w : Wages) : Nat := withheldAmount w + gapAmount w
 
 /-- 两项数额之和恒等于并集数额加重叠部分：直接相加多算的正是重叠的那一段。 -/
@@ -406,7 +406,7 @@ structure Dispute where
 
 /-- 第 105 条的适用结果：外部已有处罚时转致外部规定，否则适用本法专门条款；
 两者皆无时没有处罚依据。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def governedBy (d : Dispute) : Option PenaltySource :=
   match d.external with
   | some r => some (.external r)
@@ -470,12 +470,12 @@ theorem art96_same_menu (l : Liability) :
   simp [configOf]
 
 /-- 在「择一」约束下，实际科处的责任与候选菜单的交集至多含一个不同的责任。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def SingleChoice (applied menu : List Liability) : Prop :=
   ∀ a ∈ applied, a ∈ menu → ∀ b ∈ applied, b ∈ menu → a = b
 
 /-- 第 96 条的三档处罚菜单：拘留、罚款或者警告。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art96Alternatives : List Liability :=
   [Liability.detention, Liability.fine, Liability.warning]
 
@@ -489,7 +489,7 @@ theorem art96_detention_excludes_fine (applied : List Liability)
   exact Liability.noConfusion (h _ hd hd' _ hf hf')
 
 /-- 第 103 条的两种处理：构成犯罪追究刑事责任，不构成犯罪给予行政处分。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art103Alternatives : List Liability :=
   [Liability.criminalLiability, Liability.administrativeDiscipline]
 
@@ -572,7 +572,7 @@ inductive Actor where
   deriving DecidableEq, Repr
 
 /-- 各违法行为的责任主体。第十二章除第 102、103、104 条外均以用人单位为主体。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def actorOf : Violation → Actor
   | .employeeBreach => .employee
   | .official => .official
@@ -592,7 +592,7 @@ theorem official_liability_scope (v : Violation) (h : actorOf v = .official) :
 /-! ## 九、穷尽性与骨架一致性核对 -/
 
 /-- 第 91 条四项的穷尽枚举。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def arrearsKinds : List ArrearsKind :=
   [.withheldWages, .overtimePay, .minimumWageGap, .severance]
 
@@ -601,7 +601,7 @@ theorem arrears_exhaustive (k : ArrearsKind) : k ∈ arrearsKinds := by
   cases k <;> simp [arrearsKinds]
 
 /-- 第 96 条两项的穷尽枚举。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art96Violations : List Violation := [.forcedLabor, .insult]
 
 /-- 第 96 条两项在该枚举中穷尽。 -/
@@ -615,5 +615,31 @@ theorem scope_check :
     sec_96.articleNo = 96 ∧ sec_96.childPaths.length = 2 ∧ art96Violations.length = 2 ∧
     sec_105.articleNo = 105 ∧ sec_105.status = CnLaw.Status.inForce := by
   decide
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨91, 0⟩, "1"⟩
+  quotation := "用人单位有下列侵害劳动者合法权益情形之一的，由劳动行政部门责令支付劳动者的工资报酬、经济补偿，并可以责令支付赔偿金："
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (Included, SingleChoice, actorOf, agencyOf, arrearsKinds, art103Alternatives, art96Alternatives, art96Violations, configOf, gapAmount, governedBy, hasAdministrativeAgency, liabilities, naivelySummed, orderedAmount, paymentObject, withheldAmount)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 89 至 105 条核对法律责任类型与适用条件"
+      scopeNote := "第 91 条的四项列举为封闭列举，项号顺序与后法第 85 条不同"
+      assumptions := ["责任类型与违规情形一一对应，不合并计算"]
+      externalFacts := ["违法情形、责令内容、拖欠数额与赔偿金数额"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawLiability

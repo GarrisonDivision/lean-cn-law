@@ -47,11 +47,11 @@ structure Subject where
   deriving DecidableEq, Repr
 
 /-- 劳动法第七条的适格主体。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def laborScope (s : Subject) : Prop := s.isWorker = true
 
 /-- 工会法第三条的适格主体：既须是劳动者，又须以工资收入为主要生活来源。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def unionScope (s : Subject) : Prop := s.isWorker = true ∧ s.mainIncomeIsWage = true
 
 /-- 工会法的适格主体必是劳动法的适格主体。 -/
@@ -76,23 +76,23 @@ inductive Measure where
 
 /-- 解释选择：单方解除是否算工会法第二十二条第一款所称的"处分"。
     原文未明确，故作为参数而非硬编码。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def terminationIsSanction : Bool := false
 
 /-- 劳动法第三十条的工会意见权：只覆盖解除劳动合同。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def laborAdviceRight : Measure → Bool
   | .reprimand => false
   | .termination => true
 
 /-- 工会法第二十二条第一款的意见权：覆盖处分（是否包含解除取决于解释选择）。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def unionAdviceRight (sanctionIncludesTermination : Bool) : Measure → Bool
   | .reprimand => true
   | .termination => sanctionIncludesTermination
 
 /-- 工会法第二十二条第二款对单方解除另设的通知与要求重新研究处理权：独立于上述解释。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def unionNoticeRight : Measure → Bool
   | .reprimand => false
   | .termination => true
@@ -122,10 +122,10 @@ theorem notice_clause_alone_leaves_reprimand_open :
     unionNoticeRight .reprimand = false := rfl
 
 /-- 用人单位是否须在解除之前主动把理由通知工会。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def laborPriorNotice : Bool := false
 
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def unionPriorNotice : Bool := true
 
 /-- 事前通知义务只见于工会法第二十二条第二款；劳动法第三十条只给事后意见权。 -/
@@ -135,12 +135,12 @@ theorem prior_notice_is_union_only :
 /-! ## 三、答复义务：只在工会法一方 -/
 
 /-- 用人单位被要求重新研究后，是否负有"研究并书面通知"的答复义务。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def laborReplyDuty : Measure → Bool
   | .reprimand => false
   | .termination => false
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def unionReplyDuty : Measure → Bool
   | .reprimand => false
   | .termination => true
@@ -171,14 +171,14 @@ inductive Matter where
   deriving DecidableEq, Repr
 
 /-- 劳动法为这两类事项规定的都是事前程序。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def laborProcedureTiming : Matter → Timing
   | .layoff => .beforeAct
   | .overtime => .beforeAct
 
 /-- 工会法第二十三条的介入时点：条文前提是"违反劳动法律法规规定，有下列侵犯职工劳动
     权益情形"，即以侵权已发生为条件，属事后交涉。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def unionRemedyTiming : Timing := .afterAct
 
 /-- 裁员与延长工时的程序义务只见于劳动法，且都是事前程序。 -/
@@ -200,11 +200,11 @@ structure BargainFacts where
 
 /-- 劳动法第三十三条第二款：集体合同由工会代表职工签订；未建会时由职工推举的代表签订。
     两种情形都有签订主体。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def laborHasBargainParty (_ : BargainFacts) : Bool := true
 
 /-- 工会法第二十一条第二款只规定"工会代表职工"签订，未设未建会时的兜底主体。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def unionHasBargainParty (f : BargainFacts) : Bool := f.unionEstablished
 
 /-- 未建立工会时，工会法没有签订主体条款，须回落适用劳动法第三十三条第二款。 -/
@@ -226,7 +226,7 @@ structure MediationCommittee where
   deriving DecidableEq, Repr
 
 /-- 劳动法第八十条的法定组成：三方代表齐备且主任由工会代表担任。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def laborCommitteeLawful (c : MediationCommittee) : Prop :=
   c.workerRep = true ∧ c.employerRep = true ∧ c.unionRep = true ∧ c.chairIsUnionRep = true
 
@@ -238,5 +238,31 @@ def unionCommitteeClauseCovers : Bool := false
 theorem union_clause_alone_insufficient :
     ∃ c : MediationCommittee, c.unionRep = true ∧ ¬ laborCommitteeLawful c :=
   ⟨⟨false, false, true, false⟩, rfl, by simp [laborCommitteeLawful]⟩
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_006", "2021-12-24", ⟨22, 0⟩, "1"⟩
+  quotation := "企业、事业单位、社会组织处分职工，工会认为不适当的，有权提出意见。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (laborAdviceRight, laborCommitteeLawful, laborHasBargainParty, laborPriorNotice, laborProcedureTiming, laborReplyDuty, laborScope, terminationIsSanction, unionAdviceRight, unionHasBargainParty, unionNoticeRight, unionPriorNotice, unionRemedyTiming, unionReplyDuty, unionScope)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按《工会法》第 3、22、23、29 条与《劳动法》相关条文核对跨法衔接"
+      scopeNote := "第 22 条第 2 款的交涉对象未列举机关，机关中的劳动合同制职工存在落点缺口"
+      assumptions := ["两法的同一制度按各自射程比较，不合并为一个集合"]
+      externalFacts := ["用人单位类型、处分或解除事实与工会介入环节"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.UnionLaborLawCross

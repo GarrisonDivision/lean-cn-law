@@ -60,7 +60,7 @@ inductive WorkerClass where
   deriving DecidableEq, Repr
 
 /-- 第五十八条第二款「年满十六周岁未满十八周岁」的区间判定：十六周岁含，十八周岁不含。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def classify (age : Nat) : WorkerClass :=
   if age < 16 then .child else if age < 18 then .minor else .adult
 
@@ -83,7 +83,7 @@ theorem minor_iff (age : Nat) : classify age = .minor ↔ 16 ≤ age ∧ age < 1
       rw [ha]; simp; omega
 
 /-- 第五十八条第一款的主体范围：女职工，或经第二款界定的未成年工。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def protectionApplies (female : Bool) (age : Nat) : Bool :=
   female || decide (classify age = .minor)
 
@@ -130,32 +130,32 @@ structure Job where
   deriving DecidableEq, Repr
 
 /-- 只含体力劳动强度等级、其余事实一律为否的基准岗位，用于隔离等级边界。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def baseline (intensity : Nat) : Job :=
   { undergroundMine := false, highPlace := false, lowTemperature := false, coldWater := false,
     toxic := false, intensity := intensity, pregnancyTaboo := false, nursingTaboo := false,
     otherTaboo := false, extendedHours := false, nightShift := false }
 
 /-- 需延长工作时间且属夜班劳动、体力劳动强度一级的岗位。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def nightJob : Job := { baseline 1 with extendedHours := true, nightShift := true }
 
 /-- 仅属有毒有害作业、体力劳动强度一级的岗位。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def toxicJob : Job := { baseline 1 with toxic := true }
 
 /-- 第五十九条：女职工无条件禁止的三类劳动——矿山井下、第四级体力劳动强度、其他禁忌。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def art59Bans (j : Job) : Bool :=
   j.undergroundMine || decide (4 ≤ j.intensity) || j.otherTaboo
 
 /-- 第六十条：经期禁止的四类作业——高处、低温、冷水、第三级体力劳动强度。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def art60Bans (j : Job) : Bool :=
   j.highPlace || j.lowTemperature || j.coldWater || decide (3 ≤ j.intensity)
 
 /-- 第六十一条：孕期禁止第三级体力劳动强度与孕期禁忌劳动；怀孕七个月以上另禁延长工作时间和夜班。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def art61Bans (months : Nat) (j : Job) : Bool :=
   decide (3 ≤ j.intensity) || j.pregnancyTaboo ||
     (decide (7 ≤ months) && (j.extendedHours || j.nightShift))
@@ -167,7 +167,7 @@ def art63Bans (infantMonths : Nat) (j : Job) : Bool :=
     (decide (3 ≤ j.intensity) || j.nursingTaboo || j.extendedHours || j.nightShift)
 
 /-- 第六十四条：未成年工禁止的四类劳动——矿山井下、有毒有害、第四级体力劳动强度、其他禁忌。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def art64Bans (j : Job) : Bool :=
   j.undergroundMine || j.toxic || decide (4 ≤ j.intensity) || j.otherTaboo
 
@@ -193,11 +193,11 @@ def stageBans : Stage → Job → Bool
   | .nursing k, j => art63Bans k j
 
 /-- 女职工在某阶段的岗位是否被禁止：第五十九条的无条件禁令与阶段禁令并合。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def femaleForbidden (s : Stage) (j : Job) : Bool := art59Bans j || stageBans s j
 
 /-- 未成年工岗位是否被第六十四条禁止。第六十五条的定期健康检查是独立义务，不并入本判定。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def minorForbidden (j : Job) : Bool := art64Bans j
 
 /-! ## 三、第五十九条至第六十一条：劳动强度等级与阶段边界 -/
@@ -250,20 +250,20 @@ theorem schedule_ban_before_seven_months (m : Nat) (j : Job) (hm : m < 7)
 /-! ## 四、第六十二条：九十天产假下限与《特别规定》九十八日基准的差异 -/
 
 /-- 第六十二条的产假下限：不少于九十天。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def statutoryMaternityDays : Nat := 90
 
 /-- 依第六十二条判断一份产假天数是否满足下限。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def laborLawLeaveFloor (days : Nat) : Bool := decide (statutoryMaternityDays ≤ days)
 
 /-- 《女职工劳动保护特别规定》第七条第一款的生育产假基准，取自 `MaternityLeave.totalDays`（单胎顺产）。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def specialRegulationBaseDays : Nat :=
   (CnLaw.Semantics.MaternityLeave.totalDays 1 false).getD 0
 
 /-- 依《特别规定》基准判断一份产假天数是否满足。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def specialRegulationBase (days : Nat) : Bool := decide (specialRegulationBaseDays ≤ days)
 
 /-- 劳动法第六十二条的九十天与特别规定第七条的九十八天分属两个规范层次：
@@ -326,7 +326,7 @@ theorem toxic_only_asymmetry :
 
 /-- 第六十五条的义务主体范围：定期健康检查义务只及于未成年工。
 成年劳动者不在本条射程内（其健康检查由其他规范调整）。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def healthCheckDutyApplies (age : Nat) : Bool := decide (classify age = .minor)
 
 /-- 义务范围刻画：定期健康检查义务成立当且仅当劳动者年满十六周岁且未满十八周岁。
@@ -337,7 +337,7 @@ theorem health_check_duty_iff (age : Nat) :
 
 /-- 第六十五条的到期判定：从未检查即到期；已检查则距上次检查的天数达到核定周期即到期。
 周期数值由外部规定给定，本函数只做比较。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def checkDue (intervalDays : Nat) (sinceLastCheck : Option Nat) : Bool :=
   match sinceLastCheck with
   | none => true
@@ -368,7 +368,7 @@ theorem check_due_boundary :
 /-! ## 八、第七章结构覆盖 -/
 
 /-- 第七章八条在生成骨架中的登记表。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def chapterSeven : List Sec :=
   [CnLaw.Generated.LaborLaw.sec_58, CnLaw.Generated.LaborLaw.sec_59,
    CnLaw.Generated.LaborLaw.sec_60, CnLaw.Generated.LaborLaw.sec_61,
@@ -383,5 +383,31 @@ theorem chapter_seven_registered :
       (chapterSeven.filter (fun s => s.subs.length == 2)).map (fun s => s.articleNo) =
         [58] := by
   decide
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨58, 0⟩, "1"⟩
+  quotation := "国家对女职工和未成年工实行特殊劳动保护。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (art59Bans, art60Bans, art61Bans, art64Bans, baseline, chapterSeven, checkDue, classify, femaleForbidden, healthCheckDutyApplies, laborLawLeaveFloor, minorForbidden, nightJob, protectionApplies, specialRegulationBase, specialRegulationBaseDays, statutoryMaternityDays, toxicJob)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 58 至 65 条核对女职工与未成年工的特殊保护"
+      scopeNote := "第 58 条为总括条款，具体禁止性规定见第 59 至 65 条"
+      assumptions := ["性别与年龄分支分别判定，不合并为同一门槛"]
+      externalFacts := ["劳动者性别、年龄、所从事工种与劳动强度"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawWomenMinors

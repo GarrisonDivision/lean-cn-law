@@ -34,7 +34,7 @@
 
 ### 两法交叠区的系统对照
 
-`LaborContractLawCross.lean` 把两法在同一事项上的规则差异逐条落到可算判定上，并固定差异方向（18 条定理）。按反伪缺陷铁律的四项自检核过之后，两法交叠区**不存在**「同一事实、主体相同、结论相反、后法未解决」的冲突，也不存在两法都未覆盖而必然发生的环节；全部差异都是后法取代、细化或扩张，属正常代际演进，故本模块不登记任何缺陷。
+`LaborContractLawCross.lean` 把两法在同一事项上的规则差异逐条落到可算判定上，并固定差异方向（18 条定理）。按概念溯源、主体同一、体系消解、有意留白四项自检核过之后，两法交叠区**不存在**「同一事实、主体相同、结论相反、后法未解决」的冲突，也不存在两法都未覆盖而必然发生的环节；全部差异都是后法取代、细化或扩张，属正常代际演进，故本模块不登记任何缺陷。
 
 | 事项 | 劳动法 | 劳动合同法 | 方向 | 定理 |
 |---|---|---|---|---|
@@ -147,3 +147,37 @@
 ### 建模边界
 
 劳动关系与劳动合同关系的事实认定、严重违纪与严重失职的认定、医疗期与劳动能力鉴定、最低工资的具体标准、社保费率与待遇计发办法、体力劳动强度分级与禁忌劳动目录、特殊工时与年休假天数、罚款幅度、情节严重与重大事故的认定，均由外部规范或事实核定，本方向各模块以参数或布尔事实承载，不内置数值与判准。第 34 条十五日的起算有通用规则可依——《民法通则》第一百五十四条与《民法典》第二百零一条均规定按日计算期间「开始的当日不计入，自下一日开始计算」——本方向以两值参数并列记录两种起算法的算术后果（`art34_counting_convention_diverges`），不据此主张条文缺陷。
+
+### 法源与模型登记
+
+本专题各模块把所依据的条文登记为法源（`@[legal_source]` 的 `statuteText`），并建立完整法律模型
+（`@[legal_model]` 的 `statuteModel`）：原文引文、版本日期、解释方法与本模块各项判断
+（`moduleJudgments`）绑定在同一处，定理陈述因此可回溯到具体条文的某一款。下表列出各模块登记的条文。
+
+| 模块 | 法源编号 | 版本 | 登记条文 |
+|---|---|---|---|
+| `LaborArbitrationLimitation.lean` | `cn_06_010` | 2018-12-29 | 第 82 条第 1 款 |
+| `LaborContractLawCross.lean` | `cn_06_010` | 2018-12-29 | 第 28 条第 1 款 |
+| `LaborLawContractFormation.lean` | `cn_06_010` | 2018-12-29 | 第 19 条第 1 款 |
+| `LaborLawContractTermination.lean` | `cn_06_010` | 2018-12-29 | 第 30 条第 1 款 |
+| `LaborLawDisputes.lean` | `cn_06_010` | 2018-12-29 | 第 79 条第 1 款 |
+| `LaborLawEmploymentPromotion.lean` | `cn_06_010` | 2018-12-29 | 第 12 条第 1 款 |
+| `LaborLawGeneralProvisions.lean` | `cn_06_010` | 2018-12-29 | 第 3 条第 1 款 |
+| `LaborLawInspection.lean` | `cn_06_010` | 2018-12-29 | 第 86 条第 1 款 |
+| `LaborLawLiability.lean` | `cn_06_010` | 2018-12-29 | 第 91 条第 1 款 |
+| `LaborLawSafety.lean` | `cn_06_010` | 2018-12-29 | 第 52 条第 1 款 |
+| `LaborLawSocialInsurance.lean` | `cn_06_010` | 2018-12-29 | 第 72 条第 1 款 |
+| `LaborLawSocialInsuranceRegistration.lean` | `cn_06_010` | 2018-12-29 | 第 72 条第 1 款 |
+| `LaborLawSocialInsuranceRemedies.lean` | `cn_06_010` | 2018-12-29 | 第 100 条第 1 款 |
+| `LaborLawSupplementary.lean` | `cn_06_010` | 2018-12-29 | 第 106 条第 1 款 |
+| `LaborLawVocationalTraining.lean` | `cn_06_010` | 2018-12-29 | 第 66 条第 1 款 |
+| `LaborLawWageRemedies.lean` | `cn_06_010` | 2018-12-29 | 第 91 条第 1 款 |
+| `LaborLawWages.lean` | `cn_06_010` | 2018-12-29 | 第 46 条第 1 款 |
+| `LaborLawWomenMinors.lean` | `cn_06_010` | 2018-12-29 | 第 58 条第 1 款 |
+| `LaborLawWomenProtectionRemedies.lean` | `cn_06_010` | 2018-12-29 | 第 95 条第 1 款 |
+| `LaborLawWorkingHoursSupplement.lean` | `cn_06_010` | 2018-12-29 | 第 41 条第 1 款 |
+| `LaborWorkingTime.lean` | `cn_06_010` | 2018-12-29 | 第 36 条第 1 款 |
+
+未列入本表的模块若涉及其他法规，其法源仍按所引条文在对应专题文档登记；本表只覆盖本专题在本轮
+登记为 `@[legal_source]` 的条文。法源编号取自仓库 `reports/national_300_skeleton_index.json` 的
+`law_id`，版本日期取该模块建模所依据的修正文本，引文逐字取自 `corpus/` 对应语料。

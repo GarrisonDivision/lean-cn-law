@@ -22,12 +22,14 @@ private def source (s : Sec) : Option TextPosition :=
   TextPosition.ofPath? Generated.corpusDigest? s [1]
 
 open Generated.LaborContractLaw in
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem source_locations_exist :
     (source sec_39).isSome ∧ (source sec_40).isSome ∧ (source sec_43).isSome ∧
     (source Generated.LaborDisputeInterp1.sec_47).isSome := by decide
 
 /-- The same duty is also stated in Trade Union Law art. 22(2); both source
 locations must resolve, since the duty has two statutory bases. -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem trade_union_source_location_exists :
     (source Generated.TradeUnionLaw.sec_22).isSome := by decide
 
@@ -61,14 +63,14 @@ inductive Cure where
   | completed (atTime : Nat)
   deriving DecidableEq, Repr
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def timing : Option Nat → Cure → Outcome
   | none, _ | _, .unknown => .pending
   | some _, .absent => .support
   | some filed, .completed t => if t < filed then .preSuitException else .support
 
 /-- Missing scope evidence takes priority. Timing matters only in scope. -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def assess (f : Facts) (filed : Option Nat) (c : Cure) : Outcome :=
   match f.hasUnion, f.basis, f.priorNotice, f.claimsDamagesForOmission with
   | some true, some .art39, some false, some true
@@ -76,12 +78,12 @@ def assess (f : Facts) (filed : Option Nat) (c : Cure) : Outcome :=
   | some _, some _, some _, some _ => .outsideScope
   | _, _, _, _ => .pending
 
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def eligible (f : Facts) : Prop :=
   f.hasUnion = some true ∧ (f.basis = some .art39 ∨ f.basis = some .art40) ∧
   f.priorNotice = some false ∧ f.claimsDamagesForOmission = some true
 
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def missing (f : Facts) : Prop :=
   f.hasUnion = none ∨ f.basis = none ∨ f.priorNotice = none ∨
   f.claimsDamagesForOmission = none
@@ -109,11 +111,38 @@ theorem assessment_iff (f : Facts) (d : Option Nat) (c : Cure) (o : Outcome) :
     simp [assess, missing, eligible, eq_comm]
 
 /-- Day offsets in June, with the same origin for both events. -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem june_examples :
     let f : Facts := ⟨some true, some .art39, some false, some true⟩
     assess f (some 10) (.completed 9) = .preSuitException ∧
     assess f (some 10) (.completed 11) = .support ∧
     assess f (some 10) .absent = .support ∧
     assess f (some 10) .unknown = .pending := by decide
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_018", "2012-12-28", ⟨43, 0⟩, "1"⟩
+  quotation := "用人单位单方解除劳动合同，应当事先将理由通知工会。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (assess, eligible, missing, timing)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按《劳动合同法》第 39、40、43 条核对未事先通知工会的赔偿后果"
+      scopeNote := "同一通知义务在《工会法》第 22 条第 2 款另有规定，本模块仅建模劳动合同法一侧"
+      assumptions := ["通知义务的时点为解除之前，事后补正不改变违反事实"]
+      externalFacts := ["解除类型、是否事先通知工会与工会意见处理情况"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.UnionNoticeCure

@@ -58,7 +58,7 @@ inductive DutyHolder where
   deriving DecidableEq, Repr
 
 /-- 第六十六条、第六十七条的促进义务：国家采取措施发展职业培训事业，各级政府纳入规划。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def promotionDuty : DutyHolder → Bool
   | .state => true
   | .government => true
@@ -66,7 +66,7 @@ def promotionDuty : DutyHolder → Bool
   | .socialForce => false
 
 /-- 第六十八条的建制义务：只有用人单位承担建立培训制度的义务。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def institutionalDuty : DutyHolder → Bool
   | .employer => true
   | _ => false
@@ -100,7 +100,7 @@ inductive TrainingAim where
   deriving DecidableEq, Repr
 
 /-- 第六十六条的目标清单是穷尽的四项，不存在第五项法定目标。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art66Aims : List TrainingAim :=
   [.developSkill, .improveQuality, .enhanceEmployability, .enhanceWorkCapacity]
 
@@ -121,11 +121,11 @@ structure TrainingPlan where
   deriving DecidableEq, Repr
 
 /-- 第六十七条的合规判断：只取决于是否纳入规划。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def planCompliant (p : TrainingPlan) : Bool := p.coversTraining
 
 /-- 规划指标是否完成，属规划执行结果，不是第六十七条的合规要件。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def planTargetMet (p : TrainingPlan) : Bool :=
   decide (p.targetTrainedWorkers ≤ p.actualTrainedWorkers)
 
@@ -156,7 +156,7 @@ structure EmployerTrainingSystem where
   deriving DecidableEq, Repr
 
 /-- 第六十八条第一款的合规判定：建制、经费、计划三项要件同时具备。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def art68Compliant (s : EmployerTrainingSystem) : Bool :=
   s.systemEstablished && s.fundsMeets && s.plannedTraining
 
@@ -195,16 +195,16 @@ structure TrainingFund where
   deriving DecidableEq, Repr
 
 /-- 按外部给定比例应提取的经费。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def requiredExtraction (f : TrainingFund) : Nat :=
   f.wageTotal * f.rateNumerator / f.rateDenominator
 
 /-- 提取要件：实际提取额不低于应提额。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def extractionMeets (f : TrainingFund) : Bool := decide (requiredExtraction f ≤ f.extracted)
 
 /-- 使用要件：培训支出不超过实际提取额（专款专用，不得超支挪用）。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def spendingWithinExtraction (f : TrainingFund) : Bool :=
   decide (f.spentOnTraining ≤ f.extracted)
 
@@ -241,7 +241,7 @@ structure PostAssignment where
   deriving DecidableEq, Repr
 
 /-- 第六十八条第二款：技术工种上岗前必须经过培训，非技术工种不受此限制。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def assignmentLawful (a : PostAssignment) : Bool :=
   !a.isTechnicalPost || a.trainedBeforeTakingPost
 
@@ -267,7 +267,7 @@ structure TrainingOrder where
   deriving DecidableEq, Repr
 
 /-- 「上岗前」的时序判定：培训完成必须严格早于上岗。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def trainedBeforePost (o : TrainingOrder) : Bool :=
   decide (o.trainingDay < o.postStartDay)
 
@@ -294,7 +294,7 @@ structure CertificationFacts where
   deriving DecidableEq, Repr
 
 /-- 第六十九条意义上的职业技能考核鉴定是否成立：五项要件同时具备。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def assessmentValid (f : CertificationFacts) : Bool :=
   f.occupationClassified && f.standardEstablished && f.certificateSystem &&
     f.assessorFiled && f.assessedByFiledAssessor
@@ -338,7 +338,7 @@ theorem assessment_prerequisites :
 /-! ## 五、第八章结构覆盖 -/
 
 /-- 第八章四条在生成骨架中的登记表。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def chapterEight : List Sec :=
   [CnLaw.Generated.LaborLaw.sec_66, CnLaw.Generated.LaborLaw.sec_67,
    CnLaw.Generated.LaborLaw.sec_68, CnLaw.Generated.LaborLaw.sec_69]
@@ -351,5 +351,31 @@ theorem chapter_eight_registered :
       (chapterEight.filter (fun s => s.subs.length == 2)).map (fun s => s.articleNo) =
         [68] := by
   decide
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨66, 0⟩, "1"⟩
+  quotation := "国家通过各种途径，采取各种措施，发展职业培训事业，开发劳动者的职业技能，提高劳动者素质，增强劳动者的就业能力和工作能力。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (art66Aims, art68Compliant, assessmentValid, assignmentLawful, chapterEight, extractionMeets, institutionalDuty, planCompliant, planTargetMet, promotionDuty, requiredExtraction, spendingWithinExtraction, trainedBeforePost)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 66 至 69 条核对职业培训的国家职责与用人单位义务"
+      scopeNote := "第 66 条为国家职责条款，不直接产生用人单位的个别给付义务"
+      assumptions := ["国家职责与用人单位义务分层，不互相替代"]
+      externalFacts := ["培训主体、培训类型、经费来源与提取比例"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawVocationalTraining

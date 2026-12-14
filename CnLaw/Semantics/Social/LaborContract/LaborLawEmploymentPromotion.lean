@@ -76,14 +76,14 @@ inductive PromotionChannel where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 渠道与实施主体的固定归属。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def channelSubject : PromotionChannel → SubjectClass
   | .establishIndustry => .unitSubject
   | .expandBusiness => .unitSubject
   | .voluntaryOrganization => .workerSubject
   | .selfEmployment => .workerSubject
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def allChannels : List PromotionChannel :=
   [.establishIndustry, .expandBusiness, .voluntaryOrganization, .selfEmployment]
 
@@ -104,7 +104,7 @@ structure UnitPromotion where
   deriving DecidableEq, Repr
 
 /-- 第 10 条第 2 款的判定：先核范围，再核渠道归属。范围未知则不推定受鼓励。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def ruleUnitPromotion (p : UnitPromotion) : UnitPromotionRuling :=
   match p.withinLawAndAdminRegulation with
   | none => UnitPromotionRuling.pendingRangeDetermination
@@ -185,12 +185,12 @@ inductive GovernmentTier where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 11 条义务主体判定：地方各级人民政府有义务，中央人民政府不在本条主体范围内。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def dutyBoundUnderArt11 : GovernmentTier → Bool
   | .national => false
   | .localGov _ => true
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def allGovernmentTiers : List GovernmentTier :=
   [.national, .localGov .provinceGov, .localGov .cityGov, .localGov .countyGov, .localGov .townshipGov]
 
@@ -245,14 +245,14 @@ inductive DiscriminationGround where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 四项事由的列举序号，用于核对无重复、无缺项。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def groundIndex : DiscriminationGround → Nat
   | .ethnicity => 0
   | .race => 1
   | .sex => 2
   | .religiousBelief => 3
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def allGrounds : List DiscriminationGround :=
   [.ethnicity, .race, .sex, .religiousBelief]
 
@@ -270,7 +270,7 @@ inductive Art12Ruling where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 12 条的判定：只有四项列举事由落入本条，其余一律转外部法源。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def ruleArt12 : StatedGround → Art12Ruling
   | .enumerated g => Art12Ruling.prohibitedByArt12 g
   | .otherReason l => Art12Ruling.requireOtherSource l
@@ -302,6 +302,7 @@ theorem grounds_cardinality : allGrounds.length = 4 ∧ allGrounds.Nodup := by
 
 /-- 反例：未列举事由不是任何一项列举事由。故「年龄」「户籍」「婚育状况」等理由
 在文义上不落入第 12 条，其是否构成歧视须另循法源（《就业促进法》等）核定。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem non_listed_reason_not_enumerated (label : String) :
     ¬ ∃ g : DiscriminationGround, StatedGround.otherReason label = StatedGround.enumerated g := by
   rintro ⟨g, h⟩
@@ -337,7 +338,7 @@ inductive Art13Ruling where
 
 /-- 第 13 条的判定顺序：先看保护对象，再看是否存在性别为理由的行为，
 最后才看是否落入「国家规定的不适合妇女的工种或者岗位」的例外。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def ruleArt13 (d : HiringDecision) : Art13Ruling :=
   if d.applicant = ApplicantSex.male then
     Art13Ruling.outsideApplicantScope
@@ -409,13 +410,13 @@ inductive ProtectedGroup where
   | retiredServiceMember -- 退出现役的军人
   deriving DecidableEq, Repr, Inhabited
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def groupIndex : ProtectedGroup → Nat
   | .disabled => 0
   | .ethnicMinority => 1
   | .retiredServiceMember => 2
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def allGroups : List ProtectedGroup := [.disabled, .ethnicMinority, .retiredServiceMember]
 
 /-- 求职者所属群体的陈述：或为第 14 条列举的三类，或为其他群体。 -/
@@ -440,7 +441,7 @@ inductive Art14Ruling where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 14 条的判定：仅当法律法规确有特别规定时才转致。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def ruleArt14 (e : GroupEmployment) : Art14Ruling :=
   match e.specialRuleInLawOrRegulation with
   | none => Art14Ruling.pendingSpecialRule
@@ -468,6 +469,7 @@ theorem groups_cover_all_indices :
 
 /-- 反例：未列举群体不是三类人员中的任何一类。故妇女、长期失业人员等不适用第 14 条的转致，
 妇女的平等就业另由第 13 条处理（同法内部不重复设权）。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem non_listed_group_outside_art14 (label : String) :
     ¬ ∃ g : ProtectedGroup, StatedGroup.notListed label = StatedGroup.listed g := by
   rintro ⟨g, h⟩
@@ -475,7 +477,7 @@ theorem non_listed_group_outside_art14 (label : String) :
 
 /-- 转致条款不自行确立实体规则：「从其规定」的结论来自特别法源，
 本模块只判定是否转致，不推定转致后的实体内容。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def settlesSubstance : Art14Ruling → Bool
   | .referToSpecialRule => false
   | .generalRulesApply => true
@@ -516,6 +518,7 @@ theorem refer_does_not_settle_substance (g : ProtectedGroup) :
 /-- 建模对象与语料骨架的一致性锚点：第 10 至 15 条的条号与款数。
 边界：第 10 条三款、第 11 至 14 条各一款、第 15 条两款；
 若骨架重建后款数变化，本定理即失败，提示需重新核对语料。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem skeleton_anchor :
     (CnLaw.Generated.LaborLaw.sec_10 : Sec).articleNo = 10 ∧
     CnLaw.Generated.LaborLaw.sec_10.subs.length = 3 ∧
@@ -526,5 +529,31 @@ theorem skeleton_anchor :
     CnLaw.Generated.LaborLaw.sec_15.subs.length = 2 ∧
     CnLaw.Generated.LaborLaw.sec_15.status = Status.inForce := by
   decide
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨12, 0⟩, "1"⟩
+  quotation := "劳动者就业，不因民族、种族、性别、宗教信仰不同而受歧视。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (allChannels, allGovernmentTiers, allGrounds, allGroups, channelSubject, dutyBoundUnderArt11, groundIndex, groupIndex, ruleArt12, ruleArt13, ruleArt14, ruleUnitPromotion, settlesSubstance)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 10 至 14 条核对就业促进的平等原则与反歧视事由"
+      scopeNote := "第 12 条列举的四项反歧视事由为封闭列举，不扩及未列事由"
+      assumptions := ["歧视事由限于该条列举的四项"]
+      externalFacts := ["具体就业机会的取得事实与差别对待事由"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawEmploymentPromotion

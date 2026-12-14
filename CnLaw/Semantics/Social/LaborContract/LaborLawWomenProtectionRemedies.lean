@@ -61,7 +61,7 @@ inductive Art95Measure where
   deriving DecidableEq, Repr
 
 /-- 第 95 条的措施清单：三项同在一条之内。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art95Measures : List Art95Measure := [.orderCorrection, .fine, .compensation]
 
 /-- 第 95 条恰含三项措施，不多不少。 -/
@@ -77,11 +77,11 @@ theorem art95_measures_exhaustive (m : Art95Measure) : m ∈ art95Measures := by
 /-! ## 二、特别规定把三要素拆到两条 -/
 
 /-- 特别规定第 13 条承载的措施：责令限期改正与罚款。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art13Measures : List Art95Measure := [.orderCorrection, .fine]
 
 /-- 特别规定第 15 条承载的措施：赔偿（另有刑事责任，不属本模块的措施类型）。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art15Measures : List Art95Measure := [.compensation]
 
 /-- **分置**：后法把同一组三要素拆到两条，前法装在一条。第 13 条二项、第 15 条一项，
@@ -117,11 +117,11 @@ inductive Authority where
   deriving DecidableEq, Repr
 
 /-- 第 95 条只列一个主管机关。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art95Authorities : List Authority := [.laborAdmin]
 
 /-- 特别规定第 13 条按违法行为分属两个主管机关。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art13Authorities : List Authority := [.humanResourcesSecurity, .workSafety]
 
 /-- **机关分化**：前法一个，后法两个。 -/
@@ -130,6 +130,7 @@ theorem authority_splits_in_two :
   decide
 
 /-- 两个机关互不相同，不是同一机关的两个称谓。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem authorities_are_distinct :
     Authority.humanResourcesSecurity ≠ Authority.workSafety := by
   decide
@@ -147,7 +148,7 @@ inductive ViolationClass where
   deriving DecidableEq, Repr
 
 /-- 各违法类别的主管机关。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def competentAuthority : ViolationClass → Authority
   | .protectiveDuty => .humanResourcesSecurity
   | .prohibitedWorkRange => .workSafety
@@ -162,11 +163,11 @@ theorem both_authorities_have_jurisdiction :
 /-! ## 四、罚款金额：从未规定到两档 -/
 
 /-- 第 95 条是否规定了罚款金额。原文只写「处以罚款」，无金额。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def art95SpecifiesFineAmount : Bool := false
 
 /-- 特别规定第 13 条是否规定了罚款金额。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def art13SpecifiesFineAmount : Bool := true
 
 /-- **金额从无到有**：前法授权罚款但不给额度，后法给出两档。 -/
@@ -184,7 +185,7 @@ inductive FineBasis where
   deriving DecidableEq, Repr
 
 /-- 第 13 条三档各自的基准。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art13FineBasis : ViolationClass → FineBasis
   | .protectiveDuty => .perPerson
   | .prohibitedWorkRange => .perPerson
@@ -197,10 +198,10 @@ theorem both_fine_bases_used :
   ⟨⟨.protectiveDuty, rfl⟩, ⟨.specialWorkRange, rfl⟩⟩
 
 /-- 按人计算的档位：每人在 1000 元以上 5000 元以下，照录原文。以元为单位。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def perPersonLowerYuan : Nat := 1000
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def perPersonUpperYuan : Nat := 5000
 
 /-- 按人档的区间非退化。 -/
@@ -208,10 +209,10 @@ theorem per_person_band_nondegenerate : perPersonLowerYuan < perPersonUpperYuan 
   decide
 
 /-- 定额档位：5 万元以上 30 万元以下，照录原文。以元为单位。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def lumpSumLowerYuan : Nat := 50000
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def lumpSumUpperYuan : Nat := 300000
 
 /-- 定额档的区间非退化。 -/
@@ -219,10 +220,10 @@ theorem lump_sum_band_nondegenerate : lumpSumLowerYuan < lumpSumUpperYuan := by
   decide
 
 /-- 按人档的总额随人数线性增长：n 人时的下限为 n × 1000。以交叉相乘形式固定。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def perPersonLowerTotal (workers : Nat) : Nat := perPersonLowerYuan * workers
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def perPersonUpperTotal (workers : Nat) : Nat := perPersonUpperYuan * workers
 
 /-- 无人受害时不产生按人计算的罚款。 -/
@@ -260,15 +261,15 @@ inductive OrderKind where
   deriving DecidableEq, Repr
 
 /-- 第 95 条的责令内容：原文只写「责令改正」。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art95Order : OrderKind := .correct
 
 /-- 第 13 条第 1、2 款的责令内容：写明「限期」。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art13Order : OrderKind := .correctWithinDeadline
 
 /-- 第 13 条第 2 款后半的责令内容：写明「限期治理」。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art13ThirdOrder : OrderKind := .treatWithinDeadline
 
 /-- **期限被写入**：前法不带期限修饰，后法三处都写了期限或治理要求。 -/
@@ -289,7 +290,7 @@ inductive Escalation where
   deriving DecidableEq, Repr
 
 /-- 阶梯三层。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art13Escalation : List Escalation := [.fine, .stopOperation, .requestClosure]
 
 /-- 阶梯恰三层且互不相同。 -/
@@ -300,7 +301,7 @@ theorem escalation_three_tiers :
 /-- 后两档以「情节严重」为共同前提：原文用分号把「处五万元以上三十万元以下的罚款」与
     「情节严重的，责令停止有关作业……」分开，故后两档不是并行于罚款，而是罚款之上的
     加重。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def escalationRequiresAggravation : Escalation → Bool
   | .fine => false
   | .stopOperation => true
@@ -335,5 +336,31 @@ theorem four_structural_differences :
       art95SpecifiesFineAmount = false ∧ art13SpecifiesFineAmount = true ∧
       art95Order ≠ art13Order := by
   decide
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨95, 0⟩, "1"⟩
+  quotation := "用人单位违反本法对女职工和未成年工的保护规定，侵害其合法权益的，由劳动行政部门责令改正，处以罚款；对女职工或者未成年工造成损害的，应当承担赔偿责任。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (art13Authorities, art13Escalation, art13FineBasis, art13Measures, art13Order, art13SpecifiesFineAmount, art13ThirdOrder, art15Measures, art95Authorities, art95Measures, art95Order, art95SpecifiesFineAmount, competentAuthority, escalationRequiresAggravation, lumpSumLowerYuan, lumpSumUpperYuan, perPersonLowerTotal, perPersonLowerYuan, perPersonUpperTotal, perPersonUpperYuan)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块核对第 95 条与《女职工劳动保护特别规定》第 13、15 条的衔接"
+      scopeNote := "第 95 条的罚款未定数额，具体幅度由后法规补足"
+      assumptions := ["责令改正与罚款并行，赔偿责任独立于行政处罚"]
+      externalFacts := ["侵害事实、损害后果、责任主体与人数"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawWomenProtectionRemedies

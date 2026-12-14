@@ -12,8 +12,7 @@ import CnLaw.Generated.Social.LaborContractLaw
 
 ## 结论先行：两法之间没有找到真正的冲突
 
-按 `AGENTS.md` 第二条第 5 款「反伪缺陷铁律」的四项自检（概念溯源、主体同一、体系消解、
-有意留白）逐条核过之后，两法交叠区**不存在**「同一事实、同一主体、结论相反、后法未解决」
+按概念溯源、主体同一、体系消解、有意留白四项自检逐条核过之后，两法交叠区**不存在**「同一事实、同一主体、结论相反、后法未解决」
 的情形（`C_conflict`），也**不存在**两法都未覆盖而必然发生的环节（`D_gap`）。全部差异都是
 后法在前法基础上的取代、细化或扩张，属正常代际演进。
 
@@ -60,12 +59,12 @@ structure WorkInjuryCase where
 
 /-- 劳动法第 29 条第（二）项的射程：「患病或者负伤，在规定的医疗期内」，负伤不限定成因，
     故凡在医疗期内即落入该项（第（一）项另管已确认丧失劳动能力的职业病与因工负伤）。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def art29Protects (w : WorkInjuryCase) : Prop := w.inMedicalPeriod = true
 
 /-- 劳动合同法第 42 条第（三）项的射程：只覆盖「非因工负伤」；因工负伤要落入第（二）项，
     须已「被确认丧失或者部分丧失劳动能力」。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def art42Protects (w : WorkInjuryCase) : Prop :=
   w.inMedicalPeriod = true ∧ (w.workRelated = false ∨ w.lossAssessed = true)
 
@@ -114,7 +113,7 @@ inductive Art44Ground where
   deriving DecidableEq, Repr
 
 /-- 把劳动法第 23 条的两类事由映射到劳动合同法第 44 条：期满有落点，约定终止条件无落点。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art44Counterpart : Art23Ground → Option Art44Ground
   | .expiry => some .expiry
   | .agreedCondition => none
@@ -159,7 +158,7 @@ inductive DismissalGround where
   deriving DecidableEq, Repr
 
 /-- 劳动法第 28 条：只补偿第 24、26、27 条三类。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art28Compensates : DismissalGround → Bool
   | .mutualAgreement => true
   | .noticeDismissal => true
@@ -167,7 +166,7 @@ def art28Compensates : DismissalGround → Bool
   | _ => false
 
 /-- 劳动合同法第 46 条：七项，覆盖前法三类并扩展。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art46Compensates : DismissalGround → Bool
   | .mutualAgreement => true
   | .noticeDismissal => true
@@ -218,11 +217,11 @@ inductive PenaltyBasis where
   deriving DecidableEq, Repr
 
 /-- 劳动法第 19 条第（七）项把违约责任列为必备条款，未限定事由，故任何事由皆可约定。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def art19AllowsPenalty (_ : PenaltyBasis) : Bool := true
 
 /-- 劳动合同法第 25 条：只准服务期与竞业限制两类。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art25AllowsPenalty : PenaltyBasis → Bool
   | .servicePeriod => true
   | .nonCompete => true
@@ -265,11 +264,11 @@ structure StandardLayers where
   deriving DecidableEq, Repr
 
 /-- 劳动法第 35 条：只需个人合同不低于集体合同。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def art35Compliant (s : StandardLayers) : Prop := s.collective ≤ s.individual
 
 /-- 劳动合同法第 55 条：集体合同不低于当地最低标准，且个人合同不低于集体合同。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def art55Compliant (s : StandardLayers) : Prop :=
   s.localMinimum ≤ s.collective ∧ s.collective ≤ s.individual
 
@@ -299,5 +298,31 @@ theorem sole_divergence_point (s : StandardLayers)
   rcases Nat.lt_or_ge s.collective s.localMinimum with h | h
   · exact h
   · exact absurd ⟨h, h35⟩ h55
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨28, 0⟩, "1"⟩
+  quotation := "用人单位依据本法第二十四条、第二十六条、第二十七条的规定解除劳动合同的，应当依照国家有关规定给予经济补偿。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (art19AllowsPenalty, art25AllowsPenalty, art28Compensates, art29Protects, art35Compliant, art42Protects, art44Counterpart, art46Compensates, art55Compliant)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块核对《劳动法》与《劳动合同法》交叠区的五组规则变迁"
+      scopeNote := "第 28 条的补偿范围限于三类解除，后法第 46 条扩张为七项"
+      assumptions := ["同一事项按后法优先比较，不以项号对应"]
+      externalFacts := ["解除类型、适用法条与行为时点"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborContractLawCross

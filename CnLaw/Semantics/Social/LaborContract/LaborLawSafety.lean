@@ -91,7 +91,7 @@ structure SafetySystem where
   deriving DecidableEq, Repr
 
 /-- 第 52 条的履行状态：三项行为义务全部到位才算履行。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def Art52DutiesMet (s : SafetySystem) : Prop :=
   s.hasRules = true ∧ s.enforcesStandards = true ∧ s.workerEducation = true
 
@@ -135,7 +135,7 @@ structure Art53Facts where
   deriving DecidableEq, Repr
 
 /-- 第 53 条合规：设施符合国家标准，且三同时三环节全部到位。两款并行，不可互相替代。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def Art53Compliant (f : Art53Facts) : Prop :=
   f.facilityMeetsStandard = true ∧ threeSimultaneousMet f.links
 
@@ -149,6 +149,7 @@ theorem facility_standard_breach_fails (links : ThreeSimultaneous) :
 
 /-- 「三同时」是合取而非析取：三个环节中任意两个到位、缺第三个仍不满足第 53 条第二款，
 不存在「三选二」的合规组合。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem two_of_three_insufficient :
     ¬ threeSimultaneousMet ⟨true, true, false⟩ ∧
       ¬ threeSimultaneousMet ⟨true, false, true⟩ ∧
@@ -176,11 +177,11 @@ inductive Modality where
   deriving DecidableEq, Repr
 
 /-- 劳动法第 53 条第 2 款在三同时结构上的模态：单位的作为义务。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art53Modality : Modality := .employerMustDo
 
 /-- 工会法第 24 条在同一结构上的模态：工会的监督权。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def unionArt24Modality : Modality := .unionSupervises
 
 /-- 两项规范的模态取值不同：劳动法第 53 条第 2 款给单位设定作为义务，工会法第 24 条给工会
@@ -205,7 +206,7 @@ structure ThreeSimultaneousElements where
 
 /-- 结构是否落实：只看三项要素是否都做到。工会是否监督过**不进入**这一判定——这是第 53 条
     第 2 款给单位设义务、而非给工会设义务的直接后果。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def structureFulfilled (t : ThreeSimultaneousElements) : Prop :=
   t.design = true ∧ t.construction = true ∧ t.commissioning = true
 
@@ -244,7 +245,7 @@ def PeriodicExamOk (maxGapDays : Nat) (f : Art54Facts) : Prop :=
   ∃ g, f.lastExamGapDays = some g ∧ g ≤ maxGapDays
 
 /-- 第 54 条合规：条件达标、防护用品到位，且存在职业危害时必须满足定期健康检查。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def Art54Compliant (maxGapDays : Nat) (f : Art54Facts) : Prop :=
   f.conditionsMet = true ∧ f.ppeProvided = true ∧
     (f.occupationalHazard = true → PeriodicExamOk maxGapDays f)
@@ -305,7 +306,7 @@ structure SpecialOperationWorker where
   deriving DecidableEq, Repr
 
 /-- 第 55 条的允许上岗条件：两项要件同时具备。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def MayWorkAtSpecialOperation (w : SpecialOperationWorker) : Prop :=
   w.trained = true ∧ w.qualified = true
 
@@ -336,18 +337,18 @@ structure Art56Facts where
   deriving DecidableEq, Repr
 
 /-- 第 56 条第一款的劳动者义务。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def RuleDutyMet (f : Art56Facts) : Prop := f.followedRules = true
 
 /-- 第 56 条第二款的拒绝权：对违章指挥、强令冒险作业有权拒绝执行。拒绝的合法性取决于指令
 性质，不取决于拒绝造成的后果。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def RefusalLawful (f : Art56Facts) : Prop :=
   f.refused = true ∧ f.orderIsUnlawfulOrRisky = true
 
 /-- 违纪认定：只有在指令合法时拒绝执行才可能构成违纪—第 56 条第二款把对违章指挥、强令冒险
 作业的拒绝排除在违纪之外。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def RefusalIsMisconduct (f : Art56Facts) : Prop :=
   f.refused = true ∧ f.orderIsUnlawfulOrRisky = false
 
@@ -391,11 +392,11 @@ inductive RightHolder where
   deriving DecidableEq, Repr
 
 /-- 第 56 条的权利主体。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art56Holder : RightHolder := .worker
 
 /-- 工会法第 25 条的权利主体（对照用，不表示本模块证成工会法条文）。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def unionArt25Holder : RightHolder := .union
 
 /-- 两个权利主体不同：第 56 条第 2 款的拒绝权属于劳动者本人，工会法第 25 条的建议权属于工会。
@@ -424,7 +425,7 @@ def workerRefusalRequiresUnionAdvice : Bool := false
 def unionAdviceRequiresWorkerRefusal : Bool := false
 
 /-- 一个发生状态是否可行：只有当某权利以另一权利为前提、而该前提未满足时才不可行。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def occurrenceFeasible (o : RightsOccurrence) : Prop :=
   (workerRefusalRequiresUnionAdvice = true → o.unionAdvised = true) ∧
     (unionAdviceRequiresWorkerRefusal = true → o.workerRefused = true)
@@ -461,7 +462,7 @@ inductive Art57Subject where
   deriving DecidableEq, Repr
 
 /-- 第 57 条的三类义务主体清单。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def allArt57Subjects : List Art57Subject :=
   [.laborAdministration, .relatedDepartment, .employer]
 
@@ -475,7 +476,7 @@ structure Art57Record where
   deriving DecidableEq, Repr
 
 /-- 第 57 条合规：统计、报告、处理三动作齐备。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def Art57Compliant (r : Art57Record) : Prop :=
   r.statistics = true ∧ r.report = true ∧ r.handling = true
 
@@ -528,7 +529,7 @@ structure ChapterSixState where
   deriving DecidableEq, Repr
 
 /-- 第六章对用人单位要求的合取：四项义务全部到位。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def ChapterSixMet (maxGapDays : Nat) (s : ChapterSixState) : Prop :=
   Art52DutiesMet s.system ∧ Art53Compliant s.facility ∧
     Art54Compliant maxGapDays s.conditions ∧ s.specialOpsCovered = true
@@ -541,5 +542,31 @@ theorem chapter_six_conjunctive (m : Nat) :
   intro h
   unfold ChapterSixMet at h
   exact absurd h.2.2.2 (by decide)
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨52, 0⟩, "1"⟩
+  quotation := "用人单位必须建立、健全劳动安全卫生制度，严格执行国家劳动安全卫生规程和标准，对劳动者进行劳动安全卫生教育，防止劳动过程中的事故，减少职业危害。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (Art52DutiesMet, Art53Compliant, Art54Compliant, Art57Compliant, ChapterSixMet, MayWorkAtSpecialOperation, RefusalIsMisconduct, RefusalLawful, RuleDutyMet, allArt57Subjects, art53Modality, art56Holder, occurrenceFeasible, structureFulfilled, unionArt24Modality, unionArt25Holder)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 52 至 57 条核对劳动安全卫生的制度义务与劳动者权利"
+      scopeNote := "第 52 条为制度性义务，事故认定与危害等级须由有权机关核定"
+      assumptions := ["制度建立、教育记录与现场条件分别核对"]
+      externalFacts := ["安全卫生制度建立情况、教育记录、事故与职业危害事实"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawSafety

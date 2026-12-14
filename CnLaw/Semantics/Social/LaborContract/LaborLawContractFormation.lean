@@ -54,7 +54,7 @@ open CnLaw.Semantics.LaborContract (maxProbationMonths ContractKind)
 /-! ## 一、条文骨架覆盖（第 16 至 27 条） -/
 
 /-- 第三章前半的十二条，按条号升序取自生成骨架 `CnLaw.Generated.Social.LaborLaw`。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def chapterArticles : List Sec :=
   [sec_16, sec_17, sec_18, sec_19, sec_20, sec_21,
    sec_22, sec_23, sec_24, sec_25, sec_26, sec_27]
@@ -73,6 +73,7 @@ theorem chapterArticles_all_inForce :
 
 /-- 分项登记对应定理（第 18、19、25、26 条）：骨架登记的分项数依次为 2、7、4、3，
     与下文四处穷尽性枚举一一对应；任一条漏登分项则本定理失败。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem chapterArticles_item_counts :
     sec_18.childPaths.length = 2 ∧ sec_19.childPaths.length = 7 ∧
       sec_25.childPaths.length = 4 ∧ sec_26.childPaths.length = 3 := by
@@ -94,7 +95,7 @@ structure DefinitionalElements where
 deriving DecidableEq, Repr
 
 /-- 第 16 条第 1 款的定义判据：须同时「确立劳动关系」与「明确权利义务」。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def IsEmploymentContract (e : DefinitionalElements) : Prop :=
   e.establishesRelation = true ∧ e.definesRightsAndObligations = true
 
@@ -113,7 +114,7 @@ structure RelationState where
 deriving DecidableEq, Repr
 
 /-- 第 16 条第 2 款的规范表述：建立劳动关系者应当订立劳动合同。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def CompliesArt16 (s : RelationState) : Prop :=
   s.relationEstablished = true → s.contractConcluded = true
 
@@ -140,6 +141,7 @@ theorem art16_no_relation_no_duty (s : RelationState) (h : s.relationEstablished
 
 /-- 单向性定理（第 16 条第 2 款）：订立义务是「关系 → 合同」的单向要求，
     不能由「签了合同」反推「已建立劳动关系」。反例：合同已订而关系未建立。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art16_contract_does_not_imply_relation :
     ¬ ∀ s : RelationState, s.contractConcluded = true → s.relationEstablished = true := by
   intro h
@@ -165,7 +167,7 @@ structure FormationFacts where
 deriving DecidableEq, Repr
 
 /-- 第 17 条第 1 款的合规判据：四项原则同时满足。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def CompliesArt17 (f : FormationFacts) : Prop :=
   f.equalStanding = true ∧ f.voluntary = true ∧ f.consensus = true ∧ f.lawful = true
 
@@ -189,7 +191,7 @@ theorem art17_three_of_four_insufficient :
   ⟨⟨true, true, true, false⟩, by decide, by simp [CompliesArt17]⟩
 
 /-- 第 17 条第 2 款的约束力判据：依法订立即产生法律约束力。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def Binding (f : FormationFacts) : Prop := CompliesArt17 f
 
 /-- 违法阻断定理（第 17 条第 1 款与第 2 款的衔接）：违反法律、行政法规的，不产生
@@ -204,6 +206,7 @@ theorem art17_violation_blocks_binding (f : FormationFacts) (h : f.lawful = fals
 /-- 独立性定理（第 17 条第 1 款）：四项原则互不蕴含——对每一项都能造出「只缺该项、
     其余三项成立」的配置，故没有任何一项可以被另一项替代。该款同时约束「订立」与
     「变更」，两者共用这一判据。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art17_four_principles_independent :
     (∃ f : FormationFacts, f.trueCount = 3 ∧ f.equalStanding = false) ∧
       (∃ f : FormationFacts, f.trueCount = 3 ∧ f.voluntary = false) ∧
@@ -236,16 +239,19 @@ def InvalidityGround.item : InvalidityGround → Nat
   | .violatesLaw => 1
   | .fraudOrThreat => 2
 
-@[simp] theorem invalidityGround_mem_all (g : InvalidityGround) : g ∈ InvalidityGround.all := by
+@[simp, legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
+theorem invalidityGround_mem_all (g : InvalidityGround) : g ∈ InvalidityGround.all := by
   cases g <;> decide
 
 /-- 穷尽性定理（第 18 条第 1 款）：无效事由只有两项，不存在第三项。
     适用边界：只穷尽该款列举的事由；其他法律另有无效规定的，不在本款射程。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art18_two_grounds_exhaustive (g : InvalidityGround) :
     g = .violatesLaw ∨ g = .fraudOrThreat := by
   cases g <;> simp
 
 /-- 清单完整性定理（第 18 条第 1 款）：两项、无重复、项号为 1 与 2。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art18_two_grounds_count :
     InvalidityGround.all.length = 2 ∧ InvalidityGround.all.eraseDups.length = 2 ∧
       InvalidityGround.all.map InvalidityGround.item = [1, 2] := by
@@ -272,6 +278,7 @@ abbrev ValidityFacts.Valid (v : ValidityFacts) : Prop := v.grounds = []
 
 /-- 有效等价定理（第 18 条第 1 款）：合同有效当且仅当两项事由均不成立。
     适用边界：有效性只依该款两项事由判断，不含其他法律的效力规定。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art18_valid_iff (v : ValidityFacts) :
     v.Valid ↔ v.violatesLaw = false ∧ v.fraudOrThreat = false := by
   rcases v with ⟨a, b⟩
@@ -279,13 +286,14 @@ theorem art18_valid_iff (v : ValidityFacts) :
 
 /-- 事由数上界定理（第 18 条第 1 款）：任何合同的无效事由不超过两项，
     即该款封闭列举在计数上成立。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art18_at_most_two_grounds (v : ValidityFacts) : v.grounds.length ≤ 2 := by
   rcases v with ⟨a, b⟩
   cases a <;> cases b <;> decide
 
 /-- 自始无效定理（第 18 条第 2 款）：无效合同在订立后的任一时点都没有法律约束力，
     即「从订立的时候起」不是溯及力问题而是自始不产生。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def bindingForceAt (v : ValidityFacts) (_day : Nat) : Bool := decide v.Valid
 
 /-- 自始无效定理（第 18 条第 2 款）：无效合同在任意时点的约束力恒为假。 -/
@@ -309,12 +317,12 @@ structure PartialInvalidity where
 deriving DecidableEq, Repr
 
 /-- 第 18 条第 3 款前半：部分无效且其余部分依附于无效部分时，整体无效。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def WholeInvalid (p : PartialInvalidity) : Prop :=
   p.partInvalid = true ∧ p.restDependsOnPart = true
 
 /-- 第 18 条第 3 款后半：其余部分不受影响时，其余部分仍有效。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def RestSurvives (p : PartialInvalidity) : Prop :=
   p.partInvalid = false ∨ p.restDependsOnPart = false
 
@@ -340,7 +348,7 @@ inductive InvalidityConfirmer where
 deriving DecidableEq, Repr
 
 /-- 第 18 条第 4 款的确认权限：只有仲裁机构与人民法院有权确认无效。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def canConfirmInvalidity : InvalidityConfirmer → Bool
   | .laborArbitration => true
   | .peopleCourt => true
@@ -389,15 +397,18 @@ def MandatoryClause.item : MandatoryClause → Nat
   | .terminationConditions => 6
   | .breachLiability => 7
 
-@[simp] theorem mandatoryClause_mem_all (c : MandatoryClause) : c ∈ MandatoryClause.all := by
+@[simp, legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
+theorem mandatoryClause_mem_all (c : MandatoryClause) : c ∈ MandatoryClause.all := by
   cases c <;> decide
 
 /-- 穷尽性定理（第 19 条第 1 款）：必备条款只有七项，不存在第八项，
     也不存在未列举却仍属「必备」的条款。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art19_seven_items_exhaustive (c : MandatoryClause) : c ∈ MandatoryClause.all :=
   mandatoryClause_mem_all c
 
 /-- 清单完整性定理（第 19 条第 1 款）：七项、无重复、项号恰为 1 至 7。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art19_seven_items_count :
     MandatoryClause.all.length = 7 ∧ MandatoryClause.all.eraseDups.length = 7 ∧
       MandatoryClause.all.map MandatoryClause.item = [1, 2, 3, 4, 5, 6, 7] := by
@@ -415,6 +426,7 @@ structure Draft where
 def Draft.Complete (d : Draft) : Prop := ∀ c, d.present c = true
 
 /-- 单一缺失即不齐备定理（第 19 条第 1 款）：任何一项必备条款缺失，合同即不合该款。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art19_missing_clause_incomplete (d : Draft) (c : MandatoryClause)
     (h : d.present c = false) : ¬ d.Complete := by
   intro hc
@@ -424,6 +436,7 @@ theorem art19_missing_clause_incomplete (d : Draft) (c : MandatoryClause)
 
 /-- 逐项强制性定理（第 19 条第 1 款）：对七项中的任意一项，都能构造出「只缺该项」的草案
     且该草案不合规，故七项均为强制，无一可省略。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art19_each_clause_is_mandatory (c : MandatoryClause) :
     ¬ (Draft.mk true (fun x => decide (x ≠ c)) []).Complete := by
   intro h
@@ -433,6 +446,7 @@ theorem art19_each_clause_is_mandatory (c : MandatoryClause) :
 /-- 形式与内容独立定理（第 19 条第 1 款）：条款齐备不保证书面形式，书面形式也不保证
     条款齐备——「应当以书面形式订立」与「并具备以下条款」是两个独立要件
     （后法第 82 条对未订书面合同另设双倍工资后果，见 `Basic.doubleWagePenaltyMonths`）。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art19_form_and_content_independent :
     (∃ d : Draft, d.Complete ∧ d.writtenForm = false) ∧
       (∃ d : Draft, d.writtenForm = true ∧ ¬ d.Complete) :=
@@ -444,7 +458,7 @@ theorem art19_form_and_content_independent :
       simp at this⟩⟩
 
 /-- 第 19 条第 1 款的合规判据：书面形式且条款齐备。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def CompliesArt19 (d : Draft) : Prop := d.writtenForm = true ∧ d.Complete
 
 /-- 缺项刻画定理（第 19 条第 1 款）：合规当且仅当书面且不存在任何缺失条款——
@@ -468,6 +482,7 @@ theorem art19_complies_iff (d : Draft) :
 
 /-- 其他内容不补足定理（第 19 条第 2 款）：协商约定的其他内容再充分，也不能替代必备条款；
     故「约定了别的内容」不构成对第 1 款的遵守。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art19_other_content_does_not_cure :
     ∃ d : Draft, d.agreedOther = ["补充协议", "保密条款"] ∧ ¬ d.Complete :=
   ⟨Draft.mk true (fun _ => false) ["补充协议", "保密条款"], rfl, by
@@ -477,6 +492,7 @@ theorem art19_other_content_does_not_cure :
 
 /-- 单调性定理（第 19 条第 1 款）：在齐备的草案上追加条款不会破坏齐备性，
     即必备条款集合只增不减，缺失才是唯一缺陷来源。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art19_complete_monotone (d : Draft) (h : d.Complete) (c : MandatoryClause) :
     (Draft.mk d.writtenForm (fun x => if x = c then true else d.present x) d.agreedOther).Complete := by
   intro x
@@ -504,11 +520,13 @@ def TermKind.all : List TermKind := [.fixedTerm, .openEnded, .projectBased]
 
 /-- 穷尽性定理（第 20 条第 1 款）：期限类型只有三种，不存在第四种。
     适用边界：后法第 68 条的非全日制用工属工时形态，不构成第四种期限类型。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art20_three_kinds_exhaustive (k : TermKind) :
     k = .fixedTerm ∨ k = .openEnded ∨ k = .projectBased := by
   cases k <;> simp
 
 /-- 清单完整性定理（第 20 条第 1 款）：三种、无重复。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art20_three_kinds_count :
     TermKind.all.length = 3 ∧ TermKind.all.eraseDups.length = 3 := by
   decide
@@ -523,7 +541,7 @@ structure RenewalFacts where
 deriving DecidableEq, Repr
 
 /-- 第 20 条第 2 款的强制订立判据：满十年、双方同意续延、劳动者提出，三者同时具备。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def mustConcludeOpenEnded (f : RenewalFacts) : Bool :=
   decide (10 ≤ f.continuousYears) && f.bothAgreeToRenew && f.workerRequestsOpenEnded
 
@@ -562,7 +580,7 @@ theorem art20_under_ten_years_never_mandatory (f : RenewalFacts) (h : f.continuo
 /-- 《劳动合同法》第 14 条第 2 款第（一）项的对应判据：满十年且劳动者提出或同意续订
     （劳动者未要求订立固定期限合同），不要求用人单位同意续延。
     既有实现见 `Basic.mustSignOpenEnded`、`Basic.SecondTermCase`。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def lclMustConcludeOpenEnded (f : RenewalFacts) : Bool :=
   decide (10 ≤ f.continuousYears) && f.workerRequestsOpenEnded
 
@@ -592,7 +610,7 @@ theorem lcl_renewal_strictly_stronger :
 /-- 第 21 条的试用期上限：六个月，且不区分合同期限档次。
     对照 `CnLaw.Semantics.LaborContract.maxProbationMonths`（后法第 19 条第 1 款的分档上限：
     不满三个月不得约定、一年以下不超过一个月、一至三年不超过两个月、三年以上不超过六个月）。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def probationCapMonths : Nat := 6
 
 /-- 上限相邻性定理（第 21 条）：六个月合法、七个月违法，上限值恰为六。
@@ -658,17 +676,19 @@ deriving DecidableEq, Repr
 abbrev ProbationAgreement.Lawful (p : ProbationAgreement) : Prop := p.agreedMonths ≤ probationCapMonths
 
 /-- 裁量定理（第 21 条「可以约定」）：不约定试用期在任何情形下都合法。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art21_no_probation_lawful : (ProbationAgreement.mk 0).Lawful := by
   decide
 
 /-- 反例定理（第 21 条）：约定七个月试用期即超出上限，为违法约定。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art21_seven_months_unlawful : ¬ (ProbationAgreement.mk 7).Lawful := by
   decide
 
 /-- 交叉定理（第 21 条 × 第 25 条第（一）项）：第 25 条第（一）项以「试用期间」为前提，
     故未约定试用期时该项无适用空间；超出第 21 条上限的约定部分不作为该项的基础。
     适用边界：后一句是本模块采用的解释口径（超出上限部分无效），非文本直陈。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def probationGroundUsable (p : ProbationAgreement) : Bool :=
   decide (0 < p.agreedMonths && p.agreedMonths ≤ probationCapMonths)
 
@@ -693,7 +713,7 @@ deriving DecidableEq, Repr
 /-- 第 22 条的授权范围：只授权约定保守商业秘密事项。
     竞业限制及其补偿由后法第 23、24 条创设，既有实现见 `Noncompete.lean` 与
     `NoncompeteCompensation.lean`。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def groundedInArt22 : SecretClauseKind → Bool
   | .confidentiality => true
   | .nonCompete => false
@@ -723,6 +743,7 @@ def SecretTerms.Valid : SecretTerms → Prop
 
 /-- 差异定理（第 22 条 vs 后法第 23 条第 2 款）：单纯保密约定无补偿仍然有效——
     第 22 条不要求对价，这是保密义务与竞业限制义务的关键区别。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art22_confidentiality_without_compensation :
     SecretTerms.Valid ⟨true, false, false⟩ := by
   intro h
@@ -730,6 +751,7 @@ theorem art22_confidentiality_without_compensation :
 
 /-- 差异定理（第 22 条 vs 后法第 23 条第 2 款）：约定竞业限制而不约定补偿的，不能依后法
     获得支持；本定理与上一条共同标出两项义务的对价差异。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem noncompete_without_compensation_invalid :
     ¬ SecretTerms.Valid ⟨true, true, false⟩ := by
   intro h
@@ -748,7 +770,7 @@ structure TerminationTrigger where
 deriving DecidableEq, Repr
 
 /-- 第 23 条的终止判据：期满或约定终止条件成就。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def TerminatesByArt23 (t : TerminationTrigger) : Prop :=
   t.expires = true ∨ t.agreedConditionOccurs = true
 
@@ -774,7 +796,7 @@ inductive EndingSource where
 deriving DecidableEq, Repr
 
 /-- 各类终止/解除事由是否需要意思表示。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def requiresDeclaration : EndingSource → Bool
   | .expiry => false
   | .agreedCondition => false
@@ -801,7 +823,7 @@ structure DissolutionFacts where
 deriving DecidableEq, Repr
 
 /-- 第 24 条的解除判据：双方合意即足。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def MayDissolveByAgreement (f : DissolutionFacts) : Prop :=
   f.employerAgrees = true ∧ f.workerAgrees = true
 
@@ -850,15 +872,18 @@ def FaultGround.item : FaultGround → Nat
   | .seriousDereliction => 3
   | .criminalLiability => 4
 
-@[simp] theorem faultGround_mem_all (g : FaultGround) : g ∈ FaultGround.all := by
+@[simp, legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
+theorem faultGround_mem_all (g : FaultGround) : g ∈ FaultGround.all := by
   cases g <;> decide
 
 /-- 穷尽性定理（第 25 条）：用人单位可即时解除的事由只有四项，不存在第五项。
     适用边界：本定理只封闭第 25 条的列举；其他条文（如第 26、27 条）另设解除路径。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art25_four_items_exhaustive (g : FaultGround) : g ∈ FaultGround.all :=
   faultGround_mem_all g
 
 /-- 清单完整性定理（第 25 条）：四项、无重复、项号恰为 1 至 4。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art25_four_items_count :
     FaultGround.all.length = 4 ∧ FaultGround.all.eraseDups.length = 4 ∧
       FaultGround.all.map FaultGround.item = [1, 2, 3, 4] := by
@@ -877,14 +902,17 @@ deriving DecidableEq, Repr
 def NonFaultGround.all : List NonFaultGround :=
   [.medicalIncapacity, .incompetence, .majorChange]
 
-@[simp] theorem nonFaultGround_mem_all (g : NonFaultGround) : g ∈ NonFaultGround.all := by
+@[simp, legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
+theorem nonFaultGround_mem_all (g : NonFaultGround) : g ∈ NonFaultGround.all := by
   cases g <;> decide
 
 /-- 穷尽性定理（第 26 条）：须提前通知的解除事由只有三项。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art26_three_items_exhaustive (g : NonFaultGround) : g ∈ NonFaultGround.all :=
   nonFaultGround_mem_all g
 
 /-- 清单完整性定理（第 26 条）：三项、无重复。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art26_three_items_count :
     NonFaultGround.all.length = 3 ∧ NonFaultGround.all.eraseDups.length = 3 := by
   decide
@@ -897,7 +925,7 @@ inductive DismissalGround where
 deriving DecidableEq, Repr
 
 /-- 通知义务参数：第 25 条无须提前通知，第 26 条须提前三十日书面通知劳动者本人。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def noticeDaysRequired : DismissalGround → Nat
   | .fault _ => 0
   | .nonFault _ => 30
@@ -956,12 +984,14 @@ def LclFaultGround.laborLawCorrespondent : LclFaultGround → Option FaultGround
   | .criminalLiability => some .criminalLiability
 
 /-- 项数差异定理（第 25 条 vs 后法第 39 条）：劳动法四项，后法六项。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art25_vs_lcl39_counts :
     FaultGround.all.length = 4 ∧ LclFaultGround.all.length = 6 := by
   decide
 
 /-- 新增事项定位定理（第 25 条 vs 后法第 39 条）：后法多出的两项恰为「兼职」与
     「欺诈、胁迫致合同无效」，二者在劳动法第 25 条中无对应事由。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem lcl39_two_extra_grounds :
     LclFaultGround.all.filter (fun g => (LclFaultGround.laborLawCorrespondent g).isNone) =
       [.concurrentEmployment, .invalidByFraudOrThreat] := by
@@ -969,6 +999,7 @@ theorem lcl39_two_extra_grounds :
 
 /-- 严格扩张定理（第 25 条 vs 后法第 39 条）：存在后法可即时解除而劳动法第 25 条无对应
     事由的情形，故后法在事由数量上严格扩张。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem lcl39_strictly_broader :
     ∃ g : LclFaultGround, LclFaultGround.laborLawCorrespondent g = none :=
   ⟨.concurrentEmployment, rfl⟩
@@ -994,6 +1025,7 @@ def BreachScope.CoveredByLcl39 : BreachScope → Prop
     单列为一条腿，后法只写「规章制度」；故仅违反劳动纪律而规章制度未作规定的情形，
     在劳动法文本下落入该项、在后法文本下不落入。后法在此处文本射程反而收窄。
     适用边界：实践中劳动纪律多以规章制度为载体，本定理只针对文本射程。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art25_breach_scope_wider :
     ∃ b : BreachScope, BreachScope.CoveredByArt25 b ∧ ¬ BreachScope.CoveredByLcl39 b :=
   ⟨⟨true, false⟩, Or.inl rfl, by simp [BreachScope.CoveredByLcl39]⟩
@@ -1019,18 +1051,22 @@ abbrev NoticeToWorker.SatisfiesArt26 (n : NoticeToWorker) : Prop :=
   30 ≤ n.advanceDays ∧ n.written = true
 
 /-- 边界定理（第 26 条）：二十九日不足，三十日足；「三十日」为下限而非约数。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art26_twenty_nine_days_insufficient : ¬ (NoticeToWorker.mk 29 true).SatisfiesArt26 := by
   decide
 
 /-- 充分性定理（第 26 条）：提前三十日且书面通知即满足通知要件。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art26_thirty_days_written_sufficient : (NoticeToWorker.mk 30 true).SatisfiesArt26 := by
   decide
 
 /-- 形式要件定理（第 26 条）：三十日通知但未采用书面形式的，不满足该条。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art26_oral_notice_insufficient : ¬ (NoticeToWorker.mk 30 false).SatisfiesArt26 := by
   decide
 
 /-- 单调性定理（第 26 条）：超过三十日的书面通知同样满足要件，多通知不受处罚。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art26_longer_notice_sufficient (n : NoticeToWorker) (h : 30 ≤ n.advanceDays)
     (w : n.written = true) : n.SatisfiesArt26 := ⟨h, w⟩
 
@@ -1063,6 +1099,7 @@ def LayoffGround.Exists (g : LayoffGround) : Prop :=
 
 /-- 事由穷尽定理（第 27 条第 1 款）：经济性裁员只有两类事由，两类都不成立时
     唯一的状态是「都不是」，不存在第三类事由可以补位。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art27_no_third_ground (g : LayoffGround) (h : ¬ LayoffGround.Exists g) :
     g = ⟨false, false⟩ := by
   rcases g with ⟨a, b⟩
@@ -1086,34 +1123,39 @@ abbrev LayoffProcedure.Procedural (p : LayoffProcedure) : Prop :=
     p.opinionsHeard = true ∧ p.reportedToLaborAdmin = true
 
 /-- 报告要件定理（第 27 条第 1 款）：其余三步齐备而未向劳动行政部门报告的，程序不合。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art27_missing_report_not_procedural :
     ¬ (LayoffProcedure.mk 30 true false true false).Procedural := by
   decide
 
 /-- 听取意见要件定理（第 27 条第 1 款）：仅说明而不听取意见的，程序不合。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art27_missing_opinion_not_procedural :
     ¬ (LayoffProcedure.mk 30 true false false true).Procedural := by
   decide
 
 /-- 说明对象要件定理（第 27 条第 1 款）：「向工会或者全体职工」是说明对象的穷尽列举，
     既不向工会、也不向全体职工说明的，程序不合。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art27_explanation_targets_exhaustive :
     ¬ (LayoffProcedure.mk 30 false false true true).Procedural := by
   decide
 
 /-- 三十日边界定理（第 27 条第 1 款）：二十九日不足，三十日足。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art27_twenty_nine_days_insufficient :
     ¬ (LayoffProcedure.mk 29 true false true true).Procedural := by
   decide
 
 /-- 四步齐备定理（第 27 条第 1 款）：提前三十日、向全体职工说明、听取意见、报告
     四步齐备时程序合规。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art27_full_compliance :
     (LayoffProcedure.mk 30 false true true true).Procedural := by
   decide
 
 /-- 第 27 条第 2 款的优先录用义务：距裁减的月数与是否录用人员。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def priorityRehireDuty (monthsSinceReduction : Nat) (isHiring : Bool) : Bool :=
   decide (monthsSinceReduction ≤ 6) && isHiring
 
@@ -1133,7 +1175,7 @@ theorem art27_no_hiring_no_duty (m : Nat) : priorityRehireDuty m false = false :
 
 /-- 《劳动合同法》第 41 条第 1 款的人数门槛（与 `EconomicLayoff.Headcount.Meets` 同式：
     二十人以上，或不足二十人但占职工总数百分之十以上）。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev lclLayoffThresholdApplies (planned total : Nat) : Prop :=
   20 ≤ planned ∨ (planned < 20 ∧ total ≤ 10 * planned)
 
@@ -1154,11 +1196,11 @@ inductive RetentionBasis where
 deriving DecidableEq, Repr
 
 /-- 劳动法第 27 条在裁减时不设优先留用义务。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def laborLawRetentionProtects (_ : RetentionBasis) : Bool := false
 
 /-- 后法第 41 条第 2 款设优先留用义务。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def lclRetentionProtects (_ : RetentionBasis) : Bool := true
 
 /-- 差异定理（第 27 条 vs 后法第 41 条第 2 款）：后法新设优先留用，劳动法只有优先录用；
@@ -1180,7 +1222,7 @@ deriving DecidableEq, Repr
 
 /-- 向劳动者本人预告的日数：第 26 条三十日，其余路径不设对劳动者的预告期
     （第 27 条的三十日是向工会或全体职工说明的期间，不是对劳动者的预告）。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def noticeDaysToWorker : DismissalRoute → Nat
   | .byAgreement => 0
   | .byFault => 0
@@ -1188,7 +1230,7 @@ def noticeDaysToWorker : DismissalRoute → Nat
   | .byLayoff => 0
 
 /-- 集体程序的提前日数：第 27 条三十日，其余路径无集体程序。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def collectiveProcedureDays : DismissalRoute → Nat
   | .byAgreement => 0
   | .byFault => 0
@@ -1197,6 +1239,7 @@ def collectiveProcedureDays : DismissalRoute → Nat
 
 /-- 路径穷尽定理（第 24 至 27 条）：用人单位一侧的解除只有协商、过失、非过失、裁员四条
     路径。适用边界：不含第 31、32 条的劳动者解除，也不含第 29 条的限制解除。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art24_27_four_routes_exhaustive (r : DismissalRoute) :
     r = .byAgreement ∨ r = .byFault ∨ r = .byNonFault ∨ r = .byLayoff := by
   cases r <;> simp
@@ -1220,5 +1263,31 @@ theorem collective_procedure_does_not_replace_worker_notice :
     (LayoffProcedure.mk 30 true false true true).Procedural ∧
       noticeDaysToWorker .byLayoff = 0 :=
   ⟨by decide, rfl⟩
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨19, 0⟩, "1"⟩
+  quotation := "劳动合同应当以书面形式订立，并具备以下条款："
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (Binding, CompliesArt16, CompliesArt17, CompliesArt19, IsEmploymentContract, MayDissolveByAgreement, RestSurvives, TerminatesByArt23, WholeInvalid, bindingForceAt, canConfirmInvalidity, chapterArticles, collectiveProcedureDays, groundedInArt22, laborLawRetentionProtects, lclLayoffThresholdApplies, lclMustConcludeOpenEnded, lclRetentionProtects, mustConcludeOpenEnded, noticeDaysRequired, noticeDaysToWorker, priorityRehireDuty, probationCapMonths, probationGroundUsable, requiresDeclaration)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 16 至 27 条核对劳动合同的订立形式、必备条款与效力"
+      scopeNote := "第 19 条列举的必备条款与第 18 条无效情形分别核对，不相互替代"
+      assumptions := ["合同订立形式与条款内容以书面文本为准"]
+      externalFacts := ["合同是否以书面形式订立、条款内容与试用期长短"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawContractFormation

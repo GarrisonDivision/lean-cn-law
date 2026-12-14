@@ -78,21 +78,24 @@ def Art91Item.all : List Art91Item :=
   [.withholdingOrDelay, .overtimePayRefusal, .belowMinimumWage, .severanceRefusal]
 
 /-- 穷尽性：第 91 条的四项列举之外没有第五项。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art91_items_exhaustive (i : Art91Item) : i ∈ Art91Item.all := by
   cases i <;> decide
 
 /-- 互斥性：四项彼此不同。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art91_items_nodup : Art91Item.all.Nodup := by
   decide
 
 /-- 第 91 条的列举结构：四项、穷尽、互斥。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art91_items_partition :
     (∀ i : Art91Item, i ∈ Art91Item.all) ∧ Art91Item.all.Nodup ∧
       Art91Item.all.length = 4 :=
   ⟨art91_items_exhaustive, art91_items_nodup, by decide⟩
 
 /-- 第 91 条各项在原文中的项号。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art91Index : Art91Item → Nat
   | .withholdingOrDelay => 1
   | .overtimePayRefusal => 2
@@ -123,18 +126,21 @@ inductive Art85Item where
 def Art85Item.all : List Art85Item :=
   [.notPaidInFull, .belowMinimumWage, .overtimePayRefusal, .severanceRefusal]
 
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art85_items_exhaustive (i : Art85Item) : i ∈ Art85Item.all := by
   cases i <;> decide
 
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art85_items_nodup : Art85Item.all.Nodup := by
   decide
 
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art85_items_partition :
     (∀ i : Art85Item, i ∈ Art85Item.all) ∧ Art85Item.all.Nodup ∧
       Art85Item.all.length = 4 :=
   ⟨art85_items_exhaustive, art85_items_nodup, by decide⟩
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art85Index : Art85Item → Nat
   | .notPaidInFull => 1
   | .belowMinimumWage => 2
@@ -165,7 +171,7 @@ inductive RemedyGround where
   deriving DecidableEq, Repr
 
 /-- 把第 91 条的四项映射到共同事项。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art91Ground : Art91Item → RemedyGround
   | .withholdingOrDelay => .underpayment
   | .overtimePayRefusal => .overtimePay
@@ -173,7 +179,7 @@ def art91Ground : Art91Item → RemedyGround
   | .severanceRefusal => .severance
 
 /-- 把第 85 条的四项映射到共同事项。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art85Ground : Art85Item → RemedyGround
   | .notPaidInFull => .underpayment
   | .belowMinimumWage => .belowMinimumWage
@@ -220,17 +226,17 @@ inductive TriggerMechanism where
   deriving DecidableEq, Repr
 
 /-- 各条对应的触发机制。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def triggerOf : Bool → TriggerMechanism
   | true => .onDeadlineExpiry
   | false => .onFinding
 
 /-- 劳动法第 91 条是否要求「逾期不支付」。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def art91RequiresOverdue : Bool := false
 
 /-- 劳动合同法第 85 条是否要求「逾期不支付」。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def art85RequiresOverdue : Bool := true
 
 /-- **门禁差异**：前法无逾期前置，后法有。 -/
@@ -261,10 +267,10 @@ inductive DamagesStrength where
   | mandatoryWithRate
   deriving DecidableEq, Repr
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art91Damages : DamagesStrength := .discretionary
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art85Damages : DamagesStrength := .mandatoryWithRate
 
 /-- 前后法赔偿金规范强度不同。 -/
@@ -274,10 +280,10 @@ theorem damages_strength_changes :
 
 /-- 劳动合同法第 85 条加付赔偿金的比例区间端点，照录原文「百分之五十以上百分之一百
     以下」。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art85ExtraDamagesLowerPercent : Nat := 50
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art85ExtraDamagesUpperPercent : Nat := 100
 
 /-- 区间非退化：下限小于上限，故「百分之五十以上百分之一百以下」不是单点。 -/
@@ -287,7 +293,7 @@ theorem extra_damages_band_is_nondegenerate :
 
 /-- 区间的整数刻画：应付金额 p 分时，加付额落在 `[p×50/100, p×100/100]`。用交叉相乘表达
     以避免除法舍入：加付额 y 合法当且仅当 `2×y ≥ p` 且 `y ≤ p`。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def withinExtraDamagesBand (principal extra : Nat) : Prop :=
   2 * extra ≥ principal ∧ extra ≤ principal
 
@@ -327,13 +333,13 @@ inductive ExitMode where
   deriving DecidableEq, Repr
 
 /-- 劳动法第 91 条第（四）项的射程：原文只写「解除劳动合同后」。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art91FourthCovers : ExitMode → Bool
   | .dismissal => true
   | .termination => false
 
 /-- 劳动合同法第 85 条第（四）项的射程：原文写「解除或者终止劳动合同」。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art85FourthCovers : ExitMode → Bool
   | .dismissal => true
   | .termination => true
@@ -385,7 +391,7 @@ inductive CompRestStatus where
     第 44 条首句把三档统一表述为「高于劳动者正常工作时间工资的工资报酬」，故三档在标的上
     同属第 91 条第（二）项；但第（二）项以「不能安排补休」为条件，已安排补休时不产生加班费，
     自然也不产生第 91 条第（二）项的支付义务。这是本判据唯一可能取假的位置。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def isExtendedWorkPay : Art44Category → CompRestStatus → Bool
   | .extendedWorkday, _ => true
   | .restDay, .arranged => false
@@ -406,6 +412,7 @@ theorem rest_day_pay_requires_cannot_arrange :
   decide
 
 /-- 三类的穷尽性：第 44 条没有第四类加班情形。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art44_categories_exhaustive (c : Art44Category) : c ∈ Art44Category.all := by
   cases c <;> decide
 
@@ -424,7 +431,7 @@ theorem art91_second_limb_covers_all_art44 (c : Art44Category) :
     计算层面**的分列（拖欠额与最低工资差额可能重叠，由该模块的 `overlap_double_counts` 处理），
     与「原文责令支付的对象」不是同一层次。本模块沿用它的构造子，以便全仓对第 91 条只有一套
     标的类型。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art91ClaimOf : Art91Item → CnLaw.Semantics.LaborLawLiability.PaymentObject
   | .withholdingOrDelay => .wages
   | .overtimePayRefusal => .overtimeWages
@@ -450,5 +457,31 @@ theorem art91_four_claim_objects :
     ([Art91Item.withholdingOrDelay, .overtimePayRefusal, .belowMinimumWage, .severanceRefusal].map
         art91ClaimOf).eraseDups.length = 4 := by
   decide
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨91, 0⟩, "1"⟩
+  quotation := "用人单位有下列侵害劳动者合法权益情形之一的，由劳动行政部门责令支付劳动者的工资报酬、经济补偿，并可以责令支付赔偿金："
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (art85Damages, art85ExtraDamagesLowerPercent, art85ExtraDamagesUpperPercent, art85FourthCovers, art85Ground, art85Index, art85RequiresOverdue, art91ClaimOf, art91Damages, art91FourthCovers, art91Ground, art91Index, art91RequiresOverdue, isExtendedWorkPay, triggerOf, withinExtraDamagesBand)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块核对第 91 条与《劳动合同法》第 85 条的补救路径差异"
+      scopeNote := "两法对同一组情形的项号对调，机械按项号对应会把不同事项混为一谈"
+      assumptions := ["项号不承担语义，按事项内容而非序号对应"]
+      externalFacts := ["侵害情形、责令程序、是否逾期与加付比例"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawWageRemedies

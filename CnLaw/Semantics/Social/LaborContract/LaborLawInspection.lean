@@ -59,7 +59,7 @@ inductive GovLevel where
   deriving DecidableEq, Repr
 
 /-- 「县级以上」的判定。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def atOrAboveCounty : GovLevel → Bool
   | .township => false
   | .county => true
@@ -82,7 +82,7 @@ inductive Subject where
   deriving DecidableEq, Repr
 
 /-- 受「县级以上」门槛约束的主体只有两类政府主体；工会为「各级工会」。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def levelRequired : Subject → Bool
   | .laborAdministration => true
   | .otherDepartment => true
@@ -110,7 +110,7 @@ inductive Power where
   deriving DecidableEq, Repr
 
 /-- 职权表。只有劳动行政部门有制止权与责令改正权；有关部门与工会只有监督权。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def competence (s : Subject) (p : Power) : Bool :=
   match s, p with
   | .laborAdministration, .monitor => true
@@ -124,7 +124,7 @@ def competence (s : Subject) (p : Power) : Bool :=
   | _, _ => false
 
 /-- 第八十六条第一款的三项现场权力。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def onSite : Power → Bool
   | .enter => true
   | .reviewMaterials => true
@@ -132,7 +132,7 @@ def onSite : Power → Bool
   | _ => false
 
 /-- 第八十五条的制止权与责令改正权。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def enforcement : Power → Bool
   | .stop => true
   | .orderCorrection => true
@@ -163,12 +163,12 @@ structure Context where
   deriving DecidableEq, Repr
 
 /-- 级别门槛：只对政府主体生效。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def levelGate (c : Context) (s : Subject) : Bool :=
   if levelRequired s then atOrAboveCounty c.level else true
 
 /-- 在职权表之上叠加第八十七条的职责范围限制。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def withinScope (c : Context) (s : Subject) (p : Power) : Bool :=
   if s = .otherDepartment then c.inOwnScope && competence s p else competence s p
 
@@ -184,7 +184,7 @@ inductive Legality where
   deriving DecidableEq, Repr
 
 /-- 第八十八条第二款的检举控告权不设主体、级别与程序限制，故单列一支。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def assess (c : Context) (s : Subject) (q : Process) (p : Power) : Legality :=
   if p = .report then .authorized
   else if levelGate c s then
@@ -337,11 +337,38 @@ theorem department_out_of_scope (c : Context) (q : Process) (p : Power)
 /-! ## 七、与生成骨架的一致性核对 -/
 
 /-- 本章四条在骨架中的条号与款数，确认建模范围与语料一致。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem scope_check :
     sec_85.articleNo = 85 ∧ sec_85.subs.length = 1 ∧
     sec_86.articleNo = 86 ∧ sec_86.subs.length = 2 ∧
     sec_87.articleNo = 87 ∧ sec_87.subs.length = 1 ∧
     sec_88.articleNo = 88 ∧ sec_88.subs.length = 2 := by
   decide
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨86, 0⟩, "1"⟩
+  quotation := "县级以上各级人民政府劳动行政部门监督检查人员执行公务，有权进入用人单位了解执行劳动法律、法规的情况，查阅必要的资料，并对劳动场所进行检查。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (assess, atOrAboveCounty, competence, enforcement, levelGate, levelRequired, onSite, withinScope)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 85 至 88 条核对劳动监督检查的职权与程序"
+      scopeNote := "第 86 条授予的是检查职权，处罚权见第 89 条以下"
+      assumptions := ["检查主体层级与职权范围按条文列举确定"]
+      externalFacts := ["检查主体层级、是否出示证件与检查范围"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawInspection

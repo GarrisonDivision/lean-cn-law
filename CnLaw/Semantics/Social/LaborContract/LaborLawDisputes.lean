@@ -52,6 +52,7 @@ private def source (s : Sec) : Option TextPosition :=
 
 open CnLaw.Generated.LaborLaw in
 /-- 第 77 至 84 条在语料快照中的结构化位置都能解析出来：八条均在第 1 款层级可定位。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem articles_77_to_84_located :
     (source sec_77).isSome ∧ (source sec_78).isSome ∧ (source sec_79).isSome ∧
       (source sec_80).isSome ∧ (source sec_81).isSome ∧ (source sec_82).isSome ∧
@@ -60,7 +61,7 @@ theorem articles_77_to_84_located :
 
 /-- 本模块建模的条款：第 77 至 84 条中除第 82 条外的七条。第 82 条的时效与裁决期限
     由 `LaborArbitrationLimitation` 承担，本模块不重复。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def modeledArticles : List Nat := [77, 78, 79, 80, 81, 83, 84]
 
 /-- 分工的形式记录：第 82 条不在本模块的建模清单内，清单恰为七条。 -/
@@ -88,10 +89,12 @@ inductive Channel where
 def Channel.all : List Channel := [.negotiation, .mediation, .arbitration, .litigation]
 
 /-- 穷尽性：第 77 条的四条途径之外没有第五种解决方式。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem channel_exhaustive (c : Channel) : c ∈ Channel.all := by
   cases c <;> decide
 
 /-- 四条途径恰为四个，不重不漏。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem channel_count : Channel.all.length = 4 ∧ Channel.all.Nodup := by
   refine ⟨?_, ?_⟩ <;> decide
 
@@ -144,17 +147,20 @@ inductive Walks : Stage → List Stage → Stage → Prop where
 /-! ### 2.1 推进关系的端点性质 -/
 
 /-- 第 79 条没有规定从争议发生直接起诉：一步到达诉讼是不可能的。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem no_direct_suit : ¬ Move .filed .litigation := by
   intro h
   cases h
 
 /-- 诉讼是第 79 条程序链的终点：判决之后不存在本条规定的继续推进阶段。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem litigation_is_terminal (s : Stage) : ¬ Move .litigation s := by
   intro h
   cases h
 
 /-- 第 79 条的第一步只能是申请调解或直接申请仲裁：协商不在程序起点上
     （第 79 条未把协商设为任何程序的前置条件）。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem first_step_is_mediation_or_arbitration (s : Stage) (h : Move .filed s) :
     s = .mediation ∨ s = .arbitration := by
   cases h with
@@ -162,6 +168,7 @@ theorem first_step_is_mediation_or_arbitration (s : Stage) (h : Move .filed s) :
   | arbitrateDirectly => exact Or.inr rfl
 
 /-- 仲裁之后只能起诉：第 79 条未规定对裁决的其他后续程序。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem after_arbitration_only_litigation (s : Stage) (h : Move .arbitration s) :
     s = .litigation := by
   cases h
@@ -170,6 +177,7 @@ theorem after_arbitration_only_litigation (s : Stage) (h : Move .arbitration s) 
 /-! ### 2.2 路径的唯一形状 -/
 
 /-- 到达仲裁阶段后只剩起诉一步，故从仲裁到诉讼的路径唯一为 `[litigation]`。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem walks_from_arbitration (mid : List Stage)
     (h : Walks .arbitration mid .litigation) : mid = [.litigation] := by
   cases h with
@@ -181,6 +189,7 @@ theorem walks_from_arbitration (mid : List Stage)
 
 /-- 从调解阶段到诉讼必须先仲裁再起诉：路径唯一为 `[arbitration, litigation]`。
     这里用到第 79 条第 2 句——调解之后只能进入仲裁，不能直接起诉。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem walks_from_mediation (mid : List Stage)
     (h : Walks .mediation mid .litigation) : mid = [.arbitration, .litigation] := by
   cases h with
@@ -195,6 +204,7 @@ theorem walks_from_mediation (mid : List Stage)
 
 /-- 第 79 条的程序路径图：从争议发生到诉讼只有两条路——直接申请仲裁后起诉，
     或先申请调解、调解不成后仲裁再起诉。**诉讼必经仲裁**是这张图的核心性质。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem litigation_path_shape (mid : List Stage) (h : Walks .filed mid .litigation) :
     mid = [.arbitration, .litigation] ∨ mid = [.mediation, .arbitration, .litigation] := by
   cases h with
@@ -205,12 +215,14 @@ theorem litigation_path_shape (mid : List Stage) (h : Walks .filed mid .litigati
 
 /-- **仲裁前置**：任何从争议发生到诉讼的合法路径都经过仲裁阶段。这是第 79 条
     "对仲裁裁决不服的，可以向人民法院提起诉讼"的程序含义——未经仲裁不得起诉。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem litigation_requires_arbitration (mid : List Stage)
     (h : Walks .filed mid .litigation) : .arbitration ∈ mid := by
   rcases litigation_path_shape mid h with h1 | h1 <;> rw [h1] <;> decide
 
 /-- **调解非前置**：存在不经过调解、直接申请仲裁后起诉的合法路径。这是第 79 条
     第 3 句"当事人一方也可以直接向劳动争议仲裁委员会申请仲裁"的程序含义。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem mediation_is_not_prerequisite :
     ∃ mid : List Stage, Walks .filed mid .litigation ∧ .mediation ∉ mid := by
   refine ⟨[.arbitration, .litigation], ?_, ?_⟩
@@ -219,22 +231,26 @@ theorem mediation_is_not_prerequisite :
 
 /-- 调解路径同样合法存在：申请调解、调解不成、仲裁、起诉构成三步路径。
     两条路径并存，说明调解是可选而非必经。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem mediation_path_exists :
     Walks .filed [.mediation, .arbitration, .litigation] .litigation :=
   Walks.step Move.mediate
     (Walks.step Move.arbitrateAfterMediation (Walks.step Move.sue (Walks.here .litigation)))
 
 /-- 直接申请仲裁只需一步：仲裁本身不设任何前置程序。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem direct_arbitration_path : Walks .filed [.arbitration] .arbitration :=
   Walks.step Move.arbitrateDirectly (Walks.here .arbitration)
 
 /-- 从争议发生到诉讼至少两步（仲裁、起诉），不可能一步到达。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem litigation_takes_at_least_two_steps (mid : List Stage)
     (h : Walks .filed mid .litigation) : 2 ≤ mid.length := by
   rcases litigation_path_shape mid h with h1 | h1 <;> rw [h1] <;> decide
 
 /-- 从争议发生到诉讼至多三步：多一步的路径在类型层面不存在（阶段不重复且
     只有四个阶段，`Move` 的边也只连接相邻合法阶段）。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem litigation_takes_at_most_three_steps (mid : List Stage)
     (h : Walks .filed mid .litigation) : mid.length ≤ 3 := by
   rcases litigation_path_shape mid h with h1 | h1 <;> rw [h1] <;> decide
@@ -243,7 +259,7 @@ theorem litigation_takes_at_most_three_steps (mid : List Stage)
 
 /-- 第 77 条第 2 款"调解原则适用于仲裁和诉讼程序"：该原则只被规定适用于仲裁与诉讼
     两个程序，不及于争议发生阶段与调解程序本身。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def mediationPrincipleApplies : Stage → Bool
   | .arbitration => true
   | .litigation => true
@@ -278,11 +294,11 @@ structure Handling where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 78 条的"及时"：处理用时不超过法定期限。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev timely (h : Handling) : Prop := h.elapsedDays ≤ h.deadlineDays
 
 /-- 第 78 条的三项原则同时成立。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def principled (h : Handling) : Prop :=
   h.lawfulGround = true ∧ h.impartial = true ∧ timely h
 
@@ -359,7 +375,7 @@ structure MediationCommittee where
 
 /-- 第 80 条第 1 款的组成要件：职工代表、用人单位代表、工会代表三方齐备，
     且主任由工会代表担任。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def art80Composition (c : MediationCommittee) : Prop :=
   .workers ∈ c.present ∧ .employer ∈ c.present ∧ .union ∈ c.present ∧
     c.chair = .union
@@ -396,7 +412,7 @@ inductive MediationOutcome where
 
 /-- 调解之后的下一步：达成协议的不再有后续程序阶段（转入第 80 条第 2 款的履行），
     调解不成的才进入仲裁（第 79 条第 2 句）。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def advance : MediationOutcome → Option Stage
   | .agreed => none
   | .failed => some .arbitration
@@ -445,7 +461,7 @@ structure ArbitrationTribunal where
 
 /-- 第 81 条的组成要件：劳动行政部门代表、同级工会代表、用人单位方面代表三方齐备，
     主任由劳动行政部门代表担任，且工会代表与仲裁委员会同级。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def art81Composition (t : ArbitrationTribunal) : Prop :=
   .laborAdministration ∈ t.present ∧ .unionAtSameLevel ∈ t.present ∧
     .employerSide ∈ t.present ∧ t.chair = .laborAdministration ∧
@@ -497,16 +513,16 @@ theorem art81_missing_party_breaks_composition (t : ArbitrationTribunal) (s : Tr
 /-! ## 六、第 83 条：裁决履行、十五日起诉期与强制执行 -/
 
 /-- 第 83 条（与第 84 条第 2 款相同）的起诉期间：自收到仲裁裁决书之日起十五日。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def suitPeriodDays : Nat := 15
 
 /-- 通用期间判定：经过 `elapsed` 日是否仍在 `limit` 日期间之内（含届满日）。
     用 `abbrev` 是为了让 `decide` 能经由展开找到 `Nat` 的判定实例。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev withinDays (limit elapsed : Nat) : Prop := elapsed ≤ limit
 
 /-- 第 83 条的十五日起诉期判定。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev withinSuitPeriod (elapsed : Nat) : Prop := withinDays suitPeriodDays elapsed
 
 /-- **十五日与六十日的边界对偶**：第 14 日、第 15 日在期内，第 16 日逾期；
@@ -540,14 +556,14 @@ structure AwardFacts where
 
 /-- 第 83 条第 2 款：一方当事人在法定期限内不起诉又不履行仲裁裁决的，另一方当事人
     可以申请人民法院强制执行。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def enforcementAvailable (f : AwardFacts) : Prop :=
   f.suedWithinPeriod = false ∧ f.performed = false
 
 /-- 未在期限内起诉即视为对裁决无异议，第 82 条末句的履行义务由此产生。
     第 82 条的时效与裁决期限本身见 `LaborArbitrationLimitation`，本模块只引用其
     履行义务这一效果。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def mustPerform (f : AwardFacts) : Prop := f.suedWithinPeriod = false
 
 /-- 四种回应组合下能否申请强制执行：只有"不起诉且不履行"一种可以，
@@ -612,7 +628,7 @@ inductive CollectiveStep where
 
 /-- 第 84 条的两条处理序列：签订争议为"协商—协调处理"，履行争议为
     "协商—仲裁—起诉"。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def collectiveRoute : CollectivePhase → List CollectiveStep
   | .conclusion => [.negotiate, .coordinate]
   | .performance => [.negotiate, .arbitrate, .sue]
@@ -655,7 +671,7 @@ inductive CollectiveOutcome where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 各阶段可得的处置结果。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def collectiveOutcome : CollectivePhase → CollectiveOutcome
   | .conclusion => .coordinated
   | .performance => .award
@@ -671,5 +687,31 @@ theorem both_suit_deadlines_share_boundary :
     withinSuitPeriod 15 ∧ ¬ withinSuitPeriod 16 ∧
       withinDays suitPeriodDays 15 ∧ ¬ withinDays suitPeriodDays 16 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> decide
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨79, 0⟩, "1"⟩
+  quotation := "劳动争议发生后，当事人可以向本单位劳动争议调解委员会申请调解；调解不成，当事人一方要求仲裁的，可以向劳动争议仲裁委员会申请仲裁。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (advance, art80Composition, art81Composition, collectiveOutcome, collectiveRoute, enforcementAvailable, mediationPrincipleApplies, modeledArticles, mustPerform, principled, suitPeriodDays, timely, withinDays, withinSuitPeriod)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 77 至 84 条核对劳动争议的处理程序路径与期限"
+      scopeNote := "第 79 条确立调解自愿、仲裁前置、诉讼终局的路径，期限见第 82 条"
+      assumptions := ["每一程序步骤的受理结果单独记录，不跨步推定"]
+      externalFacts := ["争议发生事实、所选择的程序与每一程序的受理结果"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawDisputes

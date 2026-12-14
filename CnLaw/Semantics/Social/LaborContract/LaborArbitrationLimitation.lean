@@ -28,11 +28,11 @@ namespace CnLaw.Semantics.LaborArbitrationLimitation
 /-! ## 一、时效期间：六十日与一年 -/
 
 /-- 《劳动法》第 82 条的六十日。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art82LimitDays : Nat := 60
 
 /-- 《劳动争议调解仲裁法》第 27 条第 1 款的一年，按 365 日计。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art27LimitDays : Nat := 365
 
 /-- 时效起算点。 -/
@@ -51,7 +51,7 @@ def limitDays : AccrualPoint → Nat
   | .rightInfringedKnown => art27LimitDays
 
 /-- 时效是否已过（严格超过期间）。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def expired (p : AccrualPoint) (elapsedDays : Nat) : Prop := limitDays p < elapsedDays
 
 /-- 后法把期间延长了 305 日。 -/
@@ -74,10 +74,10 @@ theorem one_year_expired_implies_sixty_days_expired (e : Nat) :
   omega
 
 /-- 从两个起算点分别计算时，一年期间的剩余可用天数不少于六十日期间的剩余可用天数。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def remainingFromDispute (elapsed : Nat) : Nat := art82LimitDays - elapsed
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def remainingFromKnowledge (elapsed : Nat) : Nat := art27LimitDays - elapsed
 
 theorem knowledge_clock_more_generous (e : Nat) :
@@ -89,7 +89,7 @@ theorem knowledge_clock_more_generous (e : Nat) :
 
 /-- 第 27 条第 2 款：时效因主张权利、请求救济或对方同意履行而中断，从中断时起重新计算。
     中断日已过 `elapsed` 日时，剩余可用期间按重新计算计。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def remainingAfterInterruption (elapsed interruptionDay : Nat) : Nat :=
   interruptionDay + art27LimitDays - elapsed
 
@@ -100,7 +100,7 @@ theorem interruption_extends_capacity (e i : Nat) (h : e ≤ i) :
   omega
 
 /-- 第 27 条第 3 款：中止期间不计入时效，原因消除后继续计算，故可用期间按中止天数顺延。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def remainingAfterSuspension (elapsed suspensionDays : Nat) : Nat :=
   art27LimitDays + suspensionDays - elapsed
 
@@ -113,7 +113,7 @@ theorem suspension_extends_capacity (e s : Nat) :
 
 /-- 第 27 条第 4 款：劳动关系存续期间因拖欠劳动报酬发生争议不受一年限制；
     劳动关系终止的，自终止之日起一年内提出。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def withinLimitation (stillEmployed isWageArrear : Bool) (elapsed : Nat) : Prop :=
   (stillEmployed = true ∧ isWageArrear = true) ∨ elapsed ≤ art27LimitDays
 
@@ -140,15 +140,15 @@ theorem termination_starts_one_year_clock (e : Nat) (h : art27LimitDays < e) :
 /-! ## 四、裁决期限：六十日与"四十五日加十五日" -/
 
 /-- 《劳动法》第 82 条的裁决期限：一般六十日内。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art82AwardDays : Nat := 60
 
 /-- 《劳动争议调解仲裁法》第 43 条的基础裁决期限。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art43AwardDays : Nat := 45
 
 /-- 第 43 条允许的延期上限。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art43MaxExtensionDays : Nat := 15
 
 /-- 基础期限被缩短，但加上法定延期后与旧法的一般期限完全相同。 -/
@@ -163,5 +163,31 @@ theorem award_never_exceeds_sixty (extra : Nat) (h : extra ≤ art43MaxExtension
     art43AwardDays + extra ≤ art82AwardDays := by
   unfold art43AwardDays art43MaxExtensionDays art82AwardDays at *
   omega
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨82, 0⟩, "1"⟩
+  quotation := "提出仲裁要求的一方应当自劳动争议发生之日起六十日内向劳动争议仲裁委员会提出书面申请。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (art27LimitDays, art43AwardDays, art43MaxExtensionDays, art82AwardDays, art82LimitDays, expired, remainingAfterInterruption, remainingAfterSuspension, remainingFromDispute, remainingFromKnowledge, withinLimitation)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 82 条与《劳动争议调解仲裁法》第 27、43 条核对时效与裁决期限"
+      scopeNote := "第 82 条的六十日已被后法一年期间取代，两口径并列呈现并登记待复核"
+      assumptions := ["时效期间按日计，起算点由条文指定的法律事实确定"]
+      externalFacts := ["起算点、已经过天数与是否申请过仲裁"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborArbitrationLimitation

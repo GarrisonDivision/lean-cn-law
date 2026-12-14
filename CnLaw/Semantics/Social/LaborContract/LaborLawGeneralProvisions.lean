@@ -76,14 +76,14 @@ inductive Tie where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 该关系类型是否满足第 1 款「形成劳动关系」这一要件。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def tieHasLaborRelation : Tie → Bool
   | .laborRelation => true
   | .laborContractOnly => false
   | .both => true
 
 /-- 该关系类型是否满足第 2 款「建立劳动合同关系」这一要件。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def tieHasLaborContract : Tie → Bool
   | .laborRelation => false
   | .laborContractOnly => true
@@ -122,7 +122,7 @@ def isEnterpriseSide : EmployerKind → Bool
 /-- 第 2 条的适用范围判定。第 1 款要求企业侧主体 **且** 形成劳动关系；第 2 款要求非企业
 侧主体 **且** 建立劳动合同关系。两要件由 `tieHasLaborRelation`／`tieHasLaborContract`
 分别判定，故同时满足两者的关系类型（`both`）落入与其主体类型相应的那一款，不会被漏判。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def scopeOf (s : Subject) : Scope :=
   if tieHasLaborRelation s.tie && (isEnterpriseSide s.employer = true) then
     Scope.appliesDirectly
@@ -176,7 +176,7 @@ theorem state_organ_relation_without_contract_uncovered :
   decide
 
 /-- 十五种「主体 × 关系」组合的穷尽核对：五类主体 × 三种关系类型。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def allSubjects : List Subject :=
   [⟨EmployerKind.enterprise, Tie.laborRelation⟩,
    ⟨EmployerKind.enterprise, Tie.laborContractOnly⟩,
@@ -236,7 +236,7 @@ inductive LaborDuty where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 八项权利的列举序号，用于核对无重复、无缺项。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def rightIndex : LaborRight → Nat
   | .equalEmploymentAndOccupationChoice => 0
   | .remuneration => 1
@@ -247,7 +247,7 @@ def rightIndex : LaborRight → Nat
   | .laborDisputeRemedy => 6
   | .otherRightsProvidedByLaw => 7
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def allRights : List LaborRight :=
   [.equalEmploymentAndOccupationChoice, .remuneration, .restAndLeave,
    .occupationalSafetyAndHealth, .vocationalTraining, .socialInsuranceAndWelfare,
@@ -273,6 +273,7 @@ theorem rights_cardinality : allRights.length = 8 ∧ allRights.Nodup := by
 
 /-- 第 3 条第 1 款第八项是开放式兜底，故八项列举不构成封闭的权利集合：
 总存在一项未被前七项涵盖的权利主张。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem enumerated_rights_not_closed :
     ¬ ∀ c : LaborRight, c = LaborRight.equalEmploymentAndOccupationChoice ∨
         c = LaborRight.remuneration ∨ c = LaborRight.restAndLeave ∨
@@ -285,7 +286,7 @@ theorem enumerated_rights_not_closed :
 /-- 义务项与权利项的对应关系，仅记录文义上可直接对读的两组：
 「提高职业技能」对应「接受职业技能培训」，「执行劳动安全卫生规程」对应「获得劳动安全卫生保护」。
 其余两项义务没有权利镜像。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def dutyMirror : LaborDuty → Option LaborRight
   | .improveSkills => some LaborRight.vocationalTraining
   | .followSafetyAndHealthRules => some LaborRight.occupationalSafetyAndHealth
@@ -328,7 +329,7 @@ inductive UnionRuling where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 单项权利的判定：法定程序是「依法」的构成要件，未满足即不受保护，未知则不推定。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def ruleUnionEntitlement : Option Bool → UnionRuling
   | some true => UnionRuling.protectedByArt7
   | some false => UnionRuling.notProtectedByArt7
@@ -341,7 +342,7 @@ structure UnionExercise where
   organizeLawful : Option Bool    -- 组织工会是否依法定程序
   deriving DecidableEq, Repr
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def ruleUnion (h : UnionExercise) (e : UnionEntitlement) : UnionRuling :=
   match e with
   | .participate => ruleUnionEntitlement h.participateLawful
@@ -417,7 +418,7 @@ structure Participation where
 
 /-- 第 8 条的双要件判定：须有形式（职工大会、职工代表大会或其他形式）且须进入两个渠道之一。
 形式的具体合法性（例如职工代表的产生办法）属外部核定，不在本函数内。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def inArt8Scope (p : Participation) : Bool :=
   p.form.isSome && p.channel.isSome
 
@@ -471,7 +472,7 @@ inductive AdminOrgan where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 9 条的主管资格：「县级以上」为门槛。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def competentUnderArt9 : AdminOrgan → Bool
   | .stateCouncilLaborDept => true
   | .provinceLaborDept => true
@@ -479,7 +480,7 @@ def competentUnderArt9 : AdminOrgan → Bool
   | .countyLaborDept => true
   | .townshipLaborDept => false
 
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def allOrgans : List AdminOrgan :=
   [.stateCouncilLaborDept, .provinceLaborDept, .cityLaborDept, .countyLaborDept,
    .townshipLaborDept]
@@ -499,7 +500,7 @@ theorem competent_organ_count :
   decide
 
 /-- 行政区域以小整数代号表示；本模块只用它判定「是否在同一行政区域内」。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev Region := Nat
 
 /-- 一项劳动事务涉及的区域集合。 -/
@@ -513,7 +514,7 @@ structure Matter where
 def nationalCovers (_ : Matter) : Bool := true
 
 /-- 第 9 条第 2 款的辖区：「本行政区域」内的区域才被覆盖。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def localCovers (area : Region) (m : Matter) : Bool :=
   m.involved.all (fun r => decide (r = area))
 
@@ -543,7 +544,7 @@ theorem cross_region_no_single_local (area : Region) :
       simp only [List.all_cons, List.all_nil, e0, e1, Bool.false_and]
 
 /-- 主管资格的综合判定：层级须合格，且辖区须覆盖该事务。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def hasCompetence (o : AdminOrgan) (area : Region) (m : Matter) : Bool :=
   competentUnderArt9 o &&
     (match o with
@@ -597,6 +598,7 @@ theorem cross_region_competence_only_state_council (area : Region) :
 /-- 建模对象与语料骨架的一致性锚点：第 2、3、7、8、9 条的条号与款数。
 边界：第 2 条两款、第 3 条两款、第 7 条两款、第 8 条一款、第 9 条两款；
 若骨架重建后款数变化，本定理即失败，提示需重新核对语料。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem skeleton_anchor :
     (CnLaw.Generated.LaborLaw.sec_2 : Sec).articleNo = 2 ∧
     CnLaw.Generated.LaborLaw.sec_2.subs.length = 2 ∧
@@ -606,5 +608,31 @@ theorem skeleton_anchor :
     CnLaw.Generated.LaborLaw.sec_9.subs.length = 2 ∧
     CnLaw.Generated.LaborLaw.sec_9.status = Status.inForce := by
   decide
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨3, 0⟩, "1"⟩
+  quotation := "劳动者享有平等就业和选择职业的权利、取得劳动报酬的权利、休息休假的权利、获得劳动安全卫生保护的权利、接受职业技能培训的权利、享受社会保险和福利的权利、提请劳动争议处理的权利以及法律规定的其他劳动权利。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (Region, allOrgans, allRights, allSubjects, competentUnderArt9, dutyMirror, hasCompetence, inArt8Scope, localCovers, rightIndex, ruleUnion, ruleUnionEntitlement, scopeOf, tieHasLaborContract, tieHasLaborRelation)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 1 至 9 条核对劳动者权利与用人单位义务的主体归属"
+      scopeNote := "第 3 条列举七项具体权利并以「法律规定的其他劳动权利」收尾，第 8 条列举义务主体为用人单位"
+      assumptions := ["权利种类与义务主体的对应关系由条文列举直接给出"]
+      externalFacts := ["具体职业、行业与用人单位的组织结构"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawGeneralProvisions

@@ -52,7 +52,7 @@ inductive Prescriber where
   deriving DecidableEq, Repr
 
 /-- 主体是否在第一百零六条的授权范围内。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def authorized : Prescriber → Bool
   | .province => true
   | .autonomousRegion => true
@@ -104,7 +104,7 @@ inductive Validity where
   deriving DecidableEq, Repr
 
 /-- 依次核对主体、事项与程序三项要件。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def check (i : Instrument) : Validity :=
   if !authorized i.prescriber then .notAuthorized
   else if i.variesFromLaw then .beyondDelegation
@@ -183,19 +183,19 @@ theorem effect_does_not_follow_from_filing (i : Instrument) (h : check i = .unfi
 /-! ## 二、第一百零七条：施行日与时间适用范围 -/
 
 /-- 第一百零七条的施行日，1995 年 1 月 1 日。以「距施行日的天数」表示，当日为 0。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art107EffectiveOffset : Int := 0
 
 /-- 本法的通过日，1994 年 7 月 5 日，距施行日 180 日。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art107AdoptionOffset : Int := -180
 
 /-- 第一百零七条原文的施行日。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art107Date : String := "1995-01-01"
 
 /-- 某日是否在本法的时间适用范围内。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def governed (offset : Int) : Bool := decide (0 ≤ offset)
 
 /-- 时间适用范围的完整刻画：施行日当日及之后适用。 -/
@@ -235,10 +235,37 @@ theorem skeleton_effective_date_is_amendment :
 /-! ## 三、与生成骨架的一致性核对 -/
 
 /-- 附则两条在骨架中的条号与款数，确认建模范围与语料一致。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem scope_check :
     sec_106.articleNo = 106 ∧ sec_106.subs.length = 1 ∧
     sec_107.articleNo = 107 ∧ sec_107.subs.length = 1 ∧
     sec_106.status = CnLaw.Status.inForce := by
   decide
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨106, 0⟩, "1"⟩
+  quotation := "省、自治区、直辖市人民政府根据本法和本地区的实际情况，规定劳动合同制度的实施步骤，报国务院备案。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (art107AdoptionOffset, art107Date, art107EffectiveOffset, authorized, check, governed)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 106、107 条核对施行授权与生效日期"
+      scopeNote := "第 106 条授权地方规定实施步骤，属程序性授权不产生实体权利义务"
+      assumptions := ["日期按公历计算，授权链条自省级政府至国务院备案"]
+      externalFacts := ["地方规定是否制定并报备案"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawSupplementary

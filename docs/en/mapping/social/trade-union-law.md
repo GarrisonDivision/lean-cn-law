@@ -76,3 +76,26 @@ Article 51 refers to Article 3 (the right to join and organise unions) and Artic
 Article 41 paragraph 2 allows part-time members of a grassroots committee to spend at most three working days per month on union meetings or work (`three_days_within`), and four working days exceed the cap (`four_days_beyond`). Article 58 provides that the Law takes effect on the date of promulgation and repeals the Trade Union Law promulgated by the Central People's Government on June 29, 1950 (`prior_law_predates_current`); Article 57 delegates the implementing rules for agency unions to the All-China Federation of Trade Unions together with the relevant state organs (`agency_union_rules_delegated`).
 
 Whether a union exists, the membership roll, the total wage bill, the start and end of a tenure, and what counts as "without justified reason" or "serious circumstances" are all established externally and are not modelled here.
+
+### Source and legal-model registration
+
+Each module in this topic registers the provision it relies on as a source
+(`statuteText`, tagged `@[legal_source]`) and builds a complete legal model
+(`statuteModel`, tagged `@[legal_model]`), binding the verbatim quotation, the
+edition date, the interpretive methods and the module's own computed judgments
+(`moduleJudgments`) in one place, so every theorem statement resolves to a
+specific paragraph of a specific edition. The table lists the registered
+provision per module.
+
+| Module | Source ID | Edition | Provision |
+|---|---|---|---|
+| `TradeUnionLawFull.lean` | `cn_06_006` | 2021-12-24 | Art. 19, para. 1 |
+| `UnionLaborLawCross.lean` | `cn_06_006` | 2021-12-24 | Art. 22, para. 1 |
+| `UnionSupervisionFinance.lean` | `cn_06_006` | 2021-12-24 | Art. 20, para. 1 |
+
+Modules that rely on other statutes keep their source registration in the matching
+topic document; this table covers only the provisions registered as `@[legal_source]`
+in the current round. Source IDs follow `law_id` in
+`reports/national_300_skeleton_index.json`; the edition date is that of the amended
+text the module models, and every quotation is taken verbatim from the matching
+`corpus/` file.

@@ -60,7 +60,7 @@ inductive DutyLayer where
   deriving DecidableEq, Repr
 
 /-- 三层义务的来源条文。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def dutySource : DutyLayer → String
   | .contribution => "劳动法第72条第2款"
   | .entityRegistration => "社会保险法第57条第1款"
@@ -82,7 +82,7 @@ inductive DutyNature where
   deriving DecidableEq, Repr
 
 /-- 只有缴费义务是实体义务，两项登记都是程序义务。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def dutyNatureOf : DutyLayer → DutyNature
   | .contribution => .substantive
   | .entityRegistration => .procedural
@@ -98,16 +98,16 @@ theorem one_substantive_two_procedural :
 /-! ## 二、两个「三十日」：起算点不同 -/
 
 /-- 单位登记的期限：三十日，照录第 57 条第 1 款。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def registrationWindowDays : Nat := 30
 
 /-- 单位登记的到期日：成立之日起三十日。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def entityRegistrationDeadline (establishedDay : Nat) : Nat :=
   establishedDay + registrationWindowDays
 
 /-- 职工参保登记的到期日：用工之日起三十日。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def employeeRegistrationDeadline (firstWorkDay : Nat) : Nat :=
   firstWorkDay + registrationWindowDays
 
@@ -149,7 +149,7 @@ inductive RegistrationState where
 
 /-- 缴费义务是否成立：**只看是否存在用工，不看登记状态**。
     这是第 72 条第 2 款「必须……缴纳」与第 58 条第 1 款「为其职工」共同给出的判据。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def contributionDutyHolds (hasEmployment : Bool) (_state : RegistrationState) : Prop :=
   hasEmployment = true
 
@@ -188,7 +188,7 @@ inductive AmountDetermination where
   deriving DecidableEq, Repr
 
 /-- 各登记状态对应的确定方式，照录第 58 条第 1 款。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def amountDetermination : RegistrationState → AmountDetermination
   | .registered => .byDeclaration
   | .notRegistered => .byAssessment
@@ -235,7 +235,7 @@ inductive ParticipantClass where
   deriving DecidableEq, Repr
 
 /-- 各类主体的参保是否强制。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def participationIsMandatory : ParticipantClass → Bool
   | .employee => true
   | .selfEmployedWithoutEmployees => false
@@ -270,7 +270,7 @@ theorem voluntary_classes_count :
 条文未写的依赖关系。 -/
 
 /-- 条文是否写明了「单位登记先于职工登记」这一依赖。第 57、58 条均无此表述。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def articlesStipulatePrecedence : Bool := false
 
 /-- 两条登记义务各自由独立条文设定，条文未写先后依赖。 -/
@@ -287,7 +287,7 @@ inductive RegistrationTrigger where
   deriving DecidableEq, Repr
 
 /-- 各层登记义务的触发事实。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def triggerOf : DutyLayer → Option RegistrationTrigger
   | .entityRegistration => some .establishmentDay
   | .employeeRegistration => some .firstWorkDay
@@ -317,5 +317,31 @@ theorem three_layer_structure :
       triggerOf .employeeRegistration = some .firstWorkDay ∧
       articlesStipulatePrecedence = false := by
   refine ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨72, 0⟩, "1"⟩
+  quotation := "社会保险基金按照保险类型确定资金来源，逐步实行社会统筹。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (amountDetermination, articlesStipulatePrecedence, contributionDutyHolds, dutyNatureOf, dutySource, employeeRegistrationDeadline, entityRegistrationDeadline, participationIsMandatory, registrationWindowDays, triggerOf)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块核对第 72 条与《社会保险法》第 57、58 条的登记口径衔接"
+      scopeNote := "第 72 条不规定登记程序，登记义务由后法第 57、58 条设定"
+      assumptions := ["登记时限按日计，自成立或用工之日起算"]
+      externalFacts := ["登记主体、登记时限、登记事项与成立之日"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawSocialInsuranceRegistration

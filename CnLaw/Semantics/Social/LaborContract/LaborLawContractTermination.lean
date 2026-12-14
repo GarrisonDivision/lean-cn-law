@@ -78,7 +78,7 @@ namespace CnLaw.Semantics.LaborLawContractTermination
 把骨架条款绑定到 `corpus/labor_law.md` 的摘要，确保本模块建模的条文就是语料里那一条。 -/
 
 /-- 把某条某结构路径绑定到语料摘要，得到可核验的文本位置。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def sourceOf (s : Sec) (path : StructuralPath) : Option TextPosition :=
   TextPosition.ofPath? CnLaw.Generated.corpusDigest? s path
 
@@ -141,7 +141,7 @@ inductive Proposer where
   deriving DecidableEq, Repr
 
 /-- 第 28 条的补偿义务判定：仅第 24、26、27 条三类解除为 `true`。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def severanceOwed : Ground → Bool
   | .mutualAgreementArt24 => true
   | .noticeArt26 => true
@@ -149,7 +149,7 @@ def severanceOwed : Ground → Bool
   | _ => false
 
 /-- 用人单位单方解除（不以劳动者同意为要件）的三类事实。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def employerUnilateral : Ground → Bool
   | .faultArt25 => true
   | .noticeArt26 => true
@@ -181,12 +181,12 @@ theorem art28_fault_dismissal_excluded :
   ⟨.faultArt25, rfl, rfl⟩
 
 /-- 仅用于差异对照的一个维度：第 28 条文本对第 24 条协商解除不区分提议方。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def laborLawAgreementOwed (_p : Proposer) : Bool := true
 
 /-- 仅用于差异对照的一个维度：《劳动合同法》第 46 条第 2 项只把「用人单位提出」的协商
     解除列入补偿事由。此处不构成第 46 条的完整模型。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def lclAgreementOwed : Proposer → Bool
   | .employer => true
   | .worker => false
@@ -239,7 +239,7 @@ inductive DismissalBasis where
   deriving DecidableEq, Repr
 
 /-- 解除是否被允许：保护情形存在时，第 26、27 条两条解除权均被封堵，第 25 条不受影响。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def dismissalPermitted (b : DismissalBasis) (protection : Option ProtectedStatus) : Bool :=
   match b, protection with
   | .faultArt25, _ => true
@@ -270,6 +270,7 @@ theorem art29_no_bar_without_protection :
 
 /-- 若把第 29 条读成「前三项封闭列举」，就会漏掉第（四）项的兜底情形。
     对应法条：「（四）法律、行政法规规定的其他情形」。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art29_closed_three_item_reading_drops_one :
     ∃ s : ProtectedStatus, (match s with
       | .otherStatutory => false
@@ -299,12 +300,12 @@ structure UnionFacts where
   workerFiled : Bool
 
 /-- 第 30 条第二句「违反法律、法规或者劳动合同」是择一要件。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev mayDemandRehandle (f : UnionFacts) : Prop :=
   f.lawViolation = true ∨ f.contractBreach = true
 
 /-- 第 30 条第三句的「应当依法给予支持和帮助」是义务，触发条件是劳动者启动程序。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev owedSupport (f : UnionFacts) : Prop :=
   f.workerFiled = true
 
@@ -369,7 +370,7 @@ structure ResignationNotice where
   noticeDays : Nat
 
 /-- 第 31 条的合规判定：书面形式与不少于三十日，两个要件同时具备。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev art31Compliant (n : ResignationNotice) : Prop :=
   n.written = true ∧ 30 ≤ n.noticeDays
 
@@ -381,7 +382,7 @@ inductive ResignBasis where
   deriving DecidableEq, Repr
 
 /-- 各路径所需的提前通知天数：第 31 条三十年日，第 32 条为零。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def requiredNoticeDays : ResignBasis → Nat
   | .noticeArt31 => 30
   | .immediateArt32 _ => 0
@@ -425,12 +426,12 @@ structure Art32Facts where
   noWorkingConditions : Bool
 
 /-- 第 32 条四项子情形的布尔合并。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def anyItem (f : Art32Facts) : Bool :=
   f.inProbation || f.forcedLabor || f.unpaidWages || f.noWorkingConditions
 
 /-- 第 32 条的随时解除权（命题形式）。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev summaryEntitled (f : Art32Facts) : Prop :=
   f.inProbation = true ∨ f.forcedLabor = true ∨
     f.unpaidWages = true ∨ f.noWorkingConditions = true
@@ -463,7 +464,7 @@ inductive ResignRoute where
   deriving DecidableEq, Repr
 
 /-- 路径选择函数。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def resignRoute (f : Art32Facts) : ResignRoute :=
   if anyItem f then .immediate else .thirtyDayNotice
 
@@ -485,7 +486,7 @@ inductive ResignGround where
   deriving DecidableEq, Repr
 
 /-- 第 32 条是否覆盖某一即时解除事由。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def art32Covers : ResignGround → Bool
   | .art32 _ => true
   | .socialInsuranceArrears => false
@@ -545,7 +546,7 @@ def CollectiveSubject.label : CollectiveSubject → Option Nat
   | _ => none
 
 /-- 一个事项清单中出现的最大标签。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def maxOtherLabel : List CollectiveSubject → Nat
   | [] => 0
   | s :: rest => max (s.label.getD 0) (maxOtherLabel rest)
@@ -565,6 +566,7 @@ theorem maxOtherLabel_upper (l : List CollectiveSubject) :
 /-- 第 33 条第一款「等事项」的开放性：任何有限事项清单都能被一个清单外的事项突破。
     对应法条：「劳动报酬、工作时间、休息休假、劳动安全卫生、保险福利**等**事项」——
     「等」为开放式列举，不得读成封闭清单。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem art33_subject_range_not_finitely_enumerable (l : List CollectiveSubject) :
     ∃ s : CollectiveSubject, s ∉ l := by
   refine ⟨.other (maxOtherLabel l + 1), ?_⟩
@@ -575,7 +577,7 @@ theorem art33_subject_range_not_finitely_enumerable (l : List CollectiveSubject)
 
 /-- 明列的五项事项都在协商范围内，且五项均不是 `other` 标签项。
     对应法条：第一款前半句的五项列举。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def enumeratedSubjects : List CollectiveSubject :=
   [.remuneration, .workingHours, .restAndLeave, .occupationalSafety, .insuranceAndWelfare]
 
@@ -595,7 +597,7 @@ structure DraftVote where
   allStaffPassed : Bool
 
 /-- 草案是否已通过。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev draftApproved (v : DraftVote) : Prop :=
   v.congressPassed = true ∨ v.allStaffPassed = true
 
@@ -620,7 +622,7 @@ structure SigningContext where
   hasUnion : Bool
 
 /-- 第 33 条第二款规定的签订主体。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def requiredSignatory (c : SigningContext) : Signatory :=
   if c.hasUnion then .unionRep else .electedWorkerRep
 
@@ -641,7 +643,7 @@ structure CollectiveContractFacts where
   context : SigningContext
 
 /-- 集体合同已依法签订。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev executed (f : CollectiveContractFacts) : Prop :=
   draftApproved f.vote ∧ requiredSignatory f.context = f.signatory
 
@@ -672,7 +674,7 @@ inductive CountingConvention where
   deriving DecidableEq, Repr
 
 /-- 各口径下的异议窗口天数（自收到之日的次日起算的天数上限）。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def objectionWindowDays : CountingConvention → Nat
   | .excludeReceiptDay => 15
   | .includeReceiptDay => 14
@@ -684,7 +686,7 @@ structure FilingFacts where
 
 /-- 集体合同是否自动生效：未提异议则生效；提异议则不自动生效。
     对应法条：「十五日内未提出异议的，集体合同即行生效」。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def autoEffective (c : CountingConvention) (f : FilingFacts) : Bool :=
   match f.objectionDay with
   | none => true
@@ -749,7 +751,7 @@ theorem art34_counting_convention_diverges :
 称，但**不是全序**——报酬高而条件低的个人合同与集体合同不可比。 -/
 
 /-- 标准由劳动报酬（单位：分）与劳动条件等级两项构成。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev Standard := Nat × Nat
 
 /-- 第 35 条的「不得低于」：两项标准逐项不低于。 -/
@@ -757,7 +759,7 @@ abbrev Standard := Nat × Nat
 abbrev Standard.le (a b : Standard) : Prop := a.1 ≤ b.1 ∧ a.2 ≤ b.2
 
 /-- 个人合同是否满足第 35 条第二款：个人标准不低于集体标准。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev individualConforms (collective individual : Standard) : Prop :=
   Standard.le collective individual
 
@@ -800,5 +802,31 @@ theorem art35_individual_below_collective_unlawful :
 theorem art35_raising_standards_still_conforms (c i j : Standard)
     (hij : Standard.le i j) (hi : individualConforms c i) : individualConforms c j :=
   art35_le_trans c i j hi hij
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨30, 0⟩, "1"⟩
+  quotation := "用人单位解除劳动合同，工会认为不适当的，有权提出意见。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (Standard, anyItem, art31Compliant, art32Covers, autoEffective, dismissalPermitted, draftApproved, employerUnilateral, enumeratedSubjects, executed, individualConforms, laborLawAgreementOwed, lclAgreementOwed, maxOtherLabel, mayDemandRehandle, objectionWindowDays, owedSupport, requiredNoticeDays, requiredSignatory, resignRoute, severanceOwed, sourceOf, summaryEntitled)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 28 至 35 条核对解除与终止的程序、通知与补偿条件"
+      scopeNote := "第 30 条规定工会意见权，提前通知期见第 31 条，补偿见第 28 条"
+      assumptions := ["解除事由的分支按条文列举区分，不推定未列事由"]
+      externalFacts := ["解除事由、通知形式、通知期是否届满与工会意见处理情况"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawContractTermination

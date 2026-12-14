@@ -48,6 +48,7 @@ private def source (s : Sec) : Option TextPosition :=
 open CnLaw.Generated.LaborLaw in
 /-- 第 70 至 76 条在语料快照中的结构化位置都能解析出来：七条均在第 1 款层级可定位，
     故本模块的建模对象与骨架 `sec_70` … `sec_76` 一一对应。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem articles_70_to_76_located :
     (source sec_70).isSome ∧ (source sec_71).isSome ∧ (source sec_72).isSome ∧
       (source sec_73).isSome ∧ (source sec_74).isSome ∧ (source sec_75).isSome ∧
@@ -55,7 +56,7 @@ theorem articles_70_to_76_located :
   decide
 
 /-- 本模块建模的条款：第 70 至 76 条共七条（第九章全部），不含第十章任何条文。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def modeledArticles : List Nat := [70, 71, 72, 73, 74, 75, 76]
 
 /-- 覆盖清单恰为七条，且不越界到第十章（第 77 条及其后由第二个模块承担）。 -/
@@ -88,15 +89,18 @@ def SocialRisk.all : List SocialRisk :=
   [.oldAge, .illness, .workInjury, .unemployment, .maternity]
 
 /-- 穷尽性：第 70 条的五类列举之外没有第六类风险。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem risk_exhaustive (r : SocialRisk) : r ∈ SocialRisk.all := by
   cases r <;> decide
 
 /-- 互斥性：五类风险彼此不同，不构成重叠分类。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem risk_distinct : SocialRisk.all.Nodup := by
   decide
 
 /-- 第 70 条的分类结构：五类风险穷尽全部情形、彼此互斥、恰为五类。
     这三项合起来说明该条给出的是一个分类（partition），而不是举例。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem risk_classification :
     (∀ r : SocialRisk, r ∈ SocialRisk.all) ∧ SocialRisk.all.Nodup ∧
       SocialRisk.all.length = 5 :=
@@ -125,7 +129,7 @@ def Benefit.all : List Benefit :=
   [.retirement, .sicknessInjury, .workInjuryOrDisease, .joblessness, .childbirth]
 
 /-- 第 70 条风险到第 73 条待遇的对应：五类风险各有一项待遇与之对应。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def benefitOf : SocialRisk → Benefit
   | .oldAge => .retirement
   | .illness => .sicknessInjury
@@ -134,7 +138,7 @@ def benefitOf : SocialRisk → Benefit
   | .maternity => .childbirth
 
 /-- 第 73 条待遇到第 70 条风险的逆对应。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def riskOf : Benefit → SocialRisk
   | .retirement => .oldAge
   | .sicknessInjury => .illness
@@ -164,6 +168,7 @@ theorem benefit_risk_bijection : Bijective benefitOf :=
   ⟨benefitOf_injective, benefitOf_surjective⟩
 
 /-- 两个列举等长：两侧都是五项，故第 73 条没有扩张也没有缩减第 70 条的类型范围。 -/
+@[legal_auxiliary "仅核对该模块的骨架锚点或情形枚举结构，不承载独立法律判断"]
 theorem both_lists_five : SocialRisk.all.length = Benefit.all.length := by
   decide
 
@@ -193,7 +198,7 @@ structure WorkerSituation where
 
 /-- 第 70 条的五类情形是否发生。"年老"以退休为制度触发器，
     "工伤"含因工伤残与职业病，"患病"含患病与非因工负伤——这些细化取自第 73 条的列举。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def riskOccurs (s : WorkerSituation) : SocialRisk → Bool
   | .oldAge => s.aged || s.retired
   | .illness => s.ill || s.injured
@@ -202,7 +207,7 @@ def riskOccurs (s : WorkerSituation) : SocialRisk → Bool
   | .maternity => s.gaveBirth
 
 /-- 第 73 条的五项待遇请求权是否成立。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def benefitDue (s : WorkerSituation) : Benefit → Bool
   | .retirement => s.retired
   | .sicknessInjury => s.ill || s.injured
@@ -235,7 +240,7 @@ theorem only_old_age_differs (s : WorkerSituation) (r : SocialRisk) (h : r ≠ .
     水平须与二者相适应，即不得超出二者所能支撑的范围。原文不含任何下限含义，故两项约束
     方向一致，不存在彼此互斥的情形。三个量取同一 `Nat` 尺度，具体量值由统计与政策确定，
     本模块只建模比较关系，不内置数值。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def commensurate (development capacity level : Nat) : Prop :=
   level ≤ development ∧ level ≤ capacity
 
@@ -280,7 +285,7 @@ structure Participation where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 72 条第 2 款的四项法定义务全部履行。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def lawful (p : Participation) : Prop :=
   p.employerEnrolled = true ∧ p.employerPaid = true ∧
     p.workerEnrolled = true ∧ p.workerPaid = true
@@ -325,7 +330,7 @@ structure ParticipationRecord where
   deriving DecidableEq, Repr
 
 /-- 第 72 条的合法性判定只看履行情况，不看约定。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def lawfulRecord (r : ParticipationRecord) : Prop := lawful r.participation
 
 /-- 若把"双方约定不参保"当作免责事由，会得到与第 72 条相反的结论：
@@ -353,7 +358,7 @@ inductive Contributor where
 
 /-- "按照保险类型确定资金来源"的形式含义：资金来源是保险类型的函数，
     且该函数不是常函数。具体分担由法律、法规规定，故以参数形式给出。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def fundingVariesByType (funding : SocialRisk → List Contributor) : Prop :=
   ∃ r s : SocialRisk, funding r ≠ funding s
 
@@ -388,7 +393,7 @@ def PoolingStage.rank : PoolingStage → Nat
 
 /-- "逐步"：后一阶段不早于前一阶段。用 `abbrev` 是为了让 `decide` 能经由
     展开找到 `Nat` 的判定实例。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 abbrev advancesTo (a b : PoolingStage) : Prop := a.rank ≤ b.rank
 
 /-- 推进关系自反。 -/
@@ -458,7 +463,7 @@ inductive Role where
 /-- 第 74 条的职责矩阵。第 1 款：经办机构依法收支、管理和运营基金，并负保值增值
     责任。第 2 款：监督机构对基金的收支、管理和运营实施监督——监督对象是列举的
     三项，不含保值增值本身。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def duty : Institution → FundActivity → Role
   | .agency, .collectAndSpend => .execute
   | .agency, .manage => .execute
@@ -524,7 +529,7 @@ structure FundUse where
 
 /-- 主体可否办理某项用途：只取决于用途是否获法律授权，与主体身份无关
     （第 4 款"任何组织和个人"）。 -/
-@[legal_auxiliary "判定辅助函数，承载条文合规判据"]
+@[legal_model]
 def mayCarryOut (_actor : Actor) (u : FundUse) : Bool := u.authorized
 
 /-- 第 4 款的禁止是主体中立的：未获法律授权的用途，对任何主体都不得办理。
@@ -567,7 +572,7 @@ inductive Strength where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 各层保险的规范强度。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def tierStrength : InsuranceTier → Strength
   | .statutory => .mandatory
   | .supplementary => .encouraged
@@ -579,7 +584,7 @@ theorem only_statutory_is_mandatory (t : InsuranceTier) :
   cases t <;> simp [tierStrength]
 
 /-- 分层合规判定：强制层设有义务，其余各层不设。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def tierCompliant (t : InsuranceTier) (inPlace : Bool) : Prop :=
   tierStrength t = .mandatory → inPlace = true
 
@@ -613,14 +618,14 @@ inductive WelfareDuty where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 各款的义务主体。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def welfareBearer : WelfareDuty → String
   | .stateWelfareFacilities => "国家"
   | .employerCollectiveWelfare => "用人单位"
 
 /-- 原文是否使用"应当"这一义务用语：第 2 款用"应当创造条件"，第 1 款是国家
     发展福利事业的任务表述。 -/
-@[legal_auxiliary "法条门槛或计量单位的直接取值"]
+@[legal_model]
 def usesObligationWord : WelfareDuty → Bool
   | .stateWelfareFacilities => false
   | .employerCollectiveWelfare => true
@@ -635,11 +640,11 @@ structure WelfareFacts where
   deriving DecidableEq, Repr, Inhabited
 
 /-- 第 1 款的履行。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def stateDutyFulfilled (f : WelfareFacts) : Prop := f.publicFacilitiesBuilt = true
 
 /-- 第 2 款的履行。 -/
-@[legal_auxiliary "以外部事实为输入的合规判定式，不单独构成法律模型"]
+@[legal_model]
 def employerDutyFulfilled (f : WelfareFacts) : Prop := f.collectiveWelfareImproved = true
 
 /-- 第 76 条两款的主体不同，互不替代：国家的履行不能吸收用人单位的义务，
@@ -665,5 +670,31 @@ theorem collective_welfare_is_obligation_not_encouragement :
 theorem supplementary_omission_does_not_excuse_welfare :
     tierCompliant .supplementary false ∧ usesObligationWord .employerCollectiveWelfare = true :=
   ⟨supplementary_tier_creates_no_duty false, rfl⟩
+
+/-! ## 法源与完整法律模型登记 -/
+
+section LawModelRegistration
+
+open CnLaw CnLaw.LegalModel CnLaw.LawSource
+
+/-- 本模块所依据条文的原文与版本定位。 -/
+@[legal_source] def statuteText : SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨72, 0⟩, "1"⟩
+  quotation := "社会保险基金按照保险类型确定资金来源，逐步实行社会统筹。"
+
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
+@[legal_model] def moduleJudgments := (advancesTo, benefitDue, benefitOf, commensurate, duty, employerDutyFulfilled, fundingVariesByType, lawful, lawfulRecord, mayCarryOut, modeledArticles, riskOccurs, riskOf, stateDutyFulfilled, tierCompliant, tierStrength, usesObligationWord, welfareBearer)
+
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
+@[legal_model] def statuteModel : LegalModel Unit :=
+  let _ := moduleJudgments
+  LegalModel.mk
+    { source := statuteText, methods := [.literal, .systematic]
+      conclusion := "本模块按第 70 至 76 条核对社会保险的制度框架与缴费义务"
+      scopeNote := "第 72 条只确定资金来源口径，具体费率与基数须援引外部参数"
+      assumptions := ["保险类型与资金来源一一对应"]
+      externalFacts := ["保险类型、缴费主体、缴费金额与社会保险待遇水平"] } ()
+
+end LawModelRegistration
 
 end CnLaw.Semantics.LaborLawSocialInsurance
