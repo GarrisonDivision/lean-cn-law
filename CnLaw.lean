@@ -527,6 +527,7 @@ import CnLaw.Semantics.CivilCommercial.Property.SecurityDeposit
 import CnLaw.Semantics.CivilCommercial.Property.SecurityLiquidationAndLimits
 import CnLaw.Semantics.CivilCommercial.Property.SecurityPriority
 import CnLaw.Semantics.CivilCommercial.Property.UsufructHabitationPossession
+import CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandContractGeneral
 import CnLaw.Semantics.CivilCommercial.RuralLand.TransferRemedies
 import CnLaw.Semantics.CivilCommercial.SecuritiesFunds.PublicOffering
 import CnLaw.Semantics.CivilCommercial.SoleProprietorship.Liquidation
