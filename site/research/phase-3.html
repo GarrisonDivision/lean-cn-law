@@ -4636,6 +4636,34 @@
 <h4>不建模的部分</h4>
 <p>「合理」「及时」「客观条件」「易腐烂变质」等行为标准与事实认定不进入模型，属外部事实；<br>各运输区段的限额与时效数值由 <code>SegmentLaw</code> 参数给出，非本模块主张的数值；<code>exampleLaw</code> 与<br><code>largeLaw</code> 仅为展示结构差异的示例，不是法律数值。</p>
 <hr>
+<h3>《海商法》第三章船员：船长的职权、离船次序与代理规则</h3>
+<p>第三章「船员」（第三十三至四十二条，10 条）落地 <code>MaritimeCrew.lean</code>（25 条定理），覆盖第三十三条至第四十二条全部条文；第一节一般规定（33 至 36）与第二节船长（37 至 42）。</p>
+<h4>船员的范围（第三十三条）</h4>
+<p>第三十三条「船员，是指包括船长在内的船上一切任职人员」以 <code>Crew</code> 结构承载在船、在船任职、船长职务标识三项事实。<code>isCrew</code> 的判据是「在船且在船任职」（<code>is_crew_iff</code>）；<code>crew_includes_master_and_excludes_non_serving</code> 同时证明船长计入船员、在船但非任职人员（如旅客）不计入船员。是否属于「任职人员」属外部事实。</p>
+<h4>证书要求与 delegation（第三十四、三十五条）</h4>
+<div class="table-scroll"><table><thead><tr><th>条文</th><th>主体与条件</th><th>要求</th></tr></thead><tbody><tr><td>34 第一款</td><td>中国籍船员</td><td>依照有关船员管理的法律、行政法规取得船员适任证书和健康证明</td></tr><tr><td>34 第二款</td><td>外国籍船员在中国籍船舶工作</td><td>按照有关船员管理的法律、行政法规的规定执行</td></tr><tr><td>35</td><td>从事国际航行船舶的中国籍船员</td><td>依法持有海事管理机构颁发的海员证和有关证书</td></tr></tbody></table></div>
+<p><code>certificateRequired</code> 对中国籍船员的适任证书、健康证明两类均要求（<code>chinese_crew_certificate_requirement</code>）；该款不直接覆盖外国籍船员（<code>foreign_crew_certificate_outside_paragraph_one</code>，不等于外国籍船员没有证书要求，第二款另行转致）。<code>foreignCrewOnChineseShip</code> 识别「外国籍 × 中国籍船舶」（<code>foreign_crew_on_chinese_ship_covered</code>）；<code>seafarerBookRequired</code> 要求「中国籍 × 国际航行」两项（<code>chinese_international_voyage_seafarer_book</code>）。</p>
+<p><strong>delegation 占位</strong>：具体证书种类、取得条件、签发与查验规则由「有关船员管理的法律、行政法规」规定；<code>certificateStandardsDelegated</code> 只登记这一授权接口（<code>certificate_standards_delegated</code>），未在下位法层面展开。</p>
+<h4>劳动合同与转致（第三十六条）</h4>
+<p><code>crewEmploymentContractRequired</code> 记录船员用人单位应当依照有关法律、行政法规和我国缔结或者参加的有关船员劳动与社会保障国际条约的规定与船员订立劳动合同；<code>crewGapDelegated</code> 记录船员任用与劳动社会保障权利义务本法没有规定的适用有关法律、行政法规。两者以 <code>labor_contract_and_delegation</code> 证成。</p>
+<h4>船长职权（第三十七至三十九条）</h4>
+<ul><li><strong>管理与指挥、命令与保护（第 37 条）</strong>：<code>orderBinds</code> 以「在职权范围内」为必要前提，对船员、旅客和其他在船人员产生执行义务（<code>order_within_scope_binds_onboard</code>）；职权范围外不在本款「应当执行」的射程内（<code>order_outside_scope_not_binding</code>）。<code>ProtectedObject</code> 枚举船舶、在船人员、文件、邮件、货物、其他财产、生态环境七类受保护对象，<code>masterProtectionDuty</code> 对七类均为真（<code>master_protects_all_objects</code>）。</li><li><strong>禁闭与案情报告书（第 38 条）</strong>：<code>masterMayConfine</code> 以「涉嫌在船上进行违法犯罪活动」为条件（<code>master_confine_power</code>）；采取后应当制作案情报告书，由船长和两名以上在船人员签字，<code>twoSignersSufficient</code> 以 <code>n ≥ 2</code> 给出人数门槛（<code>two_signers_sufficient</code>，与第 39 条两名证人共用）。</li><li><strong>出生、死亡与遗嘱（第 39 条）</strong>：<code>vitalEventLoggingRequired</code> 覆盖出生、死亡两类事件；<code>deathCertificateInventoryRequired</code> 只对死亡证明书要求遗物清单（<code>vital_records_and_inventory</code>）；<code>willAttestationRequired</code> 记录遗嘱证明义务（<code>will_attested</code>）。条文另要求两名证人参加制作证明书，与第 38 条共用人数门槛。</li></ul>
+<h4>施救与弃船次序（第四十条）</h4>
+<p>第四十条第一款的施救义务与弃船权限分别以外部事实为条件：<code>masterOrganizesRescue</code> 对应「危及在船人员和财产安全」（<code>rescue_duty_when_endangered</code>）；<code>masterMayAbandon</code> 对应「沉没、毁灭不可避免」（<code>abandon_only_when_inevitable</code>）。</p>
+<p>弃船离船次序（第 40 条第二款）用 <code>EvacueeClass</code>（旅客、船员、船长）与 <code>abandonRank</code>（0、1、2）建模，<code>leavesBefore</code> 以秩小者先离船：</p>
+<ul><li><strong>类别层面是全序</strong>：<code>evacuation_strict_stages</code> 证明旅客先于船员、船员先于船长、旅客先于船长；<code>evacuation_order_total</code> 证明任意两类或者同类、或者一方先于另一方。</li><li><strong>个体层面是偏序（同类并列）</strong>：<code>master_last_and_same_class_tie</code> 证明船长不先于任何类别（船长最后离船），且同一类别内不产生「先于」关系（旅客之间、船员之间无先后，可并列离船）。</li></ul>
+<p>因此不是给每个人排定的全序，而是「三类顺位严格全序 × 类内无次序」的分层结构。船长最后离船是绝对规则，不因职务代理或者引航员在船而改变。离船前的抢救与防污措施以 <code>PreDepartureItem</code> 枚举八类明文对象（航海日志、轮机日志、油类记录簿、无线电记录簿、本航次使用过的海图和文件、贵重物品、邮件和现金、关闭油舱阀门等设备），<code>preDepartureMeasureDue</code> 对八类均为真（<code>pre_departure_measures_due</code>）；条文「等设备」属例示，枚举外对象不作判断。</p>
+<h4>引航员与船长责任（第四十一条）</h4>
+<p><code>masterCommandResponsibilityDischargedByPilot</code> 对引航员在船与否一律为假：引航员引领船舶不解除船长管理、指挥船舶的责任（<code>pilot_does_not_discharge_command</code>）。该条只规定责任不解除，不推导引航员本身责任的有无。</p>
+<h4>代理规则的边界与解释空白（第四十二条）</h4>
+<p>第四十二条只规定船长在航行中死亡或者因故不能执行职务时，由<strong>驾驶员中职务最高的人代理船长职务</strong>（法定职务代理）；<code>mayActAsMaster</code> 要求船长缺位、驾驶员身份、职务最高三项同时成立（<code>highest_deck_officer_may_act</code>），并在下一个港口开航前由船舶所有人、船舶经营人或者船舶管理人指派新船长接任（<code>newMasterRequiredBeforeNextDeparture</code>、<code>new_master_before_next_departure</code>）。</p>
+<p><strong>边界</strong>：第三章<strong>未</strong>规定船长对外代表船东订立商业合同的一般权限、委托代理、表见代理或者越权代理的效力。船长代表船东订立救助合同的特别权限见第一百八十四条，属 <code>MaritimeSalvage.lean</code>，不在本模块法源登记之内；本章不创设一般商业代理权，也未规定越权代理的效力，本模块将这两项登记为解释空白，不把第四十二条的职务代理解释为对外代理权的一般规定。</p>
+<h4>建模边界</h4>
+<p>「涉嫌进行违法犯罪活动」「必要措施」「职权范围」「有关方面」「家属」「沉没、毁灭不可避免」「危及在船人员和财产安全」等属事实认定或须由其他规范界定，以 Bool 参数或枚举承载，不展开认定程序。「其他在船人员」在第三十七条第二款、第四十条第一款与船员、旅客并列，以 <code>OnboardRole.otherOnboard</code> 承载，不判断其是否属于第三十三条的「任职人员」。船长职权中涉及货物运输、海难救助、碰撞、共同海损等章的特别规则不在本模块重复。证书标准、船员劳动与社会保障等授权下位法事项仅设接口。</p>
+<h4>法源与模型登记</h4>
+<div class="table-scroll"><table><thead><tr><th>模块</th><th>法源编号</th><th>版本</th><th>登记条文</th><th>定理数</th></tr></thead><tbody><tr><td><code>MaritimeCrew.lean</code></td><td><code>maritime_law</code></td><td>2025-10-28</td><td>第 33 至 42 条</td><td>25</td></tr></tbody></table></div>
+<p>主法源取第三十三条（船员定义）；其余九条以 <code>relatedProvision</code> 登记于 <code>statuteModel.supporting</code>；<code>moduleJudgments</code> 登记 24 项实质判断（全部 24 个实质 <code>@[legal_model]</code> 定义均在元组中），模型值即该元组，故法源与判断闭合于同一依赖闭包。<code>statuteText</code> 及 <code>statuteText34</code> 至 <code>statuteText42</code> 共 10 段引文逐字取自 <code>corpus/maritime_law.md</code>。<code>Crew</code>、<code>CrewNationality</code>、<code>CertificateKind</code>、<code>OnboardRole</code>、<code>ProtectedObject</code>、<code>EvacueeClass</code>、<code>PreDepartureItem</code> 等类型以 <code>legal_auxiliary</code> 标注。</p>
+<hr>
 <h3>《海商法》第十章共同海损：构成要件、三套金额公式与分摊守恒</h3>
 <p>第十章（第二百零二至二百一十二条，11 条）落地 <code>MaritimeGeneralAverage.lean</code>（50 条定理），覆盖全部 11 条。</p>
 <h4>共同海损的构成与排除（第二百零二条）</h4>

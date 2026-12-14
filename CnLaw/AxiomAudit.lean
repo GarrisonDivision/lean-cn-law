@@ -6679,6 +6679,32 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore.suspended_expiry_not_before
 #print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore.suspension_moves_expiry
 #print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore.totalWeight_cons
+-- CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.abandon_only_when_inevitable
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.certificate_standards_delegated
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.chapter_article_count_and_bounds
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.chinese_crew_certificate_requirement
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.chinese_international_voyage_seafarer_book
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.crew_includes_master_and_excludes_non_serving
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.evacuation_order_total
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.evacuation_strict_stages
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.foreign_crew_certificate_outside_paragraph_one
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.foreign_crew_on_chinese_ship_covered
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.highest_deck_officer_may_act
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.is_crew_iff
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.labor_contract_and_delegation
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.master_confine_power
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.master_last_and_same_class_tie
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.master_protects_all_objects
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.new_master_before_next_departure
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.order_outside_scope_not_binding
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.order_within_scope_binds_onboard
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.pilot_does_not_discharge_command
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.pre_departure_measures_due
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.rescue_duty_when_endangered
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.two_signers_sufficient
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.vital_records_and_inventory
+#print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew.will_attested
 -- CnLaw.Semantics.CivilCommercial.Maritime.MaritimeGeneralAverage
 #print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeGeneralAverage.advance_bears_interest
 #print axioms CnLaw.Semantics.CivilCommercial.Maritime.MaritimeGeneralAverage.allowable_all_elements

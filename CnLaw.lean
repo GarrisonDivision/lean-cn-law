@@ -504,6 +504,7 @@ import CnLaw.Semantics.CivilCommercial.JudicialInterpretations.TemporalEffect
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCargoCarriage
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCargoDocuments
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore
+import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeGeneralAverage
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceContract
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceIndemnity
