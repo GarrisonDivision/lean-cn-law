@@ -19,7 +19,7 @@ def complete_source_rows(source: dict) -> list[str]:
     text = source.get("complete_text")
     if text is None:
         return []
-    from parsers import article_parts, child_paths, ITEM_RE, parse_cn_numeral, parse_single_markdown
+    from parsers import lean_article_id, child_paths, ITEM_RE, parse_cn_numeral, parse_single_markdown
     manifest = (ROOT / text["manifest"]).resolve()
     file = (manifest.parent / text["file"]).resolve()
     if not (manifest.is_relative_to(ROOT / "corpus") and file.is_relative_to(ROOT / "corpus")):
@@ -36,13 +36,13 @@ def complete_source_rows(source: dict) -> list[str]:
     q = lambda x: json.dumps(x, ensure_ascii=False)
     result = []
     for article in articles:
-        base, suffix = article_parts(article.article_no)
+        article_id = lean_article_id(article.article_no)
         paragraphs = "[" + ", ".join(q(str(p.para_no)) for p in article.paragraphs) + "]"
         children = json.dumps(child_paths(article))
         def add(path: str, quote: str) -> None:
             if quote.strip():
                 result.append(f"⟨⟨⟨.registered {q(source['law'])}, {q(source['edition'])}, "
-                              f"⟨{base},{suffix}⟩, {q(path)}⟩, {q(quote)}⟩, {paragraphs}, {children}⟩")
+                              f"{article_id}, {q(path)}⟩, {q(quote)}⟩, {paragraphs}, {children}⟩")
         add("0", article.full_text)
         for para in article.paragraphs:
             add(str(para.para_no), "\n".join([para.text, *para.items]))
@@ -232,6 +232,27 @@ def edition_reverse_dependents(changed_owners: set[str], root=ROOT) -> set[str]:
     return {p.removesuffix(".lean").replace("/", ".") for p in seen | same_topics}
 
 
+def module_build_batches(imports, platform=None):
+    """Use a single Lake graph on POSIX when safely within the argument budget."""
+    if (os.name if platform is None else platform) == "nt":
+        return [imports[i:i + 140] for i in range(0, len(imports), 140)]
+    # Bound the direct subprocess argv (not a shell string). Keep space for
+    # the environment and fixed command, even on systems with lower ARG_MAX.
+    limit = 60_000
+    batches, batch = [], []
+    used = 0
+    for module in imports:
+        size = len(os.fsencode(module)) + 1
+        if batch and used + size > limit:
+            batches.append(batch)
+            batch, used = [], 0
+        batch.append(module)
+        used += size
+    if batch:
+        batches.append(batch)
+    return batches
+
+
 def main(argv: list[str] | None = None):
     parser = argparse.ArgumentParser(__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -279,9 +300,8 @@ def main(argv: list[str] | None = None):
     changed_owners = changed_edition_candidates(modules, owners, args.base)
     structural_imports, structures, complete_sources = structural_snapshot_inputs()
     imports = sorted(set(modules) | owners | edition_reverse_dependents(changed_owners) | set(structural_imports))
-    # Avoid exceeding Windows' command-line limit when a common owner changes.
-    for offset in range(0, len(imports), 140):
-        subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", *imports[offset:offset+140]],
+    for batch in module_build_batches(imports):
+        subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", *batch],
                        cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory() as tmp:
         driver = Path(tmp) / "Audit.lean"
