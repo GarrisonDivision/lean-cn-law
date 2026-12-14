@@ -505,6 +505,7 @@ import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCargoCarriage
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCargoDocuments
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeGeneralAverage
+import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceContract
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeLiabilityLimitation
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeOilPollution
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimePassengerCarriage
