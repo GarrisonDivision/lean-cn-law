@@ -814,18 +814,21 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
   provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨30, 0⟩, "1"⟩
   quotation := "用人单位解除劳动合同，工会认为不适当的，有权提出意见。"
 
-/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
-@[legal_model] def moduleJudgments := (Standard, anyItem, art31Compliant, art32Covers, autoEffective, dismissalPermitted, draftApproved, employerUnilateral, enumeratedSubjects, executed, individualConforms, laborLawAgreementOwed, lclAgreementOwed, maxOtherLabel, mayDemandRehandle, objectionWindowDays, owedSupport, requiredNoticeDays, requiredSignatory, resignRoute, severanceOwed, sourceOf, summaryEntitled)
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。
+`Standard` 是表示层类型别名（`Nat × Nat`），不是可入模型值的判断，其法律关联由
+`individualConforms` 等判断的签名承载。 -/
+@[legal_model] def moduleJudgments := (anyItem, art31Compliant, art32Covers, autoEffective, dismissalPermitted, draftApproved, employerUnilateral, enumeratedSubjects, executed, individualConforms, laborLawAgreementOwed, lclAgreementOwed, maxOtherLabel, mayDemandRehandle, objectionWindowDays, owedSupport, requiredNoticeDays, requiredSignatory, resignRoute, severanceOwed, sourceOf, summaryEntitled)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 28 至 35 条核对解除与终止的程序、通知与补偿条件"
       scopeNote := "第 30 条规定工会意见权，提前通知期见第 31 条，补偿见第 28 条"
       assumptions := ["解除事由的分支按条文列举区分，不推定未列事由"]
-      externalFacts := ["解除事由、通知形式、通知期是否届满与工会意见处理情况"] } ()
+      externalFacts := ["解除事由、通知形式、通知期是否届满与工会意见处理情况"] } moduleJudgments
 
 end LawModelRegistration
 

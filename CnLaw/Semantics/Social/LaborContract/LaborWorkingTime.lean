@@ -178,15 +178,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (alternativeWorkingTimeAllowed, art41CapsApply, atLeastOneRestDay, dailyCapMinutes, daysPerWeek, minutesPerHour, weeklyAverageWithinCap, weeklyCapMinutes)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 36、38、39、42 条核对标准工时、休息日与例外"
       scopeNote := "两个工时限量为并存上限，第 38 条休息日要求与第 42 条例外分别核对"
       assumptions := ["日工时与周平均工时分别计算，不互相折算"]
-      externalFacts := ["每日实际工时、每周平均工时与休息日安排"] } ()
+      externalFacts := ["每日实际工时、每周平均工时与休息日安排"] } moduleJudgments
 
 end LawModelRegistration
 

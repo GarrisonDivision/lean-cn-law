@@ -630,15 +630,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (Included, SingleChoice, actorOf, agencyOf, arrearsKinds, art103Alternatives, art96Alternatives, art96Violations, configOf, gapAmount, governedBy, hasAdministrativeAgency, liabilities, naivelySummed, orderedAmount, paymentObject, withheldAmount)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 89 至 105 条核对法律责任类型与适用条件"
       scopeNote := "第 91 条的四项列举为封闭列举，项号顺序与后法第 85 条不同"
       assumptions := ["责任类型与违规情形一一对应，不合并计算"]
-      externalFacts := ["违法情形、责令内容、拖欠数额与赔偿金数额"] } ()
+      externalFacts := ["违法情形、责令内容、拖欠数额与赔偿金数额"] } moduleJudgments
 
 end LawModelRegistration
 

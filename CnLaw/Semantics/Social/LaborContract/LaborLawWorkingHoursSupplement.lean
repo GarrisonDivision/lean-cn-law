@@ -520,15 +520,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (art41PrerequisitesMet, art44ExtendedWorkdayDoubledRate, art44ExtendedWorkdayPercent, art44RestDayDoubledRate, art44RestDayPercent, art44StatutoryHolidayDoubledRate, art44StatutoryHolidayPercent, assessArt43, closedFourItemHoliday, entitledToAnnualLeave, openItemHoliday, quotaConsistentWithStandardHours, standardDailyMinutes, standardDayCapacity, standardWeeklyMinutes)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 37、40、41、43、45 条核对延长工时的条件、上限与补偿"
       scopeNote := "第 41 条的三项上限分别成立，其余各条的条件不互相替代"
       assumptions := ["延长时长以分钟计，每日与每月上限分别核定"]
-      externalFacts := ["生产经营需要、协商程序、身体健康保障与延长时长"] } ()
+      externalFacts := ["生产经营需要、协商程序、身体健康保障与延长时长"] } moduleJudgments
 
 end LawModelRegistration
 

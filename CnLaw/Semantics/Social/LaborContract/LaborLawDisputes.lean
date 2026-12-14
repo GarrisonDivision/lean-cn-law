@@ -702,15 +702,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (advance, art80Composition, art81Composition, collectiveOutcome, collectiveRoute, enforcementAvailable, mediationPrincipleApplies, modeledArticles, mustPerform, principled, suitPeriodDays, timely, withinDays, withinSuitPeriod)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 77 至 84 条核对劳动争议的处理程序路径与期限"
       scopeNote := "第 79 条确立调解自愿、仲裁前置、诉讼终局的路径，期限见第 82 条"
       assumptions := ["每一程序步骤的受理结果单独记录，不跨步推定"]
-      externalFacts := ["争议发生事实、所选择的程序与每一程序的受理结果"] } ()
+      externalFacts := ["争议发生事实、所选择的程序与每一程序的受理结果"] } moduleJudgments
 
 end LawModelRegistration
 

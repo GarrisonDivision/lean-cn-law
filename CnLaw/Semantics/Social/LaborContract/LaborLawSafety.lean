@@ -557,15 +557,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (Art52DutiesMet, Art53Compliant, Art54Compliant, Art57Compliant, ChapterSixMet, MayWorkAtSpecialOperation, RefusalIsMisconduct, RefusalLawful, RuleDutyMet, allArt57Subjects, art53Modality, art56Holder, occurrenceFeasible, structureFulfilled, unionArt24Modality, unionArt25Holder)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 52 至 57 条核对劳动安全卫生的制度义务与劳动者权利"
       scopeNote := "第 52 条为制度性义务，事故认定与危害等级须由有权机关核定"
       assumptions := ["制度建立、教育记录与现场条件分别核对"]
-      externalFacts := ["安全卫生制度建立情况、教育记录、事故与职业危害事实"] } ()
+      externalFacts := ["安全卫生制度建立情况、教育记录、事故与职业危害事实"] } moduleJudgments
 
 end LawModelRegistration
 

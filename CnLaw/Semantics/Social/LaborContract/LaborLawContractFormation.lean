@@ -1278,15 +1278,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (Binding, CompliesArt16, CompliesArt17, CompliesArt19, IsEmploymentContract, MayDissolveByAgreement, RestSurvives, TerminatesByArt23, WholeInvalid, bindingForceAt, canConfirmInvalidity, chapterArticles, collectiveProcedureDays, groundedInArt22, laborLawRetentionProtects, lclLayoffThresholdApplies, lclMustConcludeOpenEnded, lclRetentionProtects, mustConcludeOpenEnded, noticeDaysRequired, noticeDaysToWorker, priorityRehireDuty, probationCapMonths, probationGroundUsable, requiresDeclaration)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 16 至 27 条核对劳动合同的订立形式、必备条款与效力"
       scopeNote := "第 19 条列举的必备条款与第 18 条无效情形分别核对，不相互替代"
       assumptions := ["合同订立形式与条款内容以书面文本为准"]
-      externalFacts := ["合同是否以书面形式订立、条款内容与试用期长短"] } ()
+      externalFacts := ["合同是否以书面形式订立、条款内容与试用期长短"] } moduleJudgments
 
 end LawModelRegistration
 

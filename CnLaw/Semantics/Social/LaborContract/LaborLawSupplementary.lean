@@ -256,15 +256,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (art107AdoptionOffset, art107Date, art107EffectiveOffset, authorized, check, governed)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 106、107 条核对施行授权与生效日期"
       scopeNote := "第 106 条授权地方规定实施步骤，属程序性授权不产生实体权利义务"
       assumptions := ["日期按公历计算，授权链条自省级政府至国务院备案"]
-      externalFacts := ["地方规定是否制定并报备案"] } ()
+      externalFacts := ["地方规定是否制定并报备案"] } moduleJudgments
 
 end LawModelRegistration
 

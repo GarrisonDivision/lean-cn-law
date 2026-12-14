@@ -133,15 +133,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (assess, eligible, missing, timing)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按《劳动合同法》第 39、40、43 条核对未事先通知工会的赔偿后果"
       scopeNote := "同一通知义务在《工会法》第 22 条第 2 款另有规定，本模块仅建模劳动合同法一侧"
       assumptions := ["通知义务的时点为解除之前，事后补正不改变违反事实"]
-      externalFacts := ["解除类型、是否事先通知工会与工会意见处理情况"] } ()
+      externalFacts := ["解除类型、是否事先通知工会与工会意见处理情况"] } moduleJudgments
 
 end LawModelRegistration
 

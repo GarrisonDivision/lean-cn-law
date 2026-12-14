@@ -178,15 +178,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (art27LimitDays, art43AwardDays, art43MaxExtensionDays, art82AwardDays, art82LimitDays, expired, remainingAfterInterruption, remainingAfterSuspension, remainingFromDispute, remainingFromKnowledge, withinLimitation)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 82 条与《劳动争议调解仲裁法》第 27、43 条核对时效与裁决期限"
       scopeNote := "第 82 条的六十日已被后法一年期间取代，两口径并列呈现并登记待复核"
       assumptions := ["时效期间按日计，起算点由条文指定的法律事实确定"]
-      externalFacts := ["起算点、已经过天数与是否申请过仲裁"] } ()
+      externalFacts := ["起算点、已经过天数与是否申请过仲裁"] } moduleJudgments
 
 end LawModelRegistration
 

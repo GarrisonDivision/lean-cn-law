@@ -620,18 +620,21 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
   provision := ⟨.registered "cn_06_010", "2018-12-29", ⟨3, 0⟩, "1"⟩
   quotation := "劳动者享有平等就业和选择职业的权利、取得劳动报酬的权利、休息休假的权利、获得劳动安全卫生保护的权利、接受职业技能培训的权利、享受社会保险和福利的权利、提请劳动争议处理的权利以及法律规定的其他劳动权利。"
 
-/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
-@[legal_model] def moduleJudgments := (Region, allOrgans, allRights, allSubjects, competentUnderArt9, dutyMirror, hasCompetence, inArt8Scope, localCovers, rightIndex, ruleUnion, ruleUnionEntitlement, scopeOf, tieHasLaborContract, tieHasLaborRelation)
+/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。
+`Region` 是表示层类型别名（`Nat`），不是可入模型值的判断，其法律关联由
+`localCovers`、`hasCompetence` 等判断的签名承载。 -/
+@[legal_model] def moduleJudgments := (allOrgans, allRights, allSubjects, competentUnderArt9, dutyMirror, hasCompetence, inArt8Scope, localCovers, rightIndex, ruleUnion, ruleUnionEntitlement, scopeOf, tieHasLaborContract, tieHasLaborRelation)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 1 至 9 条核对劳动者权利与用人单位义务的主体归属"
       scopeNote := "第 3 条列举七项具体权利并以「法律规定的其他劳动权利」收尾，第 8 条列举义务主体为用人单位"
       assumptions := ["权利种类与义务主体的对应关系由条文列举直接给出"]
-      externalFacts := ["具体职业、行业与用人单位的组织结构"] } ()
+      externalFacts := ["具体职业、行业与用人单位的组织结构"] } moduleJudgments
 
 end LawModelRegistration
 

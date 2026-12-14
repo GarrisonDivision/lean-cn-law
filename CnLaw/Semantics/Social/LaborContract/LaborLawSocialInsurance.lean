@@ -685,15 +685,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (advancesTo, benefitDue, benefitOf, commensurate, duty, employerDutyFulfilled, fundingVariesByType, lawful, lawfulRecord, mayCarryOut, modeledArticles, riskOccurs, riskOf, stateDutyFulfilled, tierCompliant, tierStrength, usesObligationWord, welfareBearer)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 70 至 76 条核对社会保险的制度框架与缴费义务"
       scopeNote := "第 72 条只确定资金来源口径，具体费率与基数须援引外部参数"
       assumptions := ["保险类型与资金来源一一对应"]
-      externalFacts := ["保险类型、缴费主体、缴费金额与社会保险待遇水平"] } ()
+      externalFacts := ["保险类型、缴费主体、缴费金额与社会保险待遇水平"] } moduleJudgments
 
 end LawModelRegistration
 

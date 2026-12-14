@@ -597,15 +597,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (ArrearsLawful, Art50Compliant, Art51Compliant, AutonomyLawful, CoversAllFactors, DeductionLawful, EqualPayForEqualWork, MeetsLocalFloor, MonetaryForm, MonthlyCadence, SameWork, StepsUp, TargetsWorker, allFactors, allOccasions, dueFen, paidFen)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 46 至 51 条核对工资分配原则、最低工资与支付要求"
       scopeNote := "第 46 条的同工同酬为原则性要求，具体数额须援引最低工资标准等外部参数"
       assumptions := ["工资以货币形式按月支付，同工同酬比较的对象须同一"]
-      externalFacts := ["工资数额、支付周期、同工同酬的比较对象与最低工资标准"] } ()
+      externalFacts := ["工资数额、支付周期、同工同酬的比较对象与最低工资标准"] } moduleJudgments
 
 end LawModelRegistration
 

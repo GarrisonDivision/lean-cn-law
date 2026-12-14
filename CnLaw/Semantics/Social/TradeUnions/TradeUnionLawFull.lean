@@ -637,15 +637,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (allSections, art38Cited, art51Cited, articleCount, chapterCount, chapterOf, chapters, committeeLeaveDaysPerMonth, committeeOptional, committeeRequired, contiguous, coveredArticles, effectiveDate, fullTimeChairAllowed, fullTimeChairStaffThreshold, fullTimeExtendedTerm, grassrootsTermYears, higherTermYears, judicialExtendedTerm, partTimeExtendedTerm, proposalThreshold, recallThreshold, repealedPriorLawDate, termUnderArticle19, withinCommitteeLeave)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按《工会法》第 1 至 58 条核对全法结构与第 19 条的两种延长口径"
       scopeNote := "第 19 条未写起算日，法条字面与法释〔2003〕11 号第 2 条两种口径并列呈现并登记待复核"
       assumptions := ["月为最小计量单位，起算原点统一取任职之日"]
-      externalFacts := ["原合同剩余期限、实际任期、实际任职期间与法定除外事由"] } ()
+      externalFacts := ["原合同剩余期限、实际任期、实际任职期间与法定除外事由"] } moduleJudgments
 
 end LawModelRegistration
 

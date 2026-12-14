@@ -391,15 +391,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (art100Applies, art100HasEnforcementChain, art100LateFeeDiscretionary, art100OrderCovers, art100SpecifiesFine, art100SpecifiesRate, art100SpecifiesStart, art63RequiresOverdue, art86Applies, art86LateFeeMandatory, art86OrderCovers, art86SpecifiesFine, art86SpecifiesRate, art86SpecifiesStart, articleTool, burdenBasis, enforcementOrder, fineLowerMultiple, fineUpperMultiple, lateFeeDenominator, lateFeeExact, lateFeeNumerator, withinFineBand)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块核对第 100 条与《社会保险法》第 63、86 条的补救路径"
       scopeNote := "第 100 条只有一句概括规定，六项要件由后法补足，触发口径亦由主观改为客观"
       assumptions := ["滞纳金按日计算，费率与起算点依后法确定"]
-      externalFacts := ["欠缴事实、欠缴数额、欠缴期间与是否逾期"] } ()
+      externalFacts := ["欠缴事实、欠缴数额、欠缴期间与是否逾期"] } moduleJudgments
 
 end LawModelRegistration
 

@@ -351,15 +351,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (art13Authorities, art13Escalation, art13FineBasis, art13Measures, art13Order, art13SpecifiesFineAmount, art13ThirdOrder, art15Measures, art95Authorities, art95Measures, art95Order, art95SpecifiesFineAmount, competentAuthority, escalationRequiresAggravation, lumpSumLowerYuan, lumpSumUpperYuan, perPersonLowerTotal, perPersonLowerYuan, perPersonUpperTotal, perPersonUpperYuan)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块核对第 95 条与《女职工劳动保护特别规定》第 13、15 条的衔接"
       scopeNote := "第 95 条的罚款未定数额，具体幅度由后法规补足"
       assumptions := ["责令改正与罚款并行，赔偿责任独立于行政处罚"]
-      externalFacts := ["侵害事实、损害后果、责任主体与人数"] } ()
+      externalFacts := ["侵害事实、损害后果、责任主体与人数"] } moduleJudgments
 
 end LawModelRegistration
 

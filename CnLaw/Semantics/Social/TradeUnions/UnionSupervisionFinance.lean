@@ -298,15 +298,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (art24RequiresWrittenNotice, art25Para1RequiresWrittenNotice, correctionRightApplies, dispositionLawful, dutyStrength, employerDuty, fundGovernanceLawful, preTaxDeductible, statutoryReviewCompliant, threeSimultaneousMet)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 20、24、25、43、45、47 条核对监督权与经费管理"
       scopeNote := "第 20 条只规定要求纠正权，不包含强制处罚手段"
       assumptions := ["监督程序的各环节分别核对，不合并为单一义务"]
-      externalFacts := ["违反民主管理制度的事实、经费来源与处置程序"] } ()
+      externalFacts := ["违反民主管理制度的事实、经费来源与处置程序"] } moduleJudgments
 
 end LawModelRegistration
 

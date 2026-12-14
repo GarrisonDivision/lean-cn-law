@@ -472,15 +472,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (art85Damages, art85ExtraDamagesLowerPercent, art85ExtraDamagesUpperPercent, art85FourthCovers, art85Ground, art85Index, art85RequiresOverdue, art91ClaimOf, art91Damages, art91FourthCovers, art91Ground, art91Index, art91RequiresOverdue, isExtendedWorkPay, triggerOf, withinExtraDamagesBand)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块核对第 91 条与《劳动合同法》第 85 条的补救路径差异"
       scopeNote := "两法对同一组情形的项号对调，机械按项号对应会把不同事项混为一谈"
       assumptions := ["项号不承担语义，按事项内容而非序号对应"]
-      externalFacts := ["侵害情形、责令程序、是否逾期与加付比例"] } ()
+      externalFacts := ["侵害情形、责令程序、是否逾期与加付比例"] } moduleJudgments
 
 end LawModelRegistration
 

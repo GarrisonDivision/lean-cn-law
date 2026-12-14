@@ -366,15 +366,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (art66Aims, art68Compliant, assessmentValid, assignmentLawful, chapterEight, extractionMeets, institutionalDuty, planCompliant, planTargetMet, promotionDuty, requiredExtraction, spendingWithinExtraction, trainedBeforePost)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按第 66 至 69 条核对职业培训的国家职责与用人单位义务"
       scopeNote := "第 66 条为国家职责条款，不直接产生用人单位的个别给付义务"
       assumptions := ["国家职责与用人单位义务分层，不互相替代"]
-      externalFacts := ["培训主体、培训类型、经费来源与提取比例"] } ()
+      externalFacts := ["培训主体、培训类型、经费来源与提取比例"] } moduleJudgments
 
 end LawModelRegistration
 

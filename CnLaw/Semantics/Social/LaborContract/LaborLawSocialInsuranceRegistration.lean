@@ -332,15 +332,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (amountDetermination, articlesStipulatePrecedence, contributionDutyHolds, dutyNatureOf, dutySource, employeeRegistrationDeadline, entityRegistrationDeadline, participationIsMandatory, registrationWindowDays, triggerOf)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块核对第 72 条与《社会保险法》第 57、58 条的登记口径衔接"
       scopeNote := "第 72 条不规定登记程序，登记义务由后法第 57、58 条设定"
       assumptions := ["登记时限按日计，自成立或用工之日起算"]
-      externalFacts := ["登记主体、登记时限、登记事项与成立之日"] } ()
+      externalFacts := ["登记主体、登记时限、登记事项与成立之日"] } moduleJudgments
 
 end LawModelRegistration
 

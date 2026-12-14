@@ -253,15 +253,16 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments := (laborAdviceRight, laborCommitteeLawful, laborHasBargainParty, laborPriorNotice, laborProcedureTiming, laborReplyDuty, laborScope, terminationIsSanction, unionAdviceRight, unionHasBargainParty, unionNoticeRight, unionPriorNotice, unionRemedyTiming, unionReplyDuty, unionScope)
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。 -/
-@[legal_model] def statuteModel : LegalModel Unit :=
-  let _ := moduleJudgments
+/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
+模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
+而不另设仅供登记用的空值。 -/
+@[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
       conclusion := "本模块按《工会法》第 3、22、23、29 条与《劳动法》相关条文核对跨法衔接"
       scopeNote := "第 22 条第 2 款的交涉对象未列举机关，机关中的劳动合同制职工存在落点缺口"
       assumptions := ["两法的同一制度按各自射程比较，不合并为一个集合"]
-      externalFacts := ["用人单位类型、处分或解除事实与工会介入环节"] } ()
+      externalFacts := ["用人单位类型、处分或解除事实与工会介入环节"] } moduleJudgments
 
 end LawModelRegistration
 
