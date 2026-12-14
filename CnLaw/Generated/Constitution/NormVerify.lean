@@ -30,6 +30,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Sta
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Personnel
 import CnLawNormVerify.Adapter
+import CnLaw.Semantics.Constitution.Editions
 import CnLawNational.N.Constitution.S001
 import CnLawNational.S.Constitution.S001
 
@@ -898,37 +899,6 @@ private def record (label : String) (rules : List Norm) : Option Norm := do
   guard (clean r && r.amt.isEmpty && r.kind == .power && r.who == "全国人民代表大会")
   return r
 
-private def subjects : String → Option (List Subject)
-  | "国民经济和社会发展计划和计划执行情况的报告" => some [.developmentPlan, .planExecutionReport]
-  | "国家的预算和预算执行情况的报告" => some [.stateBudget, .budgetExecutionReport]
-  | "全国人民代表大会常务委员会不适当的决定" => some [.standingCommitteeDecision]
-  | "省、自治区和直辖市的建置" => some [.provinceEstablishment, .autonomousRegionEstablishment, .municipalityEstablishment]
-  | "特别行政区的设立及其制度" => some [.sarEstablishment, .sarSystem]
-  | "战争和和平的问题" => some [.warAndPeace]
-  | _ => none
-
-private def decodeListed (label : String) (rs : List Norm) : Option (List Action × List Subject) := do
-  let r ← record label rs
-  let verbs : List (String × List Action) :=
-    [("审查和批准", [.examine, .approve]), ("改变或者撤销", [.change, .revoke]),
-     ("批准", [.approve]), ("决定", [.decide])]
-  let [(actions, rest)] := verbs.filterMap (fun (verb, actions) =>
-    (r.what.dropPrefix? verb).map fun rest => (actions, rest.toString)) | none
-  return (actions, ← subjects rest)
-
-private def rows : List (String × List Action × List Subject) :=
-  [("（十）", [.examine,.approve], [.developmentPlan,.planExecutionReport]),
-   ("（十一）", [.examine,.approve], [.stateBudget,.budgetExecutionReport]),
-   ("（十二）", [.change,.revoke], [.standingCommitteeDecision]),
-   ("（十三）", [.approve], [.provinceEstablishment,.autonomousRegionEstablishment,.municipalityEstablishment]),
-   ("（十四）", [.decide], [.sarEstablishment,.sarSystem]),
-   ("（十五）", [.decide], [.warAndPeace])]
-
-#guard rows.all fun (label, actions, objects) =>
-  (src 62).agreesWith (decodeListed label) (actions, objects) == some true &&
-  actions.all (fun a => objects.all (fun o => listed npcOrgId a o .established == .established))
-#guard (src 62).agreesWith (decodeListed "（十）")
-    ([.examine,.approve], [.stateBudget,.budgetExecutionReport]) = some false
 #guard listed npcOrgId .approve .sarEstablishment .established = .negated
 #guard listed npcOrgId .change .standingCommitteeDecision .undetermined = .undetermined
 #guard listed npcscOrgId .revoke .standingCommitteeDecision .established = .negated
@@ -1663,6 +1633,7 @@ def deputiesRegressions (constitution : CnLawNormVerify.Snapshot)
 end CnLaw.Semantics.Constitution.LocalOrgans.DeputiesAndPowers
 end
 
+-- Reviewed witness citations are projected from bound models.
 section
 namespace CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation
 open CnLaw CnLaw.Organization
@@ -1744,13 +1715,13 @@ def ordinaryLocalLawBridgeModelBindingReview
     let [r] := rs.filter (fun r => r.quote == source.quotation) | none
     return r
   let combined (edit : Norm → Norm) (snapshot : CnLawNormVerify.Snapshot) : Option Bool := do
-    let c ← find cityLegislationScopeSource constitution
-    let p ← find provincialLegislationScopeSource constitution
-    let l ← find legislationCityCompetence snapshot
+    let c ← find (CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.cityLegislationScope.reading.source) constitution
+    let p ← find (CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.provincialLegislationScope.reading.source) constitution
+    let l ← find (CnLaw.LegalModel.supportingSource CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.ordinaryLocalLawBridgeModelBinding ⟨.registered "cn_02_035", "2023-03-13", ⟨81,0⟩, "1"⟩) snapshot
     let l := edit l
     let first ← compare .fileWithNationalSC p
     let second ← compare .provincialApprovalBeforeEffect c
-    guard (l.kind == .power && l.quote == legislationCityCompetence.quotation &&
+    guard (l.kind == .power && l.quote == (CnLaw.LegalModel.supportingSource CnLaw.Semantics.Constitution.LocalOrgans.LocalLegislation.ordinaryLocalLawBridgeModelBinding ⟨.registered "cn_02_035", "2023-03-13", ⟨81,0⟩, "1"⟩).quotation &&
       l.who == "设区的市的人民代表大会及其常务委员会" &&
       l.what == "对城乡建设与管理、生态文明建设、历史文化保护、基层治理等方面的事项制定地方性法规" &&
       l.cond == ["根据本市的具体情况和实际需要","在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下"] &&
@@ -2102,19 +2073,6 @@ def centralMilitaryCommissionNormRegressions (constitution : CnLawNormVerify.Sna
       let header := if i == 0 then "第九十三条" ++ sep else if i == 7 then "第九十四条" ++ sep else ""
       expected := expected ++ [header ++ r.quote]
     return ((text.splitOn "\n").dropWhile (!·.startsWith "第九十三条")).take 8 == expected
-  let seat : String → Option (Seat × NumberSpecified)
-    | "主席" => some (.chair,.one)
-    | "副主席若干人" => some (.viceChair,.several)
-    | "委员若干人" => some (.member,.several)
-    | "副主席一人" => some (.viceChair,.one)
-    | _ => none
-  let members (edit : Norm → Norm) : Option Bool := do
-    let base ← row 93 "2"
-    let r := edit base
-    guard (r == {base with what := r.what} && r.quote == compositionBinding.quotation && r.kind == .definition && r.who == "中央军事委员会" &&
-      r.what.startsWith "由" && r.what.endsWith "组成")
-    let tokens := ((r.what.drop 1 |>.dropEnd 2).toString).splitOn "、"
-    CnLawNormVerify.compareEnumeration tokens seat compositionBinding.expected
   let institutions (editChair : Norm → Norm) : Option Bool := do
     let leader ← row 93 "1"
     let base ← row 93 "6"
@@ -2145,11 +2103,6 @@ def centralMilitaryCommissionNormRegressions (constitution : CnLawNormVerify.Sna
    anchored edition_2004 " ",
    anchored edition_2018 "　",
    lookup ⟨.registered constitution.law,"2004-03-14",⟨94,0⟩,"1"⟩ constitution == .unavailableEdition,
-   members id == some true,
-   members (fun r => {r with what := "由委员若干人、副主席若干人、主席组成"}) == some true,
-   members (fun r => {r with what := r.what.replace "副主席若干人" "副主席一人"}) == some false,
-   members (fun r => {r with what := r.what.replace "副主席若干人" "委员若干人"}) == some false,
-   members (fun r => {r with what := ""}) == none,
    institutions id == some true,
    institutions (fun r => {r with what := "实行总理负责制"}) == some false,
    accountable id == some true,
@@ -2330,12 +2283,13 @@ def committeeListsNormRegressions (constitution : CnLawNormVerify.Snapshot)
 end CnLaw.Semantics.Constitution.CommitteeLists
 end
 
+-- Reviewed group explicitly compares parent records by exact item quotations.
 section
 namespace CnLaw.Semantics.Constitution.CommitteePersonnel
 /-! 审核侧真实抽取回归。 -/
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.CommitteePersonnel
-open NormSemanticsPilot (lookup)
+open NormSemanticsPilot (lookupRecordedParent)
 -- Office names are reviewed in the context of their own clause; e.g. 委员
 -- in item 11 denotes a member of the supervision commission.
 -- A submission for a different path supplies no evidence of the underlying
@@ -2395,14 +2349,14 @@ def cabinetRouteBindingReview (binding : CnLaw.LegalModel (Office → Option Rou
     let rs ← source.decode some
     let [r] := rs.filter (·.quote == binding.quotation) | none
     comparePersonnelRoute 0 offices binding.quotation binding.expected (edit r)
-  let input := lookup binding.provision constitution
+  let input := lookupRecordedParent binding.provision constitution
   [check input id == some true,
    check input (fun r => {r with what := r.what.replace "部长、委员会主任" "委员会主任、部长"}) == some true,
    check input (fun r => {r with what := r.what.replace "国务院总理" "中央军事委员会主席"}) == some false,
    check input (fun r => {r with what := r.what.replace "部长、" ""}) == some false,
    check input (fun r => {r with who := "全国人民代表大会"}) == none,
    check input (fun r => {r with what := r.what.replace "国务院总理的提名" "提名"}) == none,
-   check (lookup binding.provision {constitution with items := []}) id == none,
+   check (lookupRecordedParent binding.provision {constitution with items := []}) id == none,
    supported .amended2018 npcscOrgId (.cabinet .minister) .decideCandidate .negated (fun _ => .established) == some .negated,
    supported .amended2018 npcscOrgId (.cabinet .minister) .decideCandidate .established (fun _ => .undetermined) == some .undetermined]
 
@@ -2424,7 +2378,7 @@ def committeePersonnelNormRegressions (constitution : CnLawNormVerify.Snapshot)
   let agrees (i : Nat) (edit : Norm → Norm) : Option Bool := do
     let quote ← (numbered texts)[i]?
     let offices ← groups[i]?
-    let rs ← (lookup cabinetRouteBinding.provision constitution).decode some
+    let rs ← (lookupRecordedParent cabinetRouteBinding.provision constitution).decode some
     let [n] := rs.filter (·.quote == quote) | none
     let r := edit n
     comparePersonnelRoute i offices quote (route .amended2018) r
@@ -2446,12 +2400,13 @@ def committeePersonnelNormRegressions (constitution : CnLawNormVerify.Snapshot)
 end CnLaw.Semantics.Constitution.CommitteePersonnel
 end
 
+-- Reviewed group explicitly compares parent records by exact item quotations.
 section
 namespace CnLaw.Semantics.Constitution.CommitteeDecisions
 /-! 审核侧真实抽取回归。 -/
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.CommitteeDecisions
-open NormSemanticsPilot (lookup)
+open NormSemanticsPilot (lookupRecordedParent)
 -- Check ordering, omissions, duplications and the complete set of quotations.
 -- Synthetic grant to test the reference mechanism, not evidence of an actual exercise.
 
@@ -2461,7 +2416,7 @@ private def actor (s : String) : Option OrgId :=
 
 private def readDecisionRow {α : Type} (binding : CnLaw.LegalModel α)
     (source : CnLawNormVerify.Snapshot) (edit : Norm → Norm) : Option Norm := do
-  let rs ← (lookup binding.provision source).decode some
+  let rs ← (lookupRecordedParent binding.provision source).decode some
   let [n] := rs.filter (·.quote == binding.quotation) | none
   let r := edit n
   guard (r.quote == binding.quotation && r.kind == .power && r.amt.isEmpty && r.scope.isEmpty &&
@@ -2536,7 +2491,7 @@ def committeeDecisionsNormRegressions (constitution : CnLawNormVerify.Snapshot)
   let numbered (offset : Nat) := (labels.drop offset).zipWith (fun n t => n ++ t ++ (if t == bodies.getLast! then "。" else "；")) bodies
   let article (text : String) := (((text.splitOn "\n").dropWhile (!·.startsWith "第六十七条")).drop 1).takeWhile (!·.startsWith "第六十八条")
   let current := article edition_2018
-  let source := lookup warDecisionBinding.provision constitution
+  let source := lookupRecordedParent warDecisionBinding.provision constitution
   let row (i : Nat) (edit : Norm → Norm) : Option Norm := do
     let q ← (numbered 1)[i]?
     let rs ← source.decode some
@@ -2578,12 +2533,13 @@ def committeeDecisionsNormRegressions (constitution : CnLawNormVerify.Snapshot)
 end CnLaw.Semantics.Constitution.CommitteeDecisions
 end
 
+-- Reviewed group explicitly compares parent records by exact item quotations.
 section
 namespace CnLaw.Semantics.Constitution.CommitteeDistinctions
 /-! 审核侧真实抽取回归。 -/
 open CnLaw CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.CommitteeDistinctions
-open NormSemanticsPilot (lookup)
+open NormSemanticsPilot (lookupRecordedParent)
 
 
 def committeeDistinctionsNormRegressions (constitution : CnLawNormVerify.Snapshot)
@@ -2612,7 +2568,7 @@ def committeeDistinctionsNormRegressions (constitution : CnLawNormVerify.Snapsho
   let agrees (i : Nat) (edit : Norm → Norm) : Option Bool := do
     let quote ← (numbered 1)[i]?
     let expected ← subjects[i]?
-    let rs ← (lookup representativeBinding.provision constitution).decode some
+    let rs ← (lookupRecordedParent representativeBinding.provision constitution).decode some
     let [n] := rs.filter (·.quote == quote) | none
     let r := edit n
     guard (r.quote == quote && r.kind == .power && r.cond.isEmpty && r.scope.isEmpty &&
@@ -3140,99 +3096,6 @@ def motionsAndQuestionsNormRegressions (constitution : CnLawNormVerify.Snapshot)
 end CnLaw.Semantics.Constitution.MotionsAndQuestions
 end
 
-section
-/-! 第101条真实 Norm 与独立模型的明列职务及批准程序对照。 -/
-namespace CnLaw.Semantics.Constitution.LocalOrgans.Personnel
-open CnLaw CnLaw.Organization
-open NormSemanticsPilot (lookup)
-
-private def ordinaryFields (r : Norm) : Bool :=
-  r.exc.isEmpty && r.when.isEmpty && r.amt.isEmpty && r.scope.isEmpty && r.refs.isEmpty
-
--- 明确的审核侧术语数据，只处理已核对表达。未知形式不猜测。
-private def governmentPair : String → Option (List GovernmentOffice)
-  | "省长和副省长" => some [.governor,.deputyGovernor]
-  | "市长和副市长" => some [.mayor,.deputyMayor]
-  | "县长和副县长" => some [.countyHead,.deputyCountyHead]
-  | "区长和副区长" => some [.districtHead,.deputyDistrictHead]
-  | "乡长和副乡长" => some [.townshipHead,.deputyTownshipHead]
-  | "镇长和副镇长" => some [.townHead,.deputyTownHead]
-  | _ => none
-
-private def compareGovernment (r : Norm) : Option Bool := do
-  guard (ordinaryFields r && r.cond.isEmpty)
-  let leading := "选举并且有权罢免本级人民政府的"
-  guard (r.what.startsWith leading)
-  let lists ← ((r.what.drop leading.length).toString.splitOn "、").mapM governmentPair
-  return r.kind == .power && r.who == "地方各级人民代表大会" &&
-    decide (lists.flatten.Perm governmentOfficeBinding.expected)
-
-private def judicialOffice : String → Option JudicialOffice
-  | "本级监察委员会主任" => some .supervisionDirector
-  | "本级人民法院院长" => some .courtPresident
-  | "本级人民检察院检察长" => some .procuratorGeneral
-  | _ => none
-
-private def compareJudicial (r : Norm) : Option Bool := do
-  guard (ordinaryFields r && r.cond.isEmpty)
-  let leading := "选举并且有权罢免"
-  guard (r.what.startsWith leading)
-  let offices ← (((r.what.drop leading.length).toString.replace "和" "、").splitOn "、").mapM judicialOffice
-  return r.kind == .power && r.who == "县级以上的地方各级人民代表大会" &&
-    decide (offices.Perm judicialOfficeBinding.expected)
-
-private def compareApproval (r : Norm) : Option Bool := do
-  guard (ordinaryFields r)
-  guard (r.cond == ["选出或者罢免人民检察院检察长"])
-  let stages ← match r.what with
-    | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准" =>
-      some [ApprovalStage.upperProcuratorSubmission,.correspondingCommitteeApproval]
-    | "选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请" =>
-      some [.upperProcuratorSubmission]
-    | _ => none
-  return r.kind == .procedure && r.who == "县级以上的地方各级人民代表大会" &&
-    decide (stages.Perm (procuratorApprovalBinding.expected .procuratorGeneral .elect)) &&
-    decide (stages.Perm (procuratorApprovalBinding.expected .procuratorGeneral .remove))
-
-def localPersonnelRegressions (snapshot : CnLawNormVerify.Snapshot)
-    (edition2004 edition2018 : String) : List Bool :=
-  let rows (p : LawSource.Provision) := (lookup p snapshot).decode some
-  let government (edit : Norm → Norm) : Option Bool := do
-    let [r] ← rows governmentOfficeBinding.provision | none
-    compareGovernment (edit r)
-  let judicial (edit : Norm → Norm) : Option Bool := do
-    let [r,_] ← rows judicialOfficeBinding.provision | none
-    compareJudicial (edit r)
-  let approval (edit : Norm → Norm) : Option Bool := do
-    let [_,r] ← rows procuratorApprovalBinding.provision | none
-    compareApproval (edit r)
-  let articleLines (text : String) := (text.splitOn "\n").dropWhile (!·.startsWith "第一百零一条")
-  let quotes (p : LawSource.Provision) := (rows p).map (fun rs => String.join (rs.map Norm.quote))
-  [government id == some true,
-   government (fun r => {r with what := r.what.replace "省长和副省长、市长和副市长" "市长和副市长、省长和副省长"}) == some true,
-   government (fun r => {r with what := r.what.replace "、镇长和副镇长" ""}) == some false,
-   government (fun r => {r with who := "全国人民代表大会"}) == some false,
-   judicial id == some true,
-   judicial (fun r => {r with what := r.what.replace "本级监察委员会主任、" ""}) == some false,
-   judicial (fun r => {r with what := r.what.replace "本级人民法院院长" "本级监察委员会主任"}) == some false,
-   judicial (fun r => {r with who := "地方各级人民代表大会"}) == some false,
-   judicial (fun r => {r with scope := "其他机关"}) == none,
-   approval id == some true,
-   approval (fun r => {r with what := r.what.replace "该级人民代表大会常务委员会批准" ""}) == some false,
-   approval (fun r => {r with cond := []}) == none,
-   quotes governmentOfficeBinding.provision == some governmentOfficeBinding.quotation,
-   quotes judicialOfficeBinding.provision == some judicialOfficeBinding.quotation,
-   ((articleLines edition2018).head?).map (fun s => (s.drop "第一百零一条　".length).toString) == some governmentOfficeBinding.quotation,
-   (articleLines edition2018)[1]? == some judicialOfficeBinding.quotation,
-   ((articleLines edition2004).head?).map (fun s => (s.drop "第一百零一条 ".length).toString) == some historicGovernmentOfficeBinding.quotation,
-   (articleLines edition2004)[1]? == some historicJudicialOfficeBinding.quotation,
-   (lookup historicJudicialOfficeBinding.provision snapshot).decode some == none,
-   (lookup judicialOfficeBinding.provision {snapshot with items := []}).decode some == none,
-   judicialAuthority .amended2018 .procuratorGeneral .elect none .established .established == .undetermined,
-   approvalEvidence .procuratorGeneral .elect (fun _ => .undetermined) == .undetermined]
-end CnLaw.Semantics.Constitution.LocalOrgans.Personnel
-end
-
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.LocalOrgans.establishmentRegressions
     NormSemanticsPilot.constitution
@@ -3328,10 +3191,39 @@ end
     (include_str "../../../corpus/constitution-history/edition-2018.txt"))
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLaw.Semantics.Constitution.LocalOrgans.Personnel.localPersonnelRegressions
-    NormSemanticsPilot.constitution
-    (include_str "../../../corpus/constitution-history/edition-2004.txt")
+  (CnLawNormVerify.quotationRegressions
+    (CnLaw.Semantics.Constitution.LocalOrgans.Personnel.governmentOfficeBinding.reading.source)
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.quotationRegressions
+    (CnLaw.Semantics.Constitution.LocalOrgans.Personnel.judicialOfficeBinding.reading.source)
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.governmentText2018
     (include_str "../../../corpus/constitution-history/edition-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.judicialText2018
+    (include_str "../../../corpus/constitution-history/edition-2018.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.governmentText2004
+    (include_str "../../../corpus/constitution-history/edition-2004.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.historicalQuotationRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.judicialText2004
+    (include_str "../../../corpus/constitution-history/edition-2004.txt"))
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.unavailableExtractionRegressions
+    (CnLaw.Semantics.Constitution.LocalOrgans.Personnel.historicJudicialOfficeBinding.reading.source)
+    NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeLists.incompatibilityBindingReview
@@ -3379,6 +3271,12 @@ end
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CentralMilitaryCommission.compositionBinding
+    CnLaw.Semantics.Constitution.CentralMilitaryCommission.compositionProjection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScopeReview
     CnLaw.Semantics.Constitution.LocalOrgans.standingCommitteeScope
     NormSemanticsPilot.constitution)
@@ -3389,6 +3287,24 @@ end
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.governmentOfficeBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.governmentProjection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.procuratorStagesBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.approvalProjection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.judicialOfficeBinding
+    CnLaw.Semantics.Constitution.LocalOrgans.Personnel.judicialProjection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeDecisions.warDecisionBindingReview
     CnLaw.Semantics.Constitution.CommitteeDecisions.warDecisionBinding
     NormSemanticsPilot.constitution)
@@ -3396,6 +3312,12 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteeDecisions.otherPowerBindingReview
     CnLaw.Semantics.Constitution.CommitteeDecisions.otherPowerBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.CommitteeDistinctions.treatyPairs
+    CnLaw.Semantics.Constitution.CommitteeDistinctions.treatyActionProjection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -3411,6 +3333,42 @@ end
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
   (CnLaw.Semantics.Constitution.CommitteePersonnel.cabinetRouteBindingReview
     CnLaw.Semantics.Constitution.CommitteePersonnel.cabinetRouteBinding
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem15
+    CnLaw.Semantics.Constitution.ListedPowers.listedItem15Projection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem14
+    CnLaw.Semantics.Constitution.ListedPowers.listedItem14Projection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem11
+    CnLaw.Semantics.Constitution.ListedPowers.listedItem11Projection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem12
+    CnLaw.Semantics.Constitution.ListedPowers.listedItem12Projection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem10
+    CnLaw.Semantics.Constitution.ListedPowers.listedItem10Projection
+    NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Constitution.ListedPowers.listedPairsItem13
+    CnLaw.Semantics.Constitution.ListedPowers.listedItem13Projection
     NormSemanticsPilot.constitution)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -3447,3 +3405,9 @@ end
   (CnLaw.Semantics.Constitution.CouncilAdministration.provincialDivisionBindingReview
     CnLaw.Semantics.Constitution.CouncilAdministration.provincialDivisionBinding
     NormSemanticsPilot.constitution)
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.editionNameRegressions
+    CnLaw.Semantics.Constitution.constitutionFamily
+    NormSemanticsPilot.constitution
+    CnLawNational.S.Constitution.S001.statute)

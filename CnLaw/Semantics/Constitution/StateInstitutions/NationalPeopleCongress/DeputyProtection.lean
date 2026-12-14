@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 
@@ -20,7 +21,7 @@ open CnLaw.Organization
 /-! ## 第74条：代表的逮捕和刑事审判保障 -/
 
 /-- 代表人身措施保障的会期条件只有开会和闭会；输入须先由事实证明选择哪一类，而不是由许可机关倒推。 -/
-@[legal_model] inductive Session where
+@[legal_model, legal_non_action] inductive Session where
   | sitting | recess
   deriving DecidableEq, Repr
 
@@ -31,15 +32,24 @@ open CnLaw.Organization
   | .sitting => presidium.not
   | .recess => standingCommittee.not
 
-@[legal_source] def protectionSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨74,0⟩,"1"⟩
-  quotation := "全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。"
 
 @[legal_model] def protectionBinding :=
   CnLaw.LegalModel.mk
-    { source := protectionSource, methods := [.literal]
+    { source := (constitutionFamily.source .amended2018 ⟨74,0⟩ "1" "全国人民代表大会代表，非经全国人民代表大会会议主席团许可，在全国人民代表大会闭会期间非经全国人民代表大会常务委员会许可，不受逮捕或者刑事审判。"), methods := [.literal]
       conclusion := "人大开会期间须主席团许可，闭会期间须常委会许可，否则代表不受逮捕或刑事审判。"
       scopeNote := "许可须针对该代表及措施；未知许可不作否定认定。" }
     ((protectionApplies))
+
+/-- 普通文义结合闭会特别规定区分会期；“会议主席团”是开会许可路径的原文见证，
+并非条文另写“开会期间”。实际会期仍需事实核定。 -/
+@[legal_model] def sessionBinding : CnLaw.LegalModel (List Session) :=
+  CnLaw.LegalModel.mk protectionBinding.reading [.sitting,.recess]
+
+@[legal_model] def sessionMapping : CnLaw.LegalModel.EnumerationMapping sessionBinding :=
+  { entries := [("全国人民代表大会会议主席团",[.sitting]), ("在全国人民代表大会闭会期间",[.recess])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
 
 end CnLaw.Semantics.Constitution.DeputyProtection

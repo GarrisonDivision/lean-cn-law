@@ -1218,6 +1218,10 @@ def main() -> int:
         if row.get("authority_evidence")
     }
     authority_digests = {}
+    events = json.loads((ROOT / "corpus" / "edition_events.json").read_text(encoding="utf-8"))
+    change_endpoints = {pos[0] for event in events for change in event["changes"]
+                        for side in ("from", "to") for pos in change[side]}
+
 
     statutes: Dict[str, Dict[ArticleNumber, Article]] = {}
     parsed_articles: Dict[str, List[Article]] = {}
@@ -1246,7 +1250,7 @@ def main() -> int:
             arts = UNNUMBERED_PARSERS[corpus_format](c["id"], path, c["local_file"])
         elif corpus_format in ("single_md", "enumerated_md"):
             source_bytes = None
-            if c["id"] in PINNED_SPANS:
+            if c["id"] in PINNED_SPANS or c["id"] in change_endpoints:
                 source_bytes = read_verified_corpus(ROOT, c)[c["local_file"]]
             elif c["id"] in registered_authorities:
                 source_bytes = path.read_bytes()
@@ -1300,7 +1304,9 @@ def main() -> int:
     # Snapshot liveness is not the same thing as locating a historical reference.
     for c in archived:
         path, _ = inspect_corpus_paths(ROOT, c)
-        arts = parse_single_markdown(c["id"], path, c["local_file"])
+        verified = (read_verified_corpus(ROOT, c)[c["local_file"]]
+                    if c["id"] in change_endpoints else None)
+        arts = parse_single_markdown(c["id"], path, c["local_file"], source_bytes=verified)
         parsed_articles[c["id"]] = arts
     from dated_references import collect_repeal_rows, render_dated_references
 
@@ -1377,19 +1383,21 @@ def main() -> int:
 
     outputs: Dict[pathlib.Path, str] = {}
     outputs[ROOT / INDEX_PATH] = render_citation_index(editions, all_statutes, all_refs, repealed_locations)
+    from generation.temporal_validity import render_validity_events
+    outputs[ROOT / "CnLaw" / "Generated" / "ValidityEvents.lean"] = render_validity_events(ROOT, editions, parsed_articles, historical_refs, authority_digests)
     from edition_history import render_history
 
-    events = json.loads((ROOT / "corpus" / "edition_events.json").read_text(encoding="utf-8"))
     outputs[ROOT / "CnLaw" / "Generated" / "EditionHistory.lean"] = render_history(
         editions, archived, parsed_articles, events, MODULE_NAMES
     )
     digest_lines = [
         "-- Auto-generated from corpus/manifest.json by scripts/build_skeleton.py.",
+        "import CnLaw.Generated.ValidityEvents",
         "namespace CnLaw.Generated",
         "",
         "def corpusDigest? : String → Option String",
         *(f"  | {lean_str(c['id'])} => some {lean_str(c['sha256'])}" for c in editions),
-        "  | _ => none",
+        "  | id => (ValidityEvents.nationalVersions.find? (fun v => v.corpusId == id)).map (·.sha256)",
         "",
         "end CnLaw.Generated",
         "",

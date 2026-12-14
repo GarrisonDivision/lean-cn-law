@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers
 import CnLaw.Semantics.Constitutional.Legislation.Conflict
@@ -27,12 +28,9 @@ recess、duringExecution、necessary、partialChange 是四个独立前提，分
   FactStatus.all [.ofBool (actor == npcscOrgId && (action == .examine || action == .approve) &&
     (subject == .developmentPlan || subject == .stateBudget)), recess, duringExecution, necessary, partialChange]
 
-@[legal_source] def adjustmentSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；"
 
 @[legal_model] def adjustmentBinding : LegalModel (OrgId → Action → Subject → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := adjustmentSource, methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 ⟨67,0⟩ "1.5" "（五）在全国人民代表大会闭会期间，审查和批准国民经济和社会发展计划、国家预算在执行过程中所必须作的部分调整方案；"), methods := [.literal]
      conclusion := "闭会期间，审查和批准执行中必须进行的部分计划或预算调整。"
      scopeNote := "仅明列计划及预算，四项事实不可省略。"
      externalFacts := ["闭会、执行中、必要性与部分调整。"] }, adjustment⟩
@@ -43,12 +41,12 @@ example : adjustment npcscOrgId .approve .stateBudget .established .established 
 /-! ## 第7、8项：撤销权（共用模型、分别限定制定机关和上位法） -/
 
 
-@[legal_model] inductive Issuer where
+@[legal_model, legal_non_action] inductive Issuer where
   | stateCouncil | provincialLevelStatePowerOrgan | other
   deriving DecidableEq, Repr
 
 /-- 第67条第7、8项不同制定机关的规范性文件类型；是否抵触上位法另有事实依据。 -/
-@[legal_model] inductive Instrument where
+@[legal_model, legal_non_action] inductive Instrument where
   | regulation (kind : Kind) | decision | order | resolution
   deriving DecidableEq, Repr
 
@@ -68,31 +66,69 @@ conflict 逐项表示同一文件与适用上位法的抵触事实。由 foldl �
   (FactStatus.ofBool (actor == npcscOrgId)).and
     ((grounds issuer instrument).foldl (fun found k => found.or (conflict k)) .negated)
 
-@[legal_source] def councilRevocationSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；"
 
 @[legal_model] def councilRevocationBinding : LegalModel (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus) :=
-  ⟨{ source := councilRevocationSource, methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 ⟨67,0⟩ "1.7" "（七）撤销国务院制定的同宪法、法律相抵触的行政法规、决定和命令；"), methods := [.literal]
      conclusion := "国务院的行政法规、决定、命令同宪法或法律抵触时，属于本项撤销事由。"
      scopeNote := "仅国务院文种；不混入第八项地方性法规或决议。"
      externalFacts := ["同一文件及适用宪法、法律的抵触认定。"] }, revocation⟩
 
-@[legal_source] def provincialRevocationSource : CnLaw.LawSource.SourceText where
-  provision := ⟨.registered "cn_01_001","2018-03-11",⟨67,0⟩,"1"⟩
-  quotation := "（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；"
 
 @[legal_model] def provincialRevocationBinding : LegalModel (OrgId → Issuer → Instrument → (Kind → FactStatus) → FactStatus) :=
-  ⟨{ source := provincialRevocationSource, methods := [.literal]
+  ⟨{ source := (constitutionFamily.source .amended2018 ⟨67,0⟩ "1.8" "（八）撤销省、自治区、直辖市国家权力机关制定的同宪法、法律和行政法规相抵触的地方性法规和决议；"), methods := [.literal]
      conclusion := "省级国家权力机关地方性法规、决议同宪法、法律或行政法规抵触时，属于本项撤销事由。"
      scopeNote := "仅省、自治区、直辖市国家权力机关及所列文种，任一抵触成立。"
      externalFacts := ["制定机关、文件性质及适用上位法抵触认定。"] }, revocation⟩
 
 @[legal_model] def revocationGroundsBinding : LegalModel (Issuer → Instrument → List Kind) :=
-  ⟨{ source := councilRevocationSource, methods := [.literal]
+  ⟨{ source := councilRevocationBinding.reading.source, methods := [.literal]
      conclusion := "两项具有不同制定机关、文种及可比较的上位法集合。"
      scopeNote := "类型表达两项文种的共同建模范围，不宣称每类文件在两项均适用。"
-     supporting := [⟨provincialRevocationSource,.relatedProvision,"省级国家权力机关文种及上位法。"⟩] }, grounds⟩
+     supporting := [⟨provincialRevocationBinding.reading.source,.relatedProvision,"省级国家权力机关文种及上位法。"⟩] }, grounds⟩
+
+/- other 表示已核实不属于第7或第8项的制定机关，不是明列主体。 -/
+attribute [legal_auxiliary "两项法定制定机关范围外的分类"] Issuer.other
+
+/-- 两项不同制定机关及各自明列文种分别保留原文依据。 -/
+@[legal_model] def councilIssuerBinding : CnLaw.LegalModel (List Issuer) :=
+  CnLaw.LegalModel.mk councilRevocationBinding.reading [.stateCouncil]
+
+@[legal_model] def councilIssuerMapping : CnLaw.LegalModel.EnumerationMapping councilIssuerBinding :=
+  { entries := [("国务院",[.stateCouncil])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def provincialIssuerBinding : CnLaw.LegalModel (List Issuer) :=
+  CnLaw.LegalModel.mk provincialRevocationBinding.reading [.provincialLevelStatePowerOrgan]
+
+@[legal_model] def provincialIssuerMapping : CnLaw.LegalModel.EnumerationMapping provincialIssuerBinding :=
+  { entries := [("省、自治区、直辖市国家权力机关",[.provincialLevelStatePowerOrgan])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def councilInstrumentBinding : CnLaw.LegalModel (List Instrument) :=
+  CnLaw.LegalModel.mk councilRevocationBinding.reading [.regulation .administrativeRegulation,.decision,.order]
+
+@[legal_model] def councilInstrumentMapping : CnLaw.LegalModel.EnumerationMapping councilInstrumentBinding :=
+  { entries := [("行政法规",[.regulation .administrativeRegulation]), ("决定",[.decision]), ("命令",[.order])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
+
+@[legal_model] def provincialInstrumentBinding : CnLaw.LegalModel (List Instrument) :=
+  CnLaw.LegalModel.mk provincialRevocationBinding.reading [.regulation .localRegulation,.resolution]
+
+@[legal_model] def provincialInstrumentMapping : CnLaw.LegalModel.EnumerationMapping provincialInstrumentBinding :=
+  { entries := [("地方性法规",[.regulation .localRegulation]), ("决议",[.resolution])]
+    termsPresent := by decide
+    distinctTerms := by decide
+    distinctValues := by decide
+    complete := by decide }
 
 -- 撤销国务院命令须有与适用上位法抵触的事由，未知抵触不等于无抵触。
 example : revocation npcscOrgId .stateCouncil .order (fun _ => .undetermined) = .undetermined := by decide
