@@ -600,6 +600,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.road_traffic_safety_law_impl_numbering_ok
 #print axioms CnLaw.Generated.road_traffic_safety_law_increasing_ok
 #print axioms CnLaw.Generated.road_traffic_safety_law_numbering_ok
+#print axioms CnLaw.Generated.rural_land_contract_law_increasing_ok
+#print axioms CnLaw.Generated.rural_land_contract_law_numbering_ok
 #print axioms CnLaw.Generated.sale_contract_interp_increasing_ok
 #print axioms CnLaw.Generated.sale_contract_interp_numbering_ok
 #print axioms CnLaw.Generated.shanghai_enterprise_pension_notice_increasing_ok

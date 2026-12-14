@@ -67,6 +67,7 @@ import CnLaw.Generated.CivilCommercial.OnlineConsumerInterp1
 import CnLaw.Generated.CivilCommercial.PersonalInjuryInterp
 import CnLaw.Generated.CivilCommercial.PrivateLendingInterp
 import CnLaw.Generated.CivilCommercial.PropertyServiceInterp
+import CnLaw.Generated.CivilCommercial.RuralLandContractLaw
 import CnLaw.Generated.CivilCommercial.SaleContractInterp
 import CnLaw.Generated.CivilCommercial.TrafficAccidentInterp1
 import CnLaw.Generated.CivilCommercial.TrafficAccidentInterp2

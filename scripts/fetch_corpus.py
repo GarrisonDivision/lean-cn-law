@@ -2197,6 +2197,38 @@ SPECS.append(CorpusSpec(
     ),
 ))
 
+# 农村土地承包法语料正文取自中国人大网官方页面逐块提取，并做了段落归一化
+# （条号去加粗、章/节标题按层级保留）。因此下列 expected_text_sha256 pin
+# 记录的是归一化后的正文摘要，重新抓取时必须同步重新归一化并重新 pin。
+SPECS.append(CorpusSpec(
+    id="rural_land_contract_law",
+    department="CivilCommercial",
+    local_file="rural_land_contract_law.md",
+    lawrefbook_path="",
+    china_law_path="法律/农村土地承包法",
+    title_zh="中华人民共和国农村土地承包法",
+    title_en="Rural Land Contracting Law of the People's Republic of China",
+    norm_level="nationalLaw",
+    enacted_date="2002-08-29",
+    amended_date="2018-12-29",
+    effective_date="2019-01-01",
+    expected_start_article=1,
+    document_number="（2002年8月29日第九届全国人民代表大会常务委员会第二十九次会议通过 "
+                     "2002年8月29日中华人民共和国主席令第七十三号公布 "
+                     "根据2009年8月27日第十一届全国人民代表大会常务委员会第十次会议"
+                     "《关于修改部分法律的决定》第一次修正 "
+                     "根据2018年12月29日第十三届全国人民代表大会常务委员会第七次会议"
+                     "《关于修改〈中华人民共和国农村土地承包法〉的决定》第二次修正）",
+    official_source=OfficialSource(
+        url="http://www.npc.gov.cn/npc//c2/c30834/201905/t20190521_296645.html",
+        body_selector="class:content",
+        start_marker="第一章 总则",
+        start_occurrence=2,
+        end_marker="第七十条 本法自2003年3月1日起施行。",
+        expected_text_sha256="b5e9e26696c273e589859e4645639f443b67b10fb51e08cf4f67ad83519a7e9f",
+    ),
+))
+
 SPECS.extend(pinned_specs(CorpusSpec))
 
 
