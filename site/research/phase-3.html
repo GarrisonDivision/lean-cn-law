@@ -4572,6 +4572,37 @@
 <ul><li>第六条的网络直播平台打赏须使用共同财产、未经另一方同意、明显超出家庭一般消费水平且严重损害共同财产利益，才进入该条可认定挥霍的范围。模型不预设金额线。</li><li>第七条第一款涵盖为重婚、与他人同居等违反忠实义务目的，将共同财产赠与他人或以明显不合理的价格处分。支持另一方基于公序良俗的无效主张不要求严重损害。第157条的返还、折价、过错责任及法律另有规定的情形另行处理。</li><li>第七条第二款沿用前款行为，另须以成立的转移或变卖及严重损害为由，无须先提出无效主张。该款与第六条分别支持另一方在婚内请求分割或在离婚分割时请求对行为方少分或不分。同次审查两阶段互斥，不确定具体份额。</li></ul>
 <p>只输入已查明的同一行为和请求，时际适用另核。输出为假仅表示本路径未触发。第1066条第一项其他事由、第二项法定扶养对象重大疾病需要医治而另一方不同意支付相关医疗费、第1092条一般裁量与离婚后发现有关行为再诉分割均独立审查。</p>
 <hr>
+<h3>《海商法》船舶物权的受偿顺序与共享内核</h3>
+<p>第十一章之外，海商法对同一船舶上竞合的担保物权给了三条各自独立的顺位规则：第十九条给抵押权内部的三段秩序，第二十三条给优先权内部的两层秩序，第三十条第三款只给一句相对位次。三条拼起来才是完整的受偿序。本批落地 <code>MaritimeCore.lean</code>（共享内核，30 条定理）与 <code>MaritimeShipSecurity.lean</code>（船舶物权，52 条定理）。</p>
+<h4>四类担保物权的受偿全序</h4>
+<p><code>securityRank</code> 给四类各一个秩：优先权 0、留置权 1、已登记抵押权 2、未登记抵押权 3。前三级来自第三十条第三款「留置权先于船舶抵押权受偿，后于船舶优先权受偿」与第十九条第二项「已经登记的先于未登记的受偿」的直接拼接；第四级是第十九条第三项的比例受偿。</p>
+<p>全序的三条性质逐条落实：<code>security_precedes_irrefl</code> 关掉自反，<code>security_precedes_asymm</code> 关掉反对称，<code>security_precedes_trans</code> 由秩上的 <code>Nat.lt_trans</code> 传递。<code>security_precedes_total</code> 给出三支穷尽——或者 a 先于 b，或者同类，或者 b 先于 a；<code>security_comparable</code> 把它收窄为「不同两类必有先后」，这就是「全序而非偏序」的正面表述：不存在既非先于、也非后于、也非同一顺位的一对。<code>security_strict_total</code> 再加强为「不同两类恰有一支成立」。</p>
+<p>四类之间逐对成立的是 <code>four_kind_order</code>，另有三条单点结论：<code>maritime_lien_first</code>（优先权先于其余三类）、<code>ship_lien_between</code>（留置权后于优先权、先于两类抵押权）、<code>registered_before_unregistered_kind</code>。</p>
+<h4>第四类不是排序，是同顺位内的比例分配</h4>
+<p>未登记抵押权之间没有先后——第十九条第三项给的是「按照担保的债权比例受偿」，不是排序。<code>unregistered_no_priority</code> 证明两笔均未登记的抵押权互不先于，<code>unregistered_shares_ignore_time</code> 证明其分子只由债权额决定、与登记时间无关。故严格说来，四元结构是「三个受偿层 + 一个层内比例规则」：前三层排序，第四层与同顺位请求分摊。把第四层也说成排序，会把第十九条第三项读成第一项的变体。</p>
+<h4>层内还要再排序：秩 × 时间</h4>
+<p>第十九条第一项在「已登记抵押权」这一层内部还要按登记时间排，故完整的位次不是单参数的秩，而是「秩 × 该层内时间」的二元键：<code>payoutKey</code> 给出键，<code>keyPrecedes</code> 给字典序。由此得到两条互补结论：<code>key_class_dominates_time</code>（秩不同时登记时间不影响先后——优先权不因抵押权登记更早而退后）与<code>key_same_class_uses_time</code>（同层时登记早者先受偿）。<code>key_precedes_total</code> 证明这个二元键上的字典序仍是全序。</p>
+<h4>费用先行是分配函数的减项</h4>
+<p>第二十四条把诉讼费用、保存拍卖变卖费用、为共同利益支付的其他费用列为从价款中先行拨付。<code>distributableProceeds</code> 把可分配价款定义为价款减费用，<code>fees_reduce_pool</code> 与 <code>fees_exhaust_pool</code> 给出两条边界。由于扣减发生在分层之前，费用不受任何顺位约束（<code>prior_total_maritime_lien</code> 说明第一层之前没有请求，其可分配额就是扣费后的价款本身）。</p>
+<p>逐层受偿由 <code>kindTotal</code>（层内请求总额）、<code>priorTotal</code>（先于该层的请求总额）、<code>layerAvailable</code>（层内可分配余额）、<code>layerPaid</code>（层内实得，取层总额与余额的较小者）四个函数给出。核心反例命题是 <code>later_layers_zero_not_proportional</code>：第一层请求已用尽价款时，留置权与两类抵押权全部归零——后位请求权归零，而不是跨顺位按比例削减。比例只发生在同一顺位内部，由 <code>layer_takes_all_available_when_insufficient</code>（不足时该层恰用尽余额）与 <code>layer_full_when_sufficient</code>（足额时该层全额受偿）两条刻画。</p>
+<h4>优先权内部：基准序、但书与组内规则</h4>
+<p>第二十三条第一款给基准序（按第二十二条的项序，1 至 5），但书把第四项（海难救助）在后于第一项至第三项发生时提到最前；第二款给组内规则——第一、二、三、五项组内不分先后、不足按比例，第四项组内后发生先受偿。</p>
+<p><code>lienItemBaseRank</code> 与 <code>lienItemEffectiveRank</code> 分别给出基准序与含但书的有效序。<code>salvage_moves_to_front</code> 与 <code>salvage_stays_third</code> 是但书的两面，<code>tort_property_always_last</code> 固定第五项恒在最后，<code>other_items_keep_order</code> 与 <code>injury_before_dues</code> 证明但书只移动救助一项、不扰动第一至第三项的相对序。<code>lien_items_are_totally_ordered</code> 证明五项的有效秩两两不同（恰为 0 至 4 的一个排列），故优先权内部也是全序。</p>
+<p>组内规则不同构是这条的要点：<code>two_group_regimes_differ</code> 把「按比例」与「逆时序」并列，<code>salvage_group_later_first</code> 给出逆时序的正面表述（先发生的请求反倒后受偿），<code>pro_rata_group_has_no_order</code> 说明同组按比例时谁都不先于谁。<strong>组间规则与组内规则结构不同，不能统一实现</strong>。</p>
+<h4>发现的解释空白</h4>
+<p><strong>已登记抵押权同一时间登记</strong>（<code>same_registration_time_is_gap</code>）：第十九条第一项只说按登记时间先后，第三项的比例规则只给未登记的。登记时间相同时两条都不适用，第一项给不出唯一顺位。这是规则未覆盖而非条文自相矛盾，登记为 <code>interpretiveGap</code>，不当作 <code>legislativeDefect</code>。</p>
+<p><strong>第二十三条但书的量词读法</strong>（<code>hook_quantifier_readings_diverge</code>）：但书写「后于第一项至第三项发生」。全称读法（晚于全部三项）使顺位唯一；存在量词读法（晚于其中任一项）会出现「救助先于港口费、港口费先于工资、工资先于救助」的循环。本模块按全称读法建模，并把两读的分歧证成可比较的命题。取时点（工资 1、人身伤亡 3、港口规费 5、救助 4），全称读法不触发、存在读法触发，两读对「救助是否提到最前」给相反答案。</p>
+<h4>共享内核：哪些是实质判断，哪些只是工具</h4>
+<p><code>MaritimeCore.lean</code> 分四块：计算单位与换算、期间代数、比例分配、顺位抽象。标注按「改了这个定义法条结论会不会变」来分。</p>
+<p>标 <code>legal_model</code> 的四个函数是实质的：<code>sdrToRmbFen</code> 直接编码第三百零六条第二句的换算（人民币数额 = 每单位 SDR 的人民币分 × SDR 数）；<code>periodElapsed</code> 编码「满一年」「满六十日」的判据（起算日加期间不迟于该日）；<code>proRataNumerator</code> 编码第十九条第三项、第二十三条第二款等处的按比例受偿（分子 = 池 × 权重）；<code>outranks</code> 编码「先于受偿」。另有三项同属实质：<code>calcUnitIsSdr</code>（第一款计算单位即特别提款权）、<code>convertAt</code>（按指定基准日换算）、<code>hoursElapsed</code>（以小时计的届满）、<code>suspendedExpiry</code>（中止后届满日）、<code>totalWeight</code>（比例分母）。</p>
+<p>标 <code>legal_auxiliary</code> 的是承载外部事实或编号的结构：<code>SdrRate</code>（汇率水平由国际货币基金组织发布，条文明文不规定其数值）、<code>ConversionDate</code>（三个基准日的枚举）、<code>Weighted</code>（权项编号与权重）、<code>Rank</code>（秩的载体）、<code>PeriodUnit</code>（日与小时的枚举），以及分配守恒的算术引理。判断依据是：这些结构换成别的表示，法条结论不变；反之 <code>sdrToRmbFen</code> 若改成除法或换成别的汇率基准，第三百零六条的结论立刻变。</p>
+<p>期间部分最实质的一条是 <code>bar_on_suspension_is_effective</code>：第二十八条第二款「一年期限不得中止或者中断」若允许中止，届满日必然后移，故「允许中止并以中止后日期为届满日」与该款不能同时成立。这把一句禁止性规定从注释变成了可检验的不相容。</p>
+<h4>法源与模型登记</h4>
+<div class="table-scroll"><table><thead><tr><th>模块</th><th>法源编号</th><th>版本</th><th>登记条文</th><th>定理数</th></tr></thead><tbody><tr><td><code>MaritimeCore.lean</code></td><td><code>maritime_law</code></td><td>2025-10-28</td><td>第 19、23、28、30、306 条</td><td>30</td></tr><tr><td><code>MaritimeShipSecurity.lean</code></td><td><code>maritime_law</code></td><td>2025-10-28</td><td>第 12、16、17、18、19、20、22、23、24、25、27、28、30、31、32 条</td><td>52</td></tr></tbody></table></div>
+<p><code>MaritimeCore</code> 以第三百零六条为主法源，第 19、23、28、30 条以 <code>supporting</code> 登记；<code>MaritimeShipSecurity</code> 以第十九条为主法源，其余十四条以 <code>supporting</code> 登记。两个模块的 <code>moduleJudgments</code> 分别登记 9 项与 34 项实质判断，<code>statuteModel</code> 的模型值就是该元组，故法源与判断闭合于同一依赖闭包。</p>
+<h4>不建模的部分</h4>
+<p>第十一条（抵押权定义）作为类型接口由第十二条的设立要件承接；第十三条的登记项目、第十四条的建造中船舶抵押登记文件、第十五条的强制投保义务、第二十一条的优先权定义、第二十六条的随请求转移、第二十九条的责任限制章边界留待本批其余模块或下一批。登记机关的审查标准、扣船与拍卖的程序要件（第二十七条已作为布尔要件登记，具体程序属《海事诉讼特别程序法》）、海事赔偿责任限制（第二十九条明文把本章排除在第十一章影响之外）均属外部事实或他法，本模块不代建。</p>
+<hr>
 <h3>婚姻家庭编司法解释（一）抚养费比例边界、隐藏财产时效与夫妻共债联动（<code>CnLaw/Semantics/CivilCommercial/Family/MarriageInterpCore.lean</code>）</h3>
 <p><a href="https://www.court.gov.cn/zixun/xiangqing/282071.html" target="_blank" rel="noopener">官方全文</a> · <a href="https://github.com/lean-cn-law/lean-cn-law/blob/main/corpus/civil_code_family_interp1.md" target="_blank" rel="noopener">司法解释语料</a> · <a href="https://github.com/lean-cn-law/lean-cn-law/blob/main/corpus/civil_code_family.md" target="_blank" rel="noopener">民法典婚姻家庭编语料</a> · <a href="https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Family/MarriageInterpCore.lean" target="_blank" rel="noopener">形式化模型</a></p>
 <p>本专题依据《最高人民法院关于适用〈中华人民共和国民法典〉婚姻家庭编的解释（一）》（法释〔2020〕22号，2020年12月25日通过，2021年1月1日起施行）第三十三至三十六条、第四十九条、第五十三条及第八十三至八十四条（已对照2025年2月1日施行的《婚姻家庭编解释（二）》确认上述条款持续有效），直接联动《中华人民共和国民法典》第一百八十八条、第一千零六十条、第一千零六十四条、第一千零八十五条及第一千零九十二条，并桥接既有 <code>ChildSupportRatio</code>、<code>HiddenCommonPropertyPenalty</code> 与 <code>SpousalJointDebt</code> 模块。全部 15 条公开定理均通过纯 Lean 4.36.0 内核审计，金额以精确整数“分”、时效期间以精确月数（3 年 = 36 个月，20 年 = 240 个月）表达。</p>
