@@ -501,6 +501,8 @@ import CnLaw.Semantics.CivilCommercial.IntellectualProperty.TrademarkRefusal
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.TrademarkRenewal
 import CnLaw.Semantics.CivilCommercial.JudicialInterpretations.CivilProcedureAndCompensation
 import CnLaw.Semantics.CivilCommercial.JudicialInterpretations.TemporalEffect
+import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore
+import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillActs
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillDates
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
