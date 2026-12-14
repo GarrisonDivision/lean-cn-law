@@ -4921,6 +4921,37 @@
 <h4>不建模的部分</h4>
 <p>第一百二十九至一百三十七条（航次租船）不重建，其当事人权利义务援引第四章、<code>MaritimeCargoCarriage</code> 已覆盖；「安全港口」「谨慎处理」「合理措施」「经合理计算」等行为标准与事实认定属外部事实；光船租赁登记的实体要件属船舶登记规则，本章无条文；海难救助款项的计算细节属第九章，本模块只取第一百四十八条的扣除与百分之五十。定期租船占有归属的学理争论不在文本射程内，本模块按条文写明的部分记录。</p>
 <hr>
+<h3>《海商法》船舶所有权：四项权能、登记对抗、融资租赁与建造中归属</h3>
+<p>第二章第一节「船舶所有权」第七至第十条，4 条，落地 <code>MaritimeShipOwnership.lean</code>（34 条定理）。本模块补齐此前 15 个海商法业务模块只引用而未正式建模的覆盖空缺：第八条只被 <code>MaritimeShipCharter</code> 在 docstring 中引用，第十三条（抵押权）由 <code>MaritimeShipSecurity</code> 承接，第四条（登记取得国籍）已在 <code>MaritimeBasic</code>，均不冲突。</p>
+<h4>第七条：四项权能是合取而不是可选清单</h4>
+<p><code>OwnershipPowers</code> 承载占有、使用、收益、处分四项 Bool 事实，<code>ownsShip</code> 取四者合取。<code>ownership_needs_all_four</code> 给出充要条件，<code>all_four_powers_yield_ownership</code> 给出齐备即成立，<code>ownership_fails_if_any_power_missing</code> 把四种缺失情形一次证成：缺任一权能都不是条文意义上的船舶所有权。条文用顿号并列四项、没有「或者」，故不是可择一的权利束，而是四项并列的构成要素。</p>
+<h4>第八条第一款：登记不是生效要件，登记要件的功能是对抗</h4>
+<p>四种变动（设立、变更、转让、消灭）由 <code>ownershipChangeRequiresRegistration</code> 全部登记为须登记，<code>all_four_ownership_changes_need_registration</code> 与 <code>no_ownership_change_is_exempt</code> 证明无豁免样态。</p>
+<p>登记与对抗分离成两个命题：</p>
+<ul><li><code>ownershipChangeEffective</code> 恒为真：未登记的所有权变动在当事人之间仍然有效（<code>registration_is_not_validity_requirement</code>、<code>unregistered_change_still_effective_but_unopposable</code>）；</li><li><code>ownershipMayOpposeGoodFaithThirdParty registered goodFaith := registered || !goodFaith</code>：未登记且第三人善意时不可对抗（<code>unregistered_cannot_oppose_good_faith</code>），已登记可以对抗（<code>registered_can_oppose_good_faith</code>），第三人非善意时未登记并不当然不能对抗（<code>unregistered_may_oppose_bad_faith</code>）；完整刻画为 <code>opposable_iff_registered_or_not_good_faith</code> 与 <code>opposable_against_good_faith_iff_registered</code>。</li></ul>
+<p>「未经登记，不得对抗善意第三人」是一条蕴含命题；善意第三人的认定（时点、知情范围、举证）不由条文给出，作为外部 Bool 输入。这是登记对抗主义而非登记生效主义的标准读法，条文本身只写了「应当登记」+「不得对抗」，两层结构由本模块显性化。</p>
+<h4>第八条第二款：融资租赁的两项救济是选择关系</h4>
+<ul><li>出租人的所有权适用同一登记对抗规则：<code>financeLeaseLessorMayOpposeGoodFaithThirdParty</code> 复用 <code>ownershipMayOpposeGoodFaithThirdParty</code>，<code>finance_lease_lessor_registration_rule</code> 证明未登记不可对抗善意第三人、已登记可以；</li><li>承租人支付租金义务：<code>financeLeaseRentDuty</code> 恒真（<code>finance_lease_charterer_must_pay_rent</code>），不因出租人未登记而消灭；</li><li>触发条件：<code>financeLeaseArrearsRemedyTrigger</code> 取「已经催告 ∧ 合理期限经过 ∧ 仍不支付」的合取，<code>finance_lease_remedy_trigger_iff</code> 给出充要条件，<code>finance_lease_no_remedy_before_conditions</code> 证明缺任一条件均不触发；</li><li>两项救济：<code>FinanceLeaseRemedy</code> 枚举请求全部租金与解除合同收回船舶，<code>lessorMayChoose</code> 对两项返回同一触发条件；<code>finance_lease_remedies_share_trigger</code> 证明二者地位对称，<code>finance_lease_two_remedies_are_electable</code> 证明触发后两项都可选。法条用「也可以」连接，故是<strong>可择一的选择关系</strong>，不是必须并用的并列关系，也不是有先后顺位的累积救济。</li></ul>
+<h4>第八条第三款：转让的书面形式</h4>
+<p><code>transferWritingRequired written := written</code> 只以书面与否为判据：<code>written_transfer_satisfies_form</code>、<code>oral_transfer_fails_form</code>、<code>transfer_writing_requirement_iff</code> 证明书面合同满足、口头转让不满足、且形式要件恰为书面。</p>
+<h4>第九条：共有登记与三类主体的查询权</h4>
+<p>共有人三类主体（法人、非法人组织、自然人）由 <code>CoOwnerKind</code> 枚举，<code>coOwnerKindEligible</code> 对三类均为真（<code>all_three_coowner_kinds_eligible</code>）。共有以人数判定：<code>isCoOwnedShip ownerCount := 2 ≤ ownerCount</code>（「两个以上」含本数 2），<code>coownership_registration_required</code> 证明共有人数为二以上即须登记，<code>single_owner_is_not_coowned</code> 证明单一所有人不触发共有登记。未登记共有同样不得对抗善意第三人（<code>unregistered_coownership_cannot_oppose_good_faith</code>）。</p>
+<p>查询权主体三类：<code>OwnershipQuerySubject</code> 枚举船舶权利人、利害关系人、有关国家机关，<code>mayQueryOwnershipRegister</code> 对三类均为真（<code>all_three_query_subjects_may_query</code>、<code>query_right_held_by_all_three_subjects</code>）。条文本款对三类主体作同一「可以依法查询」处理，<strong>未规定</strong>三类之间的查询范围差异，故本模块按统一有权建模，并把「依法」的具体条件列为外部事实。</p>
+<h4>第十条：建造中船舶所有权归属的条件优先结构</h4>
+<p><code>ConstructionAgreement</code> 区分有约定（clear）、没有约定（absent）、约定不明确（unclear）；<code>ConstructionOwner</code> 区分造船人与其他主体。<code>constructionShipOwner</code> 实现条件优先：</p>
+<pre><code>constructionShipOwner clear agreed   = agreed
+constructionShipOwner absent agreed  = .shipbuilder
+constructionShipOwner unclear agreed = .shipbuilder</code></pre>
+<p><code>clear_agreement_controls</code> 证明约定明确时按约定，<code>absent_or_unclear_goes_to_shipbuilder</code> 证明两者均归造船人，<code>construction_owner_cases</code> 给出三分支展开，<code>agreement_prevails_only_when_clear</code> 证明约定的非造船人归属只在明确约定时出现（约定不明等同于没有约定）。</p>
+<h4>发现的解释空白</h4>
+<ul><li>第八条第二款「合理期限」的长度未规定，以 <code>reasonablePeriodElapsed</code> 外部事实承载，不预设天数；</li><li>同款「未经登记」未指明是船舶所有权登记还是融资租赁登记，按与第一款同一的船舶所有权登记处理；</li><li>第九条第二款「依法查询」的条件、程序与三类主体查询范围是否有差异未规定；</li><li>第十条未规定建造中船舶所有权协议的形式，也未给「约定不明确」的认定标准；</li><li>第八条第一款「善意」的认定标准未在条文内规定。</li></ul>
+<p>上述均属规范空白（<code>interpretiveGap</code>）或外部事实，不当作立法缺陷。</p>
+<h4>法源与模型登记</h4>
+<div class="table-scroll"><table><thead><tr><th>模块</th><th>法源编号</th><th>版本</th><th>登记条文</th><th>定理数</th></tr></thead><tbody><tr><td><code>MaritimeShipOwnership.lean</code></td><td><code>maritime_law</code></td><td>2025-10-28</td><td>第 7、8、9、10 条</td><td>34</td></tr></tbody></table></div>
+<p>本模块以第七条为主法源，第八、九、十条以 <code>supporting</code> 登记；<code>moduleJudgments</code> 登记 16 项实质判断（<code>coveredArticleCount</code>、<code>coveredArticle</code>、<code>ownsShip</code>、<code>ownershipChangeRequiresRegistration</code>、<code>ownershipMayOpposeGoodFaithThirdParty</code>、<code>ownershipChangeEffective</code>、<code>financeLeaseArrearsRemedyTrigger</code>、<code>lessorMayChoose</code>、<code>financeLeaseRentDuty</code>、<code>financeLeaseLessorMayOpposeGoodFaithThirdParty</code>、<code>transferWritingRequired</code>、<code>coOwnerKindEligible</code>、<code>isCoOwnedShip</code>、<code>coOwnershipRequiresRegistration</code>、<code>mayQueryOwnershipRegister</code>、<code>constructionShipOwner</code>），<code>statuteModel</code> 的模型值就是该元组，故法源与判断闭合于同一依赖闭包。</p>
+<h4>不建模的部分</h4>
+<p>登记机关的审查标准与登记程序、查询程序、融资租赁合同的成立与效力（由合同法一般规范调整）、船舶身份判断本身（复用 <code>MaritimeBasic.Ship</code>/<code>isShip</code>）、期间代数与 SDR 换算（复用 <code>MaritimeCore</code>）均不重复建，属外部事实、他法或共享内核。</p>
+<hr>
 <h3>《海商法》船舶物权的受偿顺序与共享内核</h3>
 <p>第十一章之外，海商法对同一船舶上竞合的担保物权给了三条各自独立的顺位规则：第十九条给抵押权内部的三段秩序，第二十三条给优先权内部的两层秩序，第三十条第三款只给一句相对位次。三条拼起来才是完整的受偿序。本批落地 <code>MaritimeCore.lean</code>（共享内核，30 条定理）与 <code>MaritimeShipSecurity.lean</code>（船舶物权，73 条定理）。</p>
 <h4>四类担保物权的受偿全序</h4>

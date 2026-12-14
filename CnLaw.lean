@@ -514,6 +514,7 @@ import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeOilPollution
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimePassengerCarriage
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeSalvage
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipCharter
+import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipOwnership
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTimeBar
 import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTowageAndCollision
