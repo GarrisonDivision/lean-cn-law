@@ -1,6 +1,6 @@
 ## 《海商法》船舶物权的受偿顺序与共享内核
 
-第十一章之外，海商法对同一船舶上竞合的担保物权给了三条各自独立的顺位规则：第十九条给抵押权内部的三段秩序，第二十三条给优先权内部的两层秩序，第三十条第三款只给一句相对位次。三条拼起来才是完整的受偿序。本批落地 `MaritimeCore.lean`（共享内核，30 条定理）与 `MaritimeShipSecurity.lean`（船舶物权，52 条定理）。
+第十一章之外，海商法对同一船舶上竞合的担保物权给了三条各自独立的顺位规则：第十九条给抵押权内部的三段秩序，第二十三条给优先权内部的两层秩序，第三十条第三款只给一句相对位次。三条拼起来才是完整的受偿序。本批落地 `MaritimeCore.lean`（共享内核，30 条定理）与 `MaritimeShipSecurity.lean`（船舶物权，73 条定理）。
 
 ### 四类担保物权的受偿全序
 
@@ -16,7 +16,7 @@
 
 ### 层内还要再排序：秩 × 时间
 
-第十九条第一项在「已登记抵押权」这一层内部还要按登记时间排，故完整的位次不是单参数的秩，而是「秩 × 该层内时间」的二元键：`payoutKey` 给出键，`keyPrecedes` 给字典序。由此得到两条互补结论：`key_class_dominates_time`（秩不同时登记时间不影响先后——优先权不因抵押权登记更早而退后）与`key_same_class_uses_time`（同层时登记早者先受偿）。`key_precedes_total` 证明这个二元键上的字典序仍是全序。
+第十九条第一项在「已登记抵押权」这一层内部还要按登记时间排，故完整的位次不是单参数的秩，而是「秩 × 该层内时间」的二元键：`payoutKey` 给出键，`keyPrecedes` 给字典序。由此得到两条互补结论：`key_class_dominates_time`（秩不同时登记时间不影响先后——优先权不因抵押权登记更早而退后）与 `key_same_class_uses_time`（同层时登记早者先受偿）。`key_precedes_total` 证明这个二元键上的字典序仍是全序。
 
 ### 费用先行是分配函数的减项
 
@@ -42,7 +42,7 @@
 
 `MaritimeCore.lean` 分四块：计算单位与换算、期间代数、比例分配、顺位抽象。标注按「改了这个定义法条结论会不会变」来分。
 
-标 `legal_model` 的四个函数是实质的：`sdrToRmbFen` 直接编码第三百零六条第二句的换算（人民币数额 = 每单位 SDR 的人民币分 × SDR 数）；`periodElapsed` 编码「满一年」「满六十日」的判据（起算日加期间不迟于该日）；`proRataNumerator` 编码第十九条第三项、第二十三条第二款等处的按比例受偿（分子 = 池 × 权重）；`outranks` 编码「先于受偿」。另有三项同属实质：`calcUnitIsSdr`（第一款计算单位即特别提款权）、`convertAt`（按指定基准日换算）、`hoursElapsed`（以小时计的届满）、`suspendedExpiry`（中止后届满日）、`totalWeight`（比例分母）。
+标 `legal_model` 的四个函数是实质的：`sdrToRmbFen` 直接编码第三百零六条第二句的换算（人民币数额 = 每单位 SDR 的人民币分 × SDR 数）；`periodElapsed` 编码「满一年」「满六十日」的判据（起算日加期间不迟于该日）；`proRataNumerator` 编码第十九条第三项、第二十三条第二款等处的按比例受偿（分子 = 池 × 权重）；`outranks` 编码「先于受偿」。另有五项同属实质：`calcUnitIsSdr`（第一款计算单位即特别提款权）、`convertAt`（按指定基准日换算）、`hoursElapsed`（以小时计的届满）、`suspendedExpiry`（中止后届满日）、`totalWeight`（比例分母）。
 
 标 `legal_auxiliary` 的是承载外部事实或编号的结构：`SdrRate`（汇率水平由国际货币基金组织发布，条文明文不规定其数值）、`ConversionDate`（三个基准日的枚举）、`Weighted`（权项编号与权重）、`Rank`（秩的载体）、`PeriodUnit`（日与小时的枚举），以及分配守恒的算术引理。判断依据是：这些结构换成别的表示，法条结论不变；反之 `sdrToRmbFen` 若改成除法或换成别的汇率基准，第三百零六条的结论立刻变。
 
@@ -53,7 +53,7 @@
 | 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
 |---|---|---|---|---|
 | `MaritimeCore.lean` | `maritime_law` | 2025-10-28 | 第 19、23、28、30、306 条 | 30 |
-| `MaritimeShipSecurity.lean` | `maritime_law` | 2025-10-28 | 第 12、16、17、18、19、20、22、23、24、25、27、28、30、31、32 条 | 52 |
+| `MaritimeShipSecurity.lean` | `maritime_law` | 2025-10-28 | 第 12、16、17、18、19、20、22、23、24、25、27、28、30、31、32 条 | 73 |
 
 `MaritimeCore` 以第三百零六条为主法源，第 19、23、28、30 条以 `supporting` 登记；`MaritimeShipSecurity` 以第十九条为主法源，其余十四条以 `supporting` 登记。两个模块的 `moduleJudgments` 分别登记 9 项与 34 项实质判断，`statuteModel` 的模型值就是该元组，故法源与判断闭合于同一依赖闭包。
 

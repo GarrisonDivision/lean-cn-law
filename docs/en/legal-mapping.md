@@ -10537,7 +10537,7 @@ Supply established facts and claims for one act after checking temporal applicab
 
 ## Ranking of ship security interests under the Maritime Law, and the shared kernel
 
-Apart from Chapter XI, the Maritime Law gives three independent ranking rules for security interests competing over one ship: Article 19 for mortgages, Article 23 for maritime liens, and Article 30(3) for possessory liens. Only the three together yield the complete order of payment. This batch lands `MaritimeCore.lean` (shared kernel, 30 theorems) and `MaritimeShipSecurity.lean` (ship security interests, 52 theorems).
+Apart from Chapter XI, the Maritime Law gives three independent ranking rules for security interests competing over one ship: Article 19 for mortgages, Article 23 for maritime liens, and Article 30(3) for possessory liens. Only the three together yield the complete order of payment. This batch lands `MaritimeCore.lean` (shared kernel, 30 theorems) and `MaritimeShipSecurity.lean` (ship security interests, 73 theorems).
 
 ### Total order over the four kinds of security interest
 
@@ -10590,7 +10590,7 @@ The most substantive period result is `bar_on_suspension_is_effective`: were sus
 | Module | Law identity | Edition | Registered provisions | Theorems |
 |---|---|---|---|---|
 | `MaritimeCore.lean` | `maritime_law` | 2025-10-28 | Articles 19, 23, 28, 30, 306 | 30 |
-| `MaritimeShipSecurity.lean` | `maritime_law` | 2025-10-28 | Articles 12, 16, 17, 18, 19, 20, 22, 23, 24, 25, 27, 28, 30, 31, 32 | 52 |
+| `MaritimeShipSecurity.lean` | `maritime_law` | 2025-10-28 | Articles 12, 16, 17, 18, 19, 20, 22, 23, 24, 25, 27, 28, 30, 31, 32 | 73 |
 
 `MaritimeCore` takes Article 306 as primary source and Articles 19, 23, 28, 30 as `supporting`; `MaritimeShipSecurity` takes Article 19 as primary and the other fourteen as `supporting`. Their `moduleJudgments` register 9 and 34 substantive judgments respectively, and the model value of `statuteModel` is exactly that tuple, so source and judgments close over one dependency closure.
 
