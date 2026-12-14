@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 726,
+    "total_deduplicated": 727,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 710,
-    "candidate_with_lean_proof": 500,
+    "candidate_to_review_total": 711,
+    "candidate_with_lean_proof": 501,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 516,
+    "total_with_lean_proof": 517,
     "review_progress_pct": 2.2,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 37,
+      "deep_semantics_exposed": 38,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 800,
+    "raw_total_before_dedup": 801,
     "deduplicated_merged_count": 74,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 31,
+      "deep_semantics_exposed": 32,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 37,
-    "deep_semantics_exposed_new_unique": 10
+    "deep_semantics_exposed_scanned": 38,
+    "deep_semantics_exposed_new_unique": 11
   },
   "by_department": [
     {
@@ -83,10 +83,10 @@
       "slug": "civil-commercial",
       "issue_number": 443,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "total": 177,
+      "total": 178,
       "confirmed": 11,
-      "candidate_to_review": 166,
-      "candidate_with_lean_proof": 97,
+      "candidate_to_review": 167,
+      "candidate_with_lean_proof": 98,
       "candidate_doctrinal_only": 69
     },
     {
@@ -2792,6 +2792,50 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%BF%9D%E9%99%A9%E6%B3%95%E3%80%8B%E7%AC%AC42%E6%9D%A1%E7%AC%AC1%E6%AC%BE%20%28418a2dcb14d7%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Generated/NationalAudit310.lean"
+    },
+    {
+      "id": "deep_semantics_exposed:ab709e0f28a1",
+      "primary_id": "ab709e0f28a1",
+      "review_bucket": "candidate_to_review",
+      "taxonomy": null,
+      "law": "保险法",
+      "articles": [
+        56
+      ],
+      "citation_zh": "《保险法》第56条",
+      "department": "民法商法",
+      "department_en": "Civil & Commercial Law",
+      "topic_class": "deadlock_or_contradiction",
+      "topic_label_zh": "逻辑矛盾、程序死锁或顺位循环",
+      "topic_label_en": "Logical Contradiction, Deadlock, or Cycle",
+      "priority": "high",
+      "title_zh": "口径分歧（interpretiveGap）：对合计超过保险价值的同一分摊方案，两读得出相反结论",
+      "summary_zh": "口径分歧（interpretiveGap）：对合计超过保险价值的同一分摊方案，两读得出相反结论。 分歧点是「除合同另有约定外」的修饰范围，属解释空白——条文并未自相矛盾，故登记为 interpretiveGap 而非 legislativeDefect，交法学复核确定射程。本模块的定理一律按读法甲 （上限强制）陈述，读法乙仅在此处作为对照保留。",
+      "summary_en": "",
+      "counterexample_zh": "",
+      "quote": "重复保险的各保险人赔偿保险金的总和不得超过保险价值",
+      "official_url": "",
+      "has_lean_proof": true,
+      "lean_file": "CnLaw/Semantics/CivilCommercial/Insurance/InsuranceLawDoubleInsurance.lean",
+      "lean_files": [
+        "CnLaw/Semantics/CivilCommercial/Insurance/InsuranceLawDoubleInsurance.lean"
+      ],
+      "lean_theorems": [
+        "CnLaw.Semantics.InsuranceLawDoubleInsurance.interpretiveGap_cap_waiver_diverges"
+      ],
+      "source_channels": [
+        "deep_semantics_exposed"
+      ],
+      "source_ids": [
+        {
+          "channel": "deep_semantics_exposed",
+          "id": "ab709e0f28a1"
+        }
+      ],
+      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
+      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E4%BF%9D%E9%99%A9%E6%B3%95%E3%80%8B%E7%AC%AC56%E6%9D%A1%20%28ab709e0f28a1%29",
+      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Semantics/CivilCommercial/Insurance/InsuranceLawDoubleInsurance.lean"
     },
     {
       "id": "national_semantic_300:09e7fbb90618",
