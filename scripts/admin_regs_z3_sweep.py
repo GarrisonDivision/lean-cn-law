@@ -58,7 +58,9 @@ from legal_numeric_parse import (  # noqa: E402
     CN_INT_N,
     CN_N,
     comparison_patterns,
+    comparison_value_pattern,
     parse_cn_number,
+    parse_comparison_number,
 )
 import national_z3_sweep as z3s  # noqa: E402
 from parsers import ARTICLE_LABEL, article_label, article_parts, parse_article_label  # noqa: E402
@@ -75,6 +77,7 @@ OUT_DIR = ROOT / "results" / "admin_regs_z3"
 OUT_JSON = OUT_DIR / "z3_findings.json"
 OUT_CSV = OUT_DIR / "z3_findings.csv"
 OUT_REPORT = ROOT / "reports" / "admin_regs_z3_audit.md"
+BATCH_SUMMARY_PATH = ROOT / "results" / "admin_regs" / "summary.json"
 
 EXPECTED_LIVE_ADMIN_REGS = 584
 DIRECT_LITIGATION_FLOOR_DAYS = 180  # Conservative lower bound for statutory 6 months
@@ -1126,17 +1129,17 @@ def run_sweep_on_records(
     # ------------------------------------------------------------------
     # CLASS (c): Boundary gaps & substantive inclusive overlaps
     # ------------------------------------------------------------------
-    val_re = rf"(?:百分之({CN_N})|({CN_INT_N})分之({CN_INT_N})|({CN_N})(亿元|万元|千元|百元|十元|元|周岁|年|个月|日|天|小时|人|名|倍|%|亩|公顷|平方米|吨|公斤|千克|克|米|公里|千米))"
+    val_re = comparison_value_pattern("亿元|万元|千元|百元|十元|元|周岁|年|个月|日|天|小时|人|名|倍|%|亩|公顷|平方米|吨|公斤|千克|克|米|公里|千米")
 
     def _norm_val(m: re.Match[str]) -> tuple[str, Fraction] | None:
         if m.group(1):
-            v = parse_cn_number(m.group(1))
+            v = parse_comparison_number(m, 1)
             return ("pct", v / 100) if v is not None else None
         if m.group(2) and m.group(3):
-            d = parse_cn_number(m.group(2))
-            n = parse_cn_number(m.group(3))
+            d = parse_comparison_number(m, 2, integer_only=True)
+            n = parse_comparison_number(m, 3, integer_only=True)
             return ("pct", n / d) if (d and n is not None) else None
-        v = parse_cn_number(m.group(4))
+        v = parse_comparison_number(m, 4)
         u = m.group(5)
         if v is None:
             return None
@@ -1185,8 +1188,10 @@ def run_sweep_on_records(
                         after = utext[m.end() : m.end() + 12]
                         if re.match(r"(?:的)?(?:罚款|罚金|有期徒刑|拘役|管制|行政拘留|拘留|没收)", after):
                             continue
-                        if op == ">=" and re.match(rf"{val_re}(?:以下|以内)", after):
-                            continue
+                        if op == ">=":
+                            following = re.compile(rf"{val_re}(?:以下|以内)").match(utext, m.end())
+                            if following is not None and _norm_val(following) is not None:
+                                continue
                         if op == "<=" and re.search(r"以上$", utext[max(0, m.start() - 4) : m.start()]):
                             continue
                         ucomps.append((op, nv[0], nv[1], m.start(), m.end(), m.group(0)))
@@ -1200,9 +1205,18 @@ def run_sweep_on_records(
                     if ">" in ops and "<" in ops and ">=" not in ops and "<=" not in ops:
                         # Anti-FP guard: explicit `X和不满X` / `X或者不满X` covers equality!
                         lt_toks = [c for c in lst if c[0] == "<"]
+                        # A strict comparison operand is not an equality guard.
                         explicit_eq = any(
-                            re.search(rf"{val_re}(?:和|以及|或者|与)$", utext[max(0, lt[3] - 10) : lt[3]])
+                            _norm_val(eq) == (unit, val)
+                            and not any(
+                                c[0] in ("<", ">")
+                                and c[3] < eq.end() and eq.start() < c[4]
+                                for c in ucomps
+                            )
                             for lt in lt_toks
+                            for eq in re.compile(rf"{val_re}(?:和|以及|或者|与)$").finditer(
+                                utext, 0, lt[3]
+                            )
                         )
                         if explicit_eq:
                             explicit_equal_guards_filtered.append(
@@ -1370,8 +1384,10 @@ def run_sweep_on_records(
                     after = full[m.end() : m.end() + 12]
                     if re.match(r"(?:的)?(?:罚款|罚金|有期徒刑|拘役|管制|行政拘留|拘留|没收)", after):
                         continue
-                    if op == ">=" and re.match(rf"{val_re}(?:以下|以内)", after):
-                        continue
+                    if op == ">=":
+                        following = re.compile(rf"{val_re}(?:以下|以内)").match(full, m.end())
+                        if following is not None and _norm_val(following) is not None:
+                            continue
                     if op == "<=" and re.search(r"以上$", full[max(0, m.start() - 4) : m.start()]):
                         continue
                     art_comps.append((op, nv[0], nv[1], m.start(), m.end(), m.group(0)))
@@ -2133,6 +2149,48 @@ def _check_finding_sources(findings: list[dict[str, Any]]) -> list[str]:
     return errors
 
 
+def _check_input_statistics(summary: dict[str, Any]) -> list[str]:
+    """Cross-check scan counts against the same-edition committed batch audit.
+
+    Both generators count numbered articles/paragraphs separately from unnumbered
+    body lines. This checks their agreement, not a fresh parse of the mirror.
+    """
+    source = str(BATCH_SUMMARY_PATH)
+    try:
+        batch = json.loads(
+            BATCH_SUMMARY_PATH.read_text(encoding="utf-8"),
+            object_pairs_hook=z3s._unique_json_object,
+        )
+    except (OSError, ValueError, RecursionError) as exc:
+        return [f"Invalid admin-reg batch summary {source}: {exc}"]
+    if not isinstance(batch, dict):
+        return [f"Invalid admin-reg batch summary {source}: expected a JSON object"]
+
+    errors: list[str] = []
+    for field, expected in (("as_of", AS_OF_DATE), ("pinned_mirror_commit", PINNED_COMMIT)):
+        if batch.get(field) != expected:
+            errors.append(f"{source}.{field} must equal {expected!r}, got {batch.get(field)!r}")
+    if errors:
+        return errors
+
+    for field, batch_field in (
+        ("live_admin_regs_scanned", "live_admin_regs_scanned"),
+        ("articles_scanned", "total_articles_scanned"),
+        ("paragraphs_scanned", "total_paragraphs_scanned"),
+        ("unnumbered_admin_regs_scanned", "unnumbered_admin_regs_scanned"),
+        ("unnumbered_lines_scanned", "unnumbered_text_lines_scanned"),
+    ):
+        actual, expected = summary.get(field), batch.get(batch_field)
+        valid_expected = type(expected) is int and expected >= 0
+        if not valid_expected:
+            errors.append(f"{source}.{batch_field} must be a non-negative integer, got {expected!r}")
+        if type(actual) is not int or actual < 0:
+            errors.append(f"summary.{field} must be a non-negative integer, got {actual!r}")
+        elif valid_expected and actual != expected:
+            errors.append(f"summary.{field} must equal {expected} from {source}.{batch_field}, got {actual}")
+    return errors
+
+
 def check_committed_outputs() -> list[str]:
     """Validate committed JSON, CSV, Markdown report, and Lean theorem links offline."""
     errors: list[str] = []
@@ -2167,6 +2225,8 @@ def check_committed_outputs() -> list[str]:
     ):
         if summary.get(field) != expected:
             errors.append(f"summary.{field} must equal {expected!r}, got {summary.get(field)!r}")
+
+    errors.extend(_check_input_statistics(summary))
 
     if type(summary.get("total_findings")) is not int or summary["total_findings"] != len(findings):
         errors.append(f"summary.total_findings must equal {len(findings)}")
