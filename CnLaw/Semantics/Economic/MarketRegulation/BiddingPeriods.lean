@@ -1,0 +1,340 @@
+import CnLaw.Kernel.LegalModel.Attributes
+
+/-!
+# 《中华人民共和国招标投标法》法定期限、三家门槛与开标时点
+
+2017 年修正，2017-12-28 施行（cn_03_015）。本模块只处理第 17、23、24、28、34、46、47 条
+中可直接以整数日计算的期间与门槛；不判断个案节假日、送达在途时间、不可抗力顺延或
+招标人内部审批流程。所有日数为同一连续日序上的非负整数。
+
+第 28 条第 1 款要求“截止时间前”送达，第 2 款要求对“截止时间后”送达的投标文件拒收；
+恰在截止时刻送达的情形两条均未明示，本模块保留该空档（不把“前”扩张为“前或当时”）。
+-/
+namespace CnLaw.Semantics.BiddingPeriods
+open CnLaw
+
+@[legal_source] def art17p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_015", "2017-12-28", 17, "1"⟩
+  quotation := "招标人采用邀请招标方式的，应当向三个以上具备承担招标项目的能力、资信良好的特定的法人或者其他组织发出投标邀请书。"
+
+@[legal_source] def art23p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_015", "2017-12-28", 23, "1"⟩
+  quotation := "招标人对已发出的招标文件进行必要的澄清或者修改的，应当在招标文件要求提交投标文件截止时间至少十五日前，以书面形式通知所有招标文件收受人。该澄清或者修改的内容为招标文件的组成部分。"
+
+@[legal_source] def art24p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_015", "2017-12-28", 24, "1"⟩
+  quotation := "招标人应当确定投标人编制投标文件所需要的合理时间；但是，依法必须进行招标的项目，自招标文件开始发出之日起至投标人提交投标文件截止之日止，最短不得少于二十日。"
+
+@[legal_source] def art28p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_015", "2017-12-28", 28, "1"⟩
+  quotation := "投标人应当在招标文件要求提交投标文件的截止时间前，将投标文件送达投标地点。招标人收到投标文件后，应当签收保存，不得开启。投标人少于三个的，招标人应当依照本法重新招标。"
+
+@[legal_source] def art28p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_015", "2017-12-28", 28, "2"⟩
+  quotation := "在招标文件要求提交投标文件的截止时间后送达的投标文件，招标人应当拒收。"
+
+@[legal_source] def art34 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_015", "2017-12-28", 34, "1"⟩
+  quotation := "开标应当在招标文件确定的提交投标文件截止时间的同一时间公开进行；开标地点应当为招标文件中预先确定的地点。"
+
+@[legal_source] def art46p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_015", "2017-12-28", 46, "1"⟩
+  quotation := "招标人和中标人应当自中标通知书发出之日起三十日内，按照招标文件和中标人的投标文件订立书面合同。招标人和中标人不得再行订立背离合同实质性内容的其他协议。"
+
+@[legal_source] def art47 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_015", "2017-12-28", 47, "1"⟩
+  quotation := "依法必须进行招标的项目，招标人应当自确定中标人之日起十五日内，向有关行政监督部门提交招标投标情况的书面报告。"
+
+/-- 第 24 条：依法必须招标项目，从招标文件开始发出至投标截止的最短准备期为 20 日。 -/
+@[legal_model] def moduleJudgments (days : Nat) : Bool :=
+  decide (20 ≤ days)
+
+@[legal_model] def statuteModel : LegalModel (Nat → Bool) :=
+  ⟨{ source := art24p1
+     methods := [.literal]
+     conclusion := "依法必须招标项目的准备期自招标文件开始发出之日起算，到提交投标文件截止之日止，不足 20 日即违反最短期限。"
+     scopeNote := "仅适用于依法必须进行招标的项目；第 1 句的“合理时间”对非必须招标项目保留开放评价。"
+     externalFacts := ["招标文件开始发出之日、投标文件提交截止之日，以及项目属于依法必须招标的项目。"] },
+   moduleJudgments⟩
+
+/-- 20 日是最短期限，正好 20 日已满足。 -/
+theorem prep_iff (days : Nat) :
+    statuteModel.expected days = true ↔ 20 ≤ days := by
+  simp [statuteModel, moduleJudgments]
+
+theorem prep_exact_min : statuteModel.expected 20 = true := by decide
+
+theorem prep_short : statuteModel.expected 19 = false := by decide
+
+theorem prep_below_iff (days : Nat) :
+    statuteModel.expected days = false ↔ days < 20 := by
+  have h : (decide (20 ≤ days) = false) ↔ days < 20 := by
+    rw [decide_eq_false_iff_not, Nat.not_le]
+  simpa [statuteModel, moduleJudgments] using h
+
+theorem prep_monotone {a b : Nat} (h : a ≤ b)
+    (ha : statuteModel.expected a = true) : statuteModel.expected b = true := by
+  rw [prep_iff] at ha ⊢
+  omega
+
+/-- 第 23 条：对已发出招标文件的澄清或修改，至迟应在投标截止时间 15 日前书面通知。 -/
+@[legal_model] def clarificationRule : LegalModel (Nat → Nat → Bool) :=
+  ⟨{ source := art23p1
+     methods := [.literal]
+     conclusion := "以截止日为基准，澄清或修改的书面通知日加上 15 日不得超过截止日；内容成为招标文件组成部分。"
+     scopeNote := "仅检验“至少 15 日”的通知期，书面形式、通知覆盖全部收受人以及内容必要性另行核查。"
+     externalFacts := ["投标文件提交截止之日、澄清或修改的书面通知之日。"] },
+   fun deadline notice => decide (notice + 15 ≤ deadline)⟩
+
+theorem clarification_iff (deadline notice : Nat) :
+    clarificationRule.expected deadline notice = true ↔ notice + 15 ≤ deadline := by
+  simp [clarificationRule]
+
+theorem clarification_exact (notice : Nat) :
+    clarificationRule.expected (notice + 15) notice = true := by
+  simp [clarificationRule]
+
+theorem clarification_late (notice : Nat) :
+    clarificationRule.expected (notice + 14) notice = false := by
+  simp [clarificationRule]
+
+theorem clarification_monotone {d₁ d₂ notice : Nat} (h : d₁ ≤ d₂)
+    (hd : clarificationRule.expected d₁ notice = true) :
+    clarificationRule.expected d₂ notice = true := by
+  rw [clarification_iff] at hd ⊢
+  omega
+
+theorem clarification_zero (deadline : Nat) :
+    clarificationRule.expected deadline 0 = true ↔ 15 ≤ deadline := by
+  rw [clarification_iff]
+
+/-- 第 46 条第 1 款：自中标通知书发出之日起 30 日内订立书面合同。 -/
+@[legal_model] def contractRule : LegalModel (Nat → Nat → Bool) :=
+  ⟨{ source := art46p1
+     methods := [.literal]
+     conclusion := "以中标通知书发出日为起算点，书面合同订立日不得超过第 30 日；同时不得另行订立背离实质性内容的其他协议。"
+     scopeNote := "只在双方按招标文件和中标人投标文件订约的前提下检验订立期限，不判断其他协议是否背离实质内容。"
+     externalFacts := ["中标通知书发出之日、书面合同订立之日。"] },
+   fun notice contractDay => decide (contractDay ≤ notice + 30)⟩
+
+theorem contract_iff (notice contractDay : Nat) :
+    contractRule.expected notice contractDay = true ↔ contractDay ≤ notice + 30 := by
+  simp [contractRule]
+
+theorem contract_exact (notice : Nat) :
+    contractRule.expected notice (notice + 30) = true := by
+  simp [contractRule]
+
+theorem contract_late (notice : Nat) :
+    contractRule.expected notice (notice + 31) = false := by
+  simp [contractRule]
+
+theorem contract_monotone {n₁ n₂ day : Nat} (h : n₁ ≤ n₂)
+    (hd : contractRule.expected n₁ day = true) :
+    contractRule.expected n₂ day = true := by
+  rw [contract_iff] at hd ⊢
+  omega
+
+/-- 第 47 条：依法必须招标项目，自确定中标人之日起 15 日内提交书面报告。 -/
+@[legal_model] def reportRule : LegalModel (Nat → Nat → Bool) :=
+  ⟨{ source := art47
+     methods := [.literal]
+     conclusion := "以确定中标人之日为起算点，向有关行政监督部门提交书面报告的日期不得超过第 15 日。"
+     scopeNote := "只检验 15 日报送期限；报告内容与受理部门按有关行政监督规定另核。"
+     externalFacts := ["确定中标人之日、书面报告提交之日。"] },
+   fun determination reportDay => decide (reportDay ≤ determination + 15)⟩
+
+theorem report_iff (determination reportDay : Nat) :
+    reportRule.expected determination reportDay = true ↔
+      reportDay ≤ determination + 15 := by
+  simp [reportRule]
+
+theorem report_exact (determination : Nat) :
+    reportRule.expected determination (determination + 15) = true := by
+  simp [reportRule]
+
+theorem report_late (determination : Nat) :
+    reportRule.expected determination (determination + 16) = false := by
+  simp [reportRule]
+
+theorem report_monotone {d₁ d₂ day : Nat} (h : d₁ ≤ d₂)
+    (hd : reportRule.expected d₁ day = true) :
+    reportRule.expected d₂ day = true := by
+  rw [report_iff] at hd ⊢
+  omega
+
+/-- 第 28 条第 2 款：截止时间后才送达的投标文件，招标人应当拒收。 -/
+@[legal_model] def lateRule : LegalModel (Nat → Nat → Bool) :=
+  ⟨{ source := art28p2
+     methods := [.literal]
+     conclusion := "到达日严格晚于投标截止日，即触发拒收义务。"
+     scopeNote := "以按日比较的到达时点表示；同一日内的具体时刻、节假日或送达方式不在本模型范围。"
+     externalFacts := ["招标文件要求的投标截止之日、投标文件实际送达之日。"] },
+   fun deadline arrival => decide (deadline < arrival)⟩
+
+/-- 第 28 条第 1 款：投标人应当在截止时间前送达。 -/
+@[legal_model] def timelyRule : LegalModel (Nat → Nat → Bool) :=
+  ⟨{ source := art28p1
+     methods := [.literal]
+     conclusion := "到达日严格早于投标截止日，才符合“截止时间前”送达的要求。"
+     scopeNote := "只给出“前”的正向条件；第 28 条第 1 款同时要求签收保存且不得开启。"
+     externalFacts := ["招标文件要求的投标截止之日、投标文件实际送达之日。"] },
+   fun deadline arrival => decide (arrival < deadline)⟩
+
+theorem late_iff (deadline arrival : Nat) :
+    lateRule.expected deadline arrival = true ↔ deadline < arrival := by
+  simp [lateRule]
+
+theorem timely_iff (deadline arrival : Nat) :
+    timelyRule.expected deadline arrival = true ↔ arrival < deadline := by
+  simp [timelyRule]
+
+theorem timely_before (arrival : Nat) :
+    timelyRule.expected (arrival + 1) arrival = true := by
+  simp [timelyRule]
+
+theorem late_after (deadline : Nat) :
+    lateRule.expected deadline (deadline + 1) = true := by
+  simp [lateRule]
+
+--- 恰在截止时刻送达：第 28 条第 1 款的“前”与第 2 款的“后”均不覆盖。
+theorem at_deadline_neither (day : Nat) :
+    timelyRule.expected day day = false ∧ lateRule.expected day day = false := by
+  simp [timelyRule, lateRule]
+
+theorem at_deadline_not_rejected_and_not_timely (day : Nat) :
+    lateRule.expected day day = false ∧ timelyRule.expected day day = false :=
+  ⟨(at_deadline_neither day).2, (at_deadline_neither day).1⟩
+
+/-- 第 28 条第 1 款、第 17 条：有效投标人或邀请对象的三家门槛。 -/
+@[legal_model] def quorumRule : LegalModel (Nat → Bool) :=
+  ⟨{ source := art28p1
+     supporting := [⟨art17p1, .relatedProvision, "邀请招标须向三个以上特定对象发出投标邀请书，与投标人门槛同为三家。"⟩]
+     methods := [.literal, .systematic]
+     conclusion := "投标人少于三个应重新招标；邀请招标的邀请对象同样不少于三个。"
+     scopeNote := "以独立投标人或受邀对象个数计；联合体按一个投标人计，资格是否有效另核。"
+     externalFacts := ["依法必须招标项目的有效投标人数，或邀请招标的受邀对象数。"] },
+   fun count => decide (3 ≤ count)⟩
+
+theorem quorum_iff (count : Nat) :
+    quorumRule.expected count = true ↔ 3 ≤ count := by
+  simp [quorumRule]
+
+theorem quorum_two : quorumRule.expected 2 = false := by decide
+
+theorem quorum_three : quorumRule.expected 3 = true := by decide
+
+theorem quorum_monotone {a b : Nat} (h : a ≤ b) (ha : quorumRule.expected a = true) :
+    quorumRule.expected b = true := by
+  rw [quorum_iff] at ha ⊢
+  omega
+
+theorem quorum_below_iff (count : Nat) :
+    quorumRule.expected count = false ↔ count < 3 := by
+  have h : (decide (3 ≤ count) = false) ↔ count < 3 := by
+    rw [decide_eq_false_iff_not, Nat.not_le]
+  simpa [quorumRule] using h
+
+/-- 第 34 条：开标与投标截止同一时间公开进行。 -/
+@[legal_model] def openingRule : LegalModel (Nat → Nat → Bool) :=
+  ⟨{ source := art34
+     methods := [.literal]
+     conclusion := "开标日必须等于招标文件确定的投标截止日；地点须为招标文件预先确定的地点。"
+     scopeNote := "只比较日期是否同一；具体时刻、公开方式与地点预先确定另行核查。"
+     externalFacts := ["招标文件确定的投标截止之日与开标之日。"] },
+   fun deadline opening => decide (opening = deadline)⟩
+
+theorem opening_iff (deadline opening : Nat) :
+    openingRule.expected deadline opening = true ↔ opening = deadline := by
+  simp [openingRule]
+
+theorem opening_same (day : Nat) :
+    openingRule.expected day day = true := by
+  simp [openingRule]
+
+theorem opening_later (deadline : Nat) :
+    openingRule.expected deadline (deadline + 1) = false := by
+  simp [openingRule]
+
+/-- 同一项目的期间事实；布尔开关表示是否存在已发出的澄清或修改。 -/
+@[legal_model] structure TimeFacts where
+  prepDays : Nat
+  deadline : Nat
+  hasClarification : Bool
+  clarificationDay : Nat
+  awardNotice : Nat
+  contractDay : Nat
+  determination : Nat
+  reportDay : Nat
+  deriving DecidableEq, Repr
+
+@[legal_model] def timeCheck (f : TimeFacts) : Bool :=
+  statuteModel.expected f.prepDays &&
+    (!f.hasClarification || clarificationRule.expected f.deadline f.clarificationDay) &&
+    contractRule.expected f.awardNotice f.contractDay &&
+    reportRule.expected f.determination f.reportDay
+
+@[legal_model] def combinedModel : LegalModel (TimeFacts → Bool) :=
+  ⟨{ source := art24p1
+     supporting := [⟨art23p1, .relatedProvision, "存在澄清或修改时，通知日至截止日不得少于 15 日。"⟩,
+       ⟨art46p1, .relatedProvision, "中标通知书发出后 30 日内订立书面合同。"⟩,
+       ⟨art47, .relatedProvision, "确定中标人后 15 日内提交书面报告。"⟩]
+     methods := [.literal, .systematic]
+     conclusion := "同一依法必须招标项目须同时满足准备期不少于 20 日、澄清通知提前 15 日、订约不超过 30 日、报告不超过 15 日。"
+     scopeNote := "四项独立累加，不因其中一项满足而免除其余义务；各期间起算点互不混用。"
+     externalFacts := ["同一项目的准备期、截止日、澄清日、中标通知书发出日、合同日、定标日、报告日。"] },
+   timeCheck⟩
+
+theorem combined_iff (f : TimeFacts) :
+    combinedModel.expected f = true ↔
+      statuteModel.expected f.prepDays = true ∧
+      (f.hasClarification = false ∨
+        clarificationRule.expected f.deadline f.clarificationDay = true) ∧
+      contractRule.expected f.awardNotice f.contractDay = true ∧
+      reportRule.expected f.determination f.reportDay = true := by
+  cases f with
+  | mk prepDays deadline hasClarification clarificationDay awardNotice contractDay determination reportDay =>
+    cases hasClarification <;> simp [combinedModel, timeCheck, and_assoc]
+
+theorem combined_requires_prep (f : TimeFacts) (h : combinedModel.expected f = true) :
+    statuteModel.expected f.prepDays = true :=
+  ((combined_iff f).mp h).1
+
+theorem combined_requires_contract (f : TimeFacts) (h : combinedModel.expected f = true) :
+    contractRule.expected f.awardNotice f.contractDay = true :=
+  ((combined_iff f).mp h).2.2.1
+
+theorem combined_requires_report (f : TimeFacts) (h : combinedModel.expected f = true) :
+    reportRule.expected f.determination f.reportDay = true :=
+  ((combined_iff f).mp h).2.2.2
+
+theorem combined_of_parts (f : TimeFacts)
+    (hp : statuteModel.expected f.prepDays = true)
+    (hc : f.hasClarification = false ∨
+      clarificationRule.expected f.deadline f.clarificationDay = true)
+    (hk : contractRule.expected f.awardNotice f.contractDay = true)
+    (hr : reportRule.expected f.determination f.reportDay = true) :
+    combinedModel.expected f = true :=
+  (combined_iff f).mpr ⟨hp, hc, hk, hr⟩
+
+/-- 一项满足其余三项不满足，整体仍不满足；不存在“任一项满足即合法”。 -/
+theorem combined_counterexample :
+    let f : TimeFacts := ⟨25, 40, false, 0, 10, 41, 50, 65⟩
+    combinedModel.expected f = false ∧
+    contractRule.expected f.awardNotice f.contractDay = false := by decide
+
+/-- 四项均在期限内的一个合成见证。 -/
+theorem combined_witness :
+    let f : TimeFacts := ⟨25, 40, true, 25, 50, 80, 90, 105⟩
+    combinedModel.expected f = true := by decide
+
+theorem combined_strict_deadline_cycle :
+    let f : TimeFacts := ⟨20, 40, true, 25, 50, 80, 90, 105⟩
+    combinedModel.expected f = true ∧
+    (combinedModel.expected { f with contractDay := 81 } = false) ∧
+    (combinedModel.expected { f with reportDay := 106 } = false) := by decide
+
+/-- α 就是 moduleJudgments 的类型；模型期望值直接复用该判断函数。 -/
+theorem statuteModel_expected_eq : statuteModel.expected = moduleJudgments := rfl
+
+end CnLaw.Semantics.BiddingPeriods

@@ -15,7 +15,7 @@ OFFICIAL_HOSTS = {"jdjc.mof.gov.cn", "rsj.beijing.gov.cn", "www.bjdch.gov.cn",
                    "hrss.jl.gov.cn", "jtyst.jl.gov.cn",
                    "fgk.chinatax.gov.cn", "www.gov.cn", "www.hengqin.gov.cn", "www.sdcourt.gov.cn", "xzfg.moj.gov.cn",
                    "www.ssf.gov.cn", "nync.ln.gov.cn", "www.mee.gov.cn", "chinajob.mohrss.gov.cn",
-                   "www.beijing.gov.cn", "www.guide.gov.cn", "jiangsu.chinatax.gov.cn", "rsj.liaoyuan.gov.cn", "www.mof.gov.cn", "rsj.sh.gov.cn", "app.www.gov.cn", "www.shanghai.gov.cn", "www.mohrss.gov.cn", "www.mct.gov.cn", "hrss.zs.gov.cn", "www.sz.gov.cn"}
+                   "www.beijing.gov.cn", "www.guide.gov.cn", "jiangsu.chinatax.gov.cn", "rsj.liaoyuan.gov.cn", "www.mof.gov.cn", "rsj.sh.gov.cn", "app.www.gov.cn", "www.shanghai.gov.cn", "www.mohrss.gov.cn", "www.mct.gov.cn", "hrss.zs.gov.cn", "www.sz.gov.cn", "www.npc.gov.cn"}
 DEFAULT_BODY_SELECTORS = ("class:txt_txt", "id:zoom", "class:TRS_Editor")
 BLOCKS = {"article", "blockquote", "br", "div", "h1", "h2", "h3", "h4", "h5",
           "h6", "li", "p", "section", "td", "th"}
@@ -185,8 +185,10 @@ def extract_official_pdf_text(source: OfficialSource, raw: str) -> str:
 
 def _validate_url(url: str) -> None:
     parts = urllib.parse.urlsplit(url)
-    if parts.scheme != "https" or parts.hostname not in OFFICIAL_HOSTS or (
-        parts.username or parts.password or parts.port not in (None, 443)
+    # The NPC site only serves its December 2017 law pages over plain HTTP.
+    npc_http = parts.scheme == "http" and parts.hostname == "www.npc.gov.cn"
+    if (parts.scheme != "https" and not npc_http) or parts.hostname not in OFFICIAL_HOSTS or (
+        parts.username or parts.password or parts.port not in (None, 443, 80 if npc_http else None)
     ):
         raise ValueError(f"Unsupported official source URL: {url}")
 
