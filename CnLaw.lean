@@ -1133,6 +1133,10 @@ import CnLaw.Semantics.Social.Pension.SystemTransition
 import CnLaw.Semantics.Social.Pension.Verification
 import CnLaw.Semantics.Social.ReturnedOverseasChinese.Settlement
 import CnLaw.Semantics.Social.Science.Support
+import CnLaw.Semantics.Social.SocialAssistance.SocialAssistanceBasicSecurity
+import CnLaw.Semantics.Social.SocialAssistance.SocialAssistanceProcedure
+import CnLaw.Semantics.Social.SocialAssistance.SocialAssistanceSanctions
+import CnLaw.Semantics.Social.SocialAssistance.SocialAssistanceSpecialAid
 import CnLaw.Semantics.Social.SocialInsurance.Arrears
 import CnLaw.Semantics.Social.SocialInsurance.Assessment
 import CnLaw.Semantics.Social.SocialInsurance.BaseBounds
