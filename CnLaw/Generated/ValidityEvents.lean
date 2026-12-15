@@ -78,6 +78,8 @@ def edition_migrant_worker_wage_payment_regulation_2019_12_30 : CnLaw.Edition.Re
 
 def edition_online_consumer_interp1_2022_02_15 : CnLaw.Edition.Reference := ⟨"online_consumer_interp1", "2022-02-15"⟩
 
+def edition_securities_law_2019_12_28 : CnLaw.Edition.Reference := ⟨"securities_law", "2019-12-28"⟩
+
 def edition_sme_payment_regulation_2025_03_17 : CnLaw.Edition.Reference := ⟨"sme_payment_regulation", "2025-03-17"⟩
 
 def edition_social_insurance_law_implementation_2011_06_29 : CnLaw.Edition.Reference := ⟨"social_insurance_law_implementation", "2011-06-29"⟩
@@ -116,6 +118,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_medical_security_fund_regulation_2021_01_15,
   edition_migrant_worker_wage_payment_regulation_2019_12_30,
   edition_online_consumer_interp1_2022_02_15,
+  edition_securities_law_2019_12_28,
   edition_sme_payment_regulation_2025_03_17,
   edition_social_insurance_law_implementation_2011_06_29,
   edition_traffic_accident_interp2_2025_12_23
@@ -216,6 +219,9 @@ def review_migrant_worker_wage_payment_regulation_2019_12_30_64_1 : ReviewedVali
 def review_online_consumer_interp1_2022_02_15_20_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_online_consumer_interp1_2022_02_15 ⟨20, 0⟩ "1" "本规定自2022年3月15日起施行。"), ⟨[⟨.corpus "online_consumer_interp1", 20220315, .commencement⟩]⟩, true⟩
 
+def review_securities_law_2019_12_28_226_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_securities_law_2019_12_28 ⟨226, 0⟩ "1" "本法自2020年3月1日起施行。"), ⟨[⟨.corpus "securities_law", 20200301, .commencement⟩]⟩, true⟩
+
 def review_sme_payment_regulation_2025_03_17_37_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_sme_payment_regulation_2025_03_17 ⟨37, 0⟩ "1" "本条例自2025年6月1日起施行。"), ⟨[⟨.corpus "sme_payment_regulation", 20250601, .commencement⟩]⟩, true⟩
 
@@ -257,6 +263,7 @@ def reviewed : List ReviewedValidity := [
   review_medical_security_fund_regulation_2021_01_15_50_1,
   review_migrant_worker_wage_payment_regulation_2019_12_30_64_1,
   review_online_consumer_interp1_2022_02_15_20_1,
+  review_securities_law_2019_12_28_226_1,
   review_sme_payment_regulation_2025_03_17_37_1,
   review_social_insurance_law_implementation_2011_06_29_30_1,
   review_traffic_accident_interp2_2025_12_23_12_1

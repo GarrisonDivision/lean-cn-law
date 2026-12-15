@@ -2030,21 +2030,40 @@
         "severityThreshold": 2
       },
       "parenthesis_issues": 0
+    },
+    {
+      "id": "securities_law",
+      "title_zh": "中华人民共和国证券法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "法律/证券法",
+      "articles": 226,
+      "paragraphs": 392,
+      "items": 178,
+      "open_texture_articles": 75,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 2,
+        "fairnessOrGoodFaith": 7,
+        "discretionaryMay": 48,
+        "indeterminateStandard": 8,
+        "reasonableScope": 12,
+        "severityThreshold": 15
+      },
+      "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 132,
-    "articles": 4973,
+    "corpora_count": 133,
+    "articles": 5199,
     "unnumbered_sections": 10,
-    "paragraphs": 7523,
-    "items": 2656,
-    "open_texture_articles": 1698,
+    "paragraphs": 7915,
+    "items": 2834,
+    "open_texture_articles": 1773,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1217,
-    "in_scope_resolved_refs": 1217,
+    "resolved_refs": 1299,
+    "in_scope_resolved_refs": 1299,
     "located_historical_refs": 1,
     "external_refs": 1,
-    "unresolved_refs": 0,
+    "unresolved_refs": 2,
     "parenthesis_issues": 0,
     "numbering_issues": 0
   },
