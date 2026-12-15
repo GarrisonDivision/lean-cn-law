@@ -10,7 +10,7 @@ import urllib.request
 from dataclasses import dataclass
 from html.parser import HTMLParser
 
-OFFICIAL_HOSTS = {"jdjc.mof.gov.cn", "rsj.beijing.gov.cn", "www.bjdch.gov.cn",
+OFFICIAL_HOSTS = {"jdjc.mof.gov.cn", "rsj.beijing.gov.cn", "www.bjdch.gov.cn", "www.npc.gov.cn",
                    "www.court.gov.cn", "court.gov.cn", "cicc.court.gov.cn", "ipc.court.gov.cn",
                    "hrss.jl.gov.cn", "jtyst.jl.gov.cn",
                    "fgk.chinatax.gov.cn", "www.gov.cn", "www.hengqin.gov.cn", "www.sdcourt.gov.cn", "xzfg.moj.gov.cn",
