@@ -501,6 +501,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.facial_recognition_rules_numbering_ok
 #print axioms CnLaw.Generated.flexible_retirement_interim_measures_increasing_ok
 #print axioms CnLaw.Generated.flexible_retirement_interim_measures_numbering_ok
+#print axioms CnLaw.Generated.foreign_related_civil_law_increasing_ok
+#print axioms CnLaw.Generated.foreign_related_civil_law_numbering_ok
 #print axioms CnLaw.Generated.foreign_worker_insurance_increasing_ok
 #print axioms CnLaw.Generated.foreign_worker_insurance_numbering_ok
 #print axioms CnLaw.Generated.gradual_retirement_decision_increasing_ok
@@ -5313,6 +5315,36 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.VisitationRightEnforcement.art67_non_statutory_applicant_rejected
 #print axioms CnLaw.Semantics.VisitationRightEnforcement.art67_standing_iff
 #print axioms CnLaw.Semantics.VisitationRightEnforcement.art68_never_enforce_child_or_act
+-- CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.applicableLaw_closest
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.applicableLaw_gap_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.applicableLaw_some_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.applicableLaw_special
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.applicableLaw_special_priority
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.applicableLaw_this
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.characterizationLaw_eq
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.excludeRenvoi_body
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.excludeRenvoi_eq
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.expressChoice_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.expressChoice_no_permission
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.expressChoice_not_express
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.laterLawPriority_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.laterLawPriority_older
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.laterLawPriority_this
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.lawAfterAscertainment_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.lawAfterAscertainment_noProvision
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.lawAfterAscertainment_unascertained
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.lawAfterAscertainment_useForeign
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.limitationLaw_eq
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.mandatoryOverride_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.mandatory_beats_choice
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.multiRegionLaw_closest
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.multiRegionLaw_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.multiRegionLaw_same
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.multiRegionLaw_singleRegion
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.partyProvisionDuty_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.publicOrderOverride_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.publicOrder_beats_foreign
 -- CnLaw.Semantics.CivilCommercial.GeneralProvisions.AgencyAfterDeath
 #print axioms CnLaw.Semantics.AgencyAfterDeath.aware_iff
 #print axioms CnLaw.Semantics.AgencyAfterDeath.continuation_iff
