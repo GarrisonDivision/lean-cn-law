@@ -1,0 +1,20 @@
+## 商业银行法：设立申请、许可业务与营业规则
+
+[《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankOperations.lean`](../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankOperations.lean)，覆盖第 7、14、15、16、20、21、25、26、44、45、48、49、52、53 条。申请是否齐备、期限是否遵守、工作人员行为是否落入禁止情形，均属事实认定。
+
+| 条文及核验范围 | 模型字段 | 定理 |
+| --- | --- | --- |
+| 第 7 条，贷前资信审查、担保与按期收回；担保要求与第 36 条但书衔接 | `creditReviewRequired`、`guaranteeRequired`、`repaymentProtected` | `credit_review_required`、`guarantee_and_repayment_protected`、`article7_obligations` |
+| 第 14 条，设立申请材料三项、申请书四项记载 | `establishmentApplicationDocCount`、`applicationContentCount`、`applicationContentSufficient` | `establishment_application_docs`、`application_content_count`、`application_content_sufficient_iff`、`application_content_boundary` |
+| 第 15 条，正式申请材料八项、持股百分之五以上股东披露 | `formalApplicationDocCount`、`majorShareholderPercent`、`majorShareholderDisclosureTrigger` | `formal_application_docs`、`major_shareholder_trigger_iff`、`major_shareholder_trigger_monotone`、`major_shareholder_boundary` |
+| 第 16、21 条，经营许可证颁发与凭以登记 | `registrationAllowed`、`branchRegistrationAllowed` | `article16_license_chain`、`article21_branch_license_chain` |
+| 第 20 条，分支机构申请材料六项、最近二年财务会计报告 | `branchApplicationDocCount`、`branchFinancialReportYears`、`branchFinancialYearsSufficient` | `branch_application_docs`、`branch_financial_years_iff`、`branch_financial_years_boundary` |
+| 第 25 条，分立、合并适用公司法并须监管审批 | `splitMergerAllowed` | `article25_requirements`、`split_merger_allowed_iff`、`split_merger_boundary_witness` |
+| 第 26 条，经营许可证五项禁止行为 | `licenseProhibitionCount`、`licenseUseAllowed` | `license_prohibition_count`、`license_prohibitions_all`、`license_use_allowed_iff` |
+| 第 44 条，结算按期兑现、禁止压单压票违规退票、期限规定公布 | `settlementOnTime`、`settlementDeadlinePublished` | `settlement_on_time_iff`、`settlement_on_time_monotone`、`settlement_on_time_boundary`、`settlement_deadline_rules_published` |
+| 第 45 条，发行金融债券或到境外借款报批 | `bondIssueApprovalRequired`、`overseasBorrowingApprovalRequired` | `financing_approval_required`、`financing_allowed_iff` |
+| 第 48 条，基本账户唯一、禁止以个人名义存储单位资金 | `maxBasicAccounts`、`basicAccountAllowed` | `max_basic_accounts_value`、`basic_account_allowed_iff`、`basic_account_boundary`、`article48_requirements` |
+| 第 49 条，营业时间公告、营业时间内营业、不得擅自停业或缩短 | `hoursSatisfied` | `hours_satisfied_iff`、`hours_satisfied_boundary`、`hours_satisfied_monotone`、`business_hours_requirements` |
+| 第 52、53 条，工作人员五项禁止与保密义务 | `staffProhibitionCount`、`staffComplianceRequired`、`stateSecretProtected`、`commercialSecretProtected` | `staff_prohibition_count`、`article52_prohibitions_all`、`article52_conjunction`、`non_disclosure_required` |
+
+解释空白：第 14、15、20 条“规定的其他文件、资料”与“符合要求”的审查口径、第 44 条“规定的期限”与“违反规定退票”、第 49 条“方便客户”均待细则或监管规则填补；第 7 条担保要求与第 36 条例外须合并理解。政策留白：申请材料清单与期限规则的具体化属监管规则设计，不计为立法缺陷。

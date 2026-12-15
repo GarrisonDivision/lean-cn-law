@@ -1,0 +1,20 @@
+## Commercial Bank Law: establishment applications, licensed business and operating rules
+
+[Commercial Bank Law of the People's Republic of China](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126) (second amendment of 29 August 2015, effective 1 October 2015). The model is in [`CommercialBankOperations.lean`](../../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankOperations.lean) and covers Articles 7, 14, 15, 16, 20, 21, 25, 26, 44, 45, 48, 49, 52 and 53. Whether materials are complete, deadlines met and staff conduct prohibited are findings of fact.
+
+| Provisions and scope | Model fields | Theorems |
+| --- | --- | --- |
+| Art. 7, pre-lending credit review, guarantee and timely recovery; guarantee requirement read with the Art. 36 proviso | `creditReviewRequired`, `guaranteeRequired`, `repaymentProtected` | `credit_review_required`, `guarantee_and_repayment_protected`, `article7_obligations` |
+| Art. 14, three application documents and four particulars of the application | `establishmentApplicationDocCount`, `applicationContentCount`, `applicationContentSufficient` | `establishment_application_docs`, `application_content_count`, `application_content_sufficient_iff`, `application_content_boundary` |
+| Art. 15, eight formal application documents and disclosure of shareholders holding 5% or more | `formalApplicationDocCount`, `majorShareholderPercent`, `majorShareholderDisclosureTrigger` | `formal_application_docs`, `major_shareholder_trigger_iff`, `major_shareholder_trigger_monotone`, `major_shareholder_boundary` |
+| Arts. 16 and 21, operating licence and registration on the strength of it | `registrationAllowed`, `branchRegistrationAllowed` | `article16_license_chain`, `article21_branch_license_chain` |
+| Art. 20, six branch application documents and financial reports for the last two years | `branchApplicationDocCount`, `branchFinancialReportYears`, `branchFinancialYearsSufficient` | `branch_application_docs`, `branch_financial_years_iff`, `branch_financial_years_boundary` |
+| Art. 25, split or merger governed by the Company Law and requiring regulatory approval | `splitMergerAllowed` | `article25_requirements`, `split_merger_allowed_iff`, `split_merger_boundary_witness` |
+| Art. 26, five prohibitions on the use of an operating licence | `licenseProhibitionCount`, `licenseUseAllowed` | `license_prohibition_count`, `license_prohibitions_all`, `license_use_allowed_iff` |
+| Art. 44, settlement on time, no withholding of bills or illegal returns, publication of time rules | `settlementOnTime`, `settlementDeadlinePublished` | `settlement_on_time_iff`, `settlement_on_time_monotone`, `settlement_on_time_boundary`, `settlement_deadline_rules_published` |
+| Art. 45, approval for issuing financial bonds or borrowing abroad | `bondIssueApprovalRequired`, `overseasBorrowingApprovalRequired` | `financing_approval_required`, `financing_allowed_iff` |
+| Art. 48, one basic account only and no unit funds under an individual's name | `maxBasicAccounts`, `basicAccountAllowed` | `max_basic_accounts_value`, `basic_account_allowed_iff`, `basic_account_boundary`, `article48_requirements` |
+| Art. 49, announced business hours, operation within them, no unauthorised closure or shortening | `hoursSatisfied` | `hours_satisfied_iff`, `hours_satisfied_boundary`, `hours_satisfied_monotone`, `business_hours_requirements` |
+| Arts. 52 and 53, five staff prohibitions and confidentiality | `staffProhibitionCount`, `article52_prohibitions_all`, `stateSecretProtected` | `staff_prohibition_count`, `article52_prohibitions_all`, `article52_conjunction`, `non_disclosure_required` |
+
+Interpretive gaps: the review standards for "other documents and materials prescribed" and "meeting requirements" in Arts. 14, 15 and 20, the "prescribed time" and "violating the provisions on returning bills" in Art. 44, and "convenient to customers" in Art. 49 await detailed rules; the Art. 7 guarantee requirement must be read together with the Art. 36 exception. The concretisation of document lists and time rules is a regulatory policy choice, not a legislative defect.

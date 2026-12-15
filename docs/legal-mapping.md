@@ -12966,6 +12966,48 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 
 ---
 
+## 商业银行法：民事责任、纪律处分、行政救济与附则
+
+[《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankAccountability.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankAccountability.lean)，覆盖第 73 条第 1 款、第 84 至 90 条及第 92 至 95 条。是否构成犯罪、损失与违法所得数额、情节轻重均属司法或行政认定。第 73 条第 2 款与第 79 条由 [`CommercialBankFines.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankFines.lean) 覆盖，本模块不重复。
+
+| 条文及核验范围 | 模型字段 | 定理 |
+| --- | --- | --- |
+| 第 73 条第 1 款，四项财产损害情形、迟延履行利息及其他民事责任 | `civilLiabilityGroundCount`、`delayInterest` | `civil_liability_ground_count`、`delay_interest_zero_days`、`delay_interest_monotone_days`、`delay_interest_positive`、`article73_civil_liability_axes` |
+| 第 84、85 条，受贿回扣、贪污挪用侵占的刑事责任、纪律处分与赔偿责任 | `briberyCriminalLiability`、`briberyDisciplineIfNotCrime`、`embezzlementCriminalLiability` | `bribery_liability_routes`、`bribery_loss_compensation`、`embezzlement_liability_routes`、`protected_fund_owners_count` |
+| 第 86、87 条，玩忽职守与徇私放贷、泄露国家秘密或商业秘密的责任 | `derelictionDiscipline`、`leakDiscipline`、`leakedSecretTypes` | `dereliction_liability_routes`、`favoritism_loss_compensation`、`leak_liability_routes`、`leaked_secret_type_count` |
+| 第 88 条，单位或个人强令发放贷款、提供担保与工作人员未予拒绝的责任 | `coercionDiscipline`、`failureToRefuseDiscipline` | `coercion_liability`、`failure_to_refuse_liability` |
+| 第 89 条，取消任职资格直至终身、禁止从事银行业工作直至终身、警告与五万元至五十万元罚款 | `qualificationCancellationAllowed`、`fineMinimum`、`fineMaximum`、`fineInRange` | `qualification_sanctions_allowed`、`fine_range_iff`、`fine_range_boundary`、`fine_range_nonempty`、`article89_warning_and_fine` |
+| 第 90 条，银行及工作人员对处罚决定的行政诉讼救济 | `judicialReviewAvailable`、`bankMaySue`、`staffMaySue` | `judicial_review_available`、`judicial_review_plaintiffs` |
+| 第 92、93、94 条，外资银行、信用合作社、邮政企业的适用 | `foreignBankTypeCount`、`creditCoopTypeCount`、`thisLawAppliesToPostalBusiness` | `foreign_bank_type_count`、`foreign_bank_application`、`credit_coop_type_count`、`credit_coop_application`、`postal_enterprise_covered`、`postal_business_application` |
+| 第 95 条，施行日期 2015 年 10 月 1 日 | `effectiveYear`、`effectiveMonth`、`effectiveDay`、`effectiveDateCode` | `effective_date_values`、`effective_date_code` |
+
+解释空白：第 84 至 88 条“构成犯罪的，依法追究刑事责任；尚不构成犯罪的”以刑事司法机关与主管机关判断为衔接点；第 89 条“区别不同情形”“一定期限直至终身”的裁量基准待实施细则填补；第 89 条第二款罚款幅度按含本数读取。政策留白：终身禁业与情节裁量属监管裁量设计，不计为立法缺陷。本批次未发现新的自相矛盾条文（`legislativeDefect` 为 0）。
+
+---
+
+## 商业银行法：设立申请、许可业务与营业规则
+
+[《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankOperations.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankOperations.lean)，覆盖第 7、14、15、16、20、21、25、26、44、45、48、49、52、53 条。申请是否齐备、期限是否遵守、工作人员行为是否落入禁止情形，均属事实认定。
+
+| 条文及核验范围 | 模型字段 | 定理 |
+| --- | --- | --- |
+| 第 7 条，贷前资信审查、担保与按期收回；担保要求与第 36 条但书衔接 | `creditReviewRequired`、`guaranteeRequired`、`repaymentProtected` | `credit_review_required`、`guarantee_and_repayment_protected`、`article7_obligations` |
+| 第 14 条，设立申请材料三项、申请书四项记载 | `establishmentApplicationDocCount`、`applicationContentCount`、`applicationContentSufficient` | `establishment_application_docs`、`application_content_count`、`application_content_sufficient_iff`、`application_content_boundary` |
+| 第 15 条，正式申请材料八项、持股百分之五以上股东披露 | `formalApplicationDocCount`、`majorShareholderPercent`、`majorShareholderDisclosureTrigger` | `formal_application_docs`、`major_shareholder_trigger_iff`、`major_shareholder_trigger_monotone`、`major_shareholder_boundary` |
+| 第 16、21 条，经营许可证颁发与凭以登记 | `registrationAllowed`、`branchRegistrationAllowed` | `article16_license_chain`、`article21_branch_license_chain` |
+| 第 20 条，分支机构申请材料六项、最近二年财务会计报告 | `branchApplicationDocCount`、`branchFinancialReportYears`、`branchFinancialYearsSufficient` | `branch_application_docs`、`branch_financial_years_iff`、`branch_financial_years_boundary` |
+| 第 25 条，分立、合并适用公司法并须监管审批 | `splitMergerAllowed` | `article25_requirements`、`split_merger_allowed_iff`、`split_merger_boundary_witness` |
+| 第 26 条，经营许可证五项禁止行为 | `licenseProhibitionCount`、`licenseUseAllowed` | `license_prohibition_count`、`license_prohibitions_all`、`license_use_allowed_iff` |
+| 第 44 条，结算按期兑现、禁止压单压票违规退票、期限规定公布 | `settlementOnTime`、`settlementDeadlinePublished` | `settlement_on_time_iff`、`settlement_on_time_monotone`、`settlement_on_time_boundary`、`settlement_deadline_rules_published` |
+| 第 45 条，发行金融债券或到境外借款报批 | `bondIssueApprovalRequired`、`overseasBorrowingApprovalRequired` | `financing_approval_required`、`financing_allowed_iff` |
+| 第 48 条，基本账户唯一、禁止以个人名义存储单位资金 | `maxBasicAccounts`、`basicAccountAllowed` | `max_basic_accounts_value`、`basic_account_allowed_iff`、`basic_account_boundary`、`article48_requirements` |
+| 第 49 条，营业时间公告、营业时间内营业、不得擅自停业或缩短 | `hoursSatisfied` | `hours_satisfied_iff`、`hours_satisfied_boundary`、`hours_satisfied_monotone`、`business_hours_requirements` |
+| 第 52、53 条，工作人员五项禁止与保密义务 | `staffProhibitionCount`、`staffComplianceRequired`、`stateSecretProtected`、`commercialSecretProtected` | `staff_prohibition_count`、`article52_prohibitions_all`、`article52_conjunction`、`non_disclosure_required` |
+
+解释空白：第 14、15、20 条“规定的其他文件、资料”与“符合要求”的审查口径、第 44 条“规定的期限”与“违反规定退票”、第 49 条“方便客户”均待细则或监管规则填补；第 7 条担保要求与第 36 条例外须合并理解。政策留白：申请材料清单与期限规则的具体化属监管规则设计，不计为立法缺陷。
+
+---
+
 ## 经营者集中达到营业额标准后，何时可以不申报
 
 [《反垄断法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_f0fae9eb3a684fc39e84d89eabfc2caa.html)（2022 年修正，2022 年 8 月 1 日起施行）第 25–27 条和《国务院关于经营者集中申报标准的规定》[2018 年修订本](https://xzfg.moj.gov.cn/front/law/detail?LawID=282)与[2024 年修订本](https://www.samr.gov.cn/fldes/jyzjzsbxbz/art/2024/art_eb4235b9a196486c8df15c7a61d51744.html)（国务院令第 773 号，2024 年 1 月 22 日公布施行）。[ConcentrationFiling](../CnLaw/Semantics/Economic/MarketRegulation/ConcentrationFiling.lean) 的 `source_locations` 核验全国层经济法 S041 条款位置。
