@@ -1,3 +1,5 @@
+import CnLaw.Semantics.CivilCommercial.ConsumerProtection.Editions
+import CnLaw.Kernel.Edition
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LegalModel.Attributes
 
@@ -20,34 +22,36 @@ import CnLaw.Kernel.LegalModel.Attributes
 -/
 
 namespace CnLaw.Semantics.ConsumerStandardTerms
+open CnLaw.Semantics.ConsumerProtection.Editions
+
 open CnLaw CnLaw.Organization
 
 @[legal_source] def statuteText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 26, "2"⟩
+  provision := .fromFamily family .v2013 26 "2"
   quotation := "经营者不得以格式条款、通知、声明、店堂告示等方式，作出排除或者限制消费者权利、减轻或者免除经营者责任、加重消费者责任等对消费者不公平、不合理的规定，不得利用格式条款并借助技术手段强制交易。"
 
 @[legal_source] def art26p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 26, "1"⟩
+  provision := .fromFamily family .v2013 26 "1"
   quotation := "经营者在经营活动中使用格式条款的，应当以显著方式提请消费者注意商品或者服务的数量和质量、价款或者费用、履行期限和方式、安全注意事项和风险警示、售后服务、民事责任等与消费者有重大利害关系的内容，并按照消费者的要求予以说明。"
 
 @[legal_source] def art26p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 26, "3"⟩
+  provision := .fromFamily family .v2013 26 "3"
   quotation := "格式条款、通知、声明、店堂告示等含有前款所列内容的，其内容无效。"
 
 @[legal_source] def art28 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 28, "1"⟩
+  provision := .fromFamily family .v2013 28 "1"
   quotation := "采用网络、电视、电话、邮购等方式提供商品或者服务的经营者，以及提供证券、保险、银行等金融服务的经营者，应当向消费者提供经营地址、联系方式、商品或者服务的数量和质量、价款或者费用、履行期限和方式、安全注意事项和风险警示、售后服务、民事责任等信息。"
 
 @[legal_source] def art29p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 29, "1"⟩
+  provision := .fromFamily family .v2013 29 "1"
   quotation := "经营者收集、使用消费者个人信息，应当遵循合法、正当、必要的原则，明示收集、使用信息的目的、方式和范围，并经消费者同意。经营者收集、使用消费者个人信息，应当公开其收集、使用规则，不得违反法律、法规的规定和双方的约定收集、使用信息。"
 
 @[legal_source] def art29p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 29, "2"⟩
+  provision := .fromFamily family .v2013 29 "2"
   quotation := "经营者及其工作人员对收集的消费者个人信息必须严格保密，不得泄露、出售或者非法向他人提供。经营者应当采取技术措施和其他必要措施，确保信息安全，防止消费者个人信息泄露、丢失。在发生或者可能发生信息泄露、丢失的情况时，应当立即采取补救措施。"
 
 @[legal_source] def art29p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 29, "3"⟩
+  provision := .fromFamily family .v2013 29 "3"
   quotation := "经营者未经消费者同意或者请求，或者消费者明确表示拒绝的，不得向其发送商业性信息。"
 
 /-! ## 一、第 26 条：格式条款、提示说明义务与无效 -/

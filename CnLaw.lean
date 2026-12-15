@@ -316,6 +316,7 @@ import CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRemediesAndEnf
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerStandardTerms
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.Defect
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.DefectPunitiveCap
+import CnLaw.Semantics.CivilCommercial.ConsumerProtection.Editions
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodSafetyTenfold
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodSplitQuantity
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.Fraud

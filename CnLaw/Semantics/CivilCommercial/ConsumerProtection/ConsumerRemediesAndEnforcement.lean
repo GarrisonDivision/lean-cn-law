@@ -1,3 +1,5 @@
+import CnLaw.Semantics.CivilCommercial.ConsumerProtection.Editions
+import CnLaw.Kernel.Edition
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LegalModel.Attributes
 
@@ -20,26 +22,28 @@ import CnLaw.Kernel.LegalModel.Attributes
 -/
 
 namespace CnLaw.Semantics.ConsumerRemedies
+open CnLaw.Semantics.ConsumerProtection.Editions
+
 open CnLaw CnLaw.Organization
 
 @[legal_source] def statuteText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 46, "1"⟩
+  provision := .fromFamily family .v2013 46 "1"
   quotation := "消费者向有关行政部门投诉的，该部门应当自收到投诉之日起七个工作日内，予以处理并告知消费者。"
 
 @[legal_source] def art53 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 53, "1"⟩
+  provision := .fromFamily family .v2013 53 "1"
   quotation := "经营者以预收款方式提供商品或者服务的，应当按照约定提供。未按照约定提供的，应当按照消费者的要求履行约定或者退回预付款；并应当承担预付款的利息、消费者必须支付的合理费用。"
 
 @[legal_source] def art54 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 54, "1"⟩
+  provision := .fromFamily family .v2013 54 "1"
   quotation := "依法经有关行政部门认定为不合格的商品，消费者要求退货的，经营者应当负责退货。"
 
 @[legal_source] def art56p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 56, "1"⟩
+  provision := .fromFamily family .v2013 56 "1"
   quotation := "经营者有下列情形之一，除承担相应的民事责任外，其他有关法律、法规对处罚机关和处罚方式有规定的，依照法律、法规的规定执行；法律、法规未作规定的，由工商行政管理部门或者其他有关行政部门责令改正，可以根据情节单处或者并处警告、没收违法所得、处以违法所得一倍以上十倍以下的罚款，没有违法所得的，处以五十万元以下的罚款；情节严重的，责令停业整顿、吊销营业执照：\n(一)提供的商品或者服务不符合保障人身、财产安全要求的；\n(二)在商品中掺杂、掺假，以假充真，以次充好，或者以不合格商品冒充合格商品的；\n(三)生产国家明令淘汰的商品或者销售失效、变质的商品的；\n(四)伪造商品的产地，伪造或者冒用他人的厂名、厂址，篡改生产日期，伪造或者冒用认证标志等质量标志的；\n(五)销售的商品应当检验、检疫而未检验、检疫或者伪造检验、检疫结果的；\n(六)对商品或者服务作虚假或者引人误解的宣传的；\n(七)拒绝或者拖延有关行政部门责令对缺陷商品或者服务采取停止销售、警示、召回、无害化处理、销毁、停止生产或者服务等措施的；\n(八)对消费者提出的修理、重作、更换、退货、补足商品数量、退还货款和服务费用或者赔偿损失的要求，故意拖延或者无理拒绝的；\n(九)侵害消费者人格尊严、侵犯消费者人身自由或者侵害消费者个人信息依法得到保护的权利的；\n(十)法律、法规规定的对损害消费者权益应当予以处罚的其他情形。"
 
 @[legal_source] def art56p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 56, "2"⟩
+  provision := .fromFamily family .v2013 56 "2"
   quotation := "经营者有前款规定情形的，除依照法律、法规规定予以处罚外，处罚机关应当记入信用档案，向社会公布。"
 
 @[legal_auxiliary "三值析取的通用逻辑等价，供本模块模型独立使用"]

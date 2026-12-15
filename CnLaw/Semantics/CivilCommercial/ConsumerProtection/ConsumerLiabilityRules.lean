@@ -1,3 +1,5 @@
+import CnLaw.Semantics.CivilCommercial.ConsumerProtection.Editions
+import CnLaw.Kernel.Edition
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LegalModel.Attributes
 
@@ -18,46 +20,48 @@ import CnLaw.Kernel.LegalModel.Attributes
 -/
 
 namespace CnLaw.Semantics.ConsumerLiability
+open CnLaw.Semantics.ConsumerProtection.Editions
+
 open CnLaw CnLaw.Organization
 
 @[legal_source] def statuteText : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 40, "1"⟩
+  provision := .fromFamily family .v2013 40 "1"
   quotation := "消费者在购买、使用商品时，其合法权益受到损害的，可以向销售者要求赔偿。销售者赔偿后，属于生产者的责任或者属于向销售者提供商品的其他销售者的责任的，销售者有权向生产者或者其他销售者追偿。"
 
 @[legal_source] def art40p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 40, "2"⟩
+  provision := .fromFamily family .v2013 40 "2"
   quotation := "消费者或者其他受害人因商品缺陷造成人身、财产损害的，可以向销售者要求赔偿，也可以向生产者要求赔偿。属于生产者责任的，销售者赔偿后，有权向生产者追偿。属于销售者责任的，生产者赔偿后，有权向销售者追偿。"
 
 @[legal_source] def art40p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 40, "3"⟩
+  provision := .fromFamily family .v2013 40 "3"
   quotation := "消费者在接受服务时，其合法权益受到损害的，可以向服务者要求赔偿。"
 
 @[legal_source] def art41 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 41, "1"⟩
+  provision := .fromFamily family .v2013 41 "1"
   quotation := "消费者在购买、使用商品或者接受服务时，其合法权益受到损害，因原企业分立、合并的，可以向变更后承受其权利义务的企业要求赔偿。"
 
 @[legal_source] def art42 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 42, "1"⟩
+  provision := .fromFamily family .v2013 42 "1"
   quotation := "使用他人营业执照的违法经营者提供商品或者服务，损害消费者合法权益的，消费者可以向其要求赔偿，也可以向营业执照的持有人要求赔偿。"
 
 @[legal_source] def art43 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 43, "1"⟩
+  provision := .fromFamily family .v2013 43 "1"
   quotation := "消费者在展销会、租赁柜台购买商品或者接受服务，其合法权益受到损害的，可以向销售者或者服务者要求赔偿。展销会结束或者柜台租赁期满后，也可以向展销会的举办者、柜台的出租者要求赔偿。展销会的举办者、柜台的出租者赔偿后，有权向销售者或者服务者追偿。"
 
 @[legal_source] def art45p1 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 45, "1"⟩
+  provision := .fromFamily family .v2013 45 "1"
   quotation := "消费者因经营者利用虚假广告或者其他虚假宣传方式提供商品或者服务，其合法权益受到损害的，可以向经营者要求赔偿。广告经营者、发布者发布虚假广告的，消费者可以请求行政主管部门予以惩处。广告经营者、发布者不能提供经营者的真实名称、地址和有效联系方式的，应当承担赔偿责任。"
 
 @[legal_source] def art45p2 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 45, "2"⟩
+  provision := .fromFamily family .v2013 45 "2"
   quotation := "广告经营者、发布者设计、制作、发布关系消费者生命健康商品或者服务的虚假广告，造成消费者损害的，应当与提供该商品或者服务的经营者承担连带责任。"
 
 @[legal_source] def art45p3 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 45, "3"⟩
+  provision := .fromFamily family .v2013 45 "3"
   quotation := "社会团体或者其他组织、个人在关系消费者生命健康商品或者服务的虚假广告或者其他虚假宣传中向消费者推荐商品或者服务，造成消费者损害的，应当与提供该商品或者服务的经营者承担连带责任。"
 
 @[legal_source] def art58 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_006", "2013-10-25", 58, "1"⟩
+  provision := .fromFamily family .v2013 58 "1"
   quotation := "经营者违反本法规定，应当承担民事赔偿责任和缴纳罚款、罚金，其财产不足以同时支付的，先承担民事赔偿责任。"
 
 @[legal_auxiliary "三值析取的通用逻辑等价，供本模块模型独立使用"]

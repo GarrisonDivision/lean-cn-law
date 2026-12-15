@@ -1,3 +1,4 @@
+import CnLaw.Semantics.CivilCommercial.ConsumerProtection.Editions
 import CnLaw.Kernel.Edition
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
@@ -11,18 +12,9 @@ https://www.samr.gov.cn/zt/ndzt/2019n/bjspjsqjxcjwljxyjsckpxc/zcfg/art/2023/art_
 一笔交易、一项行为、一个被审查主体。未查明不等于否定，排除仅限所测路径。
 -/
 namespace CnLaw.Semantics.ConsumerIntermediaries
+open CnLaw.Semantics.ConsumerProtection.Editions
 open CnLaw CnLaw.Organization
 
-inductive Revision where | v2013 deriving DecidableEq
-@[legal_auxiliary "全国目录固定正文及本次修正版的施行起点，个案适用另查"]
-def edition : Edition.Version :=
-  ⟨"cn_03_006", "lexifina/china-law@8cfb75cf/法律/消费者权益保护法",
-   "695d56db50e4d60c3d6e7e5be205543318f1e389da22b7f19155f0d88bba7581", 20140315, none⟩
-
-@[legal_edition_family] def family : Edition.Family Revision :=
-  let r : Edition.Reference := ⟨edition.instrument, "2013-10-25"⟩
-  ⟨r.instrument, [(.v2013, ⟨r, "中华人民共和国消费者权益保护法"⟩)], by decide, by decide,
-   by decide, by decide, [(.v2013, ⟨r, edition⟩)]⟩
 
 @[legal_auxiliary "仅为三值析取的通用逻辑等价式"]
 private theorem either (a b : FactStatus) :
