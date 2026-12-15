@@ -2030,18 +2030,35 @@
         "severityThreshold": 2
       },
       "parenthesis_issues": 0
+    },
+    {
+      "id": "auction_law",
+      "title_zh": "中华人民共和国拍卖法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "法律/拍卖法",
+      "articles": 68,
+      "paragraphs": 85,
+      "items": 23,
+      "open_texture_articles": 14,
+      "open_texture_breakdown": {
+        "fairnessOrGoodFaith": 1,
+        "discretionaryMay": 13,
+        "reasonableScope": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 132,
-    "articles": 4973,
+    "corpora_count": 133,
+    "articles": 5041,
     "unnumbered_sections": 10,
-    "paragraphs": 7523,
-    "items": 2656,
-    "open_texture_articles": 1698,
+    "paragraphs": 7608,
+    "items": 2679,
+    "open_texture_articles": 1712,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1217,
-    "in_scope_resolved_refs": 1217,
+    "resolved_refs": 1230,
+    "in_scope_resolved_refs": 1230,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 0,

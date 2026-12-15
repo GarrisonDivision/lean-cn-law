@@ -77,6 +77,7 @@ import CnLaw.Generated.Criminal.CriminalLawGeneral
 import CnLaw.Generated.DatedReferenceData
 import CnLaw.Generated.Ecology.EcologicalPunitiveInterp
 import CnLaw.Generated.Ecology.EcologicalTortInterp
+import CnLaw.Generated.Economic.AuctionLaw
 import CnLaw.Generated.Economic.BeneficialOwnershipMeasures
 import CnLaw.Generated.Economic.IitTransitionNotice
 import CnLaw.Generated.Economic.IncomeTaxImpl
@@ -698,6 +699,9 @@ import CnLaw.Semantics.Economic.MarketDuties.Supervision
 import CnLaw.Semantics.Economic.MarketDuties.Transactions
 import CnLaw.Semantics.Economic.MarketRegulation.AntimonopolyFines
 import CnLaw.Semantics.Economic.MarketRegulation.AuctionCommission
+import CnLaw.Semantics.Economic.MarketRegulation.AuctionMarketAccess
+import CnLaw.Semantics.Economic.MarketRegulation.AuctionProcedureRules
+import CnLaw.Semantics.Economic.MarketRegulation.AuctionSubjectDisclosure
 import CnLaw.Semantics.Economic.MarketRegulation.ConcentrationFiling
 import CnLaw.Semantics.Economic.MarketRegulation.ECommercePlatform
 import CnLaw.Semantics.Economic.MarketRegulation.ExportControlFineJump
