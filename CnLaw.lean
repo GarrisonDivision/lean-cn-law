@@ -1078,6 +1078,12 @@ import CnLaw.Semantics.Social.MedicalInsurance.Designation
 import CnLaw.Semantics.Social.MedicalInsurance.DesignationIntake
 import CnLaw.Semantics.Social.MedicalInsurance.FundConsent
 import CnLaw.Semantics.Social.MedicalInsurance.FundInvestigation
+import CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceCoverage
+import CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceFund
+import CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceLiability
+import CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceService
+import CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceSupervision
+import CnLaw.Semantics.Social.MedicalInsurance.MedicalInsuranceSupplementary
 import CnLaw.Semantics.Social.MedicalInsurance.ProxyPurchase
 import CnLaw.Semantics.Social.MedicalInsurance.ShanghaiCarePayment
 import CnLaw.Semantics.Social.MedicalInsurance.ShanghaiLongTermCare
