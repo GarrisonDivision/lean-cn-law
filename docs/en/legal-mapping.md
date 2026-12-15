@@ -6094,6 +6094,31 @@ Lack of protection does not establish invalidity. Protection does not discharge 
 
 ---
 
+## Auction Law: conduct rules of the parties and legal liability (`CnLaw/Semantics/Economic/MarketRegulation/AuctionConductLiability.lean`)
+
+Source: `corpus/auction_law.md`, Articles 21–24, 30, 31, 37, 39, 40, 60, 62–65 (second amendment of 2015-04-24). Facts on confidentiality requests, bidding participation, malicious collusion, payment, delivery and handover are externally established and entered as three-valued facts. Fines are entered as integer amounts of the same kind as the base, tested by inequalities scaled by 100, with both endpoints included. Administrative discretion, sanction procedure and the amount of damages are outside the model. Operating details of re-auction under Article 39 and rounding rules for the percentages in Articles 64 and 65 await implementing rules or judicial interpretation.
+
+| Provision and boundary | Executable definitions | Universal theorems |
+|---|---|---|
+| Article 21: breach of confidentiality where confidentiality is requested and the auctioneer discloses the identity | `confidentialityDuty`, `confidentialityBreach` | `confidentialityDuty_iff`, `confidentialityBreach_iff` |
+| Article 22: an auctioneer or its staff participating as a bidder, personally or through a proxy, falls under the prohibition | `auctioneerBidProhibition` | `auctioneerBidProhibition_iff` |
+| Article 23: an auctioneer offering its own goods or property rights in an auction it organizes | `auctioneerSelfSale` | `auctioneerSelfSale_iff` |
+| Article 24: after a sale, the duty to deliver the price and the duty to hand over the subject arise as agreed; breach of either constitutes breach of the delivery duties | `priceHandoverDuty`, `itemHandoverDuty`, `auctioneerDutiesBreach` | `priceHandoverDuty_iff`, `itemHandoverDuty_iff`, `auctioneerDutiesBreach_iff` |
+| Article 30: a principal bidding in person or through a proxy falls under the prohibition | `principalBidProhibition` | `principalBidProhibition_iff` |
+| Article 31: where handover by the principal is agreed, agreement and a concluded sale are prerequisites; failure to hand over after sale is a breach | `principalItemHandover` | `principalItemHandover_iff` |
+| Article 37: malicious collusion causing harm to others' interests | `maliciousCollusion` | `maliciousCollusion_iff` |
+| Article 39(1): failure to pay the price as agreed is a breach; re-auction requires that breach and the principal's consent | `buyerPaymentBreach`, `resalePermitted` | `buyerPaymentBreach_iff`, `resalePermitted_iff`, `resalePermitted_default` |
+| Article 39(2): the original buyer pays both commissions from the first auction, and makes up the shortfall if the re-auction price is lower; no shortfall otherwise | `resaleOriginalCommission`, `resaleShortfall`, `resaleLiability` | `resaleShortfall_lower`, `resaleShortfall_not_lower`, `resaleShortfall_eq`, `resaleShortfall_zero_iff`, `resaleShortfall_add`, `resaleShortfall_le_first`, `resaleLiability_lower`, `resaleLiability_not_lower`, `resaleShortfall_edges`, `resaleLiability_example` |
+| Article 40(1): where the buyer fails to obtain the subject as agreed, it may claim breach against the auctioneer or the principal | `deliveryFailure`, `deliveryClaim` | `deliveryFailure_iff`, `deliveryClaim_iff` |
+| Article 40(2): where the buyer fails to take delivery as agreed, it pays the resulting custody fees | `custodyFeeLiability` | `custodyFeeLiability_iff` |
+| Article 60: unlicensed auction business is suppressed and illegal gains confiscated, with an optional fine from one to five times the illegal gains, endpoints included | `unlicensedOperation`, `confiscatedIllegalGain`, `penaltyRangeValid` | `unlicensedOperation_iff`, `confiscatedIllegalGain_eq`, `penaltyRange_valid_self`, `penaltyRange_valid_five`, `penaltyRange_edges`, `penaltyRange_zero` |
+| Article 62: an auctioneer's unlawful bidding is warned, optionally fined from one to five times the commission, and its licence is revoked in serious cases | `warningIssued`, `licenseRevocation`, `auctioneerBidFineValid`, `auctioneerBidProhibition` | `warningIssued_iff`, `licenseRevocation_iff`, `auctioneerBidFineValid_iff`, `auctioneerBidPenalty_requires_violation` |
+| Article 63: an auctioneer auctioning its own property has the auction proceeds confiscated | `proceedsConfiscated`, `auctioneerSelfSale` | `proceedsConfiscated_iff`, `proceedsConfiscated_requires_selfSale`, `proceedsConfiscated_selfSale_iff` |
+| Article 64: a principal unlawfully bidding may be fined up to 30% of the sale price; the maximum integer fine is the price times 30% rounded down | `principalBidFineValid`, `principalBidFineMax` | `principalBidFineValid_iff`, `principalBidFineMax_valid`, `principalBidFineMax_succ_invalid`, `principalBidFine_zero_valid`, `principalBidFine_example`, `principalBidFineMax_example`, `principalBidPenalty_requires_violation` |
+| Article 65: malicious collusion causing harm voids the auction; bidders are fined 10%–30% and auctioneers 10%–50% of the highest bid, an asymmetric range | `collusionInvalid`, `collusionBidderFine`, `collusionAuctioneerFine` | `collusionInvalid_iff`, `collusionInvalid_harm`, `collusionBidderFine_iff`, `collusionAuctioneerFine_iff`, `collusionBidderFine_imp_auctioneerFine`, `collusionFine_common_lower`, `collusionAuctioneerFine_wider_example`, `collusionFine_edges` |
+
+---
+
 ## Ownership of audiovisual works and separate exercise of rights
 
 [Article 17 of the Copyright Law of the PRC](https://www.ncac.gov.cn/xxfb/flfg/flfg_532/202103/t20210309_50530.html) as amended for the third time in 2020, under the [decision effective 1 June 2021](https://www.ncac.gov.cn/xxfb/ywxx/202011/t20201112_47358.html). See Article 17 of national module S004, Norm entries `i_30` through `i_32`, and the proofs in `CnLaw/Semantics/CivilCommercial/IntellectualProperty/AudiovisualCopyright.lean`.

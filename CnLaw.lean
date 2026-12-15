@@ -699,6 +699,7 @@ import CnLaw.Semantics.Economic.MarketDuties.Supervision
 import CnLaw.Semantics.Economic.MarketDuties.Transactions
 import CnLaw.Semantics.Economic.MarketRegulation.AntimonopolyFines
 import CnLaw.Semantics.Economic.MarketRegulation.AuctionCommission
+import CnLaw.Semantics.Economic.MarketRegulation.AuctionConductLiability
 import CnLaw.Semantics.Economic.MarketRegulation.AuctionMarketAccess
 import CnLaw.Semantics.Economic.MarketRegulation.AuctionProcedureRules
 import CnLaw.Semantics.Economic.MarketRegulation.AuctionSubjectDisclosure
