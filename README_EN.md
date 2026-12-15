@@ -2,28 +2,36 @@
 
 # Formal Verification and Legislative Analysis of PRC Law
 
-[**Online Portal (EN)**](https://lean-cn-law.github.io/en/) | [**About Lean (Primer)**](https://lean-cn-law.github.io/en/docs/about-lean.html) | [**Phase-2 Public Report**](https://lean-cn-law.github.io/en/public/phase-2.html) | [**Phase-1 Public Report**](https://lean-cn-law.github.io/en/public/phase-1.html) | [**Research Reports**](https://lean-cn-law.github.io/en/research/index.html) | [**Roadmap**](https://lean-cn-law.github.io/en/docs/roadmap.html) | [**简体中文**](README.md)
+[**Online Portal (EN)**](https://lean-cn-law.com/en/) | [**Progress Dashboard**](https://lean-cn-law.com/en/docs/dashboard.html) | [**Defect Review Center**](https://lean-cn-law.com/en/defects/index.html) | [**About Lean**](https://lean-cn-law.com/en/docs/about-lean.html) | [**Public Reports**](https://lean-cn-law.com/en/public/index.html) | [**Research Reports**](https://lean-cn-law.com/en/research/index.html) | [**Roadmap**](https://lean-cn-law.com/en/docs/roadmap.html) | [**简体中文**](README.md)
 
-[![CI](https://img.shields.io/github/actions/workflow/status/lean-cn-law/lean-cn-law/ci.yml?branch=main&label=CI)](https://github.com/lean-cn-law/lean-cn-law/actions/workflows/ci.yml)
-[![Pages](https://img.shields.io/github/actions/workflow/status/lean-cn-law/lean-cn-law.github.io/pages.yml?branch=main&label=Pages)](https://lean-cn-law.github.io/en/)
-[![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-181830.svg)](lean-toolchain)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-1854C0.svg)](LICENSE)
-[![Awesome Formal Law: #1 CN](https://img.shields.io/badge/awesome--formal--law-Listed_%231_CN-2e7d32.svg)](https://github.com/lexifina/awesome-formal-law)
-[![GitHub Stars](https://img.shields.io/github/stars/lean-cn-law/lean-cn-law?style=flat&color=f59e0b)](https://github.com/lean-cn-law/lean-cn-law/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/lean-cn-law/lean-cn-law/ci.yml?branch=main&label=CI&labelColor=181830)](https://github.com/lean-cn-law/lean-cn-law/actions/workflows/ci.yml)
+[![Pages](https://img.shields.io/github/actions/workflow/status/lean-cn-law/lean-cn-law.github.io/pages.yml?branch=main&label=Pages&labelColor=181830)](https://lean-cn-law.com/en/)
+[![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-1854C0?labelColor=181830)](lean-toolchain)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-1B8CA8?labelColor=181830)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/lean-cn-law/lean-cn-law?style=flat&label=Stars&labelColor=181830&color=B49060&logo=github&logoColor=DFBD7E)](https://github.com/lean-cn-law/lean-cn-law/stargazers)
 
-LEAN-CHINA-LAW is **China's first open-source initiative to formalize statutory law in Lean 4 with machine-checked verification**, progressively building executable logical and mathematical models across PRC statutes, administrative regulations, and judicial interpretations to uncover hidden arithmetic cliffs, textual blind spots, and unintended traps, and to test legislative amendments before they take effect.
+<p>
+  <a href="https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L1-L107"><picture><source media="(prefers-color-scheme: dark)" srcset="site/assets/badges/gigalean-en-dark.svg"><img alt="MIT Global Lean Index: #3 Overall, #2 Growth, behind Google and DeepMind" src="site/assets/badges/gigalean-en-light.svg" height="70"></picture></a>
+  <a href="https://github.com/lexifina/awesome-formal-law/blob/f88b18defd6b95698b382dc8893073a682d01215/README.md#L225-L236"><picture><source media="(prefers-color-scheme: dark)" srcset="site/assets/badges/awesome-formal-law-en-dark.svg"><img alt="Global Formal Law Directory: #1 China, #4 Worldwide, #2 Asia-Pacific" src="site/assets/badges/awesome-formal-law-en-light.svg" height="70"></picture></a>
+  <a href="https://lszoszk.github.io/lean-law-map/#china-lean-cn-law"><picture><source media="(prefers-color-scheme: dark)" srcset="site/assets/badges/momentum-en-dark.svg"><img alt="Global Lean Law Community: #1 in Contributors, 1,000+ Merged PRs, Cited in Papers" src="site/assets/badges/momentum-en-light.svg" height="70"></picture></a>
+</p>
 
-Following the completed Phase-1 pilot (`v0.1`) and Stage II (`v0.2`: all 1,260 articles of the *Civil Code* plus commercial and criminal pillars), Stage III is now running system-wide diagnostics across all 300 active PRC national statutes alongside four deep formalization tracks—ranked #1 in China on [`lexifina/awesome-formal-law`](https://github.com/lexifina/awesome-formal-law):
+LEAN-CHINA-LAW is **China's first open-source initiative to formalize statutory law in Lean 4**—and the **largest, most active Lean legal-formalization community worldwide by contributors and merged PRs**—progressively building executable logical and mathematical models across PRC statutes, administrative regulations, and judicial interpretations to uncover hidden arithmetic cliffs, textual blind spots, and unintended traps, and to test legislative amendments before they take effect.
+
+> Passed **100 stars in under 61 hours** and **[1,000 merged PRs](https://github.com/lean-cn-law/lean-cn-law/pull/1793) in under 5 days**, hitting **[#2 in 24-hour growth](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L827-L893)** and **[#3 overall](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L1-L107)** on MIT's global Lean leaderboard—behind only **Google** and **Google DeepMind**, ahead of **Lean 4 itself**, with **10 consecutive Top-4 updates**—ranking **#1 worldwide in contributors and merged PRs** on [Lean Law Map](https://lszoszk.github.io/lean-law-map/#china-lean-cn-law) while exporting its methodology to U.S. legal-formalization projects. [See rankings & citations →](#rankings-research-citations-and-international-listings)
+
+Following the completed Phase-1 pilot (`v0.1`) and Stage II (`v0.2`: all 1,260 articles of the *Civil Code* plus commercial and criminal pillars), Stage III pairs full-network diagnostics across all 300 active PRC national statutes with deep topic-level verification:
 
 <!-- status-summary:start -->
 | Public Question | Progress | Live Verified Ledger (Auto-Synced on Merge) |
 |---|---|---|
-| **300 National Laws: Baseline Formalization** | `██████████` **100.0%** | All **300 / 300** active PRC national laws completed **100%** structural baseline checks and **100.00%** rule formalization (**23,256 / 23,257** articles, **48,546** rights, duties, and penalty rules) |
-| **In-Depth Statute-by-Statute Verification** | `█░░░░░░░░░` **5.3%** (national laws) | Covering all **8 major legal branches**: **104** laws & regulations, **4,880** articles, and **8,707** machine-verified rule logic checks (**16 / 300** national laws, **36** judicial interpretations, **14** administrative regulations, and **38** departmental & local rules) |
-| **Legal Issues Found & Expert Verification** | `███████░░░` **73%** (core reviewed) | **16 / 22** deep-audit items reviewed (6 under review); **34** issues mathematically proved across the 300-law static & semantic audits; **36** numeric/boundary issues found by the Z3 solver (**22** provisions mathematically proved, including **6** exclusive discoveries); **393** blind-screened candidates await legal-expert review (**148** high-priority), with **799** false alarms and intentional legislative discretion already filtered out |
+| **300 National Laws: Baseline Formalization** | `██████████` **100%** | All **300 / 300** active national laws completed baseline formalization and full-network sweeps (**23,256** substantive articles, **48,546** verbatim-verified rules across static, dual-model semantic, and Z3 audits), plus a static audit baseline across **584** active State Council administrative regulations |
+| **Topic-level Semantic Modeling (Lean 4)** | `████████░░` **81.7%** (national laws) | **245 / 300** national laws have a model and proof for at least one topic. Each law counts once, regardless of how many articles are modeled. The core library also includes 36 judicial interpretations, 16 administrative regulations and 38 departmental and local rules. It contains 14,337 public Lean proofs in total. |
+| **NormVerify Article Coverage** | `█░░░░░░░░░` **0.35%** | Last machine verification snapshot 5ff488f5: **82 / 23,249** numbered articles with complete text mapping and selected structured projections; 96 article/edition groups examined; partial or uncertain excluded. This does not verify every legal judgment. |
+| **Defect Discovery & Human Legal Review** | `█░░░░░░░░░` **2.2%** | **16** confirmed by human review · **711** machine-screened candidates awaiting human legal review (**501** backed by Lean 4 mathematical proofs) — [**Progress Dashboard**](https://lean-cn-law.com/en/docs/dashboard.html) · [**Defect Review Center**](https://lean-cn-law.com/en/defects/index.html) |
 <!-- status-summary:end -->
 
-Explore upcoming tracks and claimable review queues in the [Evolution Roadmap](docs/en/ROADMAP.md) or browse the [Online Portal](https://lean-cn-law.github.io/en/).
+Inspect the full 8-department coverage matrix on the [Progress Dashboard](https://lean-cn-law.com/en/docs/dashboard.html) or filter and review individual entries directly in the [Defect Review Center](https://lean-cn-law.com/en/defects/index.html); explore upcoming tracks in the [Evolution Roadmap](docs/en/ROADMAP.md) or browse the [Online Portal](https://lean-cn-law.com/en/).
 
 ---
 
@@ -31,8 +39,8 @@ Explore upcoming tracks and claimable review queues in the [Evolution Roadmap](d
 
 - **What Lean 4 Is**: Lean 4 is an **interactive theorem prover** at the frontier of mathematics and verification—vividly demonstrated in late 2026 when mathematician Levent Alpöge and Claude produced a ~17-million-line Lean 4 formal proof of the **Riemann Hypothesis and Generalized Riemann Hypothesis** independently machine-verified within days, before pushing AI-assisted formalization toward the **abc conjecture** (with formal statements released ahead of full proof verification). Unlike conventional testing (which only checks samples) or standalone LLMs (which remain prone to hallucination), Lean's incorruptible kernel proves properties across **infinitely many inputs**—or pinpoints exact counterexamples hiding at a 1 RMB boundary.
 - **Legal Formalization with Jurisprudential Restraint**: We translate rigid statutory mechanics (formulas, caps, tax schedules, succession tiers, cross-references) into unambiguous Lean types and functions, while explicitly flagging **open-textured clauses** (such as "serious circumstances" or "reasonable period") as human-discretion preserves—never usurping judicial equity.
-- **Four-Layer Zero-Trust Architecture**: (1) **Verbatim Corpus & SHA-256 Anchoring** pinned to official PRC repositories; (2) **Normative Skeleton Proofs** verifying contiguous numbering and live internal cross-references, scaled to deterministic diagnostics across all 300 live national statutes; (3) **Exact Arithmetic Semantics & Multi-Interpretation Layer** banning floating-point math in favor of integer fen/months (`Nat`) and exact rationals, while separating competing legal readings and interpretive authority in `CnLaw/Kernel/Interpretation.lean` and `CnLaw/Kernel/InterpretiveAuthority.lean` to prove logical divergences, positive invariants, and pre-enactment amendment patches; and (4) **Pure Lean 4.36.0 Axiom Audit** with zero Mathlib, zero `sorry`, and `#print axioms` across every public theorem in the repository.
-- **Why Now (LLMs × Lean 4)**: Large language models finally break the centuries-old manual cost barrier of formalizing national codes, while Lean 4's kernel eliminates AI hallucination with mathematical certainty—unlocking **Legislative Pre-Flight Verification** and a **deterministic backbone for trustworthy Legal AI**. Read the full interactive guide: [**What Is Lean: Principles, Architecture & Vision**](https://lean-cn-law.github.io/en/docs/about-lean.html).
+- **Four-Layer Zero-Trust Architecture**: (1) **Verbatim Corpus & SHA-256 Anchoring** pinned to official PRC repositories; (2) **Baseline Formalization & Normative Skeleton Layer** verifying contiguous numbering and live internal cross-references, scaled to deterministic diagnostics and verbatim rule compilation across all 300 active national statutes; (3) **Article-by-Article Deep Formalization & Multi-Interpretation Layer** replacing floating-point math with exact integer cents/months and exact fractions, while separating competing doctrinal readings and statutory authority levels in our [multi-interpretation](CnLaw/Kernel/Interpretation.lean) and [normative-authority](CnLaw/Kernel/InterpretiveAuthority.lean) kernels to prove logical divergences, positive invariants, and pre-enactment amendment patches; and (4) **Pure-Kernel Axiom Audit** under pure Lean 4.36.0 with zero external math-library dependencies, zero unproven placeholders, and automated standard-axiom verification across every public proof in the repository.
+- **Why Now (LLMs × Lean 4)**: Large language models finally break the centuries-old manual cost barrier of formalizing national codes, while Lean 4's kernel eliminates AI hallucination with mathematical certainty—unlocking **Legislative Pre-Flight Verification** and a **deterministic backbone for trustworthy Legal AI**. Read the full interactive guide: [**What Is Lean: Principles, Architecture & Vision**](https://lean-cn-law.com/en/docs/about-lean.html).
 
 ---
 
@@ -61,29 +69,32 @@ Suppose all five eligible creditors attend a vote on a property realization plan
 
 Using Lean 4, we not only proved this divergence under the active 2006 Act, but also **pre-flight tested Article 81 of the NPC Standing Committee's August 2026 Second-Reading Revision Draft** ([Active statute proofs](CnLaw/Semantics/CivilCommercial/Bankruptcy/Basic.lean#L390) · [2026 Draft verification](CnLaw/Semantics/CivilCommercial/Bankruptcy/Draft20260828.lean#L36)):
 
-- **Exact logical divergence**: Proved that the two readings yield opposite outcomes on the same ballot (`art64_secured_voter_amount_divergence`).
-- **Draft fix verified with zero regression**: Draft Article 81 aligns the denominator with total claims eligible to vote on that motion; Lean 4 proves the ratio can never exceed 100% (`art64_patched_ratio_le_one`) and agrees identically with both readings of the 2006 Act whenever no secured creditors vote (`art64_patched_agrees_when_no_secured`).
-- **New draft boundary uncovered in advance**: Lean 4 also surfaces a sharp boundary in the 2026 draft—adding one absent creditor holding RMB 10 million flips the outcome depending on whether that absent creditor is eligible to vote on the motion (`art81_absent_eligible_amount_boundary`).
+- **Exact logical divergence**: Proved that the two readings inevitably produce opposite outcomes on the exact same ballot.
+- **Draft fix verified with zero regression**: Draft Article 81 aligns the denominator with total claims eligible to vote on that motion; Lean 4 proves the approval ratio can never exceed 100% and agrees identically with both readings of the 2006 Act whenever no secured creditors vote.
+- **New draft boundary uncovered in advance**: Lean 4 also surfaces a sharp boundary in the 2026 draft—adding one absent creditor holding RMB 10 million flips the outcome depending on whether that absent creditor is eligible to vote on the motion.
 
-For more machine-verified findings and draft proposals, see the [Phase-2 Research Report](https://lean-cn-law.github.io/en/research/phase-2.html).
+For more machine-verified findings and draft proposals, see the [Phase-2 Research Report](https://lean-cn-law.com/en/research/phase-2.html).
 
 ---
 
 ## 3. Reading Guide (From Foundations to Full Proofs)
 
-- **Online Portal (Bilingual EN / ZH)**: [**https://lean-cn-law.github.io/en/**](https://lean-cn-law.github.io/en/)
-- **Start Here (Zero-Prerequisite Primer)**: [What Is Lean: Principles, Architecture & Vision](https://lean-cn-law.github.io/en/docs/about-lean.html)
-- **Public Reports Series** (accessible, illustrated, example-driven essays for general readers, [browse all Public Reports](https://lean-cn-law.github.io/en/public/index.html)):
-  - [Phase-2 Public Report: *A Mathematical Health Check Across All 300 Active PRC National Statutes*](https://lean-cn-law.github.io/en/public/phase-2.html)
-  - [Phase-1 Public Report: *When Mathematical Proof Enters Statutory Law*](https://lean-cn-law.github.io/en/public/phase-1.html)
-- **Research Reports Series** (comprehensive formal audits, amendment drafts, policy trade-offs, and article-to-theorem mapping, [browse all Research Reports](https://lean-cn-law.github.io/en/research/index.html)):
-  - [Phase-3 Research Report (Live): *Nationwide 300-Statute Audit & Departmental Extensions*](https://lean-cn-law.github.io/en/research/phase-3.html)
-  - [Phase 2 Research Report (v0.2): *The Civil Code, Commercial and Criminal Law, and Judicial Interpretations*](https://lean-cn-law.github.io/en/research/phase-2.html) (the seven Civil Code books and supplementary provisions, company capital, reorganization, Criminal Law General Provisions, labor and civil judicial interpretations, and reproducible boundary searches)
-  - [Phase-1 Research Report: *Formal Verification and Legislative Proposals for Three Everyday PRC Statutes*](https://lean-cn-law.github.io/en/research/phase-1.html) ([Whitepaper MD](docs/en/findings-for-public.md) | [Amendment Proposals MD](docs/en/amendment-proposals.md) | [Legal Mapping MD](docs/en/legal-mapping.md))
+- **Online Portal (Bilingual EN / ZH)**: [**https://lean-cn-law.com/en/**](https://lean-cn-law.com/en/)
+- **Start Here (Zero-Prerequisite Primer)**: [What Is Lean: Principles, Architecture & Vision](https://lean-cn-law.com/en/docs/about-lean.html)
+- **Public Reports Series** (accessible, illustrated, example-driven essays for general readers, [browse all Public Reports](https://lean-cn-law.com/en/public/index.html)):
+  - [Phase-2 Public Report: *A Mathematical Health Check Across All 300 Active PRC National Statutes*](https://lean-cn-law.com/en/public/phase-2.html)
+  - [Phase-1 Public Report: *When Mathematical Proof Enters Statutory Law*](https://lean-cn-law.com/en/public/phase-1.html)
+- **Research Reports Series** (comprehensive formal audits, amendment drafts, policy trade-offs, and article-to-theorem mapping, [browse all Research Reports](https://lean-cn-law.com/en/research/index.html)):
+  - [Phase-3 Research Report (Live): *Nationwide 300-Statute Audit & Departmental Extensions*](https://lean-cn-law.com/en/research/phase-3.html)
+  - [Phase 2 Research Report (v0.2): *The Civil Code, Commercial and Criminal Law, and Judicial Interpretations*](https://lean-cn-law.com/en/research/phase-2.html) (the seven Civil Code books and supplementary provisions, company capital, reorganization, Criminal Law General Provisions, labor and civil judicial interpretations, and reproducible boundary searches)
+  - [Phase-1 Research Report: *Formal Verification and Legislative Proposals for Three Everyday PRC Statutes*](https://lean-cn-law.com/en/research/phase-1.html) ([Whitepaper MD](docs/en/findings-for-public.md) | [Amendment Proposals MD](docs/en/amendment-proposals.md) | [Legal Mapping MD](docs/en/legal-mapping.md))
+- **Live Progress & Interactive Review**:
+  - [Progress Dashboard](https://lean-cn-law.com/en/docs/dashboard.html) (8-department coverage matrix, Baseline vs. Topic-level Semantic Modeling breakdown, and 7-channel deduplication funnel)
+  - [Defect Review Center](https://lean-cn-law.com/en/defects/index.html) (zero-code filterable workbench by 2-bucket review status, 8 departments, Lean 4 proof coverage, and live search)
 - **Roadmap & Collaboration**:
-  - [Evolution Roadmap & Claimable Queue](https://lean-cn-law.github.io/en/docs/roadmap.html) ([Markdown](docs/en/ROADMAP.md))
-  - [Multi-Round Independent Audit Log](https://lean-cn-law.github.io/en/docs/audit-log.html) ([Markdown](docs/en/audit-log.md))
-  - [Contributing Guide](https://lean-cn-law.github.io/en/docs/contributing.html) ([Markdown](CONTRIBUTING_EN.md))
+  - [Evolution Roadmap & Claimable Queue](https://lean-cn-law.com/en/docs/roadmap.html) ([Markdown](docs/en/ROADMAP.md))
+  - [Multi-Round Independent Audit Log](https://lean-cn-law.com/en/docs/audit-log.html) ([Markdown](docs/en/audit-log.md))
+  - [Contributing Guide](https://lean-cn-law.com/en/docs/contributing.html) ([Markdown](CONTRIBUTING_EN.md))
 
 ---
 
@@ -91,29 +102,59 @@ For more machine-verified findings and draft proposals, see the [Phase-2 Researc
 
 Legal scholars, lawmakers, practitioners, and interested readers can contribute in three ways (see the [3-Minute No-Code Lawyer Guide](CONTRIBUTING_EN.md) for full details):
 
-1. **Zero-Coding Doctrinal Review or Lead Submission (3 Minutes)**: Pick any item in the [`legal-review` queue](https://github.com/lean-cn-law/lean-cn-law/issues?q=is%3Aissue+is%3Aopen+label%3Alegal-review) and leave a plain-language legal comment, or submit via our [Statutory Defect Lead Form](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=defect_lead.yml), [Legal Review Form](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml), or [Statute Track Form](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=statute_track.yml). Claim work on the [GitHub Projects Board](https://github.com/orgs/lean-cn-law/projects/1) and discuss architecture in [GitHub Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions).
-2. **Contribute Batched Formalizations via an AI Assistant**: Copy and paste the prompt below to your AI assistant (e.g., Qwen Office / 千问办公, Workbuddy, Doubao, DeepSeek Harness, Claude Code, Codex, or Cursor)—if you already have a specific statute or legal insight in mind, just append it at the end:
+1. **No coding or GitHub account needed**: [Find a question](https://lean-cn-law.com/en/review.html) in your practice area, note one exception or fact pattern that changes the outcome, choose “Copy for a collaborator,” and send it to the person who invited you or the [community mailbox](mailto:hello@lean-cn-law.com). You decide what may be published and how to be credited; if you already use a legal AI, MCP server, or knowledge base, your assistant can [prepare a batch](docs/en/developer-guide.md) for your review.
+
+   You can also review directly on GitHub—[comment on open legal-review threads](https://github.com/lean-cn-law/lean-cn-law/issues?q=is%3Aissue+is%3Aopen+label%3Alegal-review), [submit a defect lead](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=defect_lead.yml), [review a finding](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml), or [propose a statute track](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=statute_track.yml). Claim work on the [GitHub Projects board](https://github.com/orgs/lean-cn-law/projects/1) and discuss architecture in [Discussions](https://github.com/lean-cn-law/lean-cn-law/discussions).
+
+2. **Three-sentence prompt — contribute with an AI assistant**: Paste the three sentences below into any AI assistant that can read the repository (**Claude Code, Codex, Cursor, Antigravity, OpenCode, WorkBuddy, Qianwen, DeepSeek, Doubao**, etc.). **No coding or legal background is required**; optionally add “I practice employment law and can answer one question” or “I want to follow up on a community discussion”:
 
 ```text
-Please help me contribute to https://github.com/lean-cn-law/lean-cn-law. Clone the repository and read AGENTS.md, CONTRIBUTING_EN.md, and docs/en/ROADMAP.md first. Check the GitHub Projects board to avoid duplicate claims, propose one high-value doctrinal review or batched statute/chapter formalization, confirm the legal reading and applicable judicial interpretations with me first, then place modules under CnLaw/Semantics/<Dept>/ and sharded mappings under docs/mapping/<dept>/ (without hand-editing global generated files), pass all --check-topic and verify.py checks, and open a focused topic PR.
+Read AGENTS.md and .agents/skills/lean-cn-law-start/SKILL.md on the latest main of https://github.com/lean-cn-law/lean-cn-law.
+Check the roadmap and community work for overlap, then complete and verify one substantive contribution, using the available evidence even if access is partial.
+Ask when you need my judgment and confirm before publishing on my behalf.
 ```
 
-3. **Join the Community WeChat Group (Legal Specialists & Maintainers Welcome)**: Community contributions are growing rapidly, and we warmly welcome legal scholars, practitioners, and open-source maintainers to join doctrinal review, PR audits, and Stage III pipeline work via the **Lean CN Law Community** WeChat group:
+The [six official skills](.agents/skills/README.md) adapt automatically to your goal: a coding agent checks for overlap, implements a batch, and verifies it, while browser-only readers can [try three questions](https://lean-cn-law.com/en/pilot.html) or [review an issue](https://lean-cn-law.com/en/review.html) and flag one condition that changes the outcome (notes stay local until shared through the question’s feedback link).
+
+3. **Join the Community WeChat Group (Legal Specialists & Maintainers Welcome)**: Community contributions are growing rapidly, and we warmly welcome legal scholars, practitioners, and open-source maintainers to join doctrinal review, PR audits, and Stage III pipeline work via the [**live WeChat group page**](https://lean-cn-law.com/wechat/) or by scanning the **Lean CN Law Community** QR code below:
 
 <p>
-  <img src="site/assets/wechat-group-qr.png" width="220" alt="Lean CN Law Community WeChat Group QR Code">
+  <a href="https://lean-cn-law.com/wechat/"><img src="site/assets/wechat-group-qr.png" width="220" alt="Lean CN Law Community WeChat Group QR Code"></a>
 </p>
 
-> WeChat group QR codes expire after 7 days; if it has expired, please drop a quick note in [GitHub Issues](https://github.com/lean-cn-law/lean-cn-law/issues) so we can refresh it.
+> WeChat group QR codes expire after 7 days; open [**https://lean-cn-law.com/wechat/**](https://lean-cn-law.com/wechat/) for the latest live QR code (if it has expired, [report an expired QR code](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=wechat_qr.yml) so we can refresh it). For general inquiries and doctrinal review, email [`hello@lean-cn-law.com`](mailto:hello@lean-cn-law.com); for institutional/academic partnerships and corporate sponsorship, email [`partners@lean-cn-law.com`](mailto:partners@lean-cn-law.com).
 
 ---
 
-## 5. Related Open-Source Projects
+## 5. Global Recognition & Open-Source Ecosystem
 
-- **[`lexifina/china-law`](https://github.com/lexifina/china-law)**: Preserves historical revisions of PRC statutes in Git, with its bug-detection directory still marked unrun.
-- **[`lexifina/lean-us-law`](https://github.com/lexifina/lean-us-law)**: Formalizes U.S. federal statutory law in Lean 4.
-- **[`laubeing-droid/legal-math-modeling`](https://github.com/laubeing-droid/legal-math-modeling)**: Focuses on abstract mathematical jurisprudence built on Mathlib alongside legal-practice AI tooling.
-- **LEAN-CHINA-LAW (this project)**: Focuses on **lightweight pure Lean 4 (zero Mathlib) verbatim auditing of active PRC statutes, concrete defect and pre-enactment amendment proofs, and dual-track Public & Research Reports**, while remaining data-compatible with `china-law` for expansion across the full Civil Code, Company Law, Bankruptcy Law, and Criminal Law.
+### Rankings, Research Citations, and International Listings
+
+- **Top 3 on MIT's Global Lean Leaderboard**: Ranked **[#2 in 24-hour growth](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L827-L893)** and **[#3 overall](https://github.com/ricfulop/mit-cba-gigalean/blob/e2924f08b482809704762bbb94ac5f6febfc31e2/api/trending.json#L1-L107)** on MIT's GigaLean leaderboard (behind only **Google** and **Google DeepMind**, ahead of **Lean 4 itself**), holding Top 4 for **[10 consecutive updates](https://github.com/ricfulop/mit-cba-gigalean/blob/95422935921e6a92ef39408ed53beb895752f2f1/api/trending.json#L109)** alongside **OpenAI, Google DeepMind, and Google**.
+- **Largest & Most Active Lean Formal-Law Community Worldwide**: Surpassed **[1,000 merged PRs](https://github.com/lean-cn-law/lean-cn-law/pull/1793) in under 5 days**; ranked **#1 worldwide in both contributors and merged PRs** on [Lean Law Map](https://lszoszk.github.io/lean-law-map/#china-lean-cn-law), **[#1 by forks](https://github.com/search?type=repositories&s=forks&o=desc&q=topic%3Acomputational-law)** across GitHub's `computational-law` topic, and tied for **#2 by forks** among all Lean repositories created in December (behind only Google DeepMind).
+- **Flagship Chinese Project in Global Formal-Law Directories**: Ranked **#1 in China, #2 in Asia-Pacific, and #4 worldwide** on [Awesome Formal Law](https://github.com/lexifina/awesome-formal-law/blob/f88b18defd6b95698b382dc8893073a682d01215/README.md#L225-L236), featured as China's **biggest project** in the 64-country [World Laws in Lean](https://github.com/kaminskypavel/lean-world-laws/blob/61788fa31a7f94d129aa35051834923751448d54/README.md#L46-L49) atlas, and listed by [Legalese](https://github.com/legalese/legal-formalization-resources/blob/c149c7c3c97c1d41d878adbc611ddb72700d9fe5/README.md#L252) and [Silent Stars](https://github.com/capuz/silentstars/blob/88ff65a309ec022459aa389e281d143d6b2735a6/src/content/projects/lean-cn-law--lean-cn-law.md).
+- **Cross-Jurisdiction Methodology Export & Academic Citations**: U.S. immigration-law formalization project [lean-us-immigration](https://github.com/TingRubato/lean-us-immigration/blob/123443743bd76b80e77ed533700fb13a79351e6d/NOTICE#L4-L6) formally credits our proof discipline and corpus review workflow in its `NOTICE`; the [StatuteCert-CN paper](https://github.com/ctf714/lean-china-law/blob/8ce02708b19bd0d7880c9816132bcf13def2f9bf/paper/main.tex#L92) formally [cites](https://github.com/ctf714/lean-china-law/blob/8ce02708b19bd0d7880c9816132bcf13def2f9bf/paper/references.bib#L152-L157) LEAN-CHINA-LAW as having **pioneered** Lean 4 formalization of Chinese statutory law; also cited by [LawDiff](https://github.com/hhr2449/LawDiff/blob/3cbf5af80f3e3ff55642ab511a5b22e5061baba8/docs/RELATED_WORK.md#L11) and [Policy-Comparison](https://github.com/sgly2004/Policy-Comparison/issues/5).
+- **Selected into International Benchmarks, MIT Corpus & AI Directories**: Included in [vjeux/slean](https://github.com/vjeux/slean/blob/e6cd606c6cc641dc4dd9d3c0602bbb2c3cdc92ef/corpus/v4.36-law.json#L120-L126)'s Lean 4.36 legal test suite, with 1,939 formalization files archived in MIT's [GigaLean Corpus](https://github.com/ricfulop/mit-cba-gigalean-corpus/blob/5c0af5f5b0053352d030cfb19441e225066561ce/README.md#L186-L187), and all six official Agent Skills indexed on [AI SOTA Feed](https://github.com/FutureGadget/ai-sota-feed-bot/blob/3d091e5516d76e4380a3b7bb6cd61498b0c25456/data/skills/history/2026-12-14.json).
+
+### Direct Comparison with `lexifina/lean-us-law`
+
+- **[`lexifina/lean-us-law`](https://github.com/lexifina/lean-us-law)** focuses on broad automated shallow structural translation of U.S. federal statutes into Lean skeletons, without deep article-by-article executable semantic modeling or a systematic human doctrinal review loop.
+- **LEAN-CHINA-LAW (this project)** pairs **100% baseline breadth with deep semantic rigor and human legal review**: alongside 100% baseline formalization of all 300 active national laws and a 584-regulation State Council static baseline, it integrates nationwide Z3 numerical boundary solving, thousands of pure-kernel deep semantic proofs (zero external math libraries), pre-enactment legislative draft stress-testing (e.g., the August 2026 *Enterprise Bankruptcy Law* Second-Reading Draft), an interactive online Defect Review Center, and dual-track Public & Research Reports.
+
+### Chinese & Greater China Formal-Law Ecosystem
+
+We follow and respect peer efforts across the Chinese and Greater China computational-law ecosystem (full license audit and integration log in [`reports/peer_ecosystem_integration.md`](reports/peer_ecosystem_integration.md)):
+
+- **[`lexifina/china-law`](https://github.com/lexifina/china-law)**: Preserves historical revisions of PRC statutes in Git; our batch corpus loader stays data-compatible with its repository layout.
+- **[`vespertinewater/PRCLaw`](https://github.com/vespertinewater/PRCLaw)** (MIT): Pure Lean 4.36.0 modeling of Civil Code movable-security priority pathologies and 3S-SLPA algebra; deeply re-engineered and integrated under MIT attribution (see [`NOTICE`](NOTICE)) in our [movable-security priority module](CnLaw/Semantics/CivilCommercial/Property/MovableSecurityPriority.lean).
+- **[`hrf666666/china-tax-lean`](https://github.com/hrf666666/china-tax-lean)** (MIT): 18-tax registry and PRC tax-administration workflows; stripped of external math-library dependencies, aligned to statutory authority tiers, and deeply re-engineered under MIT attribution (see [`NOTICE`](NOTICE)) in our [tax administration module](CnLaw/Semantics/Economic/Taxation/PeerTaxAdministration.lean).
+- **[`laubeing-droid/legal-math-modeling`](https://github.com/laubeing-droid/legal-math-modeling)**: Unified mathematical jurisprudence and cross-jurisdiction formal modeling.
+- **[`ctf714/lean-china-law`](https://github.com/ctf714/lean-china-law)**: Sharded pure Lean 4 verification of central-level regulations, cross-references, and outdated agency names.
+- **[`ai-yang/china-law-lean-atlas`](https://github.com/ai-yang/china-law-lean-atlas)**: Interactive knowledge atlas and cross-provision checks for the Civil Code and three tax laws.
+- **[`OdeenChang/cn-law-lean`](https://github.com/OdeenChang/cn-law-lean)**: Large-scale cross-statute stale and cyclic citation checks in pure Lean 4.
+- **[`futuremeng/OpenLaw`](https://github.com/futuremeng/OpenLaw)**: Go + SQLite offline open legal knowledge base and rule snapshots.
+- **[`yanadsl/tw-law-lean`](https://github.com/yanadsl/tw-law-lean)**: Static statutory citation checker covering regulations in Taiwan.
+- **[`Witmanyin/lean-macau-law`](https://github.com/Witmanyin/lean-macau-law)**: Lean formalization efforts exploring statutory texts of the Macao SAR.
 
 ---
 
@@ -129,9 +170,9 @@ We also recognize that even familiar everyday words can become ambiguous in unfo
 
 This is the hardest part of the project. For the Riemann Hypothesis, a reviewer can read the mathematical statement alongside its formalization and check whether they say the same thing. Doing that by hand for thousands of statutory provisions takes far more work. A statute can also leave premises unstated, so its wording has to be read alongside judicial interpretations and legislative intent.
 
-We use **funnel-style review**. We first use AI to cross-check the translation, then publish the counterexamples, arithmetic cliffs or conflicting citations we find, together with the source provision, model assumptions and reproducible proof. Legal specialists and the open-source community can then focus on concrete questions: could this situation arise in practice? Does the provision need clarification, or did our translation miss a premise?
+We use **funnel-style review**. We first use AI to cross-check the translation, then publish the counterexamples, arithmetic cliffs or conflicting citations we find, together with the source provision, model assumptions and reproducible proof. Legal scholars, practitioners, and the open-source community can then focus on concrete questions: could this situation arise in practice? Does the provision need clarification, or did our translation miss a premise?
 
-For example, our first model of the simultaneous-death presumption in Civil Code Article 1121 checked whether one person had other heirs. Readers pointed out that the clause calls for comparing both people. That observation gives us a direct check on the code: take the other person's circumstances into account and see whether the model can still presume that each died first. See the [review in #19](https://github.com/lean-cn-law/lean-cn-law/issues/19) and the [proposed revision in #25](https://github.com/lean-cn-law/lean-cn-law/pull/25). Likewise, for the *Company Law* Articles 52 and 66 forfeiture voting denominator, legal reviewers pointed out both systematic interpretation and SAMR Notice GuoshijianzhuFa [2026] No. 5 Annex 2 (effective 1 May 2026), which excludes forfeited equity and uses remaining voting rights unless the articles provide otherwise. We promptly moved that entry out of confirmed totals and added the generic multi-interpretation kernel `CnLaw/Kernel/Interpretation.lean` to prevent single-branch literal readings from being reported as unconditional defects (see [#160](https://github.com/lean-cn-law/lean-cn-law/issues/160), [#169](https://github.com/lean-cn-law/lean-cn-law/issues/169), and [Project Decisions](docs/decisions.md)).
+For example, our first model of the simultaneous-death presumption in Civil Code Article 1121 checked whether one person had other heirs. Readers pointed out that the clause calls for comparing both people. That observation gives us a direct check on the code: take the other person's circumstances into account and see whether the model can still presume that each died first. See the [review in #19](https://github.com/lean-cn-law/lean-cn-law/issues/19) and the [proposed revision in #25](https://github.com/lean-cn-law/lean-cn-law/pull/25). Likewise, for the *Company Law* Articles 52 and 66 forfeiture voting denominator, legal reviewers pointed out both systematic interpretation and SAMR Notice GuoshijianzhuFa [2026] No. 5 Annex 2 (effective 1 May 2026), which excludes forfeited equity and uses remaining voting rights unless the articles provide otherwise. We promptly moved that entry out of confirmed totals and added our [generic multi-interpretation kernel](CnLaw/Kernel/Interpretation.lean) to prevent single-branch literal readings from being reported as unconditional defects (see [#160](https://github.com/lean-cn-law/lean-cn-law/issues/160), [#169](https://github.com/lean-cn-law/lean-cn-law/issues/169), and [Project Decisions](docs/decisions.md)).
 
 **Q3: Can this project automatically decide cases or grade past court judgments?**
 
@@ -169,18 +210,30 @@ Plain Python scripts only run finite test samples: even ten thousand test cases 
 
 Statutory formalization never replaces judicial discretion, advocacy, or human enforcement. Instead, it gives lawyers, legislators, and Legal AI a **zero-hallucination deterministic rule kernel** for the rigid backbone of the law. Standalone LLMs routinely give contradictory answers on the same statute, drop statutory provisos, miscalculate tax or severance formulas, or fabricate article numbers. Grounding legal tools in a theorem-prover-verified kernel eliminates those failures whenever checking claims, limitation periods, priority waterfalls, or statutory calculations. Over the longer horizon, formalizing evidence law, burdens of proof, and factual uncertainty through formal epistemology also opens an exciting research frontier.
 
+**Q10: Won't publishing statutory loopholes publicly invite bad actors to exploit them?**
+
+On the contrary. Sophisticated profit-seekers already exploit statutory gaps in the dark through information asymmetry. Bringing hidden arithmetic cliffs, procedural deadlocks, and penalty inversions into the open protects ordinary workers, taxpayers, and small parties from stumbling into unfair traps—and supplies lawmakers and courts with transparent, reproducible evidence to close those gaps promptly. That is the exact principle behind responsible disclosure in cybersecurity and public-comment rulemaking in modern legislation.
+
 ---
 
 ## 7. Contributors, License & Disclaimer
 
-This project is co-built equally by the open-source community. We sincerely thank every contributor to formal modeling, doctrinal review, issue reporting, and statutory curation (automatically synced in alphabetical order by GitHub username; see [GitHub Contributors](https://github.com/lean-cn-law/lean-cn-law/graphs/contributors) for the live graph):
+One commit, a single comment, a Discussion reply or a public project draft counts. Thank you to everyone who takes part! The [contributor list](site/assets/contributors.json) shows each person once, alphabetically by GitHub handle.
+
+<a id="contributors"></a>
 
 <!-- contributors:start -->
 <table>
   <tr>
     <td align="center" width="145">
+      <a href="https://github.com/1152405245hwc-coder">
+        <img src="https://avatars.githubusercontent.com/u/279400421?v=4&amp;s=96" width="64" height="64" alt="1152405245hwc-coder" /><br />
+        <sub><b>@1152405245hwc-coder</b></sub>
+      </a>
+    </td>
+    <td align="center" width="145">
       <a href="https://github.com/Acfufu">
-        <img src="https://avatars.githubusercontent.com/u/73582072?u=8ff21e4368d09c9a2f83e36b59b9cc31b9cb0627&amp;v=4&amp;s=96" width="64" height="64" alt="Acfufu" /><br />
+        <img src="https://avatars.githubusercontent.com/u/73582072?v=4&amp;s=96" width="64" height="64" alt="Acfufu" /><br />
         <sub><b>@Acfufu</b></sub>
       </a>
     </td>
@@ -202,14 +255,20 @@ This project is co-built equally by the open-source community. We sincerely than
         <sub><b>@asecond001</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Athanasy-uni">
         <img src="https://avatars.githubusercontent.com/u/72398914?v=4&amp;s=96" width="64" height="64" alt="Athanasy-uni" /><br />
         <sub><b>@Athanasy-uni</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
+    <td align="center" width="145">
+      <a href="https://github.com/Charlie-Wang-03">
+        <img src="https://avatars.githubusercontent.com/u/133667618?v=4&amp;s=96" width="64" height="64" alt="Charlie-Wang-03" /><br />
+        <sub><b>@Charlie-Wang-03</b></sub>
+      </a>
+    </td>
     <td align="center" width="145">
       <a href="https://github.com/ChenfaZheng">
         <img src="https://avatars.githubusercontent.com/u/80394200?v=4&amp;s=96" width="64" height="64" alt="ChenfaZheng" /><br />
@@ -228,6 +287,8 @@ This project is co-built equally by the open-source community. We sincerely than
         <sub><b>@crazywoola</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/GarrisonDivision">
         <img src="https://avatars.githubusercontent.com/u/143795476?v=4&amp;s=96" width="64" height="64" alt="GarrisonDivision" /><br />
@@ -240,8 +301,6 @@ This project is co-built equally by the open-source community. We sincerely than
         <sub><b>@HDH666</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/jiashenggu">
         <img src="https://avatars.githubusercontent.com/u/32376856?v=4&amp;s=96" width="64" height="64" alt="jiashenggu" /><br />
@@ -260,6 +319,8 @@ This project is co-built equally by the open-source community. We sincerely than
         <sub><b>@laazy</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/LaugHan">
         <img src="https://avatars.githubusercontent.com/u/41116918?v=4&amp;s=96" width="64" height="64" alt="LaugHan" /><br />
@@ -272,8 +333,6 @@ This project is co-built equally by the open-source community. We sincerely than
         <sub><b>@LianghongMo</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Luminous50">
         <img src="https://avatars.githubusercontent.com/u/367756206?v=4&amp;s=96" width="64" height="64" alt="Luminous50" /><br />
@@ -292,6 +351,8 @@ This project is co-built equally by the open-source community. We sincerely than
         <sub><b>@mengmengjiang1999</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/messyqokee">
         <img src="https://avatars.githubusercontent.com/u/59786486?v=4&amp;s=96" width="64" height="64" alt="messyqokee" /><br />
@@ -304,8 +365,6 @@ This project is co-built equally by the open-source community. We sincerely than
         <sub><b>@Nimm0ny</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Penryn-wu">
         <img src="https://avatars.githubusercontent.com/u/317384188?v=4&amp;s=96" width="64" height="64" alt="Penryn-wu" /><br />
@@ -324,6 +383,8 @@ This project is co-built equally by the open-source community. We sincerely than
         <sub><b>@RichardHuang0001</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/ripple-zhu">
         <img src="https://avatars.githubusercontent.com/u/367739163?v=4&amp;s=96" width="64" height="64" alt="ripple-zhu" /><br />
@@ -336,8 +397,6 @@ This project is co-built equally by the open-source community. We sincerely than
         <sub><b>@scruple2026</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Sierror0908">
         <img src="https://avatars.githubusercontent.com/u/168181687?v=4&amp;s=96" width="64" height="64" alt="Sierror0908" /><br />
@@ -350,6 +409,14 @@ This project is co-built equally by the open-source community. We sincerely than
         <sub><b>@taohuang1998th-droid</b></sub>
       </a>
     </td>
+    <td align="center" width="145">
+      <a href="https://github.com/TingRubato">
+        <img src="https://avatars.githubusercontent.com/u/29974463?u=90e21a077d5b1efdfafeeaac39060291cc8ec705&amp;v=4&amp;s=96" width="64" height="64" alt="TingRubato" /><br />
+        <sub><b>@TingRubato</b></sub>
+      </a>
+    </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/tongkeliu">
         <img src="https://avatars.githubusercontent.com/u/119164437?v=4&amp;s=96" width="64" height="64" alt="tongkeliu" /><br />
@@ -368,8 +435,6 @@ This project is co-built equally by the open-source community. We sincerely than
         <sub><b>@w1ndz321</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/weartem13">
         <img src="https://avatars.githubusercontent.com/u/146886523?v=4&amp;s=96" width="64" height="64" alt="weartem13" /><br />
@@ -382,6 +447,8 @@ This project is co-built equally by the open-source community. We sincerely than
         <sub><b>@WenjieChenfromChina</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/xueli142">
         <img src="https://avatars.githubusercontent.com/u/186011366?v=4&amp;s=96" width="64" height="64" alt="xueli142" /><br />
@@ -395,19 +462,25 @@ This project is co-built equally by the open-source community. We sincerely than
       </a>
     </td>
     <td align="center" width="145">
+      <a href="https://github.com/youwei16">
+        <img src="https://avatars.githubusercontent.com/u/40784982?v=4&amp;s=96" width="64" height="64" alt="youwei16" /><br />
+        <sub><b>@youwei16</b></sub>
+      </a>
+    </td>
+    <td align="center" width="145">
       <a href="https://github.com/zaenzhang">
         <img src="https://avatars.githubusercontent.com/u/23573175?v=4&amp;s=96" width="64" height="64" alt="zaenzhang" /><br />
         <sub><b>@zaenzhang</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Zhen1999">
         <img src="https://avatars.githubusercontent.com/u/64884652?v=4&amp;s=96" width="64" height="64" alt="Zhen1999" /><br />
         <sub><b>@Zhen1999</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/zhoukirk">
         <img src="https://avatars.githubusercontent.com/u/197412012?v=4&amp;s=96" width="64" height="64" alt="zhoukirk" /><br />
@@ -422,5 +495,7 @@ This project is co-built equally by the open-source community. We sincerely than
 - **Disclaimer**: This repository is strictly for legislative research, legal scholarship, and educational purposes; it does not constitute formal legal, tax, or HR advice for any specific case.
 
 ## 8. Star History
+
+Crossed 100 GitHub stars in under 61 hours and 1,000 merged PRs in under 5 days, with 10 consecutive Top-4 updates on MIT's global Lean leaderboard.
 
 [![GitHub stars over time](https://api.star-history.com/svg?repos=lean-cn-law/lean-cn-law&type=Date)](https://www.star-history.com/#lean-cn-law/lean-cn-law&Date)

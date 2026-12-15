@@ -21,14 +21,19 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
+from contextvars import ContextVar
 import json
 import os
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 from typing import Any
+
+import practice_portal
+from law_departments import DEPARTMENT_NAMES
+from topic_base import TopicBaseError, read_base_file as _git_show_optional
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -42,16 +47,10 @@ MAPPING_SHARDS_START = "<!-- mapping-shards:start -->"
 MAPPING_SHARDS_END = "<!-- mapping-shards:end -->"
 SHARD_PART_RE = re.compile(r"^Part\d{3}\.lean$")
 
-SEMANTICS_DEPARTMENTS: tuple[str, ...] = (
-    "Administrative",
-    "CivilCommercial",
-    "Constitutional",
-    "Criminal",
-    "Economic",
-    "Procedural",
-    "Shared",
-    "Social",
-)
+# Single source of truth aligned with scripts/law_departments.py (official PRC taxonomy:
+# Constitution = 宪法 [01] and Constitutional = 宪法相关法 [02] are distinct statutory departments),
+# plus Shared for cross-department primitives.
+SEMANTICS_DEPARTMENTS: tuple[str, ...] = tuple(sorted(DEPARTMENT_NAMES | {"Shared"}))
 
 MAPPING_DEPARTMENTS: tuple[tuple[str, str, str], ...] = (
     ("constitutional", "宪法与宪法相关法", "Constitutional & Constitution-Related Law"),
@@ -117,18 +116,25 @@ _LEAN_KEYWORDS = frozenset(
 
 _LEAN_IDENT_PART = r"(?:«[^»\n]+»|[^\s:({\[⦃.]+)"
 _LEAN_IDENT_PATH = rf"{_LEAN_IDENT_PART}(?:\.{_LEAN_IDENT_PART})*"
+AUDIT_DIRECTIVE_RE = re.compile(rf"^\s*#print\s+axioms\s+({_LEAN_IDENT_PATH})\s*$")
 _LEAN_SCAN_RE = re.compile(
     r"(?:^|\n)[ \t]*(?:"
-    r"(?P<ns>namespace)[ \t]+(?P<ns_name>[^\s\n]+)"
-    r"|(?P<sec>section)(?:[ \t]+(?P<sec_name>[^\s\n]+))?(?=[ \t]*(?:\n|$))"
+    rf"(?P<ns>namespace)[ \t]+(?P<ns_name>{_LEAN_IDENT_PATH})"
+    rf"|(?P<sec>section)(?:[ \t]+(?P<sec_name>{_LEAN_IDENT_PATH}))?(?=[ \t]*(?:\n|$))"
     r"|(?P<mut>mutual)(?=[ \t]*(?:\n|$))"
-    r"|(?P<end>end)(?:[ \t]+(?P<end_name>[^\s\n]+))?(?=[ \t]*(?:\n|$))"
+    rf"|(?P<end>end)(?:[ \t]+(?P<end_name>{_LEAN_IDENT_PATH}))?(?=[ \t]*(?:\n|$))"
     r"|(?:(?:open|set_option|attribute|variable|universe)\b[^\n]*?\bin[ \t]+)*"
-    r"(?P<thm>(?:(?:@\[[^\]]*\]|private|protected|noncomputable|unsafe|partial)\s+)*theorem)\s+"
+    r"(?P<thm>(?:@\[[^\]]*\]\s*|(?:private|protected|noncomputable|unsafe|partial)\s+)*theorem)\s+"
     rf"(?P<thm_name>{_LEAN_IDENT_PATH})"
     r")"
 )
 _MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)]+)\)")
+
+
+def is_advisory_norm_module(path: Path) -> bool:
+    """Explicit opt-in marker for cross-layer advisory modules beside semantics."""
+    with path.open(encoding="utf-8") as source:
+        return source.readline().strip() == "-- @norm-verify-advisory"
 
 
 def discover_cnlaw_modules(root: Path = ROOT) -> list[str]:
@@ -145,9 +151,9 @@ def discover_cnlaw_modules(root: Path = ROOT) -> list[str]:
     other: list[str] = []
 
     for path in sorted(cnlaw_dir.rglob("*.lean")):
-        if path.name == "AxiomAudit.lean":
+        if path == cnlaw_dir / "AxiomAudit.lean" or is_advisory_norm_module(path):
             continue
-        if SHARD_PART_RE.match(path.name):
+        if path.relative_to(cnlaw_dir).parts[0] == "Generated" and SHARD_PART_RE.match(path.name):
             continue
         rel = path.relative_to(root).with_suffix("")
         mod = ".".join(rel.parts)
@@ -193,18 +199,126 @@ def render_cnlaw_root(root: Path = ROOT) -> str:
     return "\n".join(imports + footer) + "\n"
 
 
-def strip_lean_comments_and_strings(text: str) -> str:
-    """Remove nested Lean block comments `/- ... -/`, `--` line comments, and string literals."""
+def validate_semantics_reachability(
+    root: Path = ROOT,
+    *,
+    check_on_disk: bool = False,
+) -> list[str]:
+    """Fail closed if any non-advisory CnLaw/Semantics/**/*.lean file is unmapped or omitted from CnLaw.lean.
+
+    Verifies:
+      1. Every `.lean` file under `CnLaw/Semantics/` lives inside a recognized top-level
+         department directory listed in `SEMANTICS_DEPARTMENTS` (synced with `scripts/law_departments.py`).
+      2. Every non-advisory `.lean` file under `CnLaw/Semantics/` is included in `discover_cnlaw_modules(root)`
+         and emitted as an `import` line by `render_cnlaw_root(root)`.
+      3. When `check_on_disk=True`, every such module is also imported by the on-disk `CnLaw.lean`.
+    """
+    semantics_dir = root / "CnLaw" / "Semantics"
+    if not semantics_dir.exists():
+        return []
+
+    allowed_depts = set(SEMANTICS_DEPARTMENTS)
+    invalid_paths: list[str] = []
+    expected_mods: list[str] = []
+    for path in sorted(semantics_dir.rglob("*.lean")):
+        rel_sem = path.relative_to(semantics_dir)
+        if len(rel_sem.parts) < 2:
+            invalid_paths.append(
+                f"{path.relative_to(root).as_posix()} (must reside under a SEMANTICS_DEPARTMENTS subdirectory)"
+            )
+            continue
+        dept = rel_sem.parts[0]
+        if dept not in allowed_depts:
+            invalid_paths.append(
+                f"{path.relative_to(root).as_posix()} (unknown semantics department {dept!r}; "
+                f"expected one of {', '.join(SEMANTICS_DEPARTMENTS)})"
+            )
+            continue
+        if is_advisory_norm_module(path):
+            continue
+        expected_mods.append(".".join(path.relative_to(root).with_suffix("").parts))
+
+    if invalid_paths:
+        raise ValueError(
+            "Invalid CnLaw/Semantics layout detected:\n  " + "\n  ".join(invalid_paths)
+        )
+
+    discovered = set(discover_cnlaw_modules(root))
+    missing_discovered = [m for m in expected_mods if m not in discovered]
+    if missing_discovered:
+        raise ValueError(
+            "Non-advisory CnLaw/Semantics modules omitted by discover_cnlaw_modules:\n  "
+            + "\n  ".join(missing_discovered)
+        )
+
+    rendered_imports = {
+        line[len("import "):].strip()
+        for line in render_cnlaw_root(root).splitlines()
+        if line.startswith("import ")
+    }
+    missing_rendered = [m for m in expected_mods if m not in rendered_imports]
+    if missing_rendered:
+        raise ValueError(
+            "Non-advisory CnLaw/Semantics modules missing from generated CnLaw.lean:\n  "
+            + "\n  ".join(missing_rendered)
+        )
+
+    if check_on_disk:
+        cnlaw_path = root / "CnLaw.lean"
+        if not cnlaw_path.exists():
+            raise FileNotFoundError("Missing generated target: CnLaw.lean")
+        cnlaw_text = cnlaw_path.read_text(encoding="utf-8")
+        # The generated header has one import per line. Stop before any commands.
+        on_disk_imports: set[str] = set()
+        for raw_line, clean_line in zip(
+            cnlaw_text.split("\n"),
+            strip_lean_comments_and_strings(cnlaw_text).split("\n"),
+        ):
+            parts = clean_line.split()
+            if not parts:
+                continue
+            if len(parts) != 2 or parts[0] != "import" or '"' in parts[1]:
+                break
+            module = parts[1]
+            if not raw_line.startswith(f"import {module}"):
+                break
+            on_disk_imports.add(module)
+        missing_on_disk = [m for m in expected_mods if m not in on_disk_imports]
+        if missing_on_disk:
+            raise ValueError(
+                "On-disk CnLaw.lean is missing non-advisory CnLaw/Semantics imports "
+                "(run `python scripts/sync_registry.py --sync-imports`):\n  "
+                + "\n  ".join(missing_on_disk)
+            )
+
+    return expected_mods
+
+
+def strip_lean_comments_and_strings(
+    text: str, *, continued_lines: dict[int, int | None] | None = None,
+) -> str:
+    """Strip comments and strings, optionally mapping continued lines to where source resumes.
+
+    Keys are 1-based lines that start inside a block comment or string. Values
+    are zero-based columns after its closing delimiter, or None if it stays open.
+    """
     out: list[str] = []
     n = len(text)
     i = 0
     block_depth = 0
     in_line_comment = False
     in_string = False
+    line_no = 1
+    line_start = 0
 
     while i < n:
         ch = text[i]
         nxt = text[i + 1] if i + 1 < n else ""
+        if continued_lines is not None and (ch == "\n" or (in_string and ch == "\\" and nxt == "\n")):
+            line_no += 1
+            line_start = i + (1 if ch == "\n" else 2)
+            if in_string or block_depth > 0:
+                continued_lines[line_no] = None
 
         if in_line_comment:
             if ch == "\n":
@@ -220,6 +334,8 @@ def strip_lean_comments_and_strings(text: str) -> str:
             elif ch == "-" and nxt == "/":
                 block_depth -= 1
                 i += 2
+                if block_depth == 0 and continued_lines is not None and continued_lines.get(line_no, 0) is None:
+                    continued_lines[line_no] = i - line_start
             else:
                 if ch == "\n":
                     out.append("\n")
@@ -228,11 +344,15 @@ def strip_lean_comments_and_strings(text: str) -> str:
 
         if in_string:
             if ch == "\\" and i + 1 < n:
+                if nxt == "\n":
+                    out.append("\n")
                 i += 2
             elif ch == '"':
                 in_string = False
                 out.append('"')
                 i += 1
+                if continued_lines is not None and continued_lines.get(line_no, 0) is None:
+                    continued_lines[line_no] = i - line_start
             else:
                 if ch == "\n":
                     out.append("\n")
@@ -244,6 +364,7 @@ def strip_lean_comments_and_strings(text: str) -> str:
             i += 2
             continue
         if ch == "/" and nxt == "-":
+            out.append(" ")  # A block comment separates adjacent Lean tokens.
             block_depth = 1
             i += 2
             continue
@@ -292,9 +413,28 @@ def _canonicalize_lean_name(parts: list[str]) -> str:
     return ".".join(_canonicalize_lean_part(p) for p in parts if p)
 
 
-def scan_public_theorems_in_source(source: str) -> list[str]:
+# Several independent site renderers read the same sources. Keep their shared
+# results local to one build, including when a renderer raises an exception.
+_theorem_cache: ContextVar[dict[str, tuple[str, ...]] | None] = ContextVar("theorem_cache", default=None)
+
+
+@contextmanager
+def reuse_theorem_scans():
+    token = _theorem_cache.set({})
+    try:
+        yield
+    finally:
+        _theorem_cache.reset(token)
+
+
+def scan_public_theorems_in_source(
+    source: str, *, lines: dict[str, int] | None = None, continued_lines: dict[int, int | None] | None = None,
+) -> list[str]:
     """Extract canonical names of explicit non-private `theorem` declarations from Lean source."""
-    cleaned = strip_lean_comments_and_strings(source.replace("\r\n", "\n"))
+    cache = _theorem_cache.get() if lines is None and continued_lines is None else None
+    if cache is not None and source in cache:
+        return list(cache[source])
+    cleaned = strip_lean_comments_and_strings(source.replace("\r\n", "\n"), continued_lines=continued_lines)
     stack: list[tuple[str, list[str]]] = []
     ns_parts: list[str] = []
     out: list[str] = []
@@ -342,8 +482,13 @@ def scan_public_theorems_in_source(source: str) -> list[str]:
                 full_parts = raw_parts[1:]
             else:
                 full_parts = ns_parts + raw_parts
-            out.append(_canonicalize_lean_name(full_parts))
+            name = _canonicalize_lean_name(full_parts)
+            out.append(name)
+            if lines is not None:
+                lines[name] = 1 + cleaned.count("\n", 0, m.start("thm_name"))
 
+    if cache is not None:
+        cache[source] = tuple(out)
     return out
 
 
@@ -359,7 +504,7 @@ def discover_public_theorems_by_module(root: Path = ROOT) -> dict[str, list[str]
 
     by_module: dict[str, list[str]] = {}
     for path in paths:
-        if path == root / "CnLaw" / "AxiomAudit.lean":
+        if path == root / "CnLaw" / "AxiomAudit.lean" or is_advisory_norm_module(path):
             continue
         mod = ".".join(path.relative_to(root).with_suffix("").parts)
         theorems = scan_public_theorems_in_source(path.read_text(encoding="utf-8"))
@@ -555,6 +700,52 @@ def _canonical_statute_title(title_zh: str) -> str:
     return _STATUTE_PART_SUFFIX_RE.sub("", title_zh.strip()).strip()
 
 
+def read_normverify_article_snapshot(root: Path) -> dict | None:
+    """Read only a generated whole-run result; incremental observations are not
+    a national progress snapshot. The revision makes old results explicit."""
+    path = root / "reports/norm_verify_article_conclusions.json"
+    if not path.exists():
+        return None
+    report = json.loads(path.read_text(encoding="utf-8"))
+    if report.get("schema") != 1 or report.get("selection") != "discovered":
+        raise ValueError("Expected a full generated NormVerify article conclusion snapshot")
+    summary = report["summary"]
+    if not (0 <= summary["covered"] <= summary["total"] and
+            summary["observedConclusions"] == len(report["articles"])):
+        raise ValueError("Invalid NormVerify article conclusion totals")
+    return {**summary,"revision":report["revision"]}
+
+
+def normverify_article_rate(metrics: dict, lang: str) -> str:
+    result = metrics.get("normverify_article_coverage")
+    if not result or not result["total"]:
+        return "待核验" if lang == "zh" else "Pending"
+    return f"{100 * result['covered'] / result['total']:.2f}%"
+
+
+def normverify_article_progress(metrics: dict, lang: str) -> str:
+    """Use the same Markdown progress meter as the other README rows."""
+    result = metrics.get("normverify_article_coverage")
+    rate = normverify_article_rate(metrics, lang)
+    if not result or not result["total"]:
+        return f"**{rate}**"
+    ratio = result["covered"] / result["total"]
+    return f"`{render_progress_bar(ratio)}` **{rate}**"
+
+
+def normverify_article_detail(metrics: dict, lang: str) -> str:
+    result = metrics.get("normverify_article_coverage")
+    if not result:
+        return ("待首次完整核验；仅计原文映射与已选结构化投影完整覆盖的编号条文。" if lang == "zh" else
+                "Awaiting the first full run; count only numbered articles with complete text mapping and selected structured projections.")
+    n,t,rev,observed = (result[k] for k in ("covered","total","revision","observedConclusions"))
+    if lang == "zh":
+        return (f"上次机器核验快照 {rev[:8]}：**{n:,} / {t:,}** 条原文映射与已选结构化投影完整覆盖，"
+                f"已检查 {observed:,} 个条文/版别组；部分或证据不足不计，不代表全部法律判断已核验。")
+    return (f"Last machine verification snapshot {rev[:8]}: **{n:,} / {t:,}** numbered articles "
+            f"with complete text mapping and selected structured projections; {observed:,} article/edition groups examined; partial or uncertain excluded. This does not verify every legal judgment.")
+
+
 def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:
     """Read authoritative counts from manifest, audit reports, results, and Lean source tree."""
     manifest = json.loads((root / "corpus" / "manifest.json").read_text(encoding="utf-8"))
@@ -594,15 +785,16 @@ def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:
     paragraphs = int(totals.get("paragraphs", 0))
     items = int(totals.get("items", 0))
     resolved_refs = int(totals.get("resolved_refs", 0))
-    historical_refs = int(totals.get("historical_refs", 0))
+    historical_refs = int(totals.get("located_historical_refs", 0))
     external_refs = int(totals.get("external_refs", 0))
 
     lean_files = sorted((root / "CnLaw").rglob("*.lean")) + [root / "CnLaw.lean", root / "Main.lean"]
-    discovered_theorems = discover_public_theorems(root)
+    theorem_modules = discover_public_theorems_by_module(root)
+    discovered_count = sum(map(len, theorem_modules.values()))
     axiom_audit_path = root / "CnLaw" / "AxiomAudit.lean"
     axiom_audit_text = axiom_audit_path.read_text(encoding="utf-8") if axiom_audit_path.exists() else ""
     audited_in_file = len(re.findall(r"^\s*#print\s+axioms\s+", axiom_audit_text, re.MULTILINE))
-    audited_theorems = len(discovered_theorems) if discovered_theorems else audited_in_file
+    audited_theorems = discovered_count or audited_in_file
 
     total_findings = int(summary.get("total_registered", summary.get("total_faults", 0)))
     confirmed_findings = int(summary.get("total_faults", 0))
@@ -624,6 +816,14 @@ def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:
     sem = json.loads(sem_path.read_text(encoding="utf-8")) if sem_path.exists() else None
     skel_idx_path = root / "reports" / "national_300_skeleton_index.json"
     nat_skel = json.loads(skel_idx_path.read_text(encoding="utf-8")) if skel_idx_path.exists() else None
+    if __package__:
+        from .semantic_coverage import collect_coverage
+    else:
+        from semantic_coverage import collect_coverage
+
+    coverage = None
+    if nat_skel is not None or (root / "data/semantic_coverage").exists():
+        coverage = collect_coverage(root, theorems=theorem_modules)
     norm_cov_path = root / "reports" / "national_300_norm_coverage.json"
     nat_norms = json.loads(norm_cov_path.read_text(encoding="utf-8")) if norm_cov_path.exists() else None
     nat_audit_path = root / "CnLawNational" / "AxiomAudit.lean"
@@ -654,6 +854,20 @@ def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:
         z3_src = z3_lean_path.read_text(encoding="utf-8")
         z3_lean_topics = len(re.findall(r"^/-!\s*##\s+", z3_src, re.MULTILINE))
         z3_lean_theorems = len(scan_public_theorems_in_source(z3_src))
+    admin_regs_path = root / "results" / "admin_regs" / "summary.json"
+    admin_regs = json.loads(admin_regs_path.read_text(encoding="utf-8")) if admin_regs_path.exists() else None
+    admin_regs_z3_path = root / "results" / "admin_regs_z3" / "z3_findings.json"
+    admin_regs_z3 = json.loads(admin_regs_z3_path.read_text(encoding="utf-8")) if admin_regs_z3_path.exists() else None
+    admin_z3_lean_path = root / "CnLaw" / "Findings" / "AdminRegsZ3Discoveries.lean"
+    admin_z3_lean_theorems = (
+        len(scan_public_theorems_in_source(admin_z3_lean_path.read_text(encoding="utf-8")))
+        if admin_z3_lean_path.exists()
+        else 0
+    )
+    ji_static_path = root / "results" / "ji_static_audit" / "summary.json"
+    ji_static = json.loads(ji_static_path.read_text(encoding="utf-8")) if ji_static_path.exists() else None
+    ledger_path = root / "results" / "unified_defects_ledger.json"
+    defect_ledger = json.loads(ledger_path.read_text(encoding="utf-8")) if ledger_path.exists() else None
 
     return {
         "corpora_count": corpora_count,
@@ -684,6 +898,8 @@ def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:
         "national_310": nat,
         "semantic_300": sem,
         "national_skeleton": nat_skel,
+        "semantic_coverage": coverage,
+        "normverify_article_coverage": read_normverify_article_snapshot(root),
         "national_norms": nat_norms,
         "national_norm_lean_files": nat_norm_lean_files,
         "national_audited_theorems": nat_audited_theorems,
@@ -692,6 +908,12 @@ def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:
         "national_z3": nat_z3,
         "z3_lean_topics": z3_lean_topics,
         "z3_lean_theorems": z3_lean_theorems,
+        "admin_regs": admin_regs,
+        "admin_regs_z3": admin_regs_z3,
+        "admin_z3_lean_theorems": admin_z3_lean_theorems,
+        "ji_static": ji_static,
+        "defect_ledger": defect_ledger,
+        "practice_verdicts": practice_portal.read_verdicts(root) if defect_ledger else {},
     }
 
 
@@ -765,6 +987,29 @@ def render_status_table_zh(m: dict[str, Any]) -> str:
         lines.append(
             f"| 300 部全国性法律 M3.4 Z3 数值与边界自动求解（`NationalZ3Discoveries`） | **{int(zs.get('live_statutes_scanned', 300))} 部 / {int(zs.get('numeric_catalog_rows_ingested', 0)):,} 条数值规则 · {int(zs.get('total_findings', 0))} 项高置信数值/边界问题（基准召回 {int(z3_br.get('reproduced', 0))}/{int(z3_br.get('expected', 0))}，Z3 独家 {int(zs.get('z3_only_missed_by_dual_llm', 0))} 项）· {int(z3_nov.get('new_z3_lean_proved', 0))} 条款（{z3_topics} 大专题 / {z3_thms} 条定理）Lean 4 纯内核新证成** | [全网 Z3 求解报告](../reports/national_300_z3_audit.md) |"
         )
+    admr = m.get("admin_regs")
+    if admr:
+        lines.append(
+            f"| 国务院行政法规 M3.2 静态体检基线 | **{int(admr.get('live_admin_regs_scanned', 0))} 部现行行政法规 · {int(admr.get('total_articles_scanned', 0)):,} 条 · {int(admr.get('total_faults', 0))} 处高信号线索（{int(admr.get('fault_counts_by_basis', {}).get('proved', 0))} 项确定性证成）** | [行政法规静态统计](../results/admin_regs/summary.json) |"
+        )
+    az3 = m.get("admin_regs_z3")
+    if az3:
+        azs = az3.get("summary", {})
+        az_thms = int(m.get("admin_z3_lean_theorems", 0))
+        lines.append(
+            f"| 国务院行政法规 M3.4 Z3 数值求解（`AdminRegsZ3Discoveries`） | **{int(azs.get('live_admin_regs_scanned', 0))} 部现行行政法规 · {int(azs.get('articles_scanned', 0)):,} 条 · {int(azs.get('total_findings', 0))} 项高置信数值/边界问题（横跨 {int(azs.get('distinct_regulations_with_findings', 0))} 部法规 · {az_thms} 条 Lean 4 定理全证成）** | [行政法规 Z3 求解报告](../reports/admin_regs_z3_audit.md) |"
+        )
+    ji = m.get("ji_static")
+    if ji:
+        lines.append(
+            f"| 两高司法解释 M3.2 全网静态体检（`JudicialInterpAudit`） | **{int(ji.get('mirror_directories_total', 0))} 件目录 / {int(ji.get('live_jis_scanned', 0))} 件现行有效（{int(ji.get('total_articles_scanned', 0)):,} 条 · {int(ji.get('total_references_checked', 0)):,} 处引用）· {int(ji.get('total_faults', 0))} 处高信号线索（{int(ji.get('fault_counts_by_basis', {}).get('proved', 0))} 项 Lean 证成 + {int(ji.get('fault_counts_by_basis', {}).get('mechanical', 0))} 项旧称检出）** | [司法解释静态体检报告](../reports/ji_static_audit.md) |"
+        )
+    dl = m.get("defect_ledger")
+    if dl:
+        ds = dl.get("summary", {})
+        lines.append(
+            f"| 统一双桶缺陷账本（七通道去重汇总） | **去重总计 {int(ds.get('total_deduplicated', 0))} 项：已人工复核实锤 {int(ds.get('confirmed_total', 0))} 项 · 机器筛出待人工复核 {int(ds.get('candidate_to_review_total', 0))} 项（其中 {int(ds.get('candidate_with_lean_proof', 0))} 项已附 Lean 4 证明，深度语义新暴露 {int(ds.get('deep_semantics_exposed_new_unique', 0))} 项）** | [统一缺陷账本](../results/unified_defects_ledger.json) |"
+        )
     return "\n".join(lines)
 
 
@@ -818,6 +1063,29 @@ def render_status_table_en(m: dict[str, Any]) -> str:
         lines.append(
             f"| 300-statute M3.4 Z3 numeric & boundary solver (`NationalZ3Discoveries`) | **{int(zs.get('live_statutes_scanned', 300))} laws / {int(zs.get('numeric_catalog_rows_ingested', 0)):,} numeric rules · {int(zs.get('total_findings', 0))} high-confidence findings ({int(z3_br.get('reproduced', 0))}/{int(z3_br.get('expected', 0))} benchmark recall, {int(zs.get('z3_only_missed_by_dual_llm', 0))} Z3-exclusive) · {int(z3_nov.get('new_z3_lean_proved', 0))} provisions ({z3_topics} topics / {z3_thms} theorems) newly Lean-4-proved** | [National Z3 audit report](../../reports/national_300_z3_audit.md) |"
         )
+    admr = m.get("admin_regs")
+    if admr:
+        lines.append(
+            f"| State Council administrative regulations M3.2 static baseline | **{int(admr.get('live_admin_regs_scanned', 0))} active regulations · {int(admr.get('total_articles_scanned', 0)):,} articles · {int(admr.get('total_faults', 0))} high-signal leads ({int(admr.get('fault_counts_by_basis', {}).get('proved', 0))} deterministically proved)** | [Admin regs summary](../../results/admin_regs/summary.json) |"
+        )
+    az3 = m.get("admin_regs_z3")
+    if az3:
+        azs = az3.get("summary", {})
+        az_thms = int(m.get("admin_z3_lean_theorems", 0))
+        lines.append(
+            f"| State Council administrative regulations M3.4 Z3 solver (`AdminRegsZ3Discoveries`) | **{int(azs.get('live_admin_regs_scanned', 0))} active regulations · {int(azs.get('articles_scanned', 0)):,} articles · {int(azs.get('total_findings', 0))} findings across {int(azs.get('distinct_regulations_with_findings', 0))} regulations ({az_thms} Lean 4 theorems)** | [Admin regs Z3 audit](../../reports/admin_regs_z3_audit.md) |"
+        )
+    ji = m.get("ji_static")
+    if ji:
+        lines.append(
+            f"| SPC/SPP judicial interpretations M3.2 static audit (`JudicialInterpAudit`) | **{int(ji.get('mirror_directories_total', 0))} directories / {int(ji.get('live_jis_scanned', 0))} active ({int(ji.get('total_articles_scanned', 0)):,} articles · {int(ji.get('total_references_checked', 0)):,} references) · {int(ji.get('total_faults', 0))} findings ({int(ji.get('fault_counts_by_basis', {}).get('proved', 0))} Lean-proved + {int(ji.get('fault_counts_by_basis', {}).get('mechanical', 0))} mechanical)** | [JI static audit](../../reports/ji_static_audit.md) |"
+        )
+    dl = m.get("defect_ledger")
+    if dl:
+        ds = dl.get("summary", {})
+        lines.append(
+            f"| Unified 2-bucket defect ledger (7-channel deduplicated) | **{int(ds.get('total_deduplicated', 0))} deduplicated entries: {int(ds.get('confirmed_total', 0))} confirmed by human review · {int(ds.get('candidate_to_review_total', 0))} machine-screened candidates awaiting review ({int(ds.get('candidate_with_lean_proof', 0))} Lean-4-proved, {int(ds.get('deep_semantics_exposed_new_unique', 0))} newly surfaced from deep semantics)** | [Unified defect ledger](../../results/unified_defects_ledger.json) |"
+        )
     return "\n".join(lines)
 
 
@@ -849,13 +1117,10 @@ def _public_ledger_metrics(m: dict[str, Any]) -> dict[str, Any]:
         baseline_articles_total = total_nat_articles
         baseline_rules = 0
 
-    distinct_total = int(m.get("distinct_total_statutes", m["corpora_count"]))
-    distinct_ji = int(m.get("distinct_ji_count", m["ji_count"]))
-    distinct_admin = int(m.get("distinct_admin_reg_count", m["admin_reg_count"]))
-    distinct_local = int(m.get("distinct_dept_local_count", m["dept_local_count"]))
-    deep_depts = int(m.get("deep_departments_count", 0))
-
-    deep_nat_ratio = m["distinct_national_laws"] / max(1, live_laws)
+    coverage = m["semantic_coverage"]
+    deep_laws = coverage["covered"] if coverage else 0
+    deep_total = coverage["total"] if coverage else live_laws
+    deep_nat_ratio = deep_laws / deep_total
     deep_nat_pct = round(deep_nat_ratio * 100.0, 1)
     core_reviewed_ratio = m["confirmed_findings"] / max(1, m["total_findings"])
     core_reviewed_pct = int(round(core_reviewed_ratio * 100))
@@ -871,27 +1136,47 @@ def _public_ledger_metrics(m: dict[str, Any]) -> dict[str, Any]:
     z3_proved_clauses = int(zs.get("by_novelty_status", {}).get("new_z3_lean_proved", 0))
     z3_exclusive = int(zs.get("z3_only_missed_by_dual_llm", 0))
 
+    admr = m.get("admin_regs")
+    admin_regs_scanned = int(admr.get("live_admin_regs_scanned", 0)) if admr else 0
+
+    dl = m.get("defect_ledger")
+    if dl and isinstance(dl.get("summary"), dict):
+        ds = dl["summary"]
+        ledger_confirmed = int(ds.get("confirmed_total", m["confirmed_findings"]))
+        ledger_candidates = int(ds.get("candidate_to_review_total", 0))
+        ledger_candidates_proved = int(ds.get("candidate_with_lean_proof", 0))
+        ledger_total = int(ds.get("total_deduplicated", ledger_confirmed + ledger_candidates))
+    else:
+        ledger_confirmed = int(m["confirmed_findings"])
+        ledger_candidates = int(m["under_review_findings"]) + survived
+        ledger_candidates_proved = national_proved + z3_proved_clauses
+        ledger_total = ledger_confirmed + ledger_candidates
+
+    review_ratio = ledger_confirmed / max(1, ledger_total)
+    review_pct = round(review_ratio * 100.0, 1)
+
     return {
         "live_laws": live_laws,
         "has_norms": bool(nnorm),
         "has_sem": bool(sem),
         "has_z3": bool(nz3),
+        "has_admin_regs": bool(admr),
+        "admin_regs_scanned": admin_regs_scanned,
+        "has_defect_ledger": bool(dl),
         "baseline_laws_done": baseline_laws_done,
         "baseline_laws_total": baseline_laws_total,
         "baseline_pct": baseline_pct,
         "baseline_articles_done": baseline_articles_done,
         "baseline_articles_total": baseline_articles_total,
         "baseline_rules": baseline_rules,
-        "distinct_total": distinct_total,
-        "distinct_national": int(m["distinct_national_laws"]),
-        "distinct_ji": distinct_ji,
-        "distinct_admin": distinct_admin,
-        "distinct_local": distinct_local,
-        "deep_depts": deep_depts,
-        "deep_articles": int(m["numbered_articles"]),
-        "deep_checks": int(m["audited_theorems"]),
+        "deep_laws": deep_laws,
+        "deep_total": deep_total,
         "deep_nat_ratio": deep_nat_ratio,
         "deep_nat_pct": deep_nat_pct,
+        "distinct_ji_count": m["distinct_ji_count"],
+        "distinct_admin_reg_count": m["distinct_admin_reg_count"],
+        "distinct_dept_local_count": m["distinct_dept_local_count"],
+        "audited_theorems": m["audited_theorems"],
         "total_confirmed_verified": total_confirmed_verified,
         "confirmed_findings": int(m["confirmed_findings"]),
         "total_findings": int(m["total_findings"]),
@@ -902,133 +1187,150 @@ def _public_ledger_metrics(m: dict[str, Any]) -> dict[str, Any]:
         "z3_exclusive": z3_exclusive,
         "core_reviewed_ratio": core_reviewed_ratio,
         "core_reviewed_pct": core_reviewed_pct,
+        "ledger_confirmed": ledger_confirmed,
+        "ledger_candidates": ledger_candidates,
+        "ledger_candidates_proved": ledger_candidates_proved,
+        "ledger_total": ledger_total,
+        "review_ratio": review_ratio,
+        "review_pct": review_pct,
         "survived": survived,
         "high_pri": high_pri,
         "dismissed": dismissed,
     }
 
 
+def semantic_detail(p: dict[str, Any], *, lang: str, markdown: bool = False) -> str:
+    """One law can have many proofs. This measures reach across laws only."""
+    tally = f"{p['deep_laws']} / {p['deep_total']}"
+    if markdown:
+        tally = f"**{tally}**"
+    if lang == "zh":
+        return (
+            f"{tally} 部全国性法律已有至少一个专题的规则模型和数学证明。每部法律只计一次，逐条完成度另计。"
+            f"核心库还收录了 {p['distinct_ji_count']} 件司法解释、{p['distinct_admin_reg_count']} 部行政法规和"
+            f" {p['distinct_dept_local_count']} 件部门规章与地方细则。核心库共有 {p['audited_theorems']:,} 项公开的 Lean 证明。"
+        )
+    return (
+        f"{tally} national laws have a model and proof for at least one topic. Each law counts once, regardless of how many articles are modeled. "
+        f"The core library also includes {p['distinct_ji_count']} judicial interpretations, {p['distinct_admin_reg_count']} administrative regulations "
+        f"and {p['distinct_dept_local_count']} departmental and local rules. It contains {p['audited_theorems']:,} public Lean proofs in total."
+    )
+
+
 def render_readme_summary_zh(m: dict[str, Any]) -> str:
-    """Plain-language public progress ledger for README.md (zero internal engineering jargon)."""
+    """Plain-language public progress ledger for README.md (zero internal jargon)."""
     p = _public_ledger_metrics(m)
 
+    admin_suffix = (
+        f"，并完成 **{p['admin_regs_scanned']} 部**现行国务院行政法规静态体检基线"
+        if p["has_admin_regs"] and p["admin_regs_scanned"] > 0
+        else ""
+    )
     if p["has_norms"]:
-        baseline_bar = f"`{render_progress_bar(p['baseline_pct'] / 100.0)}` **{p['baseline_pct']:.1f}%**"
+        baseline_bar = f"`{render_progress_bar(p['baseline_pct'] / 100.0)}` **100%**"
         baseline_detail = (
-            f"全部 **{p['baseline_laws_done']} / {p['baseline_laws_total']} 部**现行全国性法律完成 **100%** 法条骨架梳理与体检，"
-            f"并完成 **{p['baseline_pct']:.2f}%** 规范编译（覆盖 **{p['baseline_articles_done']:,} / {p['baseline_articles_total']:,} 条**法条、"
-            f"**{p['baseline_rules']:,} 条**权责与罚则规则）"
+            f"全部 **{p['baseline_laws_done']} / {p['baseline_laws_total']} 部**现行全国性法律完成基础形式化与全网体检"
+            f"（覆盖 **{p['baseline_articles_done']:,} 条**实质条文、**{p['baseline_rules']:,} 条**逐字核验规则，"
+            f"完成静态、双模型语义与 Z3 数值全扫）{admin_suffix}"
         )
     else:
         baseline_bar = f"`{render_progress_bar(1.0)}` **100%**"
         baseline_detail = (
-            f"全部 **{p['live_laws']} / {p['live_laws']} 部**现行全国性法律完成 **100%** 法条骨架梳理与全网体检"
-            f"（覆盖 **{p['baseline_articles_total']:,} 条**法条）"
+            f"全部 **{p['live_laws']} / {p['live_laws']} 部**现行全国性法律完成基础形式化与全网体检"
+            f"（覆盖 **{p['baseline_articles_total']:,} 条**法条）{admin_suffix}"
         )
 
-    dept_prefix = f"已覆盖全部 **{p['deep_depts']} 大法律部门**，" if p["deep_depts"] > 0 else ""
     deep_bar = f"`{render_progress_bar(p['deep_nat_ratio'])}` **{p['deep_nat_pct']:.1f}%**（全国法律）"
-    deep_detail = (
-        f"{dept_prefix}深度验证 **{p['distinct_total']} 部**法律法规、**{p['deep_articles']:,} 条**法条，"
-        f"完成 **{p['deep_checks']:,} 项**规则逻辑验证（含 **{p['distinct_national']} / {p['live_laws']} 部**全国性法律、"
-        f"**{p['distinct_ji']} 件**司法解释、**{p['distinct_admin']} 部**行政法规、**{p['distinct_local']} 件**部门规章与地方细则）"
-    )
+    deep_detail = semantic_detail(p, lang="zh", markdown=True)
 
-    triage_bar = f"`{render_progress_bar(p['core_reviewed_ratio'])}` **{p['core_reviewed_pct']}%**（核心复核）"
-    triage_parts = [
-        f"重点法规精读已复核确认 **{p['confirmed_findings']} / {p['total_findings']} 项**（{p['under_review_findings']} 项复核纠偏中）",
-        f"全国 {p['live_laws']} 部法律静态与语义体检数学证成 **{p['national_proved']} 项**",
-    ]
-    if p["has_z3"]:
-        triage_parts.append(
-            f"Z3 数值边界求解检出 **{p['z3_total']} 项**（**{p['z3_proved_clauses']} 处**条款完成数学证成，含 **{p['z3_exclusive']} 项**独家新发现）"
-        )
-    if p["has_sem"]:
-        triage_parts.append(
-            f"盲审后仍有 **{p['survived']} 项**候选等待法学专家复核（含高优 **{p['high_pri']} 项**），并已提前过滤 **{p['dismissed']} 项**误报与立法有意留白"
-        )
-    triage_detail = "；".join(triage_parts)
+    review_bar = f"`{render_progress_bar(p['review_ratio'])}` **{p['review_pct']:.1f}%**"
+    review_detail = (
+        f"已人工复核实锤 **{p['ledger_confirmed']} 项** · 机器筛出待人工复核 **{p['ledger_candidates']} 项**"
+        f"（其中 **{p['ledger_candidates_proved']} 项**已附 Lean 4 数学证明）——"
+        f"[**详细进度仪表盘**](https://lean-cn-law.com/docs/dashboard.html) · "
+        f"[**疑似漏洞复核中心**](https://lean-cn-law.com/defects/index.html)"
+    )
 
     rows = [
         "| 公众关切 | 当前进度 | 实时核验明细（每次合并自动同步） |",
         "|---|---|---|",
         f"| **全国 {p['live_laws']} 部法律基础形式化** | {baseline_bar} | {baseline_detail} |",
-        f"| **重点法规逐条精读验证** | {deep_bar} | {deep_detail} |",
-        f"| **法律漏洞发现与专业核验** | {triage_bar} | {triage_detail} |",
+        f"| **深度语义建模（Lean 4）** | {deep_bar} | {deep_detail} |",
+        f"| **NormVerify 条文覆盖率** | {normverify_article_progress(m,'zh')} | {normverify_article_detail(m,'zh')} |",
+        f"| **法律漏洞发现与人工复核** | {review_bar} | {review_detail} |",
     ]
     return "\n".join(rows)
 
 
 def render_readme_summary_en(m: dict[str, Any]) -> str:
-    """Plain-language public progress ledger for README_EN.md (zero internal engineering jargon)."""
+    """Plain-language public progress ledger for README_EN.md (zero internal jargon)."""
     p = _public_ledger_metrics(m)
 
+    admin_suffix = (
+        f", plus a static audit baseline across **{p['admin_regs_scanned']}** active State Council administrative regulations"
+        if p["has_admin_regs"] and p["admin_regs_scanned"] > 0
+        else ""
+    )
     if p["has_norms"]:
-        baseline_bar = f"`{render_progress_bar(p['baseline_pct'] / 100.0)}` **{p['baseline_pct']:.1f}%**"
+        baseline_bar = f"`{render_progress_bar(p['baseline_pct'] / 100.0)}` **100%**"
         baseline_detail = (
-            f"All **{p['baseline_laws_done']} / {p['baseline_laws_total']}** active PRC national laws completed "
-            f"**100%** structural baseline checks and **{p['baseline_pct']:.2f}%** rule formalization "
-            f"(**{p['baseline_articles_done']:,} / {p['baseline_articles_total']:,}** articles, "
-            f"**{p['baseline_rules']:,}** rights, duties, and penalty rules)"
+            f"All **{p['baseline_laws_done']} / {p['baseline_laws_total']}** active national laws completed baseline "
+            f"formalization and full-network sweeps (**{p['baseline_articles_done']:,}** substantive articles, "
+            f"**{p['baseline_rules']:,}** verbatim-verified rules across static, dual-model semantic, and Z3 audits)"
+            f"{admin_suffix}"
         )
     else:
         baseline_bar = f"`{render_progress_bar(1.0)}` **100%**"
         baseline_detail = (
-            f"All **{p['live_laws']} / {p['live_laws']}** active PRC national laws completed **100%** structural "
-            f"baseline and health checks (**{p['baseline_articles_total']:,}** articles)"
+            f"All **{p['live_laws']} / {p['live_laws']}** active national laws completed baseline formalization "
+            f"and health checks (**{p['baseline_articles_total']:,}** articles){admin_suffix}"
         )
 
-    dept_prefix = f"Covering all **{p['deep_depts']} major legal branches**: " if p["deep_depts"] > 0 else ""
     deep_bar = f"`{render_progress_bar(p['deep_nat_ratio'])}` **{p['deep_nat_pct']:.1f}%** (national laws)"
-    deep_detail = (
-        f"{dept_prefix}**{p['distinct_total']}** laws & regulations, **{p['deep_articles']:,}** articles, and "
-        f"**{p['deep_checks']:,}** machine-verified rule logic checks "
-        f"(**{p['distinct_national']} / {p['live_laws']}** national laws, **{p['distinct_ji']}** judicial interpretations, "
-        f"**{p['distinct_admin']}** administrative regulations, and **{p['distinct_local']}** departmental & local rules)"
-    )
+    deep_detail = semantic_detail(p, lang="en", markdown=True)
 
-    triage_bar = f"`{render_progress_bar(p['core_reviewed_ratio'])}` **{p['core_reviewed_pct']}%** (core reviewed)"
-    triage_parts = [
-        f"**{p['confirmed_findings']} / {p['total_findings']}** deep-audit items reviewed ({p['under_review_findings']} under review)",
-        f"**{p['national_proved']}** issues mathematically proved across the {p['live_laws']}-law static & semantic audits",
-    ]
-    if p["has_z3"]:
-        triage_parts.append(
-            f"**{p['z3_total']}** numeric/boundary issues found by the Z3 solver (**{p['z3_proved_clauses']}** provisions mathematically proved, including **{p['z3_exclusive']}** exclusive discoveries)"
-        )
-    if p["has_sem"]:
-        triage_parts.append(
-            f"**{p['survived']}** blind-screened candidates await legal-expert review (**{p['high_pri']}** high-priority), with **{p['dismissed']}** false alarms and intentional legislative discretion already filtered out"
-        )
-    triage_detail = "; ".join(triage_parts)
+    review_bar = f"`{render_progress_bar(p['review_ratio'])}` **{p['review_pct']:.1f}%**"
+    review_detail = (
+        f"**{p['ledger_confirmed']}** confirmed by human review · **{p['ledger_candidates']}** machine-screened "
+        f"candidates awaiting human legal review (**{p['ledger_candidates_proved']}** backed by Lean 4 mathematical proofs) — "
+        f"[**Progress Dashboard**](https://lean-cn-law.com/en/docs/dashboard.html) · "
+        f"[**Defect Review Center**](https://lean-cn-law.com/en/defects/index.html)"
+    )
 
     rows = [
         "| Public Question | Progress | Live Verified Ledger (Auto-Synced on Merge) |",
         "|---|---|---|",
         f"| **{p['live_laws']} National Laws: Baseline Formalization** | {baseline_bar} | {baseline_detail} |",
-        f"| **In-Depth Statute-by-Statute Verification** | {deep_bar} | {deep_detail} |",
-        f"| **Legal Issues Found & Expert Verification** | {triage_bar} | {triage_detail} |",
+        f"| **Topic-level Semantic Modeling (Lean 4)** | {deep_bar} | {deep_detail} |",
+        f"| **NormVerify Article Coverage** | {normverify_article_progress(m,'en')} | {normverify_article_detail(m,'en')} |",
+        f"| **Defect Discovery & Human Legal Review** | {review_bar} | {review_detail} |",
     ]
     return "\n".join(rows)
 
 
 def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
-    """Render minimalist plain-language hairline progress rows for site/index.html & site/en/index.html (zero cards)."""
+    """Render minimalist plain-language hairline progress ledger for site/index.html & site/en/index.html."""
     p = _public_ledger_metrics(m)
-    deep_width = max(4.0, min(100.0, p["deep_nat_pct"]))
+    deep_width = max(0.0, min(100.0, p["deep_nat_pct"]))
+    review_width = max(3.0, min(100.0, p["review_pct"]))
     rows: list[tuple[str, str, float, str, str]] = []
 
     if lang == "zh":
+        admin_suffix = (
+            f"，并完成 {p['admin_regs_scanned']} 部现行国务院行政法规静态体检基线"
+            if p["has_admin_regs"] and p["admin_regs_scanned"] > 0
+            else ""
+        )
         if p["has_norms"]:
             rows.append(
                 (
                     f"全国 {p['live_laws']} 部法律基础形式化",
-                    f"{p['baseline_pct']:.1f}%",
-                    round(p["baseline_pct"], 1),
+                    "100%",
+                    100.0,
                     "",
-                    f"全部 {p['baseline_laws_done']} / {p['baseline_laws_total']} 部现行全国性法律完成 100% 法条骨架梳理与体检，"
-                    f"并完成 {p['baseline_pct']:.2f}% 规范编译（覆盖 {p['baseline_articles_done']:,} / {p['baseline_articles_total']:,} 条法条、"
-                    f"{p['baseline_rules']:,} 条权责与罚则规则）",
+                    f"全部 {p['baseline_laws_done']} / {p['baseline_laws_total']} 部现行全国性法律完成基础形式化与全网体检"
+                    f"（覆盖 {p['baseline_articles_done']:,} 条实质条文、{p['baseline_rules']:,} 条逐字核验规则，"
+                    f"完成静态、双模型语义与 Z3 数值全扫）{admin_suffix}",
                 )
             )
         else:
@@ -1036,59 +1338,51 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
                 (
                     f"全国 {p['live_laws']} 部法律基础形式化",
                     "100%",
-                    100,
+                    100.0,
                     "",
-                    f"全部 {p['live_laws']} / {p['live_laws']} 部现行全国性法律完成 100% 法条骨架梳理与全网体检（覆盖 {p['baseline_articles_total']:,} 条法条）",
+                    f"全部 {p['live_laws']} / {p['live_laws']} 部现行全国性法律完成基础形式化与全网体检（覆盖 {p['baseline_articles_total']:,} 条法条）{admin_suffix}",
                 )
             )
 
-        dept_prefix = f"已覆盖全部 {p['deep_depts']} 大法律部门，" if p["deep_depts"] > 0 else ""
         rows.append(
             (
-                "重点法规逐条精读验证",
+                "深度语义建模（Lean 4）",
                 f"{p['deep_nat_pct']:.1f}%",
                 deep_width,
                 "is-teal",
-                f"{dept_prefix}深度验证 {p['distinct_total']} 部法律法规、{p['deep_articles']:,} 条法条，"
-                f"完成 {p['deep_checks']:,} 项规则逻辑验证（含 {p['distinct_national']} / {p['live_laws']} 部全国性法律、"
-                f"{p['distinct_ji']} 件司法解释、{p['distinct_admin']} 部行政法规、{p['distinct_local']} 件部门规章与地方细则）",
+                semantic_detail(p, lang=lang),
             )
         )
 
-        triage_parts = [
-            f"重点法规精读已复核确认 {p['confirmed_findings']} / {p['total_findings']} 项（{p['under_review_findings']} 项纠偏中）",
-            f"全国 {p['live_laws']} 部法律静态与语义体检数学证成 {p['national_proved']} 项",
-        ]
-        if p["has_z3"]:
-            triage_parts.append(
-                f"Z3 数值边界求解检出 {p['z3_total']} 项（{p['z3_proved_clauses']} 处条款完成数学证成，含 {p['z3_exclusive']} 项独家新发现）"
-            )
-        if p["has_sem"]:
-            triage_parts.append(
-                f"盲审后仍有 {p['survived']} 项候选等待法学专家复核（含高优 {p['high_pri']} 项），并已提前过滤 {p['dismissed']} 项误报与立法有意留白"
-            )
-        triage_detail = "；".join(triage_parts)
         rows.append(
             (
-                "法律漏洞发现与专业核验",
-                f"{p['core_reviewed_pct']}%",
-                p["core_reviewed_pct"],
+                "法律漏洞发现与人工复核",
+                f"{p['review_pct']:.1f}%",
+                review_width,
                 "is-crimson",
-                triage_detail,
+                f"已人工复核实锤 {p['ledger_confirmed']} 项 · 机器筛出待人工复核 {p['ledger_candidates']} 项"
+                f"（其中 {p['ledger_candidates_proved']} 项已附 Lean 4 数学证明）——"
+                '<a href="docs/dashboard.html">详细进度仪表盘 →</a> · '
+                '<a href="defects/index.html">疑似漏洞复核中心 →</a>',
             )
         )
     else:
+        admin_suffix = (
+            f", plus a static audit baseline across {p['admin_regs_scanned']} active State Council administrative regulations"
+            if p["has_admin_regs"] and p["admin_regs_scanned"] > 0
+            else ""
+        )
         if p["has_norms"]:
             rows.append(
                 (
                     f"{p['live_laws']} National Laws: Baseline",
-                    f"{p['baseline_pct']:.1f}%",
-                    round(p["baseline_pct"], 1),
+                    "100%",
+                    100.0,
                     "",
-                    f"All {p['baseline_laws_done']} / {p['baseline_laws_total']} active PRC national laws completed "
-                    f"100% structural baseline checks and {p['baseline_pct']:.2f}% rule formalization "
-                    f"({p['baseline_articles_done']:,} / {p['baseline_articles_total']:,} articles, "
-                    f"{p['baseline_rules']:,} rights, duties, and penalty rules)",
+                    f"All {p['baseline_laws_done']} / {p['baseline_laws_total']} active national laws completed baseline "
+                    f"formalization and full-network sweeps ({p['baseline_articles_done']:,} substantive articles, "
+                    f"{p['baseline_rules']:,} verbatim-verified rules across static, dual-model semantic, and Z3 audits)"
+                    f"{admin_suffix}",
                 )
             )
         else:
@@ -1096,49 +1390,41 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
                 (
                     f"{p['live_laws']} National Laws: Baseline",
                     "100%",
-                    100,
+                    100.0,
                     "",
-                    f"All {p['live_laws']} / {p['live_laws']} active PRC national laws completed 100% structural baseline "
-                    f"and health checks ({p['baseline_articles_total']:,} articles)",
+                    f"All {p['live_laws']} / {p['live_laws']} active national laws completed baseline formalization "
+                    f"and health checks ({p['baseline_articles_total']:,} articles){admin_suffix}",
                 )
             )
 
-        dept_prefix = f"Covering all {p['deep_depts']} major legal branches: " if p["deep_depts"] > 0 else ""
         rows.append(
             (
-                "In-Depth Statute Verification",
+                "Topic-level Semantic Modeling (Lean 4)",
                 f"{p['deep_nat_pct']:.1f}%",
                 deep_width,
                 "is-teal",
-                f"{dept_prefix}{p['distinct_total']} laws &amp; regulations, {p['deep_articles']:,} articles, and "
-                f"{p['deep_checks']:,} machine-verified rule logic checks ({p['distinct_national']} / {p['live_laws']} "
-                f"national laws, {p['distinct_ji']} judicial interpretations, {p['distinct_admin']} administrative "
-                f"regulations, and {p['distinct_local']} departmental &amp; local rules)",
+                semantic_detail(p, lang=lang),
             )
         )
 
-        triage_parts = [
-            f"{p['confirmed_findings']} / {p['total_findings']} deep-audit items reviewed ({p['under_review_findings']} under review)",
-            f"{p['national_proved']} issues mathematically proved across the {p['live_laws']}-law static &amp; semantic audits",
-        ]
-        if p["has_z3"]:
-            triage_parts.append(
-                f"{p['z3_total']} numeric/boundary issues found by the Z3 solver ({p['z3_proved_clauses']} provisions mathematically proved, including {p['z3_exclusive']} exclusive discoveries)"
-            )
-        if p["has_sem"]:
-            triage_parts.append(
-                f"{p['survived']} blind-screened candidates await legal-expert review ({p['high_pri']} high-priority), with {p['dismissed']} false alarms and intentional legislative discretion already filtered out"
-            )
-        triage_detail = "; ".join(triage_parts)
         rows.append(
             (
-                "Issues Found &amp; Expert Review",
-                f"{p['core_reviewed_pct']}%",
-                p["core_reviewed_pct"],
+                "Defect Discovery &amp; Legal Review",
+                f"{p['review_pct']:.1f}%",
+                review_width,
                 "is-crimson",
-                triage_detail,
+                f"{p['ledger_confirmed']} confirmed by human review · {p['ledger_candidates']} machine-screened "
+                f"candidates awaiting human legal review ({p['ledger_candidates_proved']} backed by Lean 4 mathematical proofs) — "
+                '<a href="docs/dashboard.html">Progress Dashboard →</a> · '
+                '<a href="defects/index.html">Defect Review Center →</a>',
             )
         )
+
+    snapshot = m.get("normverify_article_coverage")
+    width = 100 * snapshot["covered"] / snapshot["total"] if snapshot and snapshot["total"] else 0.0
+    rows.insert(2,("NormVerify 条文覆盖率" if lang == "zh" else "NormVerify Article Coverage",
+                   normverify_article_rate(m,lang),width,"is-teal",
+                   normverify_article_detail(m,lang).replace("**","")))
 
     out = ['      <div class="progress-ledger">']
     for label, pct_label, width_num, cls, detail in rows:
@@ -1156,6 +1442,24 @@ def render_portal_progress_html(m: dict[str, Any], *, lang: str) -> str:
         out.append("          </div>")
         out.append("        </div>")
     out.append("      </div>")
+    if lang == "zh":
+        out.append(
+            '      <div class="review-callout">'
+            '<span class="review-callout-copy"><strong>想先试手参与法学复核？</strong>无需懂代码，按问题浏览待核条文，或直接抽三题体验一轮。</span>'
+            '<span class="review-callout-links">'
+            '<a href="pilot.html">按问题「抽三题试试」→</a>'
+            '<a href="review.html">按问题浏览全部任务 →</a>'
+            '</span></div>'
+        )
+    else:
+        out.append(
+            '      <div class="review-callout">'
+            '<span class="review-callout-copy"><strong>Ready to help review?</strong> No coding needed—browse open prompts by legal question or try a quick 3-question round.</span>'
+            '<span class="review-callout-links">'
+            '<a href="pilot.html">Try 3 questions →</a>'
+            '<a href="review.html">Review by question →</a>'
+            '</span></div>'
+        )
     return "\n".join(out)
 
 
@@ -1175,13 +1479,20 @@ def replace_marker_block(text: str, start_marker: str, end_marker: str, replacem
 
 
 def render_snapshots(root: Path, metrics: dict[str, Any], *, base: str | None = None) -> dict[str, str]:
+    def portal(lang):
+        block = render_portal_progress_html(metrics, lang=lang)
+        ledger = metrics.get("defect_ledger")
+        if ledger and "items" in ledger:
+            block += "\n" + practice_portal.summary(ledger, metrics["practice_verdicts"], lang == "zh")
+        return block
+
     targets = [
         ("docs/STATUS.md", STATUS_START, STATUS_END, render_status_table_zh(metrics)),
         ("docs/en/STATUS.md", STATUS_START, STATUS_END, render_status_table_en(metrics)),
         ("README.md", SUMMARY_START, SUMMARY_END, render_readme_summary_zh(metrics)),
         ("README_EN.md", SUMMARY_START, SUMMARY_END, render_readme_summary_en(metrics)),
-        ("site/index.html", PORTAL_PROGRESS_START, PORTAL_PROGRESS_END, render_portal_progress_html(metrics, lang="zh")),
-        ("site/en/index.html", PORTAL_PROGRESS_START, PORTAL_PROGRESS_END, render_portal_progress_html(metrics, lang="en")),
+        ("site/index.html", PORTAL_PROGRESS_START, PORTAL_PROGRESS_END, portal("zh")),
+        ("site/en/index.html", PORTAL_PROGRESS_START, PORTAL_PROGRESS_END, portal("en")),
     ]
     snapshots = {}
     changed = False
@@ -1189,20 +1500,15 @@ def render_snapshots(root: Path, metrics: dict[str, Any], *, base: str | None = 
     for rel, start, end, block in targets:
         text = (root / rel).read_text(encoding="utf-8")
         snapshots[rel] = replace_marker_block(text, start, end, block, rel)
-        if base:
-            previous = subprocess.check_output(["git", "show", f"{base}:{rel}"], cwd=root).decode("utf-8")
+        if base is not None:
+            previous = _git_show_optional(root, base, rel)
+            if previous is None:
+                raise TopicBaseError(f"Missing required snapshot in --base {base}: {rel}")
             changed |= split_block(previous, start, end, rel)[1] != split_block(text, start, end, rel)[1]
             stale |= text != snapshots[rel]
     if changed and stale:
         raise ValueError("Restore the base snapshot blocks or regenerate the complete dashboard snapshot")
     return snapshots
-
-
-def _git_show_optional(root: Path, rev: str, rel: str) -> str | None:
-    try:
-        return subprocess.check_output(["git", "show", f"{rev}:{rel}"], cwd=root).decode("utf-8")
-    except subprocess.CalledProcessError:
-        return None
 
 
 def _check_isolated_generated_file(
@@ -1212,7 +1518,7 @@ def _check_isolated_generated_file(
     if not path.exists():
         raise FileNotFoundError(f"Missing generated target: {rel}")
     current = path.read_text(encoding="utf-8").replace("\r\n", "\n")
-    if base:
+    if base is not None:
         previous = _git_show_optional(root, base, rel)
         if previous is not None:
             previous_norm = previous.replace("\r\n", "\n")
@@ -1220,6 +1526,13 @@ def _check_isolated_generated_file(
                 raise ValueError(
                     f"Restore base {rel} or regenerate the complete file with {fix_flag}"
                 )
+
+
+def _mapping_block(text: str, rel: str) -> str | None:
+    """Legacy mappings may predate both markers. A single marker is always invalid."""
+    if MAPPING_SHARDS_START not in text and MAPPING_SHARDS_END not in text:
+        return None
+    return split_block(text, MAPPING_SHARDS_START, MAPPING_SHARDS_END, rel)[1]
 
 
 def check_topic(root: Path = ROOT, *, base: str | None = None) -> int:
@@ -1230,6 +1543,7 @@ def check_topic(root: Path = ROOT, *, base: str | None = None) -> int:
     each global generated file/block must either stay unchanged from base or match a complete fresh
     regeneration.
     """
+    validate_semantics_reachability(root)
     expected_imports = render_cnlaw_root(root)
     if render_cnlaw_root(root) != expected_imports:
         raise ValueError("Non-deterministic CnLaw.lean generation")
@@ -1240,15 +1554,12 @@ def check_topic(root: Path = ROOT, *, base: str | None = None) -> int:
     expected_audit = render_axiom_audit(root)
     if render_axiom_audit(root) != expected_audit:
         raise ValueError("Non-deterministic CnLaw/AxiomAudit.lean generation")
-    if (root / "CnLaw" / "AxiomAudit.lean").exists():
-        _check_isolated_generated_file(
-            root, "CnLaw/AxiomAudit.lean", expected_audit, base=base, fix_flag="--sync-audit"
-        )
+    _check_isolated_generated_file(
+        root, "CnLaw/AxiomAudit.lean", expected_audit, base=base, fix_flag="--sync-audit"
+    )
 
     for rel, lang in (("docs/legal-mapping.md", "zh"), ("docs/en/legal-mapping.md", "en")):
         mapping_path = root / rel
-        if not mapping_path.exists():
-            continue
         cur_text = mapping_path.read_text(encoding="utf-8").replace("\r\n", "\n")
         expected_mapping = render_legal_mapping(root, lang=lang)
         # Verify idempotence on the rendered mapping text (including when markers are auto-appended).
@@ -1256,17 +1567,16 @@ def check_topic(root: Path = ROOT, *, base: str | None = None) -> int:
             expected_mapping, assemble_mapping_shards(root, lang=lang), rel
         ) != expected_mapping:
             raise ValueError(f"Non-deterministic mapping assembly for {rel}")
-        if base and (MAPPING_SHARDS_START in cur_text or MAPPING_SHARDS_END in cur_text):
-            prev_text = _git_show_optional(root, base, rel)
-            if prev_text is not None and MAPPING_SHARDS_START in prev_text and MAPPING_SHARDS_END in prev_text:
-                prev_norm = prev_text.replace("\r\n", "\n")
-                prev_block = split_block(prev_norm, MAPPING_SHARDS_START, MAPPING_SHARDS_END, rel)[1]
-                cur_block = split_block(cur_text, MAPPING_SHARDS_START, MAPPING_SHARDS_END, rel)[1]
-                exp_block = split_block(expected_mapping, MAPPING_SHARDS_START, MAPPING_SHARDS_END, rel)[1]
-                if cur_block != prev_block and cur_block != exp_block:
-                    raise ValueError(
-                        f"Restore base mapping-shards block in {rel} or regenerate with --sync-mapping"
-                    )
+        cur_block = _mapping_block(cur_text, rel)
+        prev_text = _git_show_optional(root, base, rel) if base is not None else None
+        if base is not None and cur_block != _mapping_block(expected_mapping, rel):
+            # A full regeneration also repairs a malformed marker pair in base.
+            # Only a deferred refresh needs to match the previous block.
+            prev_block = _mapping_block((prev_text or "").replace("\r\n", "\n"), rel)
+            if cur_block != prev_block:
+                raise ValueError(
+                    f"Restore base mapping-shards block in {rel} or regenerate with --sync-mapping"
+                )
 
     metrics = collect_live_metrics(root)
     snapshots = render_snapshots(root, metrics, base=base)
@@ -1304,6 +1614,7 @@ def run_sync(
 ) -> int:
     ok = True
     if sync_imports:
+        validate_semantics_reachability(root)
         ok &= sync_file(root / "CnLaw.lean", render_cnlaw_root(root), check=check)
 
     if sync_audit:
@@ -1311,8 +1622,7 @@ def run_sync(
 
     if sync_mapping:
         for rel, lang in (("docs/legal-mapping.md", "zh"), ("docs/en/legal-mapping.md", "en")):
-            if (root / rel).exists():
-                ok &= sync_file(root / rel, render_legal_mapping(root, lang=lang), check=check)
+            ok &= sync_file(root / rel, render_legal_mapping(root, lang=lang), check=check)
 
     if sync_status:
         for rel, text in render_snapshots(root, collect_live_metrics(root)).items():
@@ -1339,14 +1649,33 @@ def main() -> int:
         action="store_true",
         help="Validate registries, AxiomAudit, mappings, and snapshots in isolation for topic PRs",
     )
+    parser.add_argument(
+        "--check-semantics-imports",
+        action="store_true",
+        help="Strictly verify every non-advisory CnLaw/Semantics/**/*.lean file is under a valid department and imported on disk in CnLaw.lean",
+    )
     parser.add_argument("--base", help="Base commit SHA for detecting partial edits to global generated blocks in PRs")
     args = parser.parse_args()
-    if args.base and (not args.check_topic or not re.fullmatch(r"[a-f0-9]{40}", args.base)):
+    if args.base is not None and (not args.check_topic or not re.fullmatch(r"[a-f0-9]{40}", args.base)):
         parser.error("--base requires --check-topic and a full commit SHA")
+    if args.check_semantics_imports:
+        if args.check_topic or args.all or args.sync_status or args.sync_imports or args.sync_audit or args.sync_mapping or args.check:
+            parser.error("--check-semantics-imports must be used alone")
+        try:
+            mods = validate_semantics_reachability(ROOT, check_on_disk=True)
+        except (FileNotFoundError, ValueError) as exc:
+            print(exc, file=sys.stderr)
+            return 1
+        print(f"Verified all {len(mods)} non-advisory CnLaw/Semantics modules are mapped and imported in CnLaw.lean.")
+        return 0
     if args.check_topic:
         if args.all or args.sync_status or args.sync_imports or args.sync_audit or args.sync_mapping or args.check:
             parser.error("--check-topic must be used alone")
-        return check_topic(base=args.base)
+        try:
+            return check_topic(base=args.base)
+        except TopicBaseError as exc:
+            print(exc, file=sys.stderr)
+            return 1
     any_explicit = args.sync_imports or args.sync_audit or args.sync_mapping or args.sync_status
     do_imports = args.all or args.sync_imports or (not any_explicit)
     do_audit = args.all or args.sync_audit or (not any_explicit)

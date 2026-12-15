@@ -1,3 +1,10 @@
+import CnLaw.Semantics.CivilCommercial.Company.CompanyAcceleratedCapital
+import CnLaw.Semantics.CivilCommercial.Company.CompanyAcceleratedCapitalTiming
+import CnLaw.Semantics.CivilCommercial.Company.UltraViresCorporateSurety
+import CnLaw.Semantics.CivilCommercial.Contracts.ConstructionActualBuilderClaim
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.IpPunitiveDamages
+import CnLaw.Semantics.Economic.MarketRegulation.AntimonopolyFines
+import CnLaw.Semantics.Economic.Taxation.AnnualSettlementThreshold
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillActs
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillDates
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
@@ -15,6 +22,12 @@ import CnLaw.Semantics.CivilCommercial.Contracts.CustodyTransfer
 import CnLaw.Semantics.CivilCommercial.Contracts.MandateDirectBinding
 import CnLaw.Semantics.CivilCommercial.Contracts.CommissionDeposit
 import CnLaw.Semantics.CivilCommercial.Contracts.SalePaymentPlace
+import CnLaw.Semantics.CivilCommercial.Contracts.SafePowerSupply
+import CnLaw.Semantics.CivilCommercial.Contracts.LoanRepaymentTerm
+import CnLaw.Semantics.CivilCommercial.Contracts.TenantDeath
+import CnLaw.Semantics.CivilCommercial.Contracts.WorkChangeLoss
+import CnLaw.Semantics.CivilCommercial.Contracts.SalePaymentTime
+import CnLaw.Semantics.CivilCommercial.Contracts.LoanUseSupervision
 import CnLaw.Semantics.CivilCommercial.Contracts.LeaseCasualty
 import CnLaw.Semantics.CivilCommercial.Contracts.SaleFruits
 import CnLaw.Semantics.CivilCommercial.Contracts.ConsignorInstructions
@@ -26,6 +39,28 @@ import CnLaw.Semantics.CivilCommercial.Contracts.JointPatent
 import CnLaw.Semantics.CivilCommercial.Contracts.LeaseRepair
 import CnLaw.Semantics.CivilCommercial.Contracts.RouteFreight
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehousePickup
+import CnLaw.Semantics.Procedural.CivilProcedure.OnlineAuctionDeposit
+import CnLaw.Semantics.Procedural.CivilProcedure.OnlineAuctionNotice
+import CnLaw.Semantics.Procedural.CivilProcedure.OnlineAuctionPrice
+import CnLaw.Semantics.Procedural.Extradition.ExtraditionReview
+import CnLaw.Semantics.Economic.GovernmentProcurement.ProcurementPanel
+import CnLaw.Semantics.Economic.MarketRegulation.AuctionCommission
+import CnLaw.Semantics.Procedural.CivilProcedure.CourtFees
+import CnLaw.Semantics.Procedural.CivilProcedure.CourtFeesPersonal
+import CnLaw.Semantics.Economic.SmePayments.SmeComplaint
+import CnLaw.Semantics.Economic.SmePayments.SmeFinancing
+import CnLaw.Semantics.Economic.SmePayments.SmeInterest
+import CnLaw.Semantics.Economic.SmePayments.SmePaymentBalance
+import CnLaw.Semantics.Economic.SmePayments.SmePaymentTerms
+import CnLaw.Semantics.Economic.MarketRegulation.ProcurementAdditions
+import CnLaw.Semantics.Economic.MarketRegulation.ProcurementChallenge
+import CnLaw.Semantics.Economic.MarketRegulation.ProcurementComplaint
+import CnLaw.Semantics.Economic.MarketRegulation.ProcurementSameBrand
+import CnLaw.Semantics.Economic.MarketRegulation.TenderAmounts
+import CnLaw.Semantics.Economic.MarketRegulation.TenderComplaint
+import CnLaw.Semantics.Economic.MarketRegulation.TenderConsortia
+import CnLaw.Semantics.Economic.MarketRegulation.TenderOpening
+import CnLaw.Semantics.Economic.MarketRegulation.TenderSecurityReturn
 import CnLaw
 import CnLaw.Semantics.Social.LaborContract.LaborDispatchFine
 
@@ -382,6 +417,19 @@ private def showCivilDemos : IO Unit := do
   CnLaw.Semantics.UnauthorizedAgencyTriple.demoOutput
   CnLaw.Semantics.SelfDealingAgency.demoOutput
   CnLaw.Semantics.DamageMitigationSplit.demoOutput
+
+open CnLaw.Semantics.ProcurementPanel in
+private def showProcurementPanel : IO Unit := do
+  let scope : Scope := .confirmed .inquiryForGoods
+  let display := fun (threshold : Threshold) (counts : Counts) =>
+    match assess scope (some threshold) (some counts) with
+    | .checked checks =>
+      s!"人数达标 {checks.meetsMinimum}，总数为单数 {checks.odd}，比例达标 {checks.meetsExpertRatio}"
+    | result => reprStr result
+  IO.println "《政府采购法》第38、40条及财政部令第74号第7条：普通货物询价小组席位"
+  IO.println s!"    - 3 人含 2 名专家，一般档：{display .below ⟨3, 2, 1⟩}，提高档：{display .reached ⟨3, 2, 1⟩}"
+  IO.println s!"    - 提高档 5 人含 3 名专家：{display .reached ⟨5, 3, 2⟩}，含 4 名：{display .reached ⟨5, 4, 1⟩}"
+  IO.println s!"    - 提高档 6 人含 4 名专家：{display .reached ⟨6, 4, 2⟩}"
 
 private def showMaternityLeave : IO Unit := do
   let some total := CnLaw.Semantics.MaternityLeave.totalDays 2 true
@@ -1113,7 +1161,6 @@ private def showCoreReport : IO Unit := do
   if let some delivery := deposited then
     IO.println s!"    - 第571条：欠100件，合法提存后视为交付 {delivery.delivered} 件，剩余 {delivery.outstanding} 件"
   IO.println ""
-  IO.println s!"破产抵销：债权人通知于第 100 日到达，法院第 150 日驳回无效请求，生效日为 {repr (CnLaw.Semantics.InsolvencySetoff.effectiveness 100 (some 190) (.dismissed 150))}。"
   IO.println "[12] 《民法典》第278条业主共同决定的数量门槛"
   let records := CnLaw.Semantics.OwnersBallots.renewalParcels
   for (label, rule) in [("东莞未回票不计参与", CnLaw.Semantics.OwnersBallots.LocalRule.dongguan),
@@ -1420,13 +1467,51 @@ private def showCoreReport : IO Unit := do
   CnLaw.Semantics.ShenzhenWagePayment.demoOutput
   showCivilDemos
 
+open CnLaw.Semantics.OnlineAuctionPrice CnLaw.Semantics.OnlineAuctionNotice
+  CnLaw.Semantics.OnlineAuctionDeposit in
+private def showOnlineAuctionChecks : IO Unit := do
+  IO.println s!"网络司法拍卖（分）· 评估价100万元首拍下限 {minimumFirstPrice 100000000}，前价70万元再拍下限 {minimumRepeatPrice 70000000}"
+  IO.println s!"动产公告提前日数 · 首拍 {firstNoticeDays .movable}，再拍 {repeatNoticeDays .movable}"
+  let holder := assessRecipient 10 ⟨.knownPreemptionHolder, false,
+    some ⟨.written, some 7⟩, none, .didNotParticipate⟩
+  IO.println s!"公告前三日获通知的优先购买权人未参拍 · {repr holder.preemption}"
+  let due := assessDeposit (some 100000000) 10000000 (.enforcementApplicant (some 6000000))
+  IO.println s!"起拍100万元、保证金10万元、申请执行人债权6万元 · {repr due}"
+  let clock : AuctionClock := ⟨some 36000, some 36300⟩
+  let release := disposition .soldOtherBidder .frozenByProvider clock
+  let transfer := disposition .soldBuyer .frozenByProvider clock
+  IO.println s!"次日10时05分 · 其他竞买人解冻 {repr (checkDepositDisposition release (some 122700))}，买受人划转 {repr (checkDepositDisposition transfer (some 122700))}"
+
+private def showSmePayments : IO Unit := do
+  let scope := SmePayment.classifyScope .ordinary .agencyOrInstitution .sme
+  let term := SmePayment.checkPaymentTerms scope .absent .noAgreement (.delivery (some 100))
+  let balance := SmeBalance.assessBalance
+    [⟨80000000, .undisputed (some true) (some 30000000)⟩, ⟨20000000, .disputed (some true)⟩]
+  let request : SmeFinancing.FinancingCase := ⟨⟨1, 1, 1⟩, some 100, 131, true⟩
+  let confirmation := SmeFinancing.assess request some [⟨request.key, some 130⟩]
+  let interest := SmeInterest.assess .ordinary (some 10000000) (some 10) .absent none
+  let transfer := SmeComplaint.assessTransfer ⟨some, some⟩ (.accepted (.occurred 10))
+  IO.println "《保障中小企业款项支付条例》单项核验（例中无顺延，转交期内每日均为工作日）"
+  IO.println s!"  机关无另约的起算日与期限 {repr term}，无争议到期余额（分）{repr balance}"
+  IO.println s!"  第30日确权 {repr confirmation}，第10个工作日转交 {repr transfer}"
+  IO.println s!"  10万元迟延10日，未约定利率（单位为万分之一分）{repr interest}"
+
 def main : IO Unit := do
   CnLaw.Semantics.CustodyTransfer.demoOutput
   CnLaw.Semantics.MandateDirectBinding.demoOutput
   CnLaw.Semantics.CommissionDeposit.demoOutput
   CnLaw.Semantics.SalePaymentPlace.demo
+  CnLaw.Semantics.SafePowerSupply.demoOutput
+  CnLaw.Semantics.LoanRepaymentTerm.demoOutput
+  CnLaw.Semantics.TenantDeath.demoOutput
+  CnLaw.Semantics.WorkChangeLoss.demoOutput
+  CnLaw.Semantics.SalePaymentTime.demoOutput
+  CnLaw.Semantics.LoanUseSupervision.demoOutput
   showCoreReport
+  showProcurementPanel
   showMaternityLeave
+  showOnlineAuctionChecks
+  showSmePayments
   showPersonalPensionRecontribution
   showSocialRegistration
   showWageSuccession
@@ -1504,9 +1589,12 @@ def main : IO Unit := do
   CnLaw.Semantics.InsuranceSubrogation.demoOutput
   CnLaw.Semantics.MarketDominance.demoOutput
   CnLaw.Semantics.CivilAdvanceExecution.demoOutput
+  CnLaw.Semantics.CourtFees.demoOutput
   CnLaw.Semantics.CriminalProbation.demoOutput
+  CnLaw.Semantics.ExtraditionReview.demoOutput
   CnLaw.Semantics.ReconsiderationHearing.demoOutput
   CnLaw.Semantics.PenaltyHearing.demoOutput
+  CnLaw.Semantics.AuctionCommission.demoOutput
   CnLaw.Semantics.ECommercePlatform.demoOutput
   CnLaw.Semantics.EmploymentWork.demoOutput
   CnLaw.Semantics.AutomatedDecision.demoOutput
@@ -1576,6 +1664,15 @@ def main : IO Unit := do
   CnLaw.Semantics.BrokerRemuneration.demoOutput
   CnLaw.Semantics.PartnershipRecourse.demoOutput
   CnLaw.Semantics.BrokerJumpClause.demoOutput
+  CnLaw.Semantics.TenderAmounts.demoOutput
+  CnLaw.Semantics.TenderSecurityReturn.demoOutput
+  CnLaw.Semantics.TenderConsortia.demoOutput
+  CnLaw.Semantics.TenderOpening.demoOutput
+  CnLaw.Semantics.TenderComplaint.demoOutput
+  CnLaw.Semantics.ProcurementAdditions.demoOutput
+  CnLaw.Semantics.ProcurementSameBrand.demoOutput
+  CnLaw.Semantics.ProcurementChallenge.demoOutput
+  CnLaw.Semantics.ProcurementComplaint.demoOutput
   CnLaw.Semantics.ConcealedIllnessMarriage.demoOutput
   CnLaw.Semantics.CustodyAgePrinciples.demoOutput
   CnLaw.Semantics.ParentalHomePurchase.demoOutput
@@ -1647,4 +1744,12 @@ def main : IO Unit := do
   CnLaw.Semantics.MediationConfirmationProcedure.demoOutput
   CnLaw.Semantics.ExportControlFineJump.demoOutput
   CnLaw.Semantics.AdministrativePenaltyLateSurcharge.demoOutput
+  CnLaw.Semantics.AnnualSettlementThreshold.demoOutput
+  CnLaw.Semantics.AntimonopolyFines.demoOutput
+  CnLaw.Semantics.CompanyLaw.AcceleratedCapital.demoOutput
+  CnLaw.Semantics.CompanyLaw.AcceleratedCapitalTiming.demoOutput
+  CnLaw.Semantics.ConstructionActualBuilderClaim.demoOutput
+  CnLaw.Semantics.IpPunitiveDamages.demoOutput
+  CnLaw.Semantics.UltraViresCorporateSurety.demoOutput
+  IO.println s!"破产抵销：第 90 日受理，管理人第 100 日收到通知，法院第 150 日驳回抵销无效请求，结果为 {repr (CnLaw.Semantics.InsolvencySetoff.effectiveness ⟨some 90, some 100, .unknown⟩ (some 190) .unreviewed (some (.dismissed 150)))}。"
   IO.println "======================================================================"

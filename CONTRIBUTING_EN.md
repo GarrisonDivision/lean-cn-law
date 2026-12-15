@@ -1,36 +1,44 @@
 # Contributing to LEAN-CHINA-LAW
 
-We warmly welcome legal scholars, lawmakers, judges, practicing lawyers, law students, tax and HR practitioners, Lean 4 / software engineers, and readers interested in public computational law to help build LEAN-CHINA-LAW. This project is **co-built equally by the open-source community**. People who contribute commits, open pull requests or issues, take part in issue or PR conversations, or leave inline code review comments appear alphabetically by handle on the [`README`](README_EN.md) and website footer contributor wall.
+We warmly welcome legal scholars, lawmakers, judges, practicing lawyers, law students, tax and HR practitioners, Lean 4 and software engineers, and public readers. Every contribution counts equally on the [contributor wall](README_EN.md#contributors)—a single comment, Discussion reply, public task card, commit, or code review from your GitHub account qualifies (deduplicated alphabetically by handle; see [sync rules](docs/en/maintainer-playbook.md)).
 
 ---
 
-## 1. No Coding Needed? Join in 3 Minutes with Plain Language + AI (Human-in-the-Loop)
+## 1. Reviewing provisions and sharing leads
 
-**You do not need to know Lean 4 or write a single line of code.** The scarcest resource in formalizing statutory law is doctrinal expertise from lawyers, judges, legal scholars, and law students—your AI assistant or engineering collaborators can handle all formal coding and verification.
+**No coding experience or GitHub account is required.** Doctrinal judgment and practical adjudication insight are what formalizing statutory law needs most: [find a question](https://lean-cn-law.com/en/review.html) in your practice area, note one missed exception or fact pattern that changes the outcome, choose “Copy for a collaborator,” and send it to the person who invited you or the [community mailbox](mailto:hello@lean-cn-law.com). You decide what may be published and how to be credited. If you already use a legal AI, MCP server, or knowledge base, your assistant can [prepare a batch](docs/en/developer-guide.md) for your review.
 
-### Path A: Zero Code — Leave a Doctrinal Review Comment in 3 Minutes
+You can also dictate a prompt to your assistant: “I work on employment disputes. Show me one case, the relevant provision, and one point for my judgment; then read back how my answer changes the outcome.” A collaborator can relay your approved summary and send back the public link and outcome (private exchanges do not automatically appear on the GitHub wall).
 
-1. Open the durable [**`legal-review` Queue**](https://github.com/lean-cn-law/lean-cn-law/issues?q=is%3Aissue+is%3Aopen+label%3Alegal-review) (or browse the [300-Statute Semantic Audit Dossiers](reports/national_300_semantic_audit/README.md)).
-2. Pick any flagged provision in your practice area and post a plain-language legal comment checking three things:
-   - **Statutory & regulatory context**: Has an active judicial interpretation, administrative regulation, ministerial rule, or Guiding Case already resolved or clarified this edge case?
-   - **Three-way classification**: Is the issue a genuine **technical legislative defect** (`legislativeDefect`), an **interpretive gap** needing clarification (`interpretiveGap`), or intentional **legislative discretion** (`constructiveLeave`)?
-   - **Drafting quality**: If a candidate amendment is proposed, does it align with PRC legislative drafting norms and avoid unintended side effects?
-3. Every substantive review comment directly calibrates our Lean 4 models and automatically earns equal recognition on the Contributor Wall.
+You can ask your agent to [claim a case research task](docs/en/review/practice.md) and collect evidence for independent review.
 
-### Path B: One Natural-Language Prompt — Lawyer-Led, AI-Executed Batch Formalization
+### Submit a legal review
 
-If you want to formalize a statute, chapter, or practical calculation rule (ideal for law-firm study groups or computational-law seminars), paste the prompt below into your AI assistant (Claude Code, Codex, Cursor, Qwen Office, Workbuddy, Doubao, DeepSeek, etc.) and append your target statute or legal analysis—**you provide the legal judgment; the AI handles batched Lean 4 encoding and checks**:
+Community legal review is **completely equal, with zero artificial rank tiers or titles**—every comment is evaluated strictly on statutory authority and doctrinal reasoning. All deduplicated findings and leads flow through the online [**Defect Review Center**](https://lean-cn-law.com/en/defects/index.html) (live breakdown on the [**Progress Dashboard**](https://lean-cn-law.com/en/docs/dashboard.html)), grouped by review status:
+
+- **Revisit reviewed findings**: Inspect [`docs/en/findings-for-public.md`](docs/en/findings-for-public.md) and [`docs/en/amendment-proposals.md`](docs/en/amendment-proposals.md) for overlooked judicial interpretations, departmental rules, or Guiding Cases.
+- **Check machine-screened candidates**: Filter directly in the interactive [**Defect Review Center**](https://lean-cn-law.com/en/defects/index.html) by legal department and Lean 4 proof status, or open the durable [**`legal-review` Queue**](https://github.com/lean-cn-law/lean-cn-law/issues?q=is%3Aissue+is%3Aopen+label%3Alegal-review) and [**`needs-legal-review` Queue**](https://github.com/lean-cn-law/lean-cn-law/issues?q=is%3Aissue+is%3Aopen+label%3Aneeds-legal-review) (backed by the 8-department [300-Statute Semantic Audit Dossiers](reports/national_300_semantic_audit/README.md) and [National Z3 Audit Report](reports/national_300_z3_audit.md)).
+
+One observation on any of these questions helps.
+1. **Statutory & regulatory context**: Has an active judicial interpretation, administrative regulation, ministerial rule, registration specification, or Guiding Case already resolved or clarified this edge case?
+2. **Three-way classification**: Is the issue a genuine **technical legislative defect** (`legislativeDefect`), an **interpretive gap** needing clarification (`interpretiveGap`), or intentional **legislative discretion** (`constructiveLeave`)?
+3. **Drafting quality**: If a candidate amendment is proposed, does it align with PRC legislative drafting norms and avoid unintended side effects?
+
+If the model missed a condition, reply in the original thread with the premise, your evidence and how it changes the outcome. Include the question ID or link to help others [follow the review](https://lean-cn-law.com/en/review.html).
+
+### Contributing with an AI assistant
+
+Paste the three sentences below into any AI assistant that can read the repository (such as **Claude Code, Codex, Cursor, Antigravity, OpenCode, WorkBuddy, Qianwen, DeepSeek, or Doubao**). **No coding or legal background is required**; if you already have a focus, simply add a line such as “I practice employment law and can answer one question” or “I want to follow up on a community discussion”:
 
 ```text
-Please act as my technical collaborator to contribute to https://github.com/lean-cn-law/lean-cn-law (Human-in-the-Loop workflow: I provide legal interpretation and doctrinal review; you handle Lean 4 coding and automated checks).
-Clone/pull the latest main branch, read AGENTS.md, GOVERNANCE.md, CONTRIBUTING_EN.md, and docs/en/ROADMAP.md, and follow these steps:
-1. Check the GitHub Projects board to avoid duplicate work and propose a batched plan covering a coherent statute, chapter, or legal topic (do not open single-article micro-PRs or single-article claim Issues).
-2. Before writing Lean code, present the verbatim statutory provisions, relevant judicial interpretations/regulations, and boundary cases in plain language so I can confirm the legal premises first.
-3. Follow zero-conflict topic-PR isolation: place Lean modules under CnLaw/Semantics/<Dept>/<Topic>/, sharded bilingual mappings under docs/mapping/<dept>/ and docs/en/mapping/<dept>/, and standalone domain notes under docs/topics/<dept>/ (and docs/en/topics/<dept>/). NEVER hand-edit global generated files (CnLaw.lean, CnLaw/AxiomAudit.lean, docs/{,en/}legal-mapping.md, docs/{,en/}STATUS.md, README*.md auto-synced blocks, or site/{,en/}research/phase-3.html). Only use public-domain official statutory texts—never copyrighted books or commercial databases.
-4. Keep all files UTF-8 (no BOM) with LF line endings, pass build_skeleton.py --check, sync_registry.py --check-topic, build_site.py --check-topic, sync_contributors.py --check, and verify.py locally, then summarize the results and help me open one focused topic PR.
-
-The statute or legal question I want to examine is: (add your idea here, or leave blank for recommendations)
+Read AGENTS.md and .agents/skills/lean-cn-law-start/SKILL.md on the latest main of https://github.com/lean-cn-law/lean-cn-law.
+Check the roadmap and community work for overlap, then complete and verify one substantive contribution, using the available evidence even if access is partial.
+Ask when you need my judgment and confirm before publishing on my behalf.
 ```
+
+The [six official skills](.agents/skills/README.md) adapt automatically to your goal: a coding agent checks for overlap, implements a thematic batch, and runs verification, while browser-only contributors can [try three questions](https://lean-cn-law.com/en/pilot.html) or [review an issue](https://lean-cn-law.com/en/review.html) and flag a condition that changes the outcome (notes stay local until shared through the question’s feedback link).
+
+Interested in an active [Discussion](https://github.com/lean-cn-law/lean-cn-law/discussions)? Paste its link, and your assistant will check replies, [project cards](https://github.com/orgs/lean-cn-law/projects/1), and related PRs, identify missing evidence, and draft a reproducible check or reply—no department lead commitment required.
 
 ### Quick Web Forms for Leads & Proposals
 
@@ -47,18 +55,27 @@ To scale concurrent contributions cleanly without merge-conflict churn or licens
 1. **Use Discussions for Ideas & Projects for Claiming (No 1-Article Claim Issues)**
    - Use [**GitHub Discussions**](https://github.com/lean-cn-law/lean-cn-law/discussions) for architecture proposals, modeling conventions, and doctrinal debates.
    - Use the [**GitHub Projects Board**](https://github.com/orgs/lean-cn-law/projects/1) to claim work and track reviews—**do not open single-article claim Issues**, which bury real defect leads and legal-review queues.
+   - **Command-line claiming & PR sync (GitHub Projects CLI)**: Ensure `gh auth refresh -h github.com -s project`, check for duplicates with `gh project item-list 1 --owner lean-cn-law --limit 1000 --format json`, and reuse existing cards first. If none exist, create a board draft via `addProjectV2DraftIssue` (without opening a repo Issue), set `Track`/`Skill Track`/`Department`/`Status`, and update the draft title/body after opening your PR (marking a PR `Ready for review` neither converts a Draft card nor fills the native Linked PR column). See “GitHub Projects CLI” in the [developer guide](docs/en/developer-guide.md) for full step-by-step commands.
    - Check auto-synced live counts in [`docs/en/STATUS.md`](docs/en/STATUS.md) and claimable tracks in [`docs/en/ROADMAP.md`](docs/en/ROADMAP.md).
 2. **Batch Related Provisions into One Thematic PR (or Stacked PRs)**
    - Group related provisions from the same statute, chapter, or topic into **one focused thematic PR** or a clean **Stacked PR** chain.
    - Avoid opening fragmented single-article PRs except when proving an independent statutory defect or fixing a targeted bug.
 3. **Zero-Conflict Topic PR Isolation (Never Hand-Edit Global Generated Files)**
    - Topic PRs add their own `CnLaw/Semantics/<Dept>/...` modules, sharded bilingual mappings (`docs/mapping/<dept>/` and `docs/en/mapping/<dept>/`), and optional standalone topic notes (`docs/topics/<dept>/` and `docs/en/topics/<dept>/`).
-   - **Never hand-edit global auto-generated hotspots** in topic PRs: `CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `docs/{,en/}legal-mapping.md`, `docs/{,en/}STATUS.md`, `README*.md` auto-synced blocks, `site/{,en/}index.html`, or `site/{,en/}research/phase-3.html`. Post-merge automation refreshes them centrally.
+   - **Never hand-edit global auto-generated hotspots** in topic PRs: `CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `results/unified_defects_ledger.json`, `site/assets/defects_ledger.json`, `docs/{,en/}legal-mapping.md`, `docs/{,en/}STATUS.md`, `README*.md` auto-synced blocks, `site/{,en/}index.html`, `site/{,en/}docs/dashboard.html`, `site/{,en/}defects/index.html`, or `site/{,en/}research/phase-3.html`. Post-merge automation refreshes them centrally.
 4. **Strict Copyright & DMCA Firewall**
    - `corpus/` MUST strictly contain public-domain official PRC statutes, administrative regulations, judicial interpretations, and official decisions qualifying under Article 5(1) of the PRC Copyright Law (see [`NOTICE`](NOTICE)).
    - **Never commit copyrighted monographs, textbooks, commercial commentary series (such as publisher-copyrighted *Understanding and Application* / 《理解与适用》 editions), or scraped proprietary databases.** Keep lawful offline references strictly in gitignored `local_refs/`, committing only original Lean 4 models, original doctrinal analysis, and public-domain official citations.
 5. **Separate Engineering PRs from Illustrated Public Reports & Frozen Archives**
    - Keep illustrated public reports (`site/public/`) out of engineering/formalization PRs, and never modify the frozen Phase-1/Phase-2 research or public report archive HTML files.
+
+### National law topics and evidence registration
+
+Each law counts once. Extending an existing model to cover exceptions, interactions with other laws or corrections is as valuable as modeling a new law. Find a partner in the [community discussion](https://github.com/lean-cn-law/lean-cn-law/discussions/1735).
+
+1. **Pick a question.** Run `python scripts/semantic_coverage.py --uncovered --department Economic` to list economic laws without a registered topic. Omit the department filter for the national list. Check the source, [open PRs](https://github.com/lean-cn-law/lean-cn-law/pulls) and [Project #1](https://github.com/orgs/lean-cn-law/projects/1) for existing work. Register earlier results where appropriate. Share one `Statute Batch` card per chapter or topic, with a scenario, relevant articles, roles and acceptance criteria.
+2. **Work together.** Legal reviewers can comment directly on the linked PR with the edition, conditions, exceptions and a fact that would change the outcome. Modelers record these in the bilingual mapping, prove general properties of the executable rules and check [boundary outcomes](https://github.com/lean-cn-law/lean-cn-law/discussions/1739) derived independently from the source.
+3. **Register and review.** Add a JSON array in `data/semantic_coverage/<topic>.json`. Each record uses `law_id`, `article` (a string), `module` and `theorem` to identify a national provision, the fully qualified module and its public theorem. Run `python scripts/semantic_coverage.py` locally. The PR's CI summary separates first registrations from additional article numbers in existing laws. Review each legal effect and proof. Text imports, numbering checks and renamed instances of a generic theorem alone do not qualify. After merge, record the PR link and outstanding questions on the original card.
 
 ---
 
@@ -69,19 +86,18 @@ To scale concurrent contributions cleanly without merge-conflict churn or licens
    - **Cross-norm verification**: For any new finding, cite the applicable judicial interpretations, administrative regulations, departmental rules, and registration specifications checked; identify what is resolved, partially addressed, or left open (or record the source searched and date if none apply).
    - **Exact arithmetic**: Represent currency in integer fen (`Nat`) and shares/ratios with positive-denominator rationals—never floating-point arithmetic.
    - **Defensive guards & universal proofs**: Reject invalid inputs fail-closed for `Option`-returning rules and prove universal theorems for both `none` branches and exact boundary cases (zero, 1-fen, and threshold edges).
+   - **The No-Hiding Rule**: When positively formalizing a statute, never silently patch around a boundary gap, cliff, penalty inversion, deadlock, cross-law clash, or multi-interpretation ambiguity by adding unstated preconditions. Model the conflict faithfully (using `CnLaw/Kernel/Interpretation.lean` for competing doctrinal readings), prove the counterexample or divergence theorem, and register it into the defect review queue.
+   - **Legal Term Relativity**: Identical Chinese legal terms (e.g., 善意, 占有, 亲属, 重大损失) can carry distinct doctrinal meanings across statutes or departments. Scope definitions to their statute/article namespace rather than merging unrelated terms into one conflated global type unless expressly cross-referenced by law.
    - **Pure kernel proofs**: Zero `sorry`, `admit`, `native_decide`, custom `axiom` declarations, or module-level `set_option maxRecDepth`.
 2. **Automated Generation & Local Checks (UTF-8 No-BOM, LF Line Endings)**
-   - Install the pinned Lean toolchain (`v4.36.0` in [`lean-toolchain`](lean-toolchain)) and Python 3.10+.
+   - Install the pinned Lean toolchain (`v4.36.0` in [`lean-toolchain`](lean-toolchain)) and Python 3.10+. Install the boundary solver with `python -m pip install -r scripts/search-requirements.txt`.
    - Update `CnLaw/Generated/`, `reports/`, `results/`, and generated site HTML pages only via scripts. If you edit site-rendered doc pages (`ROADMAP.md`, `CONTRIBUTING_EN.md`, `developer-guide.md`, `maintainer-playbook.md`, `audit-log.md`), run `python scripts/build_site.py --exclude-phase3` to refresh their HTML pages.
    - If CI reports out-of-date generated files, download `generated-files-patch` from the run summary, apply `generated-files.patch` with `git apply`, and commit.
-   - Before requesting review (or moving a `Draft` PR to `Ready for review`), run from the repository root:
+   - Before requesting review or moving a PR from `Draft` to `Ready for review`, run full verification from the repository root. Replace `<base-ref>` with the local commit or ref you want to compare the PR against.
      ```sh
-     python scripts/build_skeleton.py --check
-     python scripts/sync_registry.py --check-topic
-     python scripts/build_site.py --check-topic
-     python scripts/sync_contributors.py --check
-     python scripts/verify.py
+     python scripts/verify_all.py --base "<base-ref>"
      ```
+     For verification on `main` without a comparison base, run `python scripts/verify_all.py --no-base`.
    - Place judgment replays directly under `scripts/judgments/` as `.lean` files citing the decision and issue checked, exporting `main : IO UInt32` (nonzero on disagreement). Use anonymous `example` declarations or private theorems in replays; place reusable public theorems under `CnLaw/`. To run a single replay, run `lake build` followed by `lake env lean --run scripts/judgments/<filename>.lean`.
 3. **Independent Audit & Documentation Map**
    - Once ready, one independent reviewer audits all three dimensions (statutory fidelity, formal/engineering rigor, legislative technique & bilingual parity) and records `VERDICT: CONVERGED`; maintainers inspect the full external fork diff before approving CI.

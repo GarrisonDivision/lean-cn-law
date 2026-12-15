@@ -8,6 +8,7 @@
 
 ```text
 lean-cn-law/
+├── .agents/skills/         # Official 6-module Agent Skills suite & index (for all compatible AI tools)
 ├── corpus/                 # Verbatim official statutory texts + manifest.json (updated via fetch_corpus.py)
 ├── CnLaw/
 │   ├── Kernel/             # Hand-written core primitives (Basic, Fault, Norm, Index, Interpretation, InterpretiveAuthority, Organization)
@@ -24,16 +25,22 @@ lean-cn-law/
 │   ├── fetch_corpus.py     # Fetches verbatim texts and maintains corpus/manifest.json
 │   ├── parsers.py          # Multi-format statutory parser (single-file, per-article dirs, unnumbered replies)
 │   ├── build_skeleton.py   # Generates Lean skeletons, chunked allRefsOk_append proofs, reports/, and results/
-│   ├── build_site.py       # Builds bilingual research reports (live repo metrics) and docs pages (--check)
+│   ├── build_defect_ledger.py # Builds 7-channel deduplicated 2-bucket results/unified_defects_ledger.json (--check / --check-topic)
+│   ├── build_site.py       # Builds bilingual research reports, progress dashboard, defect review center & docs pages (--check / --check-topic)
+│   ├── build_review.py     # Generates review and pilot pages for the website and offline use
+│   ├── generation/site_output.py # Writes changed files, stages Pages and checks local links
+│   ├── repo_rsi_digest.py  # Owner RSI governance telemetry digest & high-signal Issue/PR label triage engine
 │   ├── sync_contributors.py # Syncs commit, PR, issue, conversation and inline comment authors to the site and READMEs
 │   ├── test_labor_corpus.py # Official extraction & partial-repeal regression tests
 │   ├── tests/              # Unit tests for court sources, contributor sync, and repository infrastructure
 │   ├── lean_inventory.lean # Native Lean parsing and compiled metadata for theorem/audit inventories
-│   └── verify.py           # Unified end-to-end verification pipeline
+│   ├── verify.py           # Core suite for corpus checks, tests, Lean builds and axiom audits
+│   └── verify_all.py       # Full local verification using shared CI stages
 ├── reports/                # Machine-generated skeleton audit JSON
 ├── results/                # Structured findings tables aligned with lexifina/lean-us-law SCHEMA.md
 ├── docs/                   # Bilingual research docs, sharded mappings (mapping/), topic notes (topics/<dept>/), developer guide, and maintainer playbook (including docs/en/)
 ├── site/                   # Bilingual online portal, assets/{app.js, contributors.json}, phase reports, and primer
+├── build/site/             # Ignored Pages artifact, created with --output-dir
 ├── Main.lean               # Executable audit summary entry point (lake exe cnlaw-audit)
 ├── LICENSE                 # Apache License 2.0
 ├── NOTICE                  # Public-domain notice for official PRC statutory texts (Copyright Law Art. 5(1))
@@ -43,7 +50,7 @@ lean-cn-law/
 └── .github/                # CI (ci.yml), Pages (pages.yml), contributor sync (contributors.yml), Issue/PR templates
 ```
 
-**Never hand-edit**: `CnLaw/Generated/*.lean`, `CnLaw/Generated/**/*.lean`, `CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `reports/skeleton_audit.json`, `results/*`, generated pages under `site/research/` and `site/docs/` (except hand-authored `about-lean.html`), or auto-synced marker blocks in `README*.md`, `docs/{,en/}STATUS.md`, `docs/{,en/}legal-mapping.md`, and `site/{,en/}index.html`.
+**Never hand-edit**: `CnLaw/Generated/*.lean`, `CnLaw/Generated/**/*.lean`, `CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `reports/skeleton_audit.json`, `results/*`, `site/assets/defects_ledger.json`, generated pages under `site/{,en/}defects/`, `site/{,en/}research/`, and `site/{,en/}docs/` (except hand-authored `about-lean.html`), or auto-synced marker blocks in `README*.md`, `docs/{,en/}STATUS.md`, `docs/{,en/}legal-mapping.md`, and `site/{,en/}index.html`.
 
 ---
 
@@ -57,11 +64,15 @@ To check actual file bytes, check out mirror commit `8cfb75cfc5f3fb8a27e225d57c8
 
 ### Pinning a citation to a corpus snapshot
 
-`CnLaw.CorpusPosition.pin` looks up an existing `Loc` in the generated skeleton. The resulting `TextPosition` carries the corpus ID, manifest SHA-256, `ArticleId` and path within the article. Criminal Law Article 17-1 has ID `⟨17, 1⟩` and path `[]`. Article 17 paragraph 1 has ID `⟨17, 0⟩` and path `[1]`.
+`CnLaw.CorpusPosition.pin` looks up an existing `Loc` in the generated skeleton. The resulting `TextPosition` carries the corpus ID, manifest SHA-256, `ArticleId` and path within the article. Criminal Law Article 17-1 has ID `(.inserted 17 1)` and path `[]`. Article 17 paragraph 1 uses the ordinary identifier `17` (that is, `ArticleId.ordinary 17`) and path `[1]`. Unnumbered body text uses `ArticleId.body`. Aviation Article 91.03 uses `(.dotted 91 "03")`, not an inserted suffix or floating-point value.
 
 `CorpusPosition.resolveAt` queries text validity at any structural depth—article, paragraph, item, subitem, or deeper—on a given calendar day, keeping text validity separate from case-specific intertemporal applicability. It verifies the snapshot SHA-256 digest and structural existence first, then resolves by most-specific matching scope while enforcing that child validity intervals remain within every enclosing ancestor's interval by default (unverified early commencements or post-termination extensions return `conflict`; genuine statutory exceptions are passed via `CorpusPosition.resolveAtWith` using an independently verified `BoundaryException` predicate so arbitrary source strings never self-authorize). Instrument-wide commencement or termination is inherited with an explicit `inherited` basis, while non-conflicting partial repeals or delayed commencements override only the targeted subtree without affecting sibling provisions. Results distinguish `notYetInForce`, `inForce`, `superseded`, `repealed`, `expired`, `unknown` (`unverifiedDigest`, `nonexistentPosition`, `missingValidityData`), and `conflict`. For example, Income Tax Implementation Regulations Article 6(1)(5)(4) (`[1, 5, 4]`) explicitly inherits the regulation's commencement window, while Labor Disputes Interpretation I Article 32(1) resolves to `repealed` (`direct`) on 1 September 2025 as Article 32(2) and the article root remain `inForce` (`inherited`). The legacy article/paragraph adapter remains available as `CorpusPosition.resolveLegacyAt`. [Interface and checked examples](../../CnLaw/Semantics/Shared/LookupProvisionGenerated.lean)
 
-`CorpusPosition.pinPath` validates the full path in a current or archived text. Income Tax Implementation Regulations Article 6(1)(5)(4) has path `[1, 5, 4]`. There is no fifth subitem. The generator reads printed item and subitem labels. Relative references to the preceding article follow the order of that edition. Ordinary and inserted articles share an `ArticleId` representation. Existing Python integer keys and Lean `Loc` calls remain supported.
+`CorpusPosition.pinPath` validates the full path in a current or archived text. Income Tax Implementation Regulations Article 6(1)(5)(4) has path `[1, 5, 4]`. There is no fifth subitem. The generator reads printed item and subitem labels. Relative references to the preceding article follow the order of that edition. Ordinary, inserted, dotted and unnumbered body identifiers share `ArticleId`. Old two-field terms `⟨17, 0⟩` / `⟨17, 1⟩` remain compilable for existing models; zero is decoded as absence of an inserted suffix. New or modified Semantics must use ordinary numerals, `ArticleId.ordinary`, `ArticleId.inserted`, or `ArticleId.dotted`. The gate detects compiled references to `ArticleId.mk`, rather than guessing from tuple-shaped text. `ArticleKey` is a deprecated alias, not another type. Existing Python integer keys and Lean `Loc` calls remain supported; projection of a dotted identifier to the legacy numeric validity target returns none.
+
+The dotted-label pilot uses the first three article labels in chapter A of [CCAR-91-R4](https://xxgk.mot.gov.cn/2020/gz/202201/t20220129_3639033.html) (Ministry of Transport Order No. 3 of 2022, effective 2022-07-01). Display `header_raw` and look up `91.3` separately from `91_3`. Each `ArticleMap` holds one span of one corpus edition. `Coverage` separately records the checked sequence, known unused numbers and inactive positions. Missing evidence, a scope mismatch or a parse gap leaves a reason for review. Explicit reservations retain their structural position. Only `predecessors(..., live_only=True)` skips reservations, empty bodies and marked inactive positions. The complete Civil Code books and Company Law use checksum-pinned files and checked article ranges.
+
+`scripts/verify.py` compares the pilot and synthetic examples with Lean `ArticleSpan.previous?`. `ArticleSpan`, `Sec.articleId`, legal sources and `TextPosition` share the same identity; dotted identifiers preserve every digit after the dot and never degrade to an inserted suffix. The excerpt stays outside the production corpus, edition history and published index. Dotted ranges are unsupported. Full dotted-corpus ingestion still requires reviewed edition-local sequence evidence and generated proofs; the existing numeric skeleton and validity pipelines reject dotted inputs rather than invent continuity. Compatibility covers existing numeric constructors and lookups, not old field projections or constructor patterns on `ArticleKey`. Unnumbered body text cannot also have an inserted or dotted extension; invalid combinations expressible through the raw legacy constructor are not valid sources. The [2018 amendment](https://www.caac.gov.cn/PHONE/XXGK_17/XXGK/MHGZ/201812/t20181219_193583.html) (Order No. 40, PDF pp. 1–3, items II–IV) documents only the historical boundary tested here. It added 91.400 on 2019-01-01 and amended 91.703 and 91.707 under their existing numbers.
 
 Citation chains accept “、”, “和”, “或者”, “以及” and “及”. A following paragraph label without an article number inherits the most recent article; a new statute name starts a separate target scope. For example, Construction Contract Interpretation I Article 1(2) refers to Civil Code Article 153(1) and Article 791(2)–(3). [SPC text](https://www.court.gov.cn/zixun/xiangqing/282111.html)
 
@@ -70,6 +81,11 @@ Relative references such as “前两款” and “前三款” expand to the im
 Subsection headings that resemble item labels are recorded explicitly in the source inventory under `section_headings`, with their exact wording and following article. They are excluded from article paragraphs and items. In the Security Interpretation, the headings before Articles 37, 46 and 53 must not create item paths `[4, 1]` under Article 36, `[3, 2]` under Article 45 or `[2, 3]` under Article 52. A single-file corpus must contain each registered heading exactly once at its recorded boundary. Per-article directories may omit headings, but any that appear are checked for position and uniqueness. Ordinary unregistered items remain intact, and corpus bytes and digests are unchanged. [SPC text](https://www.court.gov.cn/zixun/xiangqing/282721.html)
 
 `CorpusPosition.pinAt` selects the text in force on a date before locating its provision. Article 57 of the 2007 Labor Contract Law took effect on 1 January 2008. The 2012 amendment was adopted on 28 December and the old text stayed in force through 30 June 2013. The revised article and its four new items take effect on 1 July. Transitional rules for individual contracts are stated in the amending decision. Archived texts are fetched and verified under `historical_editions` in the manifest. Current coverage counts use `corpora`. The event records changes to four articles, with separate digests for old and new positions. [Amending decision](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201307/t20130701_780700.html) · [Event data](../../corpus/edition_events.json)
+
+For codification or cross-instrument consolidation use `Edition.Event` with kind `codification`. In event data, `old_editions` lists texts expressly repealed by the event, `source_editions` lists other instruments supplying provision history without asserting their termination, and `new_editions` lists the new editions. The `changes` contain many-to-many links with each text edition and digest. Incorporating a provision does not automatically repeal its entire source instrument or establish semantic equivalence; verify those claims separately.
+
+
+Run `python scripts/replay_dispatch_capital.py` to compare only the Art. 57 registered-capital test. It checks the amendment event, whole-article link and both corpus digests, then selects the editions for June 30 and July 1, 2013. Each row gives `meets_minimum` in the same `inputs_fen` order, one fen below, at and one fen above each minimum (500,000 and 2,000,000 yuan). Insufficient evidence yields `insufficient` and a nonzero exit. The comparison does not assess premises, facilities, management systems or other conditions, licensing, registration or transition rules for existing contracts and operators.
 
 Every current text is registered from its recorded edition effective date, even when no amendment event has been collected. For example, the 2023 Company Law edition starts on 1 July 2024, rather than its original enactment or amendment publication date. Explicit events still determine the end of an old edition; an archived text without an event is not presumed to remain in force. Edition selection locates a recorded snapshot, without inventing missing history or deciding provision-level validity or temporal application to a case.
 
@@ -107,36 +123,80 @@ Versioned PRC statutory rules and regression suites live in [`CnLaw/Semantics/Co
 
 Use `evaluateProvisionValidityAndApplicabilityWithOrgCerts` with an edition-local `ProvisionAddr` and query day to retrieve nationwide validity and territorial applicability together. It verifies certificates and resolves validity on the same day. `ProvisionEvaluation.textValidity` carries the full `ValidityAnswer`, including the direct or inherited window, and the same answer feeds `caseApplicability`. Unknown, conflicting, or out-of-force text validity determines the corresponding case result. The national answer remains available when territorial facts are unresolved or a case date conflicts with the query day. Callers with an independent exception verifier can use `evaluateProvisionValidityAndApplicability`. The two existing adjustment queries continue to return `caseApplicability`. The address queries the registered validity data. Use the `TextPosition` entry point `resolveValidityWithOrgCerts` to verify the text structure and corpus digest.
 
+
+Named institutions belong in the Constitution, an organic law or another establishing instrument's topic. Use `LegalModel OrgId` for an identified institution, `LegalModel OrgType` for a class, and an `Organization.IdentityNames` mapping marked `@[legal_model, legal_organization]` for source-backed names of the exact edition. A class, abbreviation, superior-subordinate relation or matching name never grants authority. [Constitutional organization identities](../../CnLaw/Semantics/Constitution/StateInstitutions/Organizations.lean) cite Articles 57, 85, 93, 124, 129, 132, 135 and 137; [interpretive competence](../../CnLaw/Semantics/Constitutional/Legislation/InterpretiveCompetence.lean) supplies the separately grounded rules of Articles 48 and 119 of the 2023 Legislation Law. Kernel `InterpretiveAuthority.authorize` explicitly takes the applicable `CompetencePolicy`; unsupported matters remain pending.
+
+The incremental gate checks compiled raw `OrgId.mk` or `OrgType.mk` references, source-bound identity constants and conflicting registered keys in changed files. A different key must not duplicate an already registered concrete institution name. Genuine same-name distinct institutions require a source-bound `LegalModel (OrgId × OrgId)` and `IdentityDistinction` (`legal_organization_distinction`) for review, not automatic string-based identity merging. If a topic's explicit enumeration mapping uses an exact registered organization label, use the shared `OrgRef` directly or project via `OrganizationReferences` marked `@[legal_model, legal_organization_use]` (for example the Article 67(6) oversight list). The compiled gate checks the actual mapped values, blocking missing or divergent references without guessing the meaning of unregistered words. An institution class is not a concrete document issuer. Existing files migrate when changed. Case-specific identity remains external evidence. Use `IdentityNames.sourceSubject := true` only when the primary source identifies the normative subject; an institution being established or enumerated may instead be an object. Explicit `composedNames` can identify a coordinated printed phrase with a shared suffix, instead of treating a bare action word as an institution name. Comparison covers only the stated aspect, not the entire grant of authority.
+
+See [Constitution Articles 30 and 31](../../CnLaw/Semantics/Constitution/GeneralPrinciples/AdministrativeDivisions.lean) and [local organization models](../../CnLaw/Semantics/Constitution/StateInstitutions/LocalOrgans/Organization.lean). The source-bound territorial hierarchy is not a kernel enumeration. The real Article 30 first-paragraph Norm distinguishes changed parent-child pairings from equivalent ordering. The model preserves the printed line breaks; its explicit `joinPrintedLines` projection checks the extracted joined representation without dropping any punctuation or words. Article 96's standing-committee requirement reuses the known administrative classification; “city” and “district” alone do not determine level, and special administrative regions have a distinct legal regime. An actual local institution must be linked to a dated territory record, not inferred to exist from a duty to establish it. Unnumbered preamble source anchors remain distinct from missing extracted Norms.
+
+### Generic Legal Calendar, Statutory Period & Limitation Kernel (Issue #1295)
+
+The law-agnostic kernel [`CnLaw/Kernel/TimePeriod.lean`](../../CnLaw/Kernel/TimePeriod.lean) (importing only `CnLaw.Kernel.DatedReference`, with zero external dependencies) provides three reusable primitive layers:
+- **Exact proleptic Gregorian calendar & bijections (`Ymd`)**: leap-year and month-length validation, proved O(1) two-sided bijections and strict order preservation to both `DatedReference.Day` (`YYYYMMDD`) and Gregorian ordinal days (`0001-01-01 ↦ 1`), weekday calculation, and exact day/month/year arithmetic (distinguishing corresponding-day clamping under `excludeStartDay` from non-double-clamped `addMonthsInclusive?` under `includeStartDay`);
+- **Fail-closed holiday rollover & working-day engine**: `DayClass` separates `workday`, `statutoryHoliday`, `unknown`, and `conflict`; `adjustForHoliday` and working-day counting fail closed with distinct reasons (`.missingHolidayData`, `.scheduleConflict`, `.fuelExhausted`), with first-workday minimality proved for rollover; `addHours` and `checkDeadline` handle hour-based periods and last-day cutoff clocks (24:00 vs. business closing time);
+- **Limitation & exclusion period state machine**: `PeriodRegime` distinguishes ordinary limitation (admits suspension and interruption, not extension), long-stop limitation (immune to suspension and interruption, extendable by court grant), and exclusion periods (immune to suspension, interruption, and court extension); `suspensionTailStart?` anchors the final-N-month window to the unadjusted ordinary expiry so holiday rollover never shrinks the window and long-stop ceilings never trigger suspension; `replayEventsWithObstacles` carries ongoing obstacles across mid-obstacle interruptions, handles overlapping litigation/arbitration proceedings monotonically, and enforces last-day clock checks on interruptions.
+
+The semantic bridge [`CnLaw/Semantics/CivilCommercial/GeneralProvisions/StatutoryTimePeriod.lean`](../../CnLaw/Semantics/CivilCommercial/GeneralProvisions/StatutoryTimePeriod.lean) instantiates `CivilTimeLimits.Calendar` with the verified Gregorian Arts. 200–204 engine (reproducing `CivilTimeLimits.marchCalendar` by computation and proving agreement with `CivilTimeLimits.afterCutoff` and `afterClosing`), bridges `Epistemic ↔ Organization.FactStatus` losslessly, and verifies PRC Civil Code Arts. 188, 194, 195, 197, 199, 200–204, SPC General Provisions Interpretation Arts. 35 & 38, and a May 2024 holiday-rollover replay transcribed from State Council Notice 国办发明电〔2023〕7号.
+
 ### Repeal authority in historical references
 
 The optional `authority_evidence` on a `ParagraphRepeal` in `scripts/fetch_corpus.py` records the paragraph number within the authority article (`paragraph`), the complete direct repeal statement verified by a reviewer (`sentence`), and the SHA-256 of the entire single Markdown source file reviewed (`source_sha256`). The digest pins the source version and context in which a reviewer confirmed that the sentence directly repeals the target. Review the statement in context, including the surrounding paragraphs. Refresh the manifest with `scripts/fetch_corpus.py --only <target corpus ID>`, then run `scripts/build_skeleton.py`.
 
 The generator verifies that the registered evidence can be located in the original corpus. It checks the evidence digest against the same bytes it parses. It also checks the registered paragraph addresses, that the paragraph cites the target once, and that the complete sentence occurs on the paragraph's first line. The supported form is a complete “同时废止。” sentence whose subject is a single paragraph citation. Matching entries in `reports/skeleton_audit.json` include `repeal_authority` under `historical_ref_details`, with the corpus path, one-based line number, original sentence, and registered effective date. If any part of the authority file changes, the entry retains its original fields. Review the context again before updating the evidence digest.
 
+
+### Shared concepts, qualifiers and office holding
+
+- `Shared.PublicAffairs.Field` provides common topic identities such as education, science, culture and health. Each caller binds its statutory action, scope and actor; a common topic does not establish identical legal meaning or authority. Technology is not silently treated as science.
+- `Shared.QuantityCriteria` reuses `NumericBounds.Bound` for exact limits and a caller-supplied assessment for open quantities. Keep the amount, unit, counting basis and case/group identifier distinct. Missing or mismatched findings remain undetermined. A vocabulary does not establish a threshold for an appropriate or substantial quantity.
+- `Shared.Relations.assessRelation` checks both directions of a mutual relation for the same pair. One direction does not prove mutual performance or delegated power. Callers bind actual institutions, cases and evidence; an institution type alone is not instance evidence.
+- `Kernel.OfficeHolding` separates people, specific positions, tenure periods, confirmed holding evidence and authority for the requested act. Named offices belong to source-specific models. Missing, conflicting or unconfirmed records cannot authorize an act. Tenure and text validity are distinct.
+
+`Shared.ActionManners.ModifierRule` composes both degrees and manners. `DegreeRule` accepts a topic-scoped degree type and assessment; `MannerRule` represents manners. Quantitative degree criteria still use `QuantityCriteria`. An available nonnumeric-degree interface does not establish a real statutory witness for every term. Free, autonomous, independent, exemplary, close-contact and effort labels are not interchangeable. Callers supply the action-specific interpretation and assessment; missing rules do not default to freedom, and other action conditions remain in force.
+
+A qualifier's target and compositional effect must enter the model. Mapping a long phrase to a value that omits those meanings does not establish faithful modeling. Keep external facts, open standards and supported interpretive disagreement separate. This human review concerns fidelity of legal formalization, rather than whether the legislation itself contains a defect.
+
+### NormVerify diagnostics, failures and false positives
+
+CI does not automatically identify every extraction or modeling defect. A pending finding is not a confirmed error, and successful location or text coverage is not legal agreement.
+
+| Situation | Response |
+|---|---|
+| Missing source/interpretation bindings, definite mapping gaps or failed reviewed comparisons | Block added/modified scope; locate the cause without deleting regressions or inflating quotations |
+| Missing Norm, edition or applicability evidence | Report pending and exclude from complete coverage; regressions in previously reviewed comparisons still require resolution |
+| Substantive model/Norm/adapter disagreement | Preserve actual inputs and diagnostics; independently inspect official text, extracted fields and the model |
+| Suspected verifier false positive | Put the edition/locator, quotation, model declaration, failing command and minimal reproduction in the PR; maintainers confirm and fix the tool or bounded adapter with regression protection |
+
+A new issue is not mandatory for every diagnostic. Link existing issues and PR evidence first. Confirmed reproducible tooling defects may use the [architecture bug form](https://github.com/lean-cn-law/lean-cn-law/issues/new?template=architecture_bug.yml). Unresolved confirmed problems require the independent approval process below; authors cannot bypass it, findings remain visible and deferred scope is excluded from complete coverage. Formalization-fidelity and interpretation review targets in #1966 are separate from legal-defect screening.
+
+### Time-limited, independently approved NormVerify deferrals
+
+A contributor may request a temporary deferral on an exact `LegalModel` using `@[legal_model, norm_verify_defer "specific reason"]`, even where comparison evidence exists. This is not self-authorization. In an independently approved change, maintainers record the declaration, exact module SHA-256, pinned source SHA-256, matching reason, public review reference and expiry in `scripts/verification/normverify_deferrals.json`. PR CI reads approvals from its trusted comparison base, not its own proposed changes; approval expires on the stated date or if the reviewed file, reason or source digest changes. Only the specific comparison and its explicitly mapped source spans may be deferred. The ordinary architecture, binding, mappings and unrelated comparisons remain required. Reports continue to show actual diagnostics; an article with an approved deferral is not credited as complete. Link the review to the workflow in #1966.
+
 ## 2. Development Environment & Verification Pipeline
 
 - **Pinned Lean Toolchain**: See [`lean-toolchain`](../../lean-toolchain) (pure Lean 4 `v4.36.0`, no Mathlib; must stay UTF-8 without BOM and LF `\n`).
-- **Python**: Python 3.10+ (all core scripts use the Python standard library only).
-- **Windows / WSL Note**: On Windows development machines where Lean runs inside WSL (`~/.elan/bin`), invoke verification through `python scripts/verify.py` and **never run concurrent `lake build` processes** to avoid Lake lock contention.
+- **Python**: Python 3.10+ (CI uses 3.12).
+- **Windows / WSL Note**: On Windows development machines where Lean runs inside WSL (`~/.elan/bin`), run the full verification below as one process to avoid Lake lock contention. **Never run concurrent `lake build` processes.**
 
-Before committing or marking a PR ready, run from the repository root:
+Before committing on a topic branch or marking its PR ready, install the pinned Z3 dependency and run full verification from the repository root. Replace `<base-ref>` with the local commit or ref you want to compare the changes against.
 
 ```sh
-python scripts/build_skeleton.py --check
-python scripts/sync_registry.py --check-topic
-python scripts/build_site.py --check-topic
-python scripts/sync_contributors.py --check
-python scripts/verify.py
+python -m pip install -r scripts/search-requirements.txt
+python scripts/verify_all.py --base "<base-ref>"
 ```
 
-`scripts/verify.py` executes 8 sequential stages:
+On `main`, install the same dependency and run `python scripts/verify_all.py --no-base` to verify without a comparison base. PR checks in CI use the first parent (`HEAD^1`) of the checked-out merge commit.
+
+`scripts/verify_all.py` runs full verification across registries, the defect ledger, the site, Z3 boundary witnesses, the contributor wall, isolated department cold builds, the core library and the national library. The core suite, `scripts/verify.py`, includes the following eight checks.
 1. Verifies whole-file SHA-256 digests for current and historical corpora against `corpus/manifest.json`, including every file in a per-article directory. For texts with an official source in `fetch_corpus.SPECS`, it also checks pinned body digests and source/version metadata and retains the civil-interpretation-specific checks;
 2. Runs the `scripts/tests/` unit test suite;
 3. Runs offline sync checks `build_skeleton.py --check` and `sync_contributors.py --check`;
 4. Runs `scripts/test_*.py` extraction regression tests;
 5. Strips Lean comments and string literals and asserts zero `sorry`, `admit`, `native_decide`, or custom `axiom` declarations across all `.lean` files;
 6. Enumerates every source module under `CnLaw/` plus root `CnLaw.lean` and `Main.lean`, then builds explicit Lake targets so files absent from the root module's imports cannot be missed;
-7. Uses `scripts/lean_inventory.lean`, Lean's native parser, and compiled declaration metadata to check for module-level `set_option maxRecDepth` commands and verify explicit public theorems, active `#print axioms` commands, and `SEMANTIC_FAULTS`, then runs `lake exe cnlaw-audit`;
+7. Uses `CnLawNormVerify.Inventory`, Lean's native parser, and compiled declaration metadata to check for module-level `set_option maxRecDepth` commands and verify explicit public theorems, active `#print axioms` commands, and `SEMANTIC_FAULTS`, then runs `lake exe cnlaw-audit`;
 8. Runs `lake env lean CnLaw/AxiomAudit.lean` and checks that every registered declaration actually produces an audit result, including declarations with no axioms. Empty output, missing results, and malformed records fail verification; dependencies must remain strictly within `{propext, Classical.choice, Quot.sound}` with zero `sorryAx` or `Lean.ofReduceBool`.
 
 The theorem inventory uses canonical names supplied by Lean and supports multiline declarations, Unicode and `«escaped names»`, namespaces, and `_root_`. Private theorems, structure proof-field projections, and compiler-generated auxiliary theorems are excluded from the explicit public inventory. Every explicit public source declaration must match its compiled declaration location; missing matches fail verification. Supported commands include standard declarations and the listed namespace, section, mutual, and `in` forms. Custom command macros, `run_cmd`, and other unsupported commands fail explicitly instead of being skipped. This check does not claim to support arbitrary Lean metaprogramming.
@@ -154,6 +214,21 @@ For a per-article corpus, set `format` to `per_article_dir` and `local_file` to 
 Use a repository-relative `local_file` for both formats and paths relative to the corpus directory in `files_sha256`. Use forward slashes and omit `.`, `..`, and drive prefixes. Symbolic links and Windows reparse points are rejected at the corpus entry, in its parent directories inside the repository, and among per-article directory members.
 
 Citation deduplication distinguishes the source, target, resolution status and diagnostic. Valid and invalid references to the same endpoint are retained separately, and distinct errors receive distinct mechanical finding IDs. Repeated references with the same diagnostic still collapse, so reordering citations cannot hide an error behind a valid reference.
+
+### Build and check the static site
+
+| Task | Run from the repository root | Scope |
+| --- | --- | --- |
+| Update documentation | `python scripts/build_site.py --exclude-phase3` | Refresh bilingual docs and redirects only. Leave dashboards, research, defect centers and review pages untouched. |
+| Check a topic PR | `python scripts/build_site.py --check-topic --check-links --base "$(git rev-parse origin/main)"` | Check docs and archives, compare shared pages against the base, and validate the freshly rendered site in memory without writing files. |
+| Refresh shared pages | `python scripts/build_site.py --tracked-only` | Used by `sync-status.yml` after ledger and registry generation. Skip deployment bundles until the full `--check --check-links` pass. |
+| Rehearse deployment | `python scripts/build_site.py --check-links --output-dir build/site` | Stage and validate the complete artifact in a new or empty directory outside `site/`. Preview it with `python -m http.server --directory build/site`. |
+
+Keep shared styles, scripts and data in `site/assets/` and images in `site/figures/`. Chinese pages live at the root of `site/` and English pages under `site/en/`. The staging command copies working versions of Git-tracked static files and frozen reports, then writes freshly rendered pages, including `{,en/}review.html`, `{,en/}pilot.html` and `review-version.json`. It leaves `site/` untouched. Stage new static assets in Git to include them in the preview. In-place builds write only changed files.
+
+The link check covers local HTML targets, contributor and defect ledger data, and the revision and mode of all four review pages. External URLs and in-page fragments are outside its scope. Update the push paths in `.github/workflows/pages.yml` and the tests in `scripts/tests/test_site_build.py` when adding inputs. The project Pages workflow skips a repeat build when a sync run leaves `main` at its starting commit. Manual dispatch always rebuilds. Only the deploy job can publish the checked artifact.
+
+On a push to `main` or a manual run on `main`, `.github/workflows/publish-community.yml` dispatches the [organization website workflow](https://github.com/lean-cn-law/lean-cn-law.github.io/blob/main/.github/workflows/pages.yml) and reports its result. That workflow checks out this repository's `main` and runs `python scripts/build_review.py` against the committed `site/` tree. Verify this standalone command when changing the review pages. Keep the four generated pages and revision file out of commits. Use `python scripts/build_review.py --portable build/review` to export four offline pages.
 
 ### Import per-article corpora from the pinned mirror
 
@@ -192,18 +267,19 @@ This repository supports two parallel engineering tracks: the **5-step single-st
 1. **Ingest Verbatim Official Text**: Register the statute's official source, `norm_level`, path, and effective date in `scripts/fetch_corpus.py` (or a dedicated spec like `scripts/civil_source_specs.json`), then run `python scripts/fetch_corpus.py` to pin SHA-256 digests.
 2. **Generate Skeleton & Chunked Citation Proofs**: Add the module mapping to `MODULE_NAMES` in `scripts/build_skeleton.py` and run `python scripts/build_skeleton.py`. Cross-reference proofs are automatically chunked via `allRefsOk_append` without requiring global `maxRecDepth` overrides.
 3. **Author Formal Semantics & Universal Theorems (if applicable)**: Add `CnLaw/Semantics/<Dept>/<Topic>/<Module>.lean` with executable models, invariants, proved defect witnesses, and verified legislative patch theorems:
-   - Use integer fen (`Nat`) for currency and explicit positive-denominator rationals for shares/ratios;
-   - For `Option`-returning rules, enforce fail-closed defensive guards (e.g., class separation, positive-claim checks) and prove universal theorems for both `none` branches and boundary values.
+   - **Exact arithmetic**: Use integer fen (`Nat`) for currency and explicit positive-denominator rationals for shares/ratios;
+   - **Defensive guards & universal proofs**: For `Option`-returning rules, enforce fail-closed defensive guards (e.g., class separation, positive-claim checks) and prove universal theorems for both `none` branches and boundary values;
+   - **The No-Hiding Rule & Legal Term Relativity**: Never hide a discovered statutory gap, cliff, penalty inversion, deadlock, or multi-interpretation divergence behind artificial unstated preconditions—model it faithfully (using `CnLaw/Kernel/Interpretation.lean` for competing readings), prove the witness/divergence theorem, and register it into the defect queue. Scope Chinese legal terms (e.g., 善意, 占有, 亲属, 重大损失) to their specific statute/article namespace rather than merging distinct statutory definitions into one global type (see Section 6 below).
 4. **Sharded Mappings & Structured Findings (Zero-Conflict Isolation)**: Write bilingual provision-to-theorem mappings under `docs/mapping/<dept>/` and `docs/en/mapping/<dept>/` (or the corresponding departmental shard), place standalone domain notes under `docs/topics/<dept>/` (and `docs/en/topics/<dept>/`), and optionally wire sample output into `Main.lean`. Do **not** hand-edit `CnLaw.lean`, `CnLaw/AxiomAudit.lean`, or `docs/{,en/}legal-mapping.md` in topic PRs. Add any formally proved defects to `SEMANTIC_FAULTS` in `scripts/build_skeleton.py` and regenerate.
 5. **Sync Bilingual Documentation & Verify**:
    - Place new findings and amendment proposals below `<!-- phase:v0.3 -->` in `docs/findings-for-public.md`, `docs/amendment-proposals.md`, and their English counterparts. The `v0.2.0` tag pins both published research archives.
    - Keep development PRs separate from illustrated public reports (`site/public/`);
    - If you edit site-rendered documentation pages (`ROADMAP.md`, `CONTRIBUTING*.md`, `developer-guide.md`, `maintainer-playbook.md`, `audit-log.md`), run `python scripts/build_site.py --exclude-phase3` to refresh their HTML pages;
-   - Run `build_skeleton.py --check`, `sync_registry.py --check-topic`, `build_site.py --check-topic`, `sync_contributors.py --check`, and `verify.py`.
+   - Follow Section 2 to install the Z3 dependency, then run `python scripts/verify_all.py --base "<base-ref>"` from the repository root with the comparison base for your changes.
 
 ### Track B: Stage III Batch Pipeline Constraints (M3.1–M3.6)
 
-- **Topic PRs (zero global hotspot conflicts)** — Add your module under `CnLaw/Semantics/<Dept>/...` and its sharded bilingual mapping under `docs/mapping/<dept>/<topic>.md` and `docs/en/mapping/<dept>/<topic>.md` (or the department file `docs/{,en/}mapping/<dept>.md`). Topic PRs do **not** need to hand-edit `CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `docs/{,en/}legal-mapping.md`, `site/{,en/}research/phase-3.html`, or the six dashboard snapshot blocks in the READMEs, STATUS pages, and portal homepages. Run `python scripts/sync_registry.py --check-topic`, `python scripts/build_site.py --check-topic`, and `python scripts/verify.py` locally to verify full kernel axioms and isolated generation; post-merge automation refreshes all generated global files centrally.
+- **Topic PRs (zero global hotspot conflicts)** — Add your module under `CnLaw/Semantics/<Dept>/...` and its sharded bilingual mapping under `docs/mapping/<dept>/<topic>.md` and `docs/en/mapping/<dept>/<topic>.md` (or the department file `docs/{,en/}mapping/<dept>.md`). Topic PRs do **not** need to hand-edit `CnLaw.lean`, `CnLaw/AxiomAudit.lean`, `docs/{,en/}legal-mapping.md`, `site/{,en/}research/phase-3.html`, or the six dashboard snapshot blocks in the READMEs, STATUS pages, and portal homepages. Follow Section 2 to install the Z3 dependency, then run `python scripts/verify_all.py --base "<base-ref>"` from the repository root with the topic PR's comparison base. Post-merge automation refreshes all generated global files centrally.
 
 For automated batch compilation across national laws, administrative regulations, and SPC/SPP judicial interpretations (see [`ROADMAP.md`](ROADMAP.md)), enforce four architectural rules:
 
@@ -213,6 +289,21 @@ For automated batch compilation across national laws, administrative regulations
 4. **Case-Law Calibration Boundary for Layer 3**: Use judicial interpretations, SPC Guiding Cases, the People's Court Case Library, and publicly available anonymized judgments strictly to calibrate statutory models and document judicial splits—never to auto-grade individual court decisions.
 
 `OpenTextureTag` records explicit evaluative language matched by the parser for legal review. An unflagged article may still raise a question such as whether a particular allowance counts as wages. Accept that classification as an input, then prove the rule and consequences that follow. Document the interpretation, factual premises and scope in the legal mapping.
+
+#### Trial runs and review of national semantic sweeps (M3.3)
+
+Online runs of `scripts/national_semantic_sweep.py` call model providers. Use the pinned mirror and a private configuration outside the repository. Full scans, trials and offline rendering all require an explicit `--out-dir`. Keep both output and checkpoints outside the published audit directory. With `--limit-units`, choose a separate empty output directory for each trial. The checkpoint directory can be reused.
+
+```sh
+python scripts/national_semantic_sweep.py --mirror "$MIRROR" --keys-file "$KEYS" --checkpoint-dir "$CACHE" --limit-units 2 --out-dir "$TRIAL"
+python scripts/national_semantic_sweep.py --render-only --out-dir "$TRIAL"
+```
+
+Discovery reuses checkpoints for the same request, source text and model settings. Blind review also checks the candidate, examples and neighboring provisions. Records without request evidence require a fresh run. An explicit empty list counts as a successful scan. Invalid responses and failed reviews can be retried. The report's `scope` distinguishes selected units, units completed by both tracks and incomplete units. A statute counts as complete only when both tracks succeed on every unit.
+
+`quote_article` identifies the location of the quotation. The `articles` list also includes related provisions. Inserted articles retain their suffixes. Unnumbered decisions are checked against the body text. Ambiguous matches are excluded and counted separately. Agreement requires more than the same article and category. Inspect each track's quotation and example in `evidence`. All surviving leads require legal review. Offline rendering rebuilds only Markdown and marks missing scope information as unrecorded.
+
+To render a published dossier offline, copy its `summary.json` and `all_screened.jsonl` to a separate directory and pass that directory as `--out-dir`. The renderer rejects the published directory itself.
 
 #### Extracting explicit definitions (M3.2)
 
@@ -237,6 +328,20 @@ A known target with no incoming citations returns `known: true` and an empty `re
 The `status` field records the parser outcome (`resolved`, `external`, or `unresolved`). The `source_historical` and `target_historical` fields mark each endpoint independently using registered archived editions and exact paragraph-level repeals. The flags reflect recorded metadata, with `null` when the target cannot be established. For example, an invalid “preceding paragraph” reference in paragraph 1 stays under the parser's diagnostic address of paragraph 1, with `target_historical` set to `null`. A whole-article target does not inherit the flag from one of its paragraphs. The index covers citations extracted from current corpus entries. Locations in archived editions can be queried by their own corpus IDs. Renumbering and potentially obsolete citations require separate review.
 
 Run `python scripts/build_skeleton.py` to generate `reports/citation_index.json`. Add `--check` to compare the generated output with the file on disk. The index groups records by target address and follows the parser's deduplication rules, retaining distinct diagnoses at the same endpoint.
+
+#### Compare judicial interpretations with registered parent laws and citations (M3.2)
+
+```sh
+python scripts/authority_evidence.py
+```
+
+The command verifies corpus SHA-256 digests offline, uses the citation index extractor and writes UTF-8 JSON to standard output. The `interpretations` array contains one entry per judicial interpretation in the manifest’s `corpora`, sorted by corpus ID. Compare the recorded `parent_law_id`, its `registration` status and the `parent` snapshot with ordinary references to national laws in `citations`.
+
+- Each `relation` identifies the registered edition (`registered_edition`), another corpus of the same law (`same_law_other_corpus`), another law (`other_law`) or the absence of a comparable registration (`no_comparable_parent`). For example, `civil_code_succession_interp1` lists the Succession Book as its parent. Its citation to the General Provisions Book shares only the law ID. The citations in `public_institution_service_reply` leave its registration empty.
+- `source` and `target` retain the edition, digest, article, suffix, path, file and one-based starting line. Article 0 denotes an unnumbered text. An empty path denotes a whole article. `words` gives the literal excerpt and `citation_line` the first qualifying line in the paragraph. Distinct excerpts at the same endpoints appear separately.
+- A citation qualifies only if the records uniquely identify the indexed target edition when the interpretation took effect. Archived editions and other norm levels fall outside the comparison. The `excluded` array records repealed provisions, unresolved targets, item or subitem references that resolve only to a broader provision, adjacent markers of earlier versions and uncertain editions. For example, `traffic_accident_interp1` predates the indexed Road Traffic Safety Law edition, so those references require further checks.
+
+`review_reasons` lists registration and citation issues. Empty citations mean only that none qualified within this scope. Even an exact match leaves `review` at `pending`. The `unverified` list covers the legal basis, issuer and subject matter, procedure and document number, publication, filing and other evidence. The command does not run the authorization rules in `CnLaw.Kernel.InterpretiveAuthority` or determine whether the issuer acted within or beyond its powers.
 
 ---
 
@@ -293,6 +398,10 @@ For Articles 27, 44 and 52 of the Legislation Law, the query asks for a majority
 
 Two rule-pair examples use the same commands to check a contract extension and opposing presumptions in an archived succession model. [Rules, facts and results](rule-pairs.md)
 
+Run the pilot with `python scripts/search_boundaries.py --batch scripts/tests/fixtures/boundaries.json`. Supply a nonempty JSON array. Copy the source (corpus SHA-256 for voting, notice URL for bonuses), unit and condition from the fixture for each model above. For `vote`, `domain` bounds total membership inclusively. Search minimizes members, attendees and yes votes in that order. For `bonus`, both adjacent amounts must lie in the closed interval in integer fen. Search returns the smallest lower amount. Duplicate keys, noninteger numbers or invalid files fail the command.
+
+Standard output preserves order, zero-based indices and inputs. Results are `counterexample` (candidate), `no_counterexample` (unsatisfiable only within the stated domain and assumptions), `unknown` (incomplete search) or `insufficient` (invalid evidence, conditions or domain). Batch mode writes no Lean files. Candidates still require replay and legal review.
+
 ## Offline norm candidate checks
 
 Each JSON line is one proposed rule. Run the commands below to inspect the same input and emit its accepted records as Lean. In the fixture, rows 1 and 2 pass, row 3 quotes the adjacent paragraph, and row 4 cites Interpretation I Article 32(1) on its repeal date, 1 September 2025. Each rejection includes its physical line, field and reason. Both modes emit the good records and exit with status 1 when any record is rejected. An empty or wholly accepted batch returns 0.
@@ -314,3 +423,277 @@ lake env lean NormSample.lean
 The date check shares the provision windows used by Lean. A local repeal applies to its own path and its descendants. Other positions inherit their edition window when available. Missing effectiveness evidence yields `unknown_validity`. A broad source location cannot support a quotation found only in an inactive descendant. Drafts, unrecorded jurisdictions and case-specific temporal application require separate review.
 
 The generated Lean retains full positions, references, provenance and external facts and checks structure, time windows and `Coverage.ok`. Existing `Norm.refs` can represent an article or paragraph. The accompanying `targets` retain exact item/subitem paths. The JSON report marks accepted candidates as `semantic_review: pending`. The proposed norm type, actors, conduct and exceptions still require legal review. Reference checks cover the supplied targets. Review also checks whether the list is complete. Full verification compiles the example output. [Mixed fixture](../../scripts/tests/fixtures/norm_candidates.jsonl)
+
+### Reconcile concurrent extraction by article
+
+The first command replays 39 pilot rules from 27 distinct articles offline. JSONL alone cannot identify missing responses. The second command calls a model and may incur charges. Set `NORM_LLM_API_KEY` first. Use `NORM_LLM_BASE_URL` and `NORM_LLM_MODEL` to select a provider and model.
+
+```sh
+python3 scripts/run_norm_llm_batch.py --validate-only results/norm_pilot/gemini_flash_pilot.jsonl
+python3 scripts/run_norm_llm_batch.py --corpora income_tax_law --out-jsonl rows.jsonl --out-report report.json --emit-lean Batch.lean
+```
+
+Each rule must include `refs`. Use `[]` for no references. The runner supplies request metadata only for missing `schema`, `model`, `prompt` and `as_of` fields. The live report lists `jobs` in request order. Each job’s `lines` links one-based output JSONL line numbers to `accepted` or `rejected` entries. The compiler checks each rule against the requested corpus, SHA-256, article, suffix (zero if omitted) and date. Mismatched rules stay out of Lean. Valid rules in the same response are retained.
+
+In `job_counts`, a nonempty response with all rules accepted counts once as `covered`, even with multiple rules. An explicit `{"rules":[]}` counts as `empty`. A request error, malformed response or any rejected rule makes the job `failed`. Check the job’s `error` for failures without rows. The separate `counts` field counts rule lines. Any failed job or zero accepted rules across the entire batch gives exit status 1. Mechanical checks cannot establish completeness or semantic accuracy.
+
+### Checking paragraph read flags
+
+In the [Norm kernel](../../CnLaw/Kernel/Norm.lean), callers supply the ordered targets in `Coverage.worded`. Use `none` for the whole article and `some 0` for its first paragraph. `Coverage.ok` checks each record's article ID, location and rule references. `Coverage.complete` checks only that the target indices occur in order. Both checks can pass when the second of two paragraphs is marked unread.
+
+Call `Coverage.readComplete` on its own to check read coverage. It requires `ok` and an exact match between each record's `Sec` and the ledger's snapshot, including source file and line number, even for unread placeholders. It then matches targets in order against records with `read = true`. Extra records may be skipped. Each repeated target consumes a separate read record. With no targets, only record validity and snapshot equality matter. An empty ledger with no targets passes.
+
+`Item.read` defaults to `true`, so set it to `false` explicitly for unread placeholders. A read record may have `rules = []`. The check relies on the supplied list and flags. It cannot establish actual reading, completeness of the target list or rule extraction, or legal correctness. Run `lake build CnLaw.Kernel.Norm` to check the two-paragraph examples in `Coverage.readComplete_examples`.
+
+---
+
+## 6. No-Hiding Rule, Legal Term Relativity & Official Agent Skills
+
+### 1. Official Agent Skills Suite (`.agents/skills/`)
+
+Use the [three-sentence prompt](../../CONTRIBUTING_EN.md) or run the [entry skill](../../.agents/skills/lean-cn-law-start/SKILL.md). Keep its [replay cases](../../.agents/skills/README.md) current when commands, paths or rules change.
+
+- `python scripts/contribution_brief.py` uses local roadmap checkboxes and the review portal's deduplicated inputs. It returns up to three examples per selected statute and question type. It skips closed and claimed records unless reopened. Check prior objections first. `--focus 劳动` filters local examples by department, title or ID. Reuse the reported `--seed` to repeat tie-breaking with identical data.
+- Add `--live` to read open issues, PRs (including drafts), Discussions and Project #1 using the current GitHub credentials. Each feed reports its scan count and active entries or `unavailable`. Offline or missing data leaves ownership unknown. The tool writes nothing. Check full threads, replies, project descriptions, active diffs and recent merges before claiming work.
+- `python scripts/semantic_coverage.py --law-id cn_03_001 --articles 937 950` lists local registrations for the Civil Code chapter on property services, with Lean paths and public theorems for each article. Omit `--articles` for the whole law or add `--json` for structured output. Both endpoints must be live skeleton keys and are included. Use `17_1` for an insertion and `body` for unnumbered text. Multiple proofs for one article of the same law count once. Check sources and open PRs even for unregistered articles. Check Projects separately for claims. See the discussion on [counting rules](https://github.com/lean-cn-law/lean-cn-law/discussions/1842).
+- Turn a question into a test. For premises, contrast two sets of assumptions. For pairs, compare the actor, trigger and exception. For amounts, test equality and adjacent values. For references, check the source and target editions. Verify the source text and the model separately. Reuse a related PR or thread if it already covers the task.
+- `--focus` also narrows the displayed GitHub titles. Use `--json` for all active entries and metadata. A past request for changes can already be addressed. Check merged reviews too, e.g. `gh pr view 1730 -R lean-cn-law/lean-cn-law --json reviews,comments,files`.
+
+#### Batch preparation with legal AI, MCP or a knowledge base
+
+Ask an assistant to run these commands. Between them use an authorized retrieval tool to prepare `build/results.jsonl`. The script works offline. Select a field, statute or ID using `--focus`. Use `--kind premises|pairs|arithmetic|references` to select one group and `--offset 3` for the next batch on the same checkout.
+
+```sh
+python scripts/review_exchange.py export --focus 劳动合同法 --limit 3 -o build/questions.jsonl
+python scripts/review_exchange.py import build/questions.jsonl build/results.jsonl --tool "示例工具 2026-12-13" -o build/notes.json
+```
+
+Return one UTF-8 JSON object per question, copying its exact `id` and `key`. Choose an `assessment` from that question’s `choices` keys. In `reason`, explain a premise that changes the outcome or ask a specific question. Each string in `sources` should identify a public provision, edition and official source. With no supporting source, use `unknown` and an empty list. Keep private facts and proprietary text out of the exchange.
+
+```json
+{"id":"<id>","key":"<key>","assessment":"unknown","reason":"请核对例外条款在该日期是否生效。","sources":[]}
+```
+
+Use a fresh output path and the actual tool name and retrieval date. Missing, duplicate, changed or unavailable questions invalidate the batch. Results can arrive in any order. Import `notes.json` in the [pilot](https://lean-cn-law.com/en/pilot.html). Check the cited sources, editions and exceptions yourself. Machine notes appear separately and leave your answers blank. Export before leaving. See the [review guide](../review/README.md) for public feedback and attribution.
+
+### 2. The No-Hiding Rule
+
+When positively formalizing a statute or chapter in Lean 4, engineers routinely encounter genuine boundary vacuums, arithmetic cliffs, penalty inversions, voting deadlocks, stale cross-references, or multi-interpretation ambiguities. **Never silently patch around a statutory conflict to make a tidy positive proof pass** (e.g., by adding unstated preconditions, restricting the input domain away from the cliff, or weakening the conclusion):
+
+1. **Model the text faithfully**: Encode the active verbatim provision as written; where multiple legally defensible readings exist (literal, systematic, purposive), encode each candidate branch with its authority provenance in [`CnLaw/Kernel/Interpretation.lean`](../../CnLaw/Kernel/Interpretation.lean).
+2. **Prove the conflict explicitly**: Write a substantive, non-vacuous counterexample or divergence theorem (never tautologies such as `True` or `1 = 1`) witnessing the exact clash.
+3. **Register into the review ledger**: Record the finding in `SEMANTIC_FAULTS` (or sharded mappings / the relevant `legal-review` queue), optionally paired with a universally verified candidate amendment patch theorem, so legal reviewers can classify it honestly (`legislativeDefect` / `interpretiveGap` / `constructiveLeave`).
+
+### 3. Legal Term Relativity (Crediting Community Insight from Yu Haodi / 余昊迪)
+
+As confirmed both doctrinally and empirically by our M3.2 statutory definition extractor (`python scripts/extract_definitions.py`), identical Chinese legal terms—such as 「善意」(good faith), 「占有」(possession), 「亲属」/「近亲属」(relatives), 「重大损失」(major loss), 「经营者」(business operator), 「行政行为」(administrative act), 「内水」(inland waters), and 「船舶」(vessel)—often carry different statutory scopes and elements across departments, statutes, or even chapters of the same code:
+
+- **Scope definitions to their statute and article**: Unless a statute expressly incorporates another statute's definition, define legal predicates and types inside the relevant statute/topic namespace (recording the defining article and edition in the mapping shard). Never conflate distinct statutory concepts into a single shared global type.
+- **Boundary of shared primitives**: Restrict `CnLaw/Kernel/` and `CnLaw/Semantics/Shared/` strictly to law-agnostic mathematical, temporal, hierarchical, and multi-interpretation primitives.
+
+---
+
+## 7. Lawful Onboarding & Verification of Public-Domain Judicial Interpretations & Guiding Cases (M3.5)
+
+When formalizing SPC/SPP judicial interpretations or adding Guiding-Case replays under M3.5, contributors who keep an offline gitignored `local_refs/` library must enforce strict **public-domain intake verification + commercial copyright isolation**:
+
+1. **Source strictly from `local_refs/public_domain/`**:
+   - Judicial interpretations: `local_refs/public_domain/judicial_interpretations/latest_or_standalone/` (cross-checking `superseded_historical_editions/` for amendments, partial repeals, and temporal transitions);
+   - Guiding & official model cases: `local_refs/public_domain/guiding_cases/` (`spc/` Supreme People's Court Guiding Cases, `spp/` Supreme People's Procuratorate Guiding Cases, and `moj_administrative_reconsideration/` MOJ model cases).
+2. **Independent official verification & SHA-256 pinning**:
+   - Cross-verify document numbers (e.g., `法释〔2020〕15号`), promulgation dates, effective dates, and partial repeals against official SPC/SPP gazettes or China's National Laws and Regulations Database (registering any partially repealed paragraphs via `ParagraphRepeal` in `scripts/fetch_corpus.py`);
+   - Register source metadata and independent body pins (`expected_text_sha256`) in `scripts/fetch_corpus.py` or `scripts/civil_source_specs.json`, then run `fetch_corpus.py` and `build_skeleton.py` to pin SHA-256 digests in `corpus/manifest.json`.
+3. **Executable semantics & judgment replays**:
+   - Encode substantive interpretation rules under `CnLaw/Semantics/<Dept>/<Topic>/` linked directly to parent statutes (exposing both filled statutory gaps and inter-interpretation conflicts);
+   - Convert Guiding Case facts and holdings into automated `scripts/judgments/<name>.lean` replays (exporting `main : IO UInt32`) strictly to calibrate statutory models and document judicial splits—never to auto-grade individual court decisions.
+4. **Inviolable commercial-book firewall**:
+   - Publisher-copyrighted treatises, *Understanding and Application* (《理解与适用》) series, annual casebooks, and commentary volumes in `local_refs/commercial_books_local_only/` may be consulted **strictly offline** to catch false positives;
+   - **Never** commit, copy, or quote copyrighted commercial text into `corpus/`, Lean comments, Markdown docs, GitHub Issues, or PR descriptions (see [`NOTICE`](../../NOTICE) and [`GOVERNANCE.md`](../../GOVERNANCE.md)).
+
+---
+
+## 8. GitHub Projects CLI
+
+> Absorbing field-tested community practice (see [#1685](https://github.com/lean-cn-law/lean-cn-law/issues/1685)) for command-line deduplication, claiming, and PR status synchronization.
+
+Run each step separately in the same Bash session with `gh`, `awk` and an `upstream` remote pointing to this repository. Run `git fetch upstream main` first. Stop on errors or incomplete results. After a write times out, check the board before retrying.
+
+### 1. Check access and look for existing work
+
+```bash
+repo=lean-cn-law/lean-cn-law
+owner=lean-cn-law
+gh auth status
+identity=$(gh api graphql -f query='{viewer{id login} organization(login:"lean-cn-law"){
+  projectV2(number:1){id viewerCanUpdate items{totalCount}}}}' \
+  --jq '.data | .organization.projectV2 as $p |
+        [.viewer.id,.viewer.login,$p.id,$p.viewerCanUpdate,$p.items.totalCount] | @tsv')
+read -r user login project writable count <<< "$identity"
+echo "$login $project writable=$writable items=$count"
+gh project field-list 1 --owner "$owner" --format json
+gh project item-list 1 --owner "$owner" --limit 1000 --format json \
+  --jq '{totalCount, fetched:(.items|length), items:.items}'
+read -rp 'Topic keyword: ' keyword
+gh search issues "$keyword" --repo "$repo" --include-prs
+git grep -n -F -e "$keyword" upstream/main --
+```
+
+Verify the account and project. For a missing OAuth scope, run `gh auth refresh -h github.com -s project` and check again. If `writable` still differs from `true`, ask a maintainer for board access. Check that `fetched`, `totalCount` and the project item count agree. Increase `--limit` to fetch more pages if needed. Search pinned announcements, Discussions, past issues and PRs by scope, module, provision and synonyms. Check recent maintainer replies. Truncated results or inaccessible items can hide existing claims.
+
+### 2. Claim and verify the item
+
+Reuse an available card first. Check the owner, status and scope. For an issue, use `gh issue edit "$number" -R "$repo" --add-assignee @me`. For an unassigned draft, use `updateProjectV2DraftIssue` with `draftIssueId` and `assigneeIds: [$user]`. Preserve others’ assignments and work under review. Skip creation when reusing an item.
+
+**Run once only if no matching item exists.** Prepare a local `claim.md` with your handle, scope, exclusions, acceptance cases, deliverables and branch. Check that it is safe to publish. This creates a draft on the board and assigns you without opening a repository issue.
+
+```bash
+read -rp 'Title: ' title
+[[ "$writable" == true && -n "$title" && -s claim.md ]] &&
+gh api graphql -f project="$project" -f user="$user" -f title="$title" \
+  -F body=@claim.md -f query='
+  mutation($project:ID!, $user:ID!, $title:String!, $body:String!){
+    addProjectV2DraftIssue(input:{projectId:$project, assigneeIds:[$user],
+      title:$title, body:$body}){
+      projectItem{id fullDatabaseId content{... on DraftIssue{id title}}}
+    }
+  }'
+```
+
+Save the item `id` for field edits, `content.id` for draft title and body edits, and `fullDatabaseId` for the board link. The example uses the engineering track. Substitute `Legal Review`, `Defect Proof` or `Statute Batch` as appropriate, and set `Skill Track` (`Lean Engineering`, `Legal Review`, `Cross-Disciplinary`, or `Domain Lead`) and `Department` (e.g., `set_choice Department '民法商法'`) where applicable. Match field and option names exactly. After a partial write, retry only the missing fields.
+
+```bash
+read -rp 'Project item ID: ' item
+set_choice() {
+  local field option
+  read -r field option < <(gh project field-list 1 --owner "$owner" --format json \
+    --jq '.fields[] | select(.options) | . as $f | .options[] |
+          [$f.name,.name,$f.id,.id] | @tsv' |
+    awk -F '\t' -v f="$1" -v v="$2" '$1==f && $2==v {print $3,$4}') || return 1
+  gh project item-edit --project-id "$project" --id "$item" \
+    --field-id "$field" --single-select-option-id "$option"
+}
+set_choice Track 'Kernel & Infra' && set_choice Status 'In Progress / 进行中'
+```
+
+```bash
+check_card() {
+  gh api graphql -f item="$item" -f query='
+    query($item:ID!){node(id:$item){... on ProjectV2Item{
+      id fullDatabaseId project{id} isArchived
+      content{
+        __typename
+        ... on DraftIssue{id title body assignees(first:20){nodes{login}}}
+        ... on Issue{id title url assignees(first:20){nodes{login}}}
+      }
+      fieldValues(first:50){nodes{... on ProjectV2ItemFieldSingleSelectValue{
+        field{... on ProjectV2SingleSelectField{name}} name
+      }}}
+    }}}' --jq '.data.node'
+}
+check_card
+```
+
+Before starting, verify the project, active (unarchived) item, title, scope, assignees, track, department and status. Substitute the numeric ID in `https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=<fullDatabaseId>`, save the link and include it in the PR body.
+
+### 3. Sync after opening a PR
+
+```bash
+read -rp 'PR number: ' pr
+gh pr view "$pr" -R "$repo" --json number,url,state,isDraft,headRefName,headRefOid,mergeable,statusCheckRollup,body
+check_card
+```
+
+- For an issue, check closing links with `gh issue view "$number" -R "$repo" --json closedByPullRequestsReferences`. Use `Closes #number` only when the PR should close that issue.
+- A draft’s body link does not populate the native **Linked pull requests** column, and marking a PR `Ready for review` does not change a draft card’s item type. Keep the draft and consider prefixing its title with a single PR number. Copy the full current body into `updated.md`, preserve the scope and update the same progress section with the PR URL, branch, full HEAD SHA, verification, review and CI results. Confirm nobody edited the card in the meantime. Run the next block only for a draft.
+
+```bash
+read -rp 'DraftIssue content ID: ' draft
+read -rp 'Original title without PR prefix: ' original
+[[ -n "$original" && "$pr" =~ ^[1-9][0-9]*$ && -s updated.md ]] &&
+gh project item-edit --id "$draft" --title "[PR #$pr] $original" --body "$(cat updated.md)"
+check_card
+```
+
+Recheck the PR and card on follow-up. Verify the number, links in both directions and latest commit. Run `set_choice Status 'Legal Review / 待法学复核'` once awaiting doctrinal review, or keep `In Progress / 进行中` during engineering review. Keep unresolved legal questions in Legal Review even after merge. Once the change is merged and all acceptance and review items are settled, run `set_choice Status 'Done / 已完成'` and verify with `check_card`. Investigate a closed, unmerged PR before changing status.
+
+### Example review guide for statute PRs
+
+Keep the independent review notice in the PR summary. Ask a neutral question before linking to evidence. Other PRs may omit the entire guide.
+
+#### One scenario with three columns
+
+What changes when the recovered value exceeds the outstanding balance by one fen?
+
+New finance lease model under the Civil Code effective 1 January 2021. [Card 339656536 in PR #1795](https://github.com/lean-cn-law/lean-cn-law/pull/1795) · [Evidence shard](https://github.com/lean-cn-law/lean-cn-law/blob/6ac5c9fe12a8e1703c059efb00c9cb8fa0e02cb9/data/semantic_coverage/finance-lease-residual.json) · [Chinese mapping](https://github.com/lean-cn-law/lean-cn-law/blob/6ac5c9fe12a8e1703c059efb00c9cb8fa0e02cb9/docs/mapping/civil-commercial/finance-lease-residual.md) · [English mapping](https://github.com/lean-cn-law/lean-cn-law/blob/6ac5c9fe12a8e1703c059efb00c9cb8fa0e02cb9/docs/en/mapping/civil-commercial/finance-lease-residual.md)
+
+| Official source | Boundary | Lean proof |
+| --- | --- | --- |
+| [Article 758(1)](https://www.court.gov.cn/zixun/xiangqing/233181.html) | With all other conditions met, compare a recovered value equal to unpaid rent plus other costs with one fen more. | [Equality](https://github.com/lean-cn-law/lean-cn-law/blob/6ac5c9fe12a8e1703c059efb00c9cb8fa0e02cb9/CnLaw/Semantics/CivilCommercial/Contracts/FinanceLeaseResidual.lean#L137) · [One fen above](https://github.com/lean-cn-law/lean-cn-law/blob/6ac5c9fe12a8e1703c059efb00c9cb8fa0e02cb9/CnLaw/Semantics/CivilCommercial/Contracts/FinanceLeaseResidual.lean#L144) |
+
+The first comparison assumes ownership was to pass to the lessee at expiry, the lessee paid most of the rent but could not pay the balance, and the lessor terminated and recovered the asset for that reason. The model fixes neither a percentage for “most” nor a reasonable compensation amount.
+
+#### One task with several scenarios
+
+[PR #1800](https://github.com/lean-cn-law/lean-cn-law/pull/1800) used one card (339664205 in the summary) for four mandate scenarios. The following example shows how to describe the task before implementation and reuse the same IDs in review.
+
+- Scope · Civil Code, effective 1 January 2021, Articles 929–930. Examine losses on both sides of a mandate and acts beyond authority.
+- Acceptance · For A1–A4, provide an executable model, universal proofs and boundary cases. Link the [evidence shard](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/data/semantic_coverage/mandate-loss.json) and mappings in [Chinese](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/docs/mapping/civil-commercial/mandate-loss.md) and [English](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/docs/en/mapping/civil-commercial/mandate-loss.md).
+
+| Official source | Scenario | Boundary | Lean model and proof |
+| --- | --- | --- | --- |
+| [Art. 929(1)](https://www.court.gov.cn/zixun/xiangqing/233181.html) | A1 · Paid mandate | With loss and causation fixed, does ordinary negligence suffice? | [Change payment status](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/CnLaw/Semantics/CivilCommercial/Contracts/MandateLoss.lean#L370) |
+| [Art. 929(1)](https://www.court.gov.cn/zixun/xiangqing/233181.html) | A2 · Gratuitous mandate | Compare ordinary negligence with gross negligence or intent. | [Fault threshold](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/CnLaw/Semantics/CivilCommercial/Contracts/MandateLoss.lean#L129) |
+| [Art. 929(2)](https://www.court.gov.cn/zixun/xiangqing/233181.html) | A3 · Excess of authority | What if the excess did not cause the principal’s loss? | [Counterexample](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/CnLaw/Semantics/CivilCommercial/Contracts/MandateLoss.lean#L401) |
+| [Art. 930](https://www.court.gov.cn/zixun/xiangqing/233181.html) | A4 · Agent’s loss | While handling the mandate, was the cause attributable to the agent? | [Conditions](https://github.com/lean-cn-law/lean-cn-law/blob/5a85823cc893db14f7f7e5ec710d5d7b0f63d77c/CnLaw/Semantics/CivilCommercial/Contracts/MandateLoss.lean#L271) |
+
+#### Several tasks in one PR
+
+Keep each task on its original card with its own scope and acceptance criteria. Group related tasks around a common legal question. For example, if task A covers A1 and A2 and task B covers B1, link each card in a separate index row and use the same IDs in the four-column table. Record the result for each scenario, including pending checks, and link each task’s shard and both mappings. Link the PR back from each card. An independent defect or a complex cross-law dispute may warrant a separate or stacked PR. Explain the split and dependencies.
+
+Separate statutory text, modeling choices and proof scope. Link competing interpretations to counterexamples or divergence theorems and the review record. Keep risks visible and collapse only long logs. After each push, update proof links to the full HEAD SHA and verify line numbers, card links, tables and checkboxes.
+
+### Exact Rationals, Pro-Rata Distribution, and Priority Waterfalls (Issue #1313)
+
+The law-agnostic kernel [`CnLaw/Kernel/Allocation.lean`](../../CnLaw/Kernel/Allocation.lean) (zero external imports, zero jurisdiction-specific hardcoding) provides three reusable quantitative distribution primitives (94 public theorems):
+- **Exact non-negative rationals (`ExactRat`) & integer ceiling division (`ceilDiv`)**: positive-denominator invariant, cross-multiplication equivalence and total preorder, `add` / `mul` / `subClamped` / `divNat` and fail-closed `div?` (returning `none` iff the divisor is zero), canonical `Nat.gcd` reduction (coprimality, idempotence, and canonicality), equivalence-invariant `floor`/`ceil`, and `ceilDiv_le_iff`;
+- **Pro-rata proportional distribution**: `splitProRataExact` (uncapped proportional split failing closed to `none` iff total weight is zero), `payProRataExact` (claim-capped payout with exact sum conservation, strict proportional fairness, and pool/claim monotonicity), and `payProRataFloor` (smallest-unit floor payout agreeing entrywise with `ExactRat.floor`, separating `roundingDust` from `surplus`, and proving the tight bound `roundingDust < claims.length` for non-empty claim lists);
+- **Multi-tier priority waterfalls**: `waterfallTiers` (aggregate tier budgets) and `waterfallDetailed` (two-level ordered tiers × within-tier exact pro-rata payouts), proving global conservation, exact tier-sum alignment with `waterfallTiers`, direct and contrapositive cross-tier strict priority, within-tier proportionality, pool monotonicity, and suffix independence.
+
+The cross-domain semantic bridge [`CnLaw/Semantics/Shared/StatutoryAllocation.lean`](../../CnLaw/Semantics/Shared/StatutoryAllocation.lean) (`namespace CnLaw.Semantics.StatutoryAllocation`, 24 public theorems) proves exact alignment—without changing any existing module signature—with Civil Code Book VI `Succession.Frac` (lossless isomorphism), Enterprise Bankruptcy Law Arts. 41–43 & 113 `Bankruptcy.Basic` (static-priority waterfall, 5-tier detailed creditor distribution, and floor pro-rata), Civil Code Art. 560 `ContractDebtAllocation.allocate`, and Company Law Arts. 210(1), 214(2) (+ MOF 财资〔2025〕101号), & 225(1) `CompanyLaw.ReservesWaterfall`.
+
+New hand-written models encoding equivalent numeric bounds or open enumerations should use `NumericBounds`, `OpenEnumeration`, or a proved adapter. Source-only modules need no import. Register model-specific witnesses explicitly in the optional `python3 scripts/norm_verify_advisory.py` check.
+
+### Legal sources, interpretations, and model associations
+
+For new or migrated substantive legal models, use the direct `@[legal_model]` declaration and `LegalModel α` provided by `CnLaw.Kernel.LegalModel.Attributes` to associate the actual model value, versioned statutory source (`LawSource.SourceText`), and interpretation rationale (`Interpretation.Reading`). Reuse checked sources; for a law not yet assigned a national corpus ID, use an explicitly pending source carrying its official name, version, provision locator and verbatim quotation. Do not invent an ID or silently accept a candidate match. Substantive helper judgments and representation types expressing statutory concepts fall within binding audit scope; pure calculations, law-agnostic abstractions and source-only references do not require invented legal sources.
+
+At the file start, state provision coverage, editions and navigation. Organize by provision: types, model, source at its first use and interpretation association, then regression proofs. Inline one-use sources or interpretations; reuse existing declarations instead of collecting all quotations up front or maintaining a parallel author verification registry. Shared legal patterns across editions should reuse computation while retaining distinct provenance and applicability. Use clear and sufficiently detailed Chinese comments to explain legal meaning, premises, units, proved properties, and applicability limits.
+
+Distinguish express wording, companion norms, authoritative interpretations, modeling assumptions and external facts. A reading is not an adopted legal conclusion. Missing evidence or competing readings must not silently produce a fixed outcome; reuse Interpretation/Candidate and InterpretiveAuthority. Record review support separately through `CnLaw.Interpretation.ReviewVote` (module `CnLaw.Kernel.InterpretationReview`), with the exact versioned provision, reading and content revision, optional candidate identifier, review round, evidence reference and existing voting tally. Ordinary readings can be reviewed without inventing competing candidates. A NormVerify coverage gap or actual-input diagnosis can use the same ReviewTarget as an independent review point even when no legal model exists, without treating a finding as a legal conclusion. Review support—even unanimity—does not change candidate legal status, binding authority or legal priority. Official decision procedures require separate source-backed competence and procedural evidence. Do not infer cross-law applicability from identical terminology or change legal premises to make proofs pass. Ordinary Semantics must not import national extracted Norm or NormVerify. The independent verification layer injects reviewed snapshots and compares source anchors, conditions and actual model results. Run `python3 scripts/build_norm_verify.py --check`, `lake build CnLaw.Generated.NormVerify CnLawNormVerify`, and full repository verification. Separate real samples, synthetic counterexamples and historical text without structured data; finding an anchor does not establish legal agreement. Absence of a Norm or independent comparison remains pending rather than blocking new models by default. Every added or modified Semantics file (including Shared) must pass the structural gate: substantive definitions and representation types require a complete reading and source association; pure helpers use `@[legal_auxiliary "specific reason"]`; ordinary models must not depend on extraction or verification modules. Untouched legacy modules migrate by topic. Run `python3 scripts/check_semantics_conformance.py --base <base-commit>`. Other NormVerify findings remain advisory; independent reviewers must explicitly address discrepancies and missing evidence. For added or modified Semantics modules, explicit typed enumeration and institution-subject projections with a uniquely reviewed snapshot must pass `python3 scripts/build_norm_verify.py --required-base <base>`. This incrementally gates deterministic comparisons in a temporary driver derived from compiled metadata, not all advisory findings. The advisory `--report --coverage-base <base>` inventories actual records for changed primary article/version groups: enumeration projection, subject only, quotation only, no discovered evidence, unread, or empty extraction. It does not certify full official text or interpretation; supporting citations do not imply full modeling of their articles. The generated typed-projection inventory guards previously reviewed exact anchors/types/aspects against silent removal while allowing equivalent renaming. Missing extraction, unsupported interpretation and unreviewed aspects remain pending.
+
+For edition-aware models, reuse `Kernel.Edition.Version`, `Selection`, `lookup` and `Event`. Maintain common edition identities per law and restrict topic inputs to evidence-backed editions. A unique dated text lookup does not decide case-specific transitional applicability; missing or conflicting evidence must not default to the current text. Use pinned text digests and structural positions for recorded changes; distinguish an explicit insertion/removal from an unrecorded relation. In cross-instrument codification, distinguish editions explicitly ended from still-effective instruments supplying source provisions.
+
+An added or modified Semantics list-valued `LegalModel (List α)` requires a `LegalModel.EnumerationMapping` indexed by that exact model in its own topic: the kernel checks nonempty and distinct canonical phrases and complete coverage of the modeled enumeration, while the tooling verifies the phrases occur in the versioned quotation or an explicitly cited supporting paragraph of the same law and edition. A non-recursive, parameter-free and index-free `@[legal_model] inductive` constructor family (including payload sums, excluding mere records) also requires each constructor to occur in a source-bound version slice, or to be explicitly classified as a non-statutory auxiliary constructor with a reason. The latter cannot also be mapped. Edition-specific slices need not exhaust the common type; constructor-head coverage does not prove that every payload value is statutory, which must be checked against an explicit typed list. For composite values, map full related tuples (such as an office and its quantity) rather than independent sets; the gate follows nested constructors of the mapped value. Topic-local pure `EnumerationProjection` declarations are classified as `@[norm_projection]` review descriptors, not legal or auxiliary models and discovered against the exact binding and assembled with real extraction downstream; do not create law-specific handwritten verifier modules. A theorem statement must depend on a bound legal model; pure proof helpers declare a reason, use anonymous examples with local fixtures for pure model regressions; synthetic counterexamples carry no legal model attribute. Reserve legal_auxiliary for non-normative computation helpers. Reuse generic regressions and add only necessary, distinguishing topic examples. A mathematical proof does not establish legal fidelity. The engineering Lean drivers live in the explicit tooling modules of `CnLawNormVerify`, which ordinary Semantics must not import; the normal verification root does not import these engineering tools. Python implementations are organized into `scripts/generation`, `scripts/verification`, and `scripts/reporting` with thin compatibility entrypoints. Legacy handwritten Lean in scripts may be removed during migration but not extended or rewritten.
+
+### Unified editions and textual validity (incremental migration)
+
+`Kernel.TemporalValidity` is the single implementation formerly named `DatedReference`; the legacy module still compiles but is deprecated. `Edition.Reference` distinguishes a version identity from commencement, and `SourceText.inEdition` accepts a generated reference. Ordinary provisions inherit the edition window without a separate validity model. A registered express validity provision uses `@[legal_model, legal_validity_event]` and `LegalModel.validity reading <generated reviewed declaration> rfl`. CI verifies the precise edition, quotation, type, actual use of the registered constructor, date and scope rather than guessing from keywords; effect-only provisions must not substitute an independent local comparison. Mixed clauses require their registered effect component alongside other judgments. Never default an unconfirmed historical witness to the latest edition. Partial repeal, staggered commencement, codification lineage and individual transitional applicability remain separate. Provision-level changes reuse `Edition.Change.before/after` without inferring that every provision changed.
+
+Declare one identity type and one `Edition.Family` marked `legal_edition_family` for each instrument. A short instrument may declare them at the top of its own Semantics file; use a shared `Editions` module when several topics need the same registration. Keep unknown historical keys unassigned. Topics construct sources with the kernel `family.source .edition article paragraph quotation` (or `Provision.fromFamily` for a location). Derive `Edition.Selection` from the actual version-specific `LegalModel` bindings with `LegalModel.supportedEditions`, rather than maintaining another edition list. Supporting quotations and merely registered editions do not imply modeled coverage. `expectedAtEdition?` distinguishes no unique binding from a model that itself returns an empty result. The gate detects direct literal identity construction for existing families in compiled topic declarations. Construct edition identity/window records in that owner, not parallel topic-local selectors. The incremental gate imports all existing owners, checks compiled types and dependencies, unique instrument identity, and source edition keys. The family tag and linked identity type provide the classification directly. The family may register pinned text evidence by exact edition reference; use kernel `Family.pinnedText`, `Family.textAt` and `Family.identityAt`, never repeat per-instrument selectors. A topic may mark its binding-derived Selection alias with `@[edition_selection]` to generate dot constructors for actual members only. Use `Edition.select` for a proven member of the scope derived from bindings, not a topic-local ScopedEdition. Missing window evidence is `incompleteEvidence`, not a negative validity result. Changes to an Editions owner also check the source keys of unchanged consumers, without turning their unrelated legacy architecture debt into a gate. Only added/modified files are blocked; unclassified legacy finite selectors are candidates for review, not inferred identities. Individual transitional applicability, contract commencement and ordinary periods are separate. New or modified topics must not directly import another topic's raw `legal_source` constant: write the exact citation locally or reuse its bound model. Inline source quotations in bindings by default or project an already bound source. A standalone legal_source is reserved for a necessary complete structural unit, such as a source-only registration or independent lineage endpoint. With independent pinned full text and matching source shape, the incremental gate rejects a standalone excerpt or mismatched quotation. Missing full-text evidence remains a review item. Inline excerpts do not establish full-provision coverage, and reading.source reuse does not establish reuse of the modeled judgment. Cite numbered items at their verified structural path (for example `1.9` for the ninth item in paragraph one), rather than the whole paragraph. The incremental gate independently checks unique item paths against the reviewed skeleton and edition/digest. NormVerify distinguishes an exact item from an explicitly labelled parent-record projection; it does not infer an item from the order of extracted rules. Missing structural evidence is not a contradiction. A previously reviewed multi-item witness may explicitly request its recorded parent and check exact quotations itself.
+
+For one normative question with version-specific parameters, declare `@[legal_versioned_model] def name := LegalModel.Versioned.fromEditions family evaluate [.at .edition article paragraph quotation describe parameters, ...]`. The Lean attribute generates the cases into ordinary verified model projections. Use `.retained [.editionA, .editionB] article paragraph quotation describe parameters` for explicitly reviewed editions with identical text, reading and parameters; each edition retains its own source and independent quotation check. Unbound editions never inherit by default. A deleted or replaced provision alone does not prove that an institution ceased to exist or that other competences were transferred; those conclusions require separate evidence and interpretation. The shared function may branch on nested parameters; absent editions do not default to the current rule. Add `(lineage := [reviewedChange ...])` in the same declaration to link registered exact provision changes, including multiple before/after endpoints, cross-instrument origins, and repealed texts. Lineage does not itself establish semantic equivalence or individual applicability. New or modified marked legal judgments with a compiled input that selects multiple registered editions (including a closed Edition.Selection) must depend on a unified versioned binding of the same registered family and actually call a versioned rule lookup in its value dependency graph; merely referencing a supported input type or a fixed case is insufficient. Singleton inputs, output-only date lookup and historical citations are not evidence of a cross-version judgment. Unknown dynamic scopes and semantic identity of unrelated closed definitions are not inferred from names.
+
+The common `Editions` facade holds instrument-wide edition identity, name mapping, verified text/validity windows and scoped version selection. An express whole-law commencement rule can be bound there. Provision-specific insertions, replacements and splits belong to the relevant topic model, not a central list of handwritten article changes. `Generated.EditionHistory` derives edition references, windows, verbatim corpus labels and checked provision-change groups from the existing source/event data; `reviewedChangesFrom` / `reviewedChangesTo` query by fixed position. A `Family` maps each identity to its explicit version key and separately verified formal name; the same official title can occur in multiple editions. Missing version/unchecked aliases remain unknown. Independent name comparison against national snapshots is an identity check, not semantic content agreement.
+
+Use `@[legal_model, legal_provision_change]` and `LegalModel.provisionChange` with a generated group from `edition_events.json`. The primary endpoint index selects the main source; generation pins the version, article, path, digest and quotation of every endpoint, and the interpretation includes them all. A known insertion or removal can have an empty side; unknown changes have no reviewed object. Whole articles and paragraphs are supported; deeper paths retain their structural links without quotation bindings. Examples are the 2015 Legislation Law Article 3 split into 2023 Articles 3 and 4, and the 2007/2012 Labor Contract Law Article 57 replacement. Do not infer semantic equivalence.
+
+Validity discovery additionally matches complete self-referential whole-instrument commencement sentences in digest-verified single-file corpora against edition metadata, not a model's own quotation. Retained historical commencement dates that disagree with a revised edition remain advisory; ordinary deadlines, references to other instruments, and compound clauses are not automatically inferred. Ethnic Unity Promotion Law Article 65's actual national Norm compares the quotation, edition and structured date separately, treating absent extraction and unsupported scopes as unknown. Other staggered or partial effects require explicit evidence and suitable adapters. This is not a complete national edition registry; untouched legacy files migrate gradually. The existing #2001 bounded legacy transition does not waive the independent new edition, validity or deprecated-interface checks on changed files; inventory remains advisory.
+
+
+Finite legal constructor families must be classified as `legal_action` or `legal_non_action`. Actions reuse `CnLaw.Semantics.Shared.ActionVocabulary.Action` or supply a unique topic-local, source- and interpretation-bound typed adapter whose mapped statutory values are nonempty; each exact enumeration source (edition, position and quotation) must be present as its primary or explicitly supporting source. The shared vocabulary may grow with neutral concepts, but cannot define concrete powers or globally settle legal meanings: each caller binds the particular edition, actor, object, conditions and effect. For example, a decision to approve retains both the decision and approval components, without conflating deciding on approval with carrying it out. The gate checks role and adapter completeness in added or changed files; untouched legacy files receive advisory diagnostics. No identifier or Chinese keyword heuristic classifies actions. Human review still determines the fidelity of the role and interpretation.
+
+NormVerify also derives source-text positions from compiled semantic mappings, merges overlapping spans, and reports gaps, repeated-location ambiguity and connective-based candidate subclauses. Once the baseline exists, new entirely unmapped sentences or semicolon clauses and loss of previously mapped spans fail the incremental check. A comma or connective alone cannot establish an omitted legal rule; alternatives, exceptions and open enumeration markers carry substantive meaning. Other gaps become independent review findings with source, quotation positions and model revision for the downstream human review in #1966. This layer does not implement that workflow or equate textual coverage with legal correctness or full-article coverage.
+
+NormVerify article coverage is not drawn from manual semantic-coverage records. Run `python3 scripts/build_norm_verify.py --report --conclusions-output reports/norm_verify_article_conclusions.json` to derive conservative conclusions from actual Lean comparisons, independently pinned complete text and compiled mappings. Count only complete current-edition exact numbered articles, deduplicated; unnumbered bodies and unsupported sources/locators remain separate. README and dashboards display the last full run revision, not an incremental result. Scheduled main synchronization refreshes only when the tracked input fingerprint changes; normal PRs need not recompile the repository to calculate the statistic.
+
+Whole-article incremental gate: `python3 scripts/build_norm_verify.py --require-complete-base <base>`. For added or modified topic primary provisions with independently pinned complete text and readable actual Norm records, uniquely located substantive source words without a semantic mapping fail, including a missing part of a sentence. An extraction defect in the same article cannot excuse a definite model gap. Fully mapped text with missing extraction, unresolved polarity or condition scope, and ambiguous locations remain subject to review and excluded from the complete count. Previously confirmed articles may not disappear or regress. Missing source or extraction is separately pending review, not agreement. Untouched legacy provisions are not blanket-blocked.

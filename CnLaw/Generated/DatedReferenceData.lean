@@ -1,7 +1,8 @@
-import CnLaw.Kernel.DatedReference
+import CnLaw.Kernel.TemporalValidity
+import CnLaw.Generated.ValidityEvents
 
 -- Auto-generated from explicit corpus metadata, edition events, and partial-repeal records.
-namespace CnLaw.DatedReference.Generated
+namespace CnLaw.TemporalValidity.Generated
 def windows : List Window := [
   ⟨⟨"labor_dispute_interp1", 32, 0, 1⟩, 20210101, some 20250901⟩,
   ⟨⟨"labor_dispute_interp1", 32, 0, 2⟩, 20210101, none⟩,
@@ -85,6 +86,7 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "legal_aid_law", 20220101, none⟩,
   ⟨.corpus "legislation_law", 20230315, none⟩,
   ⟨.corpus "legislation_law_2015", 20150315, some (20230315, .superseded)⟩,
+  ⟨.corpus "litigation_fee_measures", 20070401, none⟩,
   ⟨.corpus "medical_leave_regulation", 19950101, none⟩,
   ⟨.corpus "medical_security_fund_regulation", 20210501, none⟩,
   ⟨.corpus "migrant_worker_wage_payment_regulation", 20200501, none⟩,
@@ -117,6 +119,7 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "shanghai_resident_pension_measures", 20240501, some (20290501, .expired)⟩,
   ⟨.corpus "shanghai_resident_pension_subsidy", 20240501, some (20290501, .expired)⟩,
   ⟨.corpus "shenzhen_wage_payment", 20251205, none⟩,
+  ⟨.corpus "sme_payment_regulation", 20250601, none⟩,
   ⟨.corpus "social_insurance_administration_article_18", 20231201, none⟩,
   ⟨.corpus "social_insurance_administration_article_24", 20231201, none⟩,
   ⟨.corpus "social_insurance_administration_article_31", 20231201, none⟩,
@@ -146,6 +149,10 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "work_injury_regulation_articles_26_28", 20110101, none⟩,
   ⟨.corpus "work_injury_regulation_articles_39_41", 20110101, none⟩,
   ⟨.corpus "work_time_wage_conversion_2025", 20250101, none⟩,
-]
+] ++ CnLaw.Generated.ValidityEvents.nationalVersions.map CnLaw.Edition.Version.validityWindow
 
+end CnLaw.TemporalValidity.Generated
+
+namespace CnLaw.DatedReference.Generated
+export CnLaw.TemporalValidity.Generated (windows events provisionWindows)
 end CnLaw.DatedReference.Generated

@@ -37,6 +37,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from sync_registry import scan_public_theorems_in_source, strip_lean_comments_and_strings  # noqa: E402
 from china_law_mirror import (  # noqa: E402
     PINNED_COMMIT,
     batch_git_last_dates,
@@ -59,6 +60,71 @@ from parsers import (  # noqa: E402
 
 AS_OF_DATE = "2026-12-12"
 AS_OF_INT = 20261212
+STATIC_DECLS = {
+    "refToInactive": "CnLaw.Generated.NationalAudit310.all_repealed_citations_verified",
+    "danglingRef": "CnLaw.Generated.NationalAudit310.all_dangling_out_of_range_verified",
+    "designationGap": "CnLaw.Generated.NationalAudit310.all_numbering_gaps_verified",
+    "punctuation": "CnLaw.Generated.NationalAudit310.all_punctuation_imbalances_verified",
+}
+
+STATIC_CERTIFICATE = "CnLaw/Generated/NationalAudit310.lean"
+STATIC_WITNESS_LISTS = {
+    "refToInactive": ("repealedCitationWitnesses", "RepealedCitationWitness"),
+    "danglingRef": ("danglingOutOfRangeWitnesses", "DanglingArticleWitness"),
+    "designationGap": ("numberingGapWitnesses", "NumberingGapWitness"),
+    "punctuation": ("punctuationWitnesses", "PunctuationWitness"),
+}
+
+
+def static_witness_ids(source: str) -> dict[str, set[str]]:
+    """Read fault IDs from each typed witness list in the generated certificate."""
+    cleaned = strip_lean_comments_and_strings(source)
+    namespace = "CnLaw.Generated.NationalAudit310"
+    # The generator emits one flat namespace. A nested namespace can define a
+    # list with the same short name without contributing to the audited theorem.
+    scope_commands = list(re.finditer(
+        r"^[ \t]*((?:namespace|(?:noncomputable[ \t]+)?section|end)\b[^\n]*)$",
+        cleaned, re.MULTILINE,
+    ))
+    if [command[1] for command in scope_commands] != [f"namespace {namespace}", f"end {namespace}"]:
+        return {}
+    body_start = scope_commands[0].end() + 1
+    body = cleaned[body_start:scope_commands[1].start()]
+    source_lines = source.split("\n")
+    ids = {}
+    for kind, (name, witness_type) in STATIC_WITNESS_LISTS.items():
+        matches = list(re.finditer(
+            rf'^def {name} : List {witness_type} := \[\n((?:  ⟨"",[^\n]*⟩,?\n)*)\]$',
+            body, re.MULTILINE,
+        ))
+        if len(matches) == 1:
+            witness_list = matches[0]
+            # Use masked Lean to locate actual tuples, then read the unmasked IDs.
+            start = cleaned.count("\n", 0, body_start + witness_list.start(1))
+            end = start + witness_list[1].count("\n")
+            ids[kind] = set(re.findall(
+                r'^  ⟨"([a-f0-9]{12})",', "\n".join(source_lines[start:end]), re.MULTILINE,
+            ))
+    return ids
+
+
+def require_static_witness(witness_ids: dict[str, set[str]], kind: str, fault_id: object) -> None:
+    if not isinstance(fault_id, str) or fault_id not in witness_ids.get(kind, ()):
+        raise ValueError(f"national_static_300 {fault_id!r}: no matching certificate witness for {kind}")
+
+
+def validate_static_proofs(proved: list[dict[str, Any]], source: str) -> None:
+    if not proved:
+        return
+    witness_ids = static_witness_ids(source)
+    public_theorems = set(scan_public_theorems_in_source(source))
+    for fault in proved:
+        kind, fault_id = fault["kind"], fault["id"]
+        require_static_witness(witness_ids, kind, fault_id)
+        if STATIC_DECLS[kind] not in public_theorems:
+            raise ValueError(f"national_static_300 {fault_id}: missing theorem {STATIC_DECLS[kind]}")
+
+
 CATALOG_CSV = ROOT / "corpus/catalog/npc_20260312.csv"
 MIRROR_LOCK = ROOT / "corpus/catalog/mirror_8cfb75c.json"
 SOURCES_LOCK = ROOT / "corpus/catalog/sources.json"
@@ -206,6 +272,34 @@ def stable_fault_id(seed: str) -> str:
     return hashlib.sha256(seed.encode("utf-8")).hexdigest()[:12]
 
 
+def _has_unnumbered_body(raw: str, *titles: str) -> bool:
+    """Check body presence without changing the existing decision/full-text representation."""
+    # Match the mirror parser's INFO END convention, including metadata-only files.
+    if "<!-- INFO END -->" in raw:
+        raw = raw.partition("<!-- INFO END -->")[2]
+    elif re.search(r"<!--\s*INFO\b", raw):
+        return False  # Unclosed INFO header is not evidence of a body.
+    lines = raw.strip().splitlines()
+    if lines and lines[0].strip() == "---":
+        end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+        if end is None:
+            return False
+        lines = lines[end + 1:]
+    body = re.sub(r"<!--.*?(?:-->|$)", "", "\n".join(lines), flags=re.DOTALL)
+    # Some historical decisions repeat their title without Markdown heading syntax.
+    title_keys = {re.sub(r"[《》\s]", "", title) for title in titles}
+    for line in body.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or line == "---":
+            continue
+        if re.sub(r"[《》\s]", "", line) in title_keys:
+            continue
+        if re.fullmatch(r"[（(]\s*[0-9]{4}年.*(?:通过|修订|修正|公布|施行|批准)[）)]", line):
+            continue  # Historical adoption/version note, not a provision.
+        return True
+    return False
+
+
 def load_national_310(mirror: Path) -> tuple[list[StatuteRecord], list[dict[str, Any]]]:
     """Load all 310 NPC catalog statutes from the pinned china-law mirror."""
     # Verify exact pinned commit
@@ -301,10 +395,55 @@ def load_national_310(mirror: Path) -> tuple[list[StatuteRecord], list[dict[str,
             sha256=meta.get("sha256") or "",
         )
         if not is_repealed:
-            if full_path.is_dir():
+            expected = meta["articles"]
+            if not mpath.endswith(".md"):
+                if not full_path.is_dir():
+                    raise ValueError(
+                        f"Incomplete mirror source {mpath}: expected directory "
+                        f"with {expected} numbered articles, actual missing or not a directory"
+                    )
                 arts = parse_china_law_dir(short, full_path, rel_root=mirror)
                 rec.articles = {a.article_no: a for a in arts}
-            elif full_path.is_file():
+                actual = len(rec.articles)
+                if actual != expected:
+                    raise ValueError(
+                        f"Incomplete mirror source {mpath}: expected {expected} numbered "
+                        f"articles, actual {actual} unique parsed articles"
+                    )
+                for art in arts:
+                    if re.sub(r"<!--.*?(?:-->|$)", "", art.full_text, flags=re.DOTALL).strip():
+                        continue
+                    # The pinned mirror genuinely contains this one title-only article.
+                    if (head == "8cfb75cfc5f3fb8a27e225d57c8d5203f5c9c90f"
+                            and art.source_file == "法律/海上交通安全法/第113条.md"
+                            and art.article_no == 113
+                            and art.header_raw == "第一百一十三条"
+                            and not art.paragraphs):
+                        continue
+                    raise ValueError(
+                        f"Incomplete mirror source {art.source_file}: expected numbered "
+                        f"article {art.article_no} with body, actual empty or metadata-only"
+                    )
+                if expected == 0:
+                    # The skeleton layer owns the unnumbered body representation.
+                    full_md = full_path / "全文.md"
+                    if not full_md.is_file():
+                        raise ValueError(
+                            f"Incomplete mirror source {mpath}/全文.md: "
+                            "expected full-text file, actual missing or not a file"
+                        )
+                    if not _has_unnumbered_body(full_md.read_text(encoding="utf-8"),
+                                                title, meta["title"], short):
+                        raise ValueError(
+                            f"Incomplete mirror source {mpath}/全文.md: "
+                            "expected full-text body, actual empty or metadata-only"
+                        )
+            else:
+                if not full_path.is_file():
+                    raise ValueError(
+                        f"Incomplete mirror source {mpath}: expected decision file, "
+                        "actual missing or not a file"
+                    )
                 rec.is_decision_file = True
                 raw = full_path.read_text(encoding="utf-8")
                 rec.raw_text_full = raw
@@ -318,6 +457,11 @@ def load_national_310(mirror: Path) -> tuple[list[StatuteRecord], list[dict[str,
                     for i, line in enumerate(body.splitlines(), 1)
                     if line.strip() and not line.strip().startswith("#")
                 ]
+                if not paras or not _has_unnumbered_body(raw, title, meta["title"], short):
+                    raise ValueError(
+                        f"Incomplete mirror source {mpath}: expected decision body, "
+                        "actual zero substantive paragraphs"
+                    )
                 rec.articles = {
                     0: Article(
                         law_id=short, article_no=0, header_raw="全文",
@@ -955,7 +1099,7 @@ def audit_statutes(
 
 
 def run_seeded_mutation_benchmark(statutes: list[StatuteRecord]) -> dict[str, Any]:
-    """Inject 250 known synthetic faults (50 per class) into cloned statutes to measure recall."""
+    """Inject up to 250 known synthetic faults (50 per class) into cloned statutes to measure recall."""
     import copy
 
     live = [s for s in statutes if not s.repealed_in_mirror and not s.is_decision_file and len(s.articles) >= 20][:50]
@@ -963,40 +1107,73 @@ def run_seeded_mutation_benchmark(statutes: list[StatuteRecord]) -> dict[str, An
         raise RuntimeError(f"Need 50 multi-article statutes for mutation benchmark, got {len(live)}")
 
     baseline_faults, _ = audit_statutes(live)
-    base_ids = {f["id"] for f in baseline_faults}
+    seen_ids = {f["id"] for f in baseline_faults}
 
     mutated = copy.deepcopy(live)
-    seeded = {"refToInactive": 0, "danglingRef": 0, "designationGap": 0, "punctuation": 0, "staleName": 0}
+    kinds = ("refToInactive", "danglingRef", "designationGap", "punctuation", "staleName")
+    seeded = collections.Counter()
+    expected = {}
 
-    for idx, s in enumerate(mutated):
-        keys = sorted(s.articles.keys(), key=article_parts)
-        target_art = s.articles[keys[5]]
-        p0 = target_art.paragraphs[0]
-        # 1. Seed refToInactive
-        p0.text += " 依照《合同法》第十条办理。"
-        seeded["refToInactive"] += 1
-        # 2. Seed danglingRef (article 9999 does not exist)
-        p0.text += " 违反本法第九千九百九十九条规定的，依法追责。"
-        seeded["danglingRef"] += 1
-        # 3. Seed numberingGap (delete article 10 so 9 jumps to 11)
-        if 10 in s.articles and 9 in s.articles and 11 in s.articles:
+    for s in mutated:
+        keys = sorted(s.articles, key=article_parts)
+        name = s.short_title
+
+        def register(kind: str, art: Article, line: int, citation: str, *seeds: str) -> None:
+            # The scanner's stable ID distinguishes targets even within one paragraph
+            # (e.g. deleting article 10 can also create unrelated dangling references).
+            seeded[kind] += 1
+            key = (kind, s.title, name, art.source_file, line, citation)
+            expected[key] = {stable_fault_id(seed) for seed in seeds}
+
+        # A gap is reported on the following article, not the deleted one.
+        if {9, 10, 11} <= s.articles.keys():
             del s.articles[10]
-            seeded["designationGap"] += 1
-        # 4. Seed punctuation imbalance
-        s.articles[keys[6]].paragraphs[0].text += "（未闭合测试括号"
-        seeded["punctuation"] += 1
-        # 5. Seed staleName
-        s.articles[keys[7]].paragraphs[0].text += " 由工商行政管理部门依法查处。"
-        seeded["staleName"] += 1
+            following = s.articles[11]
+            register("designationGap", following, following.line_no,
+                     f"《{name}》第10条至第10条", f"num-gap:{name}:10:11")
+
+        # Keep the original sorted positions even when a target was just deleted.
+        for index in (5, 6, 7):
+            number = keys[index]
+            art = s.articles.get(number)
+            if not art or not art.paragraphs:
+                continue
+            para = art.paragraphs[0]
+            location = f"{name}:{number}:{para.para_no}"
+            citation = f"《{name}》{article_label(number)}"
+            para_citation = f"{citation}第{para.para_no}款"
+            if index == 5:
+                para.text += " 依照《合同法》第十条办理。"
+                register("refToInactive", art, para.line_no, para_citation, f"repealed-ref:{location}:合同法")
+                if 9999 not in s.articles:
+                    para.text += " 违反本法第九千九百九十九条规定的，依法追责。"
+                    register("danglingRef", art, para.line_no, para_citation, f"self-art:{location}:9999")
+            elif index == 6:
+                para.text += "（未闭合测试括号"
+                # Mixed-width and ordinary imbalance are alternative reports of one seed.
+                register("punctuation", art, art.line_no, citation,
+                         f"punct:{name}:{number}:（）", f"punct-mixed:{name}:{number}")
+            else:
+                para.text += " 由工商行政管理部门依法查处。"
+                register("staleName", art, para.line_no, para_citation, f"stale-org:{location}:工商行政管理部门")
 
     new_faults, _ = audit_statutes(mutated)
-    caught_new = [f for f in new_faults if f["id"] not in base_ids]
-    caught_by_kind = collections.Counter(f["kind"] for f in caught_new)
+    caught_by_kind = collections.Counter()
+    fields = ("kind", "statute", "short_title", "source_file", "line", "citation")
+    for fault in new_faults:
+        fid = fault["id"]
+        if fid in seen_ids:
+            continue
+        key = tuple(fault.get(field) for field in fields)
+        if key in expected and fid in expected[key]:
+            caught_by_kind[fault["kind"]] += 1
+            seen_ids.add(fid)
+            del expected[key]
 
     results = {}
-    for kind, total in seeded.items():
-        # Count distinct statutes where the seeded kind was caught (cap at total)
-        caught = min(total, caught_by_kind[kind])
+    for kind in kinds:
+        total = seeded[kind]
+        caught = caught_by_kind[kind]
         results[kind] = {
             "seeded": total,
             "caught": caught,
@@ -1023,10 +1200,11 @@ def generate_lean_certificate(
     stats: dict[str, Any],
 ) -> str:
     """Generate lightweight, zero-sorry Lean 4 kernel certificate for the 310-statute national audit."""
-    proved_repealed = [f for f in faults if f["kind"] == "refToInactive" and f["basis"] == "proved"]
-    proved_dangling = [f for f in faults if f["kind"] == "danglingRef" and f["basis"] == "proved"]
-    proved_gaps = [f for f in faults if f["kind"] == "designationGap" and f["basis"] == "proved"]
-    proved_punct = [f for f in faults if f["kind"] == "punctuation" and f["basis"] == "proved"]
+    proved = [f for f in faults if f["basis"] == "proved"]
+    proved_repealed = [f for f in proved if f["kind"] == "refToInactive"]
+    proved_dangling = [f for f in proved if f["kind"] == "danglingRef"]
+    proved_gaps = [f for f in proved if f["kind"] == "designationGap"]
+    proved_punct = [f for f in proved if f["kind"] == "punctuation"]
 
     lines = [
         "/-!",
@@ -1169,7 +1347,9 @@ def generate_lean_certificate(
         "end CnLaw.Generated.NationalAudit310",
         "",
     ])
-    return "\n".join(lines)
+    source = "\n".join(lines)
+    validate_static_proofs(proved, source)
+    return source
 
 
 def write_exports(
@@ -1181,19 +1361,19 @@ def write_exports(
 ) -> None:
     """Write STANDARDS.md exports, panorama report, departmental review packets, and upstream errata."""
     out_dir = ROOT / "results" / "national_310"
-    out_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. STANDARDS.md compatible results/national_310/faults.csv + faults.jsonl + summary.json
     csv_cols = [
         "id", "family", "kind", "basis", "department", "citation",
         "official_url", "words", "target_citation", "explanation", "lean_decl", "as_of",
     ]
-    lean_decl_map = {
-        "refToInactive": "CnLaw.Generated.NationalAudit310.all_repealed_citations_verified",
-        "danglingRef": "CnLaw.Generated.NationalAudit310.all_dangling_out_of_range_verified",
-        "designationGap": "CnLaw.Generated.NationalAudit310.all_numbering_gaps_verified",
-        "punctuation": "CnLaw.Generated.NationalAudit310.all_punctuation_imbalances_verified",
-    }
+    proved = [f for f in faults if f["basis"] == "proved"]
+    if proved:
+        certificate = ROOT / STATIC_CERTIFICATE
+        if not certificate.is_file():
+            raise ValueError(f"national_static_300 {proved[0]['id']}: missing {STATIC_CERTIFICATE}")
+        validate_static_proofs(proved, certificate.read_text(encoding="utf-8"))
+
     clean_rows = []
     for f in faults:
         row = {
@@ -1207,11 +1387,12 @@ def write_exports(
             "words": f["words"],
             "target_citation": f["target_citation"],
             "explanation": f["explanation"],
-            "lean_decl": lean_decl_map.get(f["kind"], "") if f["basis"] == "proved" else "",
+            "lean_decl": STATIC_DECLS[f["kind"]] if f["basis"] == "proved" else "",
             "as_of": f["as_of"],
         }
         clean_rows.append(row)
 
+    out_dir.mkdir(parents=True, exist_ok=True)
     with (out_dir / "faults.csv").open("w", encoding="utf-8", newline="") as cf:
         w = csv.DictWriter(cf, fieldnames=csv_cols, lineterminator="\n")
         w.writeheader()
@@ -1284,7 +1465,7 @@ def write_exports(
         f"| 抽取显式法定定义（含款首与项级） | **{stats['total_definitions_extracted']:,} 条**（跨法同名异义候选 **{stats['cross_statute_divergent_terms']} 个术语**） |",
         f"| 反假阳性过滤器自动排除（废止声明/历史过渡条款/修正决定） | **{sum(stats['filter_stats'].values()):,} 处** |",
         f"| 检出高信号静态问题总数 | **{stats['total_faults']:,} 处**（其中 Lean 内核直接证成 **`proved`: {stats['fault_counts_by_basis'].get('proved', 0):,} 处**，`mechanical`: {stats['fault_counts_by_basis'].get('mechanical', 0):,} 处） |",
-        f"| 变异注入召回率基准（250 处人工注入已知缺陷） | **{mutation['overall_recall']*100:.1f}%**（{mutation['total_caught']}/{mutation['total_seeded']}） |",
+        f"| 变异注入召回率基准（{mutation['total_seeded']} 处人工注入已知缺陷） | **{mutation['overall_recall']*100:.1f}%**（{mutation['total_caught']}/{mutation['total_seeded']}） |",
         "",
         "## 二、按缺陷家族与细类分布（对齐 `awesome-formal-law/STANDARDS.md`）",
         "",
@@ -1427,13 +1608,13 @@ def main() -> int:
 
     statutes, errata = load_national_310(args.mirror)
     faults, stats = audit_statutes(statutes)
+    lean_src = generate_lean_certificate(statutes, faults, stats)
     mutation = run_seeded_mutation_benchmark(statutes)
 
     print(json.dumps({**stats, "upstream_errata_count": len(errata), "mutation_recall": mutation}, ensure_ascii=False, indent=2))
 
     if args.emit_lean:
-        lean_src = generate_lean_certificate(statutes, faults, stats)
-        out_lean = ROOT / "CnLaw" / "Generated" / "NationalAudit310.lean"
+        out_lean = ROOT / STATIC_CERTIFICATE
         out_lean.write_text(lean_src, encoding="utf-8", newline="\n")
         print(f"Wrote {out_lean.relative_to(ROOT).as_posix()} ({len(lean_src.splitlines())} lines)")
 

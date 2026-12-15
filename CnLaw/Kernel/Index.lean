@@ -139,4 +139,61 @@ def hierarchyConsistent (upper lower : Statute) : Bool :=
 def countOpenTextureSections (secs : List Sec) : Nat :=
   (secs.filter (fun s => !s.openTexture.isEmpty)).length
 
+/-- 旧查询名兼容：不再维护第二份条号身份。 -/
+@[deprecated ArticleId (since := "2026-12-14")]
+abbrev ArticleKey := ArticleId
+
+namespace ArticleKey
+
+/-- 旧查询构造器的兼容别名，不再形成另一个类型。 -/
+@[deprecated "ArticleId is the unified identity; use it directly." (since := "2026-12-14")]
+def numbered (a : ArticleId) : ArticleId := a
+
+@[deprecated ArticleId.dotted (since := "2026-12-14")]
+abbrev dotted (part : Nat) (digits : String)
+    (valid : validArticleDigits digits = true := by decide) := ArticleId.dotted part digits valid
+
+end ArticleKey
+
+namespace ArticleId
+
+@[deprecated "ArticleId is the unified identity; use it directly." (since := "2026-12-14")]
+def numbered (a : ArticleId) : ArticleId := a
+
+end ArticleId
+
+def Sec.articleKey (s : Sec) : ArticleId := s.articleId
+
+/-- 一个版本、一个区段。核对清单独立于解析结果，缺证或顺序不符时不推断前驱。 -/
+structure ArticleSpan where
+  corpus : String
+  scope : String
+  rows : List (ArticleId × Status)
+
+namespace ArticleSpan
+
+def status? (span : ArticleSpan) (key : ArticleId) : Option Status :=
+  span.rows.lookup key
+
+/-- 默认查询结构前驱。仅正文检索可显式跳过非有效位置。 -/
+def previous? (span : ArticleSpan) (evidence : Option (String × String × List ArticleId))
+    (key : ArticleId) (liveOnly : Bool := false) : Option ArticleId :=
+  let keys := span.rows.map Prod.fst
+  if span.corpus.isEmpty || span.scope.isEmpty || !decide keys.Nodup ||
+      evidence != some (span.corpus, span.scope, keys) then none
+  else go none span.rows
+where
+  go (prev : Option ArticleId) : List (ArticleId × Status) → Option ArticleId
+    | [] => none
+    | (k, status) :: rest =>
+      if k == key then prev
+      else go (if liveOnly && status != .inForce then prev else some k) rest
+
+-- 即使条号恰好连续，也不能从无证据推出任何前驱。
+example (span : ArticleSpan) (key : ArticleId) (liveOnly : Bool) :
+    span.previous? none key liveOnly = none := by
+  simp [previous?]
+
+end ArticleSpan
+
 end CnLaw

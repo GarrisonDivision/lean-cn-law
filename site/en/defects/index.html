@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Defect Review Center — LEAN-CHINA-LAW</title>
+  <meta name="author" content="余荫铠 (Yin-Kai Yu)">
+  <meta name="description" content="Search by keyword or area of law and compare provisions, examples and human reviews.">
+  <link rel="canonical" href="https://lean-cn-law.com/en/defects/index.html">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/style.css?v=20261213reader">
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="../index.html" aria-label="Back to LEAN-CHINA-LAW Portal">
+        <svg class="brand-emblem" viewBox="0 0 32 32" aria-hidden="true">
+  <rect class="em-ink em-pillar-l" x="5.5" y="7" width="2.4" height="18" rx="0.5"/>
+  <rect class="em-ink em-pillar-r" x="24.1" y="7" width="2.4" height="18" rx="0.5"/>
+  <rect class="em-cobalt em-beam" x="6.5" y="14.8" width="19" height="2.4" rx="0.5"/>
+  <rect class="em-cyan em-axis" x="15" y="4" width="2" height="24" rx="0.5"/>
+  <polygon class="em-gold em-fulcrum" points="16,12.2 19.8,16 16,19.8 12.2,16"/>
+</svg>
+<span class="brand-morph" aria-hidden="true"><span class="bm-solid">LEAN<span class="bm-dash">-</span></span><span class="bm-accent">C</span><span class="bm-fold bm-accent">HI</span><span class="bm-accent">N</span><span class="bm-fold bm-accent">A</span><span class="bm-solid"><span class="bm-dash">-</span>LAW</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a href="../index.html">Portal</a>
+        <a href="../docs/about-lean.html">About Lean</a>
+        <a href="../public/index.html">Public Reports</a>
+        <a href="../research/index.html">Research Reports</a>
+        <a href="../docs/roadmap.html">Roadmap</a>
+        <a href="../docs/dashboard.html">Dashboard</a>
+        <a href="../defects/index.html" aria-current="page">Defects</a>
+        <a href="../docs/contributing.html">Contribute</a>
+        <a class="lang-switch" href="../../defects/index.html" aria-label="切换中文">中文</a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle reading theme">
+          <span class="arkhe-dot"></span>
+          <span class="arkhe-label">Pneuma</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="defects-shell" id="defectsApp" data-ledger-url="../../assets/defects_ledger.json">
+    <header class="defects-header">
+      <h1>Defect Review Center</h1>
+      <p class="defects-lead">Try “civil” or a Chinese keyword such as 工资 (pay). <strong>Awaiting review</strong> means someone still needs to check the software’s interpretation against the law. <strong>Reviewed</strong> entries explain the finding, which may be a deliberate choice to leave room for judgment.</p>
+      <details class="defects-summary-strip">
+        <summary>View review progress and counts by category</summary>
+        <div class="progress-ledger-row" style="border-bottom:none;padding:6px 0 0">
+          <div class="progress-ledger-label">Human review progress</div>
+          <div class="progress-ledger-body">
+            <div class="progress-ledger-meter">
+              <div class="progress-ledger-track" aria-hidden="true"><span class="progress-ledger-fill is-crimson" style="width:3.0%"></span></div>
+              <span class="progress-ledger-pct">2.2% (16 / 727)</span>
+            </div>
+            <p class="progress-ledger-detail"><strong>16</strong> reviewed (4 drafting defects · 7 gaps in interpretation · 5 cases of intentional discretion). Of the <strong>711</strong> awaiting review, 501 have a mathematical proof and 210 do not. <a href="../docs/dashboard.html">View progress →</a> · <a href="https://github.com/lean-cn-law/lean-cn-law/blob/main/reports/national_300_semantic_audit/review-ledger.md">Review history ↗</a></p>
+          </div>
+        </div>
+      </details>
+    </header>
+
+    <div class="review-callout"><span class="review-callout-copy"><strong>Want to help?</strong> Try a short review or choose a question.</span><span class="review-callout-links"><a href="../pilot.html">Try 3 questions →</a><a href="../review.html">Browse by question →</a></span></div>
+    <section id="defectsFiltersAnchor" aria-label="Filter entries">
+      <div class="defects-tabs" role="group" aria-label="Review status">
+        <button class="defects-tab is-active" type="button" aria-pressed="true" data-bucket="all">
+          <span>All</span>
+          <span class="defects-tab-count" id="tabCountAll">727</span>
+        </button>
+        <button class="defects-tab" type="button" aria-pressed="false" data-bucket="confirmed">
+          <span>Reviewed</span>
+          <span class="defects-tab-count" id="tabCountConfirmed">16</span>
+        </button>
+        <button class="defects-tab" type="button" aria-pressed="false" data-bucket="candidate_to_review">
+          <span>Awaiting review</span>
+          <span class="defects-tab-count" id="tabCountCandidate">711</span>
+        </button>
+      </div>
+
+      <div class="defects-filters">
+        <div class="defects-field">
+          <label for="filterSearch">Search</label>
+          <input id="filterSearch" class="defects-search" type="search" placeholder="Keyword, law or article number" autocomplete="off">
+        </div>
+        <div class="defects-field">
+          <label for="filterDept">Area of law</label>
+          <select id="filterDept" class="defects-select">
+            <option value="all">All areas</option>
+          </select>
+        </div>
+        <button id="filterReset" class="defects-reset" type="button">Reset</button>
+      </div>
+      <details class="more-filters" id="moreFilters">
+        <summary>More filters<span id="activeFilters"></span></summary>
+        <div class="defects-filters">
+          <div class="defects-field">
+            <label for="filterProof">Mathematical proof</label>
+            <select id="filterProof" class="defects-select">
+              <option value="all">Any</option>
+              <option value="proved">With a Lean proof</option>
+              <option value="doctrinal">Without a Lean proof</option>
+            </select>
+          </div>
+          <div class="defects-field">
+            <label for="filterChannel">Source</label>
+            <select id="filterChannel" class="defects-select">
+              <option value="all">All sources</option>
+            </select>
+          </div>
+          <div class="defects-field">
+            <label for="filterPractice">Practice · AI-assisted</label>
+            <select id="filterPractice" class="defects-select">
+              <option value="all">All assessments</option>
+              <option value="exploited">Successful use</option><option value="failed">Unsuccessful use</option><option value="closed">Branch addressed</option><option value="false-positive">Model false positive</option><option value="risk">Risk remains</option><option value="insufficient">Insufficient evidence</option>
+              <option value="missing">No record</option>
+            </select>
+          </div>
+        </div>
+      </details>
+
+      <div class="defects-status-bar">
+        <span id="defectsStatusText">Loading entries…</span>
+        <span><a class="defect-secondary-link" href="../../assets/defects_ledger.json" target="_blank" rel="noopener">JSON</a></span>
+      </div>
+    </section>
+
+    <section class="defects-list" id="defectsList" aria-live="polite">
+      <p class="defects-empty">Loading entries…</p>
+    </section>
+
+    <nav class="defects-pagination" id="defectsPagination" aria-label="Pagination"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <p><strong>Contributors</strong>: Co-built equally by the open-source community, with sincere thanks to every contributor.</p>
+        <div class="footer-contributors" data-contributors-root="../../" aria-label="Contributors">
+          <a class="contributor-all" href="https://github.com/lean-cn-law/lean-cn-law/graphs/contributors" target="_blank" rel="noopener">All contributors →</a>
+        </div>
+        <p>Published for legislative research and public discussion; not formal legal advice.</p>
+        <button class="epigraph-trigger" id="epigraphTrigger" data-root="../../" type="button" title="Cycle epigraph and tribute">
+          <svg class="epigraph-crest" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M12 2 L14.8 9.2 L22 12 L14.8 14.8 L12 22 L9.2 14.8 L2 12 L9.2 9.2 Z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+  <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+</svg>
+          <span class="epigraph-text">As water flows, so justice holds its balance.</span>
+        </button>
+      </div>
+      <div class="footer-links">
+        <a href="../index.html">Portal</a><a href="../public/index.html">Public Reports</a><a href="../research/index.html">Research Reports</a><a href="../docs/dashboard.html">Dashboard</a><a href="index.html">Defect Review</a><a href="https://github.com/lean-cn-law/lean-cn-law" target="_blank" rel="noopener">GitHub</a><a href="mailto:hello@lean-cn-law.com">hello@lean-cn-law.com</a><a href="mailto:partners@lean-cn-law.com">partners@lean-cn-law.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../assets/app.js?v=20261210a"></script>
+  <script src="../../assets/practice.js"></script>
+  <script src="../../assets/defects.js?v=20261214"></script>
+</body>
+</html>

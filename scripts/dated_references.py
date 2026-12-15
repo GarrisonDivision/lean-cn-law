@@ -2,11 +2,12 @@
 from datetime import date
 import json
 
-from parsers import CHAIN_TOKEN_RE, CLAUSE_GROUP_RE, child_paths
+from parsers import CHAIN_TOKEN_RE, CLAUSE_GROUP_RE, article_parts, child_paths
 
 
 END_REASON_BY_EVENT = {
     "amendment": "superseded",
+    "codification": "repealed",
     "repeal": "repealed",
     "expiry": "expired",
 }
@@ -35,22 +36,54 @@ def repeal_path(row):
     return tuple(raw_path)
 
 
-def _validate_path(row, article_obj):
-    p = row["paragraph"]
+def _repeal_location(row):
+    """Check all location fields before using them as keys or comparing positions."""
+    for field in ("article", "authority_article"):
+        base, suffix = article_parts(row.get(field))
+        if type(base) is not int or base <= 0 or type(suffix) is not int or suffix < 0:
+            raise ValueError(f"Invalid or missing {field}: {row.get(field)!r}")
+    paragraph = row.get("paragraph")
+    if type(paragraph) is not int or paragraph <= 0:
+        raise ValueError(f"Invalid or missing paragraph: {paragraph!r}")
+    authority = row.get("authority_id")
+    if not isinstance(authority, str) or not authority.strip():
+        raise ValueError(f"Invalid or missing authority_id: {authority!r}")
     path = repeal_path(row)
-    if any(isinstance(step, bool) or not isinstance(step, int) or step <= 0 for step in path):
+    if any(type(step) is not int or step <= 0 for step in path):
         raise ValueError(f"Invalid structural path {path!r} for {row}")
-    if len(path) >= 1 and path[0] != p:
-        raise ValueError(f"Structural path {path!r} disagrees with paragraph {p} for {row}")
-    if len(path) >= 2:
-        if hasattr(article_obj, "child_paths"):
-            known_children = {tuple(cp) for cp in article_obj.child_paths}
-        elif all(hasattr(para, "text") for para in article_obj.paragraphs):
-            known_children = {tuple(cp) for cp in child_paths(article_obj)}
-        else:
-            known_children = None
-        if known_children is not None and path not in known_children:
-            raise ValueError(f"Unknown deep structural path {path!r} for {row}")
+    if path and path[0] != paragraph:
+        raise ValueError(f"Structural path {path!r} disagrees with paragraph {paragraph} for {row}")
+    return path
+
+
+def _validate_deep_path(path, article_obj):
+    if len(path) < 2:
+        return
+    if hasattr(article_obj, "child_paths"):
+        children = article_obj.child_paths
+    elif all(hasattr(para, "items") for para in article_obj.paragraphs):
+        children = child_paths(article_obj)
+    else:
+        children = ()
+    if not any(tuple(child) == path for child in children):
+        raise ValueError(f"Unknown deep structural path {path!r}")
+
+
+def _check_repeal(row, statutes, corpus_id):
+    if not isinstance(row, dict):
+        raise ValueError("Expected a repeal record")
+    path = _repeal_location(row)
+    section = statutes.get(corpus_id, {}).get(row["article"])
+    if section is None:
+        raise ValueError(f"Missing target article {row['article']}")
+    if not any(p.para_no == row["paragraph"] for p in section.paragraphs):
+        raise ValueError(f"Missing target paragraph {row['paragraph']} in article {row['article']}")
+    _validate_deep_path(path, section)
+    authority = row["authority_id"]
+    if authority not in statutes:
+        raise ValueError(f"Unknown authority_id {authority!r}")
+    if row["authority_article"] not in statutes[authority]:
+        raise ValueError(f"Missing authority_article {row['authority_article']} in {authority}")
     return path
 
 
@@ -60,16 +93,12 @@ def collect_repeal_rows(editions, statutes, current_ids):
     legacy_locations = set()
     for edition in editions:
         corpus_id = edition["id"]
-        for row in edition.get("repealed_paragraphs", []):
+        for index, row in enumerate(edition.get("repealed_paragraphs", [])):
+            try:
+                path = _check_repeal(row, statutes, corpus_id)
+            except ValueError as exc:
+                raise ValueError(f"{corpus_id} repealed_paragraphs[{index}]: {exc}") from exc
             article, paragraph = row["article"], row["paragraph"]
-            section = statutes[corpus_id].get(article)
-            if section is None:
-                raise ValueError(f"Missing target article for repeal: {row}")
-            path = _validate_path(row, section)
-            if not any(p.para_no == paragraph for p in section.paragraphs):
-                raise ValueError(f"Missing target paragraph for repeal: {row}")
-            if row["authority_article"] not in statutes.get(row["authority_id"], {}):
-                raise ValueError(f"Missing authority article for repeal: {row}")
             if corpus_id in current_ids and path == (paragraph,):
                 legacy_locations.add((corpus_id, article, paragraph))
             rows.append({**row, "law_id": corpus_id})
@@ -146,12 +175,6 @@ def collect_dated_reference_data(
         base, suffix = (art.base, art.suffix) if hasattr(art, "base") else (art, 0)
         return (law, base, suffix, para)
 
-    def put(t, start, end=None):
-        row = (start, end)
-        if t in endpoints and endpoints[t] != row:
-            raise ValueError(f"Inconsistent recorded windows at {t}")
-        endpoints[t] = row
-
     def put_provision(scope_key, start, ending=None):
         row = (start, ending)
         if scope_key in provision_windows and provision_windows[scope_key] != row:
@@ -185,27 +208,25 @@ def collect_dated_reference_data(
         start = day_key(edition["effective_date"])
         put_provision((cid, 0, 0, 0, ()), start, corpus_endings.get(cid))
 
-    # Validate repeal rows keyed by full structural path so sibling deep-path repeals
-    # in the same paragraph do not collide, while legacy paragraph windows only record
-    # exact paragraph-level (`path == (p,)`) cutoffs.
+    # Index by full structural path so sibling deep-path repeals do not collide.
     provision_cutoffs = {}
-    legacy_cutoffs = {}
     prepared_rows = []
     for row in repeal_rows:
-        law, a, p = row["law_id"], row["article"], row["paragraph"]
+        law = row["law_id"]
         if law not in all_by_id:
             raise ValueError(f"Unknown edition {law!r} for {row}")
-        article_obj = statutes[law][a]
-        path = _validate_path(row, article_obj)
-        target_key = norm(law, a, p)
+        try:
+            path = _check_repeal(row, statutes, law)
+        except ValueError as exc:
+            raise ValueError(f"{law}: {exc}") from exc
+        p = row["paragraph"]
+        target_key = norm(law, row["article"], p)
         base, suffix = target_key[1], target_key[2]
         prov_key = (law, base, suffix, path)
         if prov_key in provision_cutoffs:
             raise ValueError(f"Duplicate repeal endpoint {prov_key}")
         change = day_key(row["effective_date"])
         provision_cutoffs[prov_key] = change
-        if path == (p,):
-            legacy_cutoffs[target_key] = change
         prepared_rows.append((row, target_key, path, change))
 
     # Reject nested provision repeals where a narrower child ends strictly later than an enclosing provision.
@@ -224,6 +245,20 @@ def collect_dated_reference_data(
                     f"exceeds enclosing repeal {anc_end} at {anc_path!r}"
                 )
 
+    def put_endpoint(target, start):
+        # Flat Window.covers has no ancestor lookup. Project the enclosing
+        # exclusive cutoffs here, without turning child repeals into parent ones.
+        law, base, suffix, paragraph = target
+        ends = [provision_cutoffs.get((law, base, suffix, ()))]
+        if paragraph:  # 0 denotes the article root.
+            ends.append(provision_cutoffs.get((law, base, suffix, (paragraph,))))
+        if law in corpus_endings:
+            ends.append(corpus_endings[law][0])
+        row = (start, min((day for day in ends if day is not None), default=None))
+        if target in endpoints and endpoints[target] != row:
+            raise ValueError(f"Inconsistent recorded windows at {target}")
+        endpoints[target] = row
+
     for row, target_key, path, change in prepared_rows:
         law, a, p = row["law_id"], row["article"], row["paragraph"]
         authority, aa = row["authority_id"], row["authority_article"]
@@ -231,12 +266,11 @@ def collect_dated_reference_data(
         authority_first = day_key(all_by_id[authority]["effective_date"])
         if not first < change or authority_first > change:
             raise ValueError(f"Invalid commencement/repeal timeline for {row}")
+        if row.get("authority_evidence", {}).get("timing") == "simultaneous_commencement" and change != authority_first:
+            raise ValueError(f"Simultaneous repeal must coincide with the authority commencement: {row}")
         corpus_end = corpus_endings.get(law)
         if corpus_end is not None and change > corpus_end[0]:
             raise ValueError(f"Provision repeal date exceeds edition end for {row}")
-        parsed_target = {para.para_no for para in statutes[law][a].paragraphs}
-        if p not in parsed_target:
-            raise ValueError(f"Missing target paragraph for {row}")
         reason = row.get("end_reason", "repealed")
         if reason not in VALID_END_REASONS:
             raise ValueError(f"Invalid end_reason {reason!r} for {row}")
@@ -249,7 +283,7 @@ def collect_dated_reference_data(
             continue
         for para in statutes[law][a].paragraphs:
             ep = norm(law, a, para.para_no)
-            put(ep, first, legacy_cutoffs.get(ep))
+            put_endpoint(ep, first)
         # Unlike a current citation, authority may point to an endpoint ending on its start.
         authority_art_key = norm(authority, aa, 0)[:3]
         edges = [r for r in historical_refs
@@ -263,7 +297,7 @@ def collect_dated_reference_data(
         # cannot uniquely refine its paragraph. 0 denotes the article root.
         source_para = next(iter(candidates)) if len(candidates) == 1 else 0
         ep = norm(authority, aa, source_para)
-        put(ep, authority_first, legacy_cutoffs.get(ep))
+        put_endpoint(ep, authority_first)
         events.append((ep, target_key, change))
 
     return endpoints, events, provision_windows
@@ -282,10 +316,11 @@ def render_dated_references(
         return f'⟨{json.dumps(law, ensure_ascii=False)}, {base}, {suffix}, {para}⟩'
 
     lines = [
-        "import CnLaw.Kernel.DatedReference",
+        "import CnLaw.Kernel.TemporalValidity",
+        "import CnLaw.Generated.ValidityEvents",
         "",
         "-- Auto-generated from explicit corpus metadata, edition events, and partial-repeal records.",
-        "namespace CnLaw.DatedReference.Generated",
+        "namespace CnLaw.TemporalValidity.Generated",
         "def windows : List Window := [",
     ]
     for t, (start, end) in sorted(endpoints.items()):
@@ -304,5 +339,5 @@ def render_dated_references(
             path_expr = "[" + ", ".join(str(x) for x in path) + "]"
             scope_expr = f".provision {cid_lit} ⟨{base}, {suffix}⟩ {path_expr}"
         lines.append(f"  ⟨{scope_expr}, {start}, {_format_ending(ending)}⟩,")
-    lines += ["]", "", "end CnLaw.DatedReference.Generated", ""]
+    lines += ["] ++ CnLaw.Generated.ValidityEvents.nationalVersions.map CnLaw.Edition.Version.validityWindow", "", "end CnLaw.TemporalValidity.Generated", "", "namespace CnLaw.DatedReference.Generated", "export CnLaw.TemporalValidity.Generated (windows events provisionWindows)", "end CnLaw.DatedReference.Generated", ""]
     return "\n".join(lines)
