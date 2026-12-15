@@ -2032,6 +2032,24 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "network_data_security_regulation",
+      "title_zh": "网络数据安全管理条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "行政法规/网络数据安全管理条例",
+      "articles": 64,
+      "paragraphs": 95,
+      "items": 55,
+      "open_texture_articles": 27,
+      "open_texture_breakdown": {
+        "reasonableScope": 15,
+        "publicOrderGoodMorals": 6,
+        "discretionaryMay": 12,
+        "indeterminateStandard": 1,
+        "severityThreshold": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "securities_law",
       "title_zh": "中华人民共和国证券法",
       "norm_level": "nationalLaw",
@@ -2052,15 +2070,15 @@
     }
   ],
   "totals": {
-    "corpora_count": 133,
-    "articles": 5199,
+    "corpora_count": 134,
+    "articles": 5263,
     "unnumbered_sections": 10,
-    "paragraphs": 7915,
-    "items": 2834,
-    "open_texture_articles": 1773,
+    "paragraphs": 8010,
+    "items": 2889,
+    "open_texture_articles": 1800,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1301,
-    "in_scope_resolved_refs": 1301,
+    "resolved_refs": 1325,
+    "in_scope_resolved_refs": 1325,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 0,
