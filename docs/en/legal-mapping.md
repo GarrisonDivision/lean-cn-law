@@ -6541,6 +6541,262 @@ In `joint_example`, A and B contest the same claim of C. A sues and B applies to
 
 ---
 
+## Membership and voting thresholds under the Rural Collective Economic Organizations Law
+
+Article 11 defines membership by three elements, Article 12 sets the confirmation procedure with two rules of different strength, Article 15 lets non-members acquire **part** of the rights, and Articles 17 and 18 list the situations that do and do not terminate membership. `CollectiveEconomicOrganizationMembers.lean` covers Articles 11 to 18, 26, 27, 28, 31 and 66, with 80 theorems.
+
+### The three elements are conjunctive
+
+`isMember` is the conjunction of household registration (present or past), a stable relation of rights and duties, and basic livelihood from collectively owned land and other property. Each element is separately necessary (`no_household_not_member`, `no_stable_relation_not_member`, `no_basic_livelihood_not_member`), and a counterexample ledger fixes that registration alone is insufficient (`household_alone_insufficient`). Article 11 is therefore not a single-criterion household-registration test.
+
+### A gradation in the confirmation rules
+
+Article 12(2) does not use one standard twice: increases through births "shall be confirmed", while increases through marriage, adoption or policy resettlement "shall in general be confirmed". The module models the strength as an ordered enumeration (`ConfirmationStrength.must` / `.should`) with a rank, and proves that the gradation exists and is unique: `birth_stricter_than_marriage`, and `birth_strictly_strongest` (births strictly stronger than the other three). The difference is deliberate legislative silence (`constructiveLeave`); the module does not flatten it into one rule nor register it as a contradiction.
+
+### The non-member entitlement set is closed
+
+Article 15 gives non-members exactly three rights: item (7) of Article 13 (sharing collective income), item (9) (services and welfare) and item (10) (other rights). `nonMemberEntitled` decides each item, and theorems fix six exclusions: the electoral right, the voting right, the inspection right, the land-contract right, the homestead right, and **the right to share land compensation**. The sharpest result is `non_member_income_but_not_land_compensation`: a non-member may share collective income yet may not share land compensation. Items (7) and (8) are adjacent in Article 13 and Article 15 lists only item (7), so under a closed enumeration item (8) is excluded. `non_member_rights_count` fixes the entitlement at exactly three items and `non_member_rights_proper_subset` fixes that it is a proper subset of members' rights.
+
+### Voluntary exit is not a unilateral right
+
+Article 16(1) requires a written application **and** the organisation's consent, so `voluntaryExitEffective` is a conjunction: an application alone has no effect (`application_alone_insufficient`) and without an application there is no exit (`no_application_no_exit`). The "but may not demand division of collective property" in Article 16(2) is modelled as an absolute prohibition `mayDemandPropertyDivision = false` that negotiation cannot open (`no_property_division_on_exit`).
+
+### Two lists: loss and preservation
+
+The five situations of Article 17(1) become `membershipLost`, with the proviso "except appointed civil servants" written into the internal structure of item (4) (`becameCivilServant && !appointedCivilServant`). Three results are counter-intuitive but correct: an appointed civil servant does not lose membership under item (4) (`appointed_civil_servant_alone_stays`), becoming a civil servant without appointment does (`civil_servant_loses_membership`), and acquiring membership of another organisation does (`other_membership_loses_membership` — membership is not duplicated).
+
+Retention of rights under Article 17(2) covers only items (3) and (4): `retentionAvailableOnLoss` is false on death and on loss of nationality (`no_retention_on_death`, `no_retention_on_nationality_loss`) and true on acquiring another organisation's membership (`retention_on_other_membership`). That is the line between "divorce or widowhood does not terminate membership" and "loss of nationality permits no retention".
+
+Article 18 closes seven situations in the opposite direction (schooling, military service, work, business, divorce, widowhood, serving a sentence); `statusAfterEvent` is the identity map, i.e. none of them terminates membership. Paragraph 2 adds a prohibition: where a member marries without acquiring membership of another organisation, the original organisation may not cancel it (`marriage_cannot_be_cancelled_without_other_membership`).
+
+### Three denominators that must not be mixed
+
+The members' assembly uses **all members** as denominator (Article 27(3)) and requires two-thirds of members with full capacity to attend; the members' representative assembly uses **all representatives** (Article 28(5)); the council uses **all directors**, with a separate two-thirds attendance threshold (Article 31). The module makes the denominator an explicit parameter and proves that the all-members denominator is strictly stronger than the attending-members denominator (`all_members_denominator_stricter`), the converse failing by counterexample (`attending_denominator_weaker`: four of nine members satisfies the attending denominator but not the all-members one).
+
+Both the two-thirds and the three-quarters thresholds are closed at the boundary (`quorum_boundary`, `three_quarters_boundary`), with `below_quorum_fails` and `below_three_quarters_fails` fixing the lower side.
+
+### Charters may only tighten
+
+Article 27(3)'s "where a stricter provision applies, that provision applies" is modelled as one-directional: `charterMayRelaxThreshold = false` (`charter_cannot_relax_assembly_threshold`). This is an explicit choice to read the clause as tightening only, and the module does not hide the choice.
+
+### Representative assembly: exclusions and size
+
+Article 28(4) excludes items (1), (3), (8), (10) and (12). The module fixes each exclusion (charter amendment, member confirmation, share-quantification plans, land-compensation measures, merger and split) and `congress_exercisable_powers_count` fixes that exactly eight powers remain exercisable. On size: twenty representatives are insufficient (`twenty_reps_insufficient`, since the text says "more than twenty"), twenty-one suffice (`twenty_one_reps_sufficient`), and one representative for sixteen households falls below the "one representative per five to fifteen households" band (`sixteen_households_one_rep_insufficient`).
+
+### Two council thresholds that neither collapse nor imply each other
+
+Article 31's "two-thirds or more in attendance" and "a majority of all directors in favour" are independent. `quorum_without_majority` gives a concrete case: nine directors, six attending, four in favour — quorum met, decision not adopted. The theorem excludes any reading that merges the two thresholds; it is not a defect but the consequence of two different denominators.
+
+### Source and model registration
+
+| Module | Law identity | Edition | Registered provisions |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationMembers.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 11 to 18, 26, 27, 28, 31, 66 |
+
+`statuteText` takes Article 11 as the primary source and registers the other thirteen through `supporting`; `moduleJudgments` registers 36 substantive judgments. The Article 66 transition also interacts with Article 12: `pre_confirmed_no_reconfirmation` (members confirmed before commencement need no re-confirmation) and `unconfirmed_still_needs_confirmation`, with the transition not waiving the lawfulness requirement of Article 12(3) (`transition_does_not_waive_lawfulness`).
+
+### Out of scope
+
+The amount of "appropriate compensation" under Article 16(2), the format and filing detail of the members' register, and the content of provincial rules under Article 12(5) (only the delegating level is registered as `memberConfirmationDelegation`) are outside this module. Household registration, the stability of the rights-and-duties relation and basic livelihood are `externalFacts`.
+
+---
+
+## Inventory of the Rural Collective Economic Organizations Law and its Four-Class Routing
+
+The [Law of the People's Republic of China on Rural Collective Economic Organizations](https://www.gov.cn/yaowen/liebiao/202406/content_6960131.htm) (adopted 28 June 2024 by the 10th session of the Standing Committee of the 14th National People's Congress; in force 1 May 2025) contains 8 chapters, 67 articles and 133 paragraphs. This topic classifies every article into one of four classes and then groups the articles into modules; the corpus is `corpus/collective_economic_organization_law.md` (31,513 bytes, 315 lines).
+
+### The four classes
+
+| Class | Meaning | Treatment |
+|---|---|---|
+| `model` | has elements, a decidable predicate, a computable rule or a provable proposition | modelled as types and predicates, with theorems |
+| `declarative` | purpose clauses, basic principles, statements without elements | registered only |
+| `external` | depends on fact-finding, administrative discretion or expert judgment | registered as `externalFacts` or `delegation` |
+| `delegation` | authorises subordinate legislation | only the delegating authority and level are registered |
+
+### Statistics
+
+| Class | Articles | Articles (numbers) |
+|---|---|---|
+| model | 47 | 2, 5, 6, 8, 11 to 28, 31, 36, 38, 39, 40, 42, 44, 45, 46, 56 to 61, 63, 64, 65, 66 |
+| declarative | 12 | 1, 3, 4, 7, 9, 41, 48, 49, 52, 53, 54, 55 |
+| external | 3 | 10, 62, 67 |
+| delegation | 5 | 37, 43, 47, 50, 51 |
+
+Total: 67 articles.
+
+### Module split and coverage of this batch
+
+| Module | Articles | Theorems |
+|---|---|---|
+| `CollectiveEconomicOrganizationStatus.lean` | 2, 6, 19, 20, 21, 22, 23, 24, 25, 64, 65 | 91 |
+| `CollectiveEconomicOrganizationMembers.lean` | 11 to 18, 26, 27, 28, 31, 66 | 80 |
+| `CollectiveEconomicOrganizationProperty.lean` | 5, 36, 38, 39, 40, 42, 44, 45, 46 | 45 |
+| `CollectiveEconomicOrganizationRemedies.lean` | 8, 56, 57, 58, 59, 60, 61, 63 | 47 |
+
+The four modules contain 263 theorems and cover 41 of the 47 `model` articles. **Six articles remain uncovered**: Article 29 (composition of the council), Article 30 (council powers), Article 32 (supervisory board and supervisor), Article 33 (meeting minutes), Article 34 (concurrent office and disqualification), and Article 35 (duty of loyalty and diligence plus the ten prohibitions). Those six form one coherent cluster — the organs and the duties of office-holders — and are left for a separate batch rather than scattered across this one.
+
+### Routing of the three normative phenomena
+
+- **`legislativeDefect` (drafting defect)**: only when a provision contradicts itself, or the same facts about the same subject yield opposite conclusions. **None is registered here**: Article 15 listing items (7), (9) and (10) but not (8) is the ordinary consequence of a closed enumeration, not a self-contradiction; Article 31's two-thirds attendance and majority-of-all-directors are independent thresholds that can be satisfied together, so they do not deadlock.
+- **`interpretiveGap`**: **none registered**. The strength difference between "shall" and "shall in general" in Article 12(2), and the identification of a "stricter provision" under Article 27(3), are determinable from the text and from charter autonomy; registering them as gaps would overstate the legislative hole.
+- **`constructiveLeave` (deliberate silence or policy gradation)**: registered twice — the "shall in general" gradation in Article 12(2) (no discretion for births, an exception for marriage, adoption and policy resettlement) and the open amount of "appropriate compensation" in Article 16(2). Both are fixed by theorems as to their existence and location, without filling in content.
+
+### Source and model registration
+
+| Module | Law identity | Edition | Registered provisions |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationStatus.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 2, 6, 19, 20, 21, 22, 23, 24, 25, 64, 65 |
+| `CollectiveEconomicOrganizationMembers.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 11 to 18, 26, 27, 28, 31, 66 |
+| `CollectiveEconomicOrganizationProperty.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 5, 36, 38, 39, 40, 42, 44, 45, 46 |
+| `CollectiveEconomicOrganizationRemedies.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 8, 56, 57, 58, 59, 60, 61, 63 |
+
+The law identity and edition key are the ones already registered by the generated layer `CnLaw/Generated/ValidityEvents.lean` (`collective_economic_organization_law`, `2024-06-28`); quotations are taken verbatim from the corpus with paragraphs separated by blank lines. The validity of Article 67 (commencement) is already registered there, so this topic does not declare the same position again and avoid a duplicate registration.
+
+---
+
+## Property scope, income-right shares and distribution under the Rural Collective Economic Organizations Law
+
+Article 36(2) provides that collective property "may not be divided among individual members", while Article 40(1) allows the **income rights** over operating property to be quantified into shares. The two are not in tension: they divide ownership from income rights. `CollectiveEconomicOrganizationProperty.lean` covers Articles 5, 36, 38, 39, 40, 42, 44, 45 and 46, with 45 theorems.
+
+### Ownership is indivisible, income rights are quantifiable
+
+`mayDivideCollectivePropertyToIndividuals = false` and `incomeRightQuantifiable = true` hold together (`shares_are_income_rights_not_ownership`). The theorem guards against two opposite mistakes: treating a share as a division of ownership (contrary to Article 36(2)), or treating "no division" as "no quantification" (which would empty Article 40).
+
+### The quantifiable base is a closed list
+
+Article 40(2) limits quantification to the **usufructuary rights over property that may lawfully enter the market and circulate** within Article 36(1) item (1), plus items (2) and (4) to (7). The module therefore uses two predicates: `inQuantifiableBase` for the category, and `landQuantifiable` for whether land-type property is such a circulating usufruct. Three exclusions follow: item (3) (education, science, culture, health, sport, transport facilities and rural living-environment infrastructure) is out of scope (`public_facilities_not_quantifiable`), item (8) (other property) is out of scope (`other_property_not_quantifiable`), and land-type property that may not lawfully circulate is out of scope (`non_transferable_land_not_quantifiable`). `quantifiable_categories_count` fixes the base at exactly six of the eight categories and `quantifiable_proper_subset` fixes that it is a proper subset.
+
+**Item (8) is not a catch-all**: the text enumerates "items (2) and (4) to (7)", so reading item (8) as a residual category would make the enumeration pointless.
+
+### Conservation and caps in distribution
+
+Article 42 has two steps: extract the public reserve and welfare fund from the current year's income, then distribute the remainder according to shares. Extraction is `extractedReserve = min stipulated income`, so it never exceeds the income (`reserve_within_income`) nor the stipulated amount (`reserve_within_stipulated`); `distributableIncome = income − extracted` never exceeds the income (`distributable_within_income`), is zero on a loss (`no_income_no_distribution`), and is zero where the reserve equals or exceeds the income (`full_reserve_no_distribution`).
+
+Distribution keeps exact ratios as numerator over denominator, without division: the numerator is `distributable income × units` and the denominator is total units. `numerators_conserve` states the conservation law — the sum of members' numerators equals "distributable income × total units", so nothing is over- or under-allocated; `distribution_capped_by_income` carries the cap through: the sum of numerators is at most "income × total units". That is the precise statement of "distribution by shares cannot over-issue".
+
+Monotonicity comes in two grades: more units never yields a smaller numerator (`numerator_monotone_in_units`), and with positive distributable income strictly more (`numerator_strictly_monotone`), so zero units produce nothing (`zero_total_shares_no_distribution`).
+
+### Scope of the operating modes
+
+Article 38 applies only to rural land **other than** cultivated land, forest land and grassland subject to household contracting, so `directOperationAllowed` is the negation: family-contracted land may not be directly operated by the organisation (`family_contract_land_not_directly_operated`) and is left to the contracting regime of Article 37. The "priority" in Article 39 is an ordering rule rather than a single permitted use: both use for rural industry and lawful paid transfer are allowed (`construction_land_two_uses`).
+
+### Accounting and the funds account
+
+Article 44(3)'s prohibition on depositing collective funds in an account opened in an individual's name is modelled as `fundAccountCompliant = !personalAccount`, with `personal_account_prohibited`. Paragraph 2 is a disjunctive duty — an accounting office, or accounting staff with a designated chief, or entrusted agency bookkeeping — so `accountingArrangementOk` is a disjunction and having neither breaches the provision (`no_accounting_arrangement_breaches`).
+
+### Disclosure and inspection run in opposite directions
+
+Article 45 requires periodic disclosure of financial matters **and** timely disclosure of major matters (periodic disclosure alone is incomplete, `periodic_only_insufficient`), with the council guaranteeing truthfulness (`untruthful_disclosure_breaches`). Article 46 requires the annual operation report, the annual financial report and the distribution plan to be provided for members' inspection **ten days before** the meeting, modelled as `provideDay + 10 ≤ meetingDay`: exactly ten days early is timely (`provide_exactly_ten_days_before`), nine days is late (`provide_nine_days_before_late`), and same-day provision certainly is (`provide_on_meeting_day_late`). The period matches the ten-day meeting notice of Article 27, but in the opposite direction: notice versus delivery of materials.
+
+### Source and model registration
+
+| Module | Law identity | Edition | Registered provisions |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationProperty.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 5, 36, 38, 39, 40, 42, 44, 45, 46 |
+
+`statuteText` takes Article 36 as the primary source and registers the other eight through `supporting`; `moduleJudgments` registers 22 substantive judgments.
+
+### Out of scope
+
+Articles 37 (subordinate law for the use and management of each property type), 41 (exploratory channels), 43 (provincial property-management rules) and 47 (audit rules) are delegated legislation, so only the delegating authority is registered; the accounting rule-maker under Article 44(1) is registered as `accountingRuleAuthority`. The year's income, the charter's reserve ratio, the units held by each member, and the planned use of collective operating construction land are `externalFacts`.
+
+---
+
+## Dispute resolution, revocation of decisions and liability under the Rural Collective Economic Organizations Law
+
+Article 56 structures the choice among mediation, arbitration and litigation; Article 57 adds two limitation periods to the action to revoke a decision; Article 58 splits liability into four tiers and adds the invalidity of a guarantee; Article 60's derivative action carries two hard thresholds. `CollectiveEconomicOrganizationRemedies.lean` covers Articles 8, 56 to 61 and 63, with 47 theorems.
+
+### Mediation is not a precondition for arbitration or litigation
+
+`routeAvailable` models "unwilling to mediate" and "mediation failed" as two independent triggers: either one opens arbitration and litigation together (`declined_mediation_opens_both`, `failed_mediation_opens_both`); while neither has occurred, arbitration and litigation are not yet open (`pending_mediation_keeps_routes_closed`). The most decisive result is `arbitration_not_prerequisite_for_litigation`: the text puts arbitration and litigation side by side ("may apply for arbitration, or may directly bring a suit"), so there is no arbitrate-then-litigate hierarchy. That mediation itself is always available (`mediation_always_available`) is a different matter from mediation being a precondition.
+
+### Public-interest litigation is conditioned on public harm
+
+Article 56(2) requires two elements together: infringement of women's lawful rights when confirming membership, **and** harm to the public interest. `procuratorateMayAct` is therefore a conjunction: infringing women's rights without harm to the public interest does not trigger a procuratorial recommendation or public-interest action (`procuratorate_requires_public_interest`), and absent harm to women the provision does not apply at all (`procuratorate_requires_harm_to_women`). The condition prevents reading public-interest litigation as a general supervisory channel over membership disputes.
+
+### Two limitation periods, each independent
+
+Article 57(2) has two periods with different starting points: one year from knowing or being deemed to know the ground for revocation, and five years from the decision; **either** expiry extinguishes the right. The module counts days (`withinOneYear`, `withinFiveYears`) and fixes four boundaries: day 365 still inside, day 366 expired, day 1825 still inside, day 1826 expired. Two independence theorems are what matters in practice: inside one year but beyond five years still extinguishes (`five_year_cap_independent`), and inside five years but beyond one year likewise (`one_year_cap_independent`).
+
+Treating one year as 365 days and five years as 1825 days is a modelling conversion, registered as an `assumption` rather than presented as statutory text.
+
+### Revocation and protection of good-faith third parties are separate
+
+The second sentence of Article 57(1) protects only the civil-law relations formed with good-faith third parties in reliance on the decision; it does not bar revocation itself. The module keeps them as independent judgments and fixes the separation with `revocation_and_protection_separable`: revocation is not blocked by the existence of good-faith third parties, and protection operates only on relations already formed. Where the plaintiff is not an injured member (`non_member_cannot_revoke`) or the decision does not infringe members' rights (`no_infringement_no_revocation`), the claim fails.
+
+### All four liability tiers share one antecedent
+
+The four consequences in Article 58(1) — an order to correct within a time limit, disciplinary or administrative sanction where the circumstances are serious, compensation where collective property is lost, and criminal liability where an offence is constituted — all presuppose conduct listed in Article 35(2), so `no_act_no_liability` excludes all four at once. Three further theorems fix the tiers: an order to correct does not require seriousness (`correction_without_seriousness`), no sanction without seriousness (`no_disciplinary_without_seriousness`), no compensation without loss (`no_compensation_without_loss`); sanction and compensation may be combined rather than being alternatives (`discipline_and_compensation_coexist`).
+
+The invalidity in paragraph 2 is **absolute**: a guarantee given with collective property for one's own or another's debt is invalid, the text provides no good-faith exception, and the module does not invent one (`collective_property_guarantee_invalid`).
+
+### Two hard thresholds in the derivative action
+
+Article 60(2) requires a written request by "ten or more members with full civil capacity": nine are insufficient (`nine_members_insufficient`), ten qualify (`ten_members_qualified`). Paragraph 3 opens the action where the supervisor refuses, **or** where no suit is brought within fifteen days of the request: day fifteen has expired (`fifteenth_day_expired`), day fourteen has not (`fourteenth_day_not_expired`); refusal opens the action immediately without waiting (`refusal_opens_immediately`), and while neither has occurred members may not sue early (`waiting_period_blocks_premature_suit`). The benefit of the derivative action belongs to the organisation (`derivative_action_for_organization`), which is also what distinguishes it from a member's personal suit.
+
+### The remaining channels
+
+Article 59 gives the organisation its own right of action; Article 61 provides an order to correct for an unlawful charter or decision, triggered by either (`correctionOrderAvailable`) and not used where both are lawful (`lawful_no_correction`); Article 63 provides administrative reconsideration and administrative litigation against administrative acts, which does not overlap with the internal dispute channel of Article 56 (`administrative_and_internal_channels_distinct`).
+
+### Source and model registration
+
+| Module | Law identity | Edition | Registered provisions |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationRemedies.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 8, 56, 57, 58, 59, 60, 61, 63 |
+
+`statuteText` takes Article 8 as the primary source (its paragraph 3 on women's equal rights shares the same facts as the public-interest action in Article 56(2)) and registers the other seven through `supporting`; `moduleJudgments` registers 25 substantive judgments.
+
+### Out of scope
+
+The ten prohibitions in Article 35(2) are registered in the organs module; this module only uses the conclusion that such conduct occurred. The kinds and ranges of disciplinary measures, administrative penalties and criminal liability belong to supervision, administrative-penalty and criminal law; the finding of unlawful administrative interference under Article 62 is a matter of administrative review. Whether a party is unwilling to mediate, when it knew the ground for revocation, whether a third party was in good faith, and when the supervisor received the request are `externalFacts`.
+
+---
+
+## Legal-person status and organisation registration under the Rural Collective Economic Organizations Law
+
+Article 2 confines a rural collective economic organisation to a "regional economic organisation based on collective land ownership, lawfully exercising ownership on behalf of the members' collective, and operating a two-tier system with household contract management as the base", and closes the list at township, village and group level. Article 6(1) then provides that it "obtains the status of a special legal person upon registration under this Law". Together they fix the modelling stance: **legal-person status is a consequence of registration, not an inherent attribute**. `CollectiveEconomicOrganizationStatus.lean` covers Articles 2, 6, 19 to 25, 64 and 65, with 91 theorems.
+
+### Registration as a constitutive element
+
+`hasSpecialLegalPersonStatus` is the conjunction of "formation conditions met" and "registered", which yields three mutually opposing results: no registration, no status (`unregistered_no_legal_person_status`); conditions met but unregistered, still no status (`qualified_but_unregistered`); status implies registration (`legal_person_status_implies_registration`). The third is a genuine necessary condition rather than a tautology — it excludes the reading that qualification alone confers status.
+
+### The naming rule enters the formation conditions through Article 19(4)
+
+Article 21 sets two rules of its own: the name must carry the phrase "collective economic organisation" and the name of the county, county-level city, district, township, ethnic township, town, village or group; the domicile is the place of the principal office. Article 19(4) only requires a "name and domicile complying with this Law" and sets no further standard. The module makes that seam explicit with `formationWith`, which substitutes name and domicile compliance into item (4), so the cross-article dependency becomes provable: `noncompliant_name_blocks_establishment` (a name failing Article 21 defeats the formation conditions entirely) and `noncompliant_domicile_blocks_establishment`. This does not merge two articles; it exposes the reference structure.
+
+### Liability limited to the contribution is a hard cap
+
+Article 6(3) is modelled as `marketEntityLiability = min debt contribution`, with four theorems: liability never exceeds the contribution (`liability_within_contribution`), equals the debt when the debt is within the contribution (`liability_full_when_debt_within_contribution`), equals the contribution when the debt exceeds it (`liability_capped_when_debt_exceeds`), and is zero where nothing was contributed (`zero_contribution_zero_liability`). All amounts are `Nat` in fen.
+
+### Succession on merger and joint liability on split
+
+Article 23(4) is modelled as an additive succession `mergedSuccessionClaims`, with conservation ("the total after succession is the sum of the parties") and `merger_succession_covers_both`. Article 24(4) uses a different structure: joint liability by default (`jointLiability false = true`), with a written agreement as the **only** exit (`written_agreement_excludes_joint`); absent an agreement a creditor may claim the full amount from any successor (`joint_liability_full_recovery`). The two provisions are a deliberate division of labour, so each is modelled on its own rather than collapsed into one notion of succession.
+
+The split also carries a conservation rule: the verified total minus the distributed amount is the undistributed balance (`undistributedProperty`), with completion equivalent to a zero balance (`distribution_complete_iff`) and an incomplete distribution leaving a positive balance (`partial_distribution_leaves_balance`).
+
+### Boundaries of the ten-day period
+
+The "within ten days" of Articles 23(3) and 24(3) is modelled as `noticeDay ≤ approvalDay + 10`, with each point fixed: notice on the tenth day is still timely (`notice_on_tenth_day`), the eleventh day is late (`notice_after_ten_days`), and notice on the approval day is within the period (`notice_on_approval_day`). Whether the first day counts is a matter for the Civil Code period rules; the module registers this as an `assumption` instead of legislating it.
+
+### Acting in place of the organisation: exclusive and exhaustive
+
+Article 64(1) makes "not yet established" the precondition for acting. The module models two decision bases — the members' assembly (Article 26) and the village committee or village group acting in place (Article 64) — and proves two properties: **exclusivity** (`decision_bases_exclusive`: both cannot be available in the same establishment state) and **exhaustiveness** (`decision_basis_exhaustive`: at least one is always available). The latter rules out a gap where the organisation is neither established nor represented; the former rules out an overlap where an established organisation's property matters are still decided by the village committee.
+
+### Source and model registration
+
+| Module | Law identity | Edition | Registered provisions |
+|---|---|---|---|
+| `CollectiveEconomicOrganizationStatus.lean` | `collective_economic_organization_law` | 2024-06-28 | Articles 2, 6, 19, 20, 21, 22, 23, 24, 25, 64, 65 |
+
+`statuteText` takes Article 2 as the primary source and registers the other ten through `supporting`, each with a scope note; `moduleJudgments` registers 32 substantive judgments covering levels, formation conditions, name and domicile, charter, legal-person status, the liability cap, registration prerequisites, merger and split procedure and periods, change registration and termination, acting in place, and the transitional rule.
+
+### Out of scope
+
+The model charter under Article 20(3) and the registration rules under Article 22(2) are delegated legislation, so only the delegating authority is registered (`modelCharterAuthority`, `registrationRuleAuthority`). The capital-verification results and the actual date of creditor notice are questions of fact, registered as `externalFacts`.
+
+---
+
 ## Rural Collective Economic Organization Law, Arts. 26–31, 57 and 61: convening, recall and voting in the members’ assembly
 
 [The Rural Collective Economic Organization Law of the People’s Republic of China](https://flk.npc.gov.cn/) (adopted 28 June 2024, effective 1 May 2025, currently in force, `cn_03_024`; checked 15 December 2026). The national skeleton is `CnLawNational.S.CivilCommercial.S024`. Lean module: [`CnLaw/Semantics/CivilCommercial/CollectiveEconomy/MemberAssembly.lean`](../../CnLaw/Semantics/CivilCommercial/CollectiveEconomy/MemberAssembly.lean), namespace `CnLaw.Semantics.CivilCommercial.CollectiveEconomy`.
@@ -12260,6 +12516,76 @@ For `suspended`, determine agreement under applicable judicial findings and [Art
 
 ---
 
+## Article 56 of the Insurance Law (double insurance): structure of its four paragraphs and its formalisation
+
+The [Insurance Law of the People's Republic of China](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5211796/content.html) (adopted 30 June 1995, amended and put into force on 24 April 2015) devotes Article 56 to double insurance in four paragraphs whose normative forms differ: paragraph 1 imposes a duty, paragraph 2 states a ceiling plus a default allocation rule, paragraph 3 grants a claim, paragraph 4 supplies the definition. This topic models that single article. The module is `InsuranceLawDoubleInsurance.lean` with 34 theorems, three of which are allocation arithmetic shared by paragraphs 2 and 3.
+
+### What each paragraph models
+
+| Paragraph | Normative form | Judgments modelled | Theorems |
+|---|---|---|---|
+| 1 | Duty | `noticeDutyHolds` (the duty presupposes double insurance), `noticePerformed` (only notice to *every* insurer counts), `noticeBreachConsequence` (recorded honestly as `none`) | 4 |
+| 2 | Ceiling plus default allocation | `cappedIndemnity` (assessed indemnity truncated at insurable value), `statutoryDenominator` (sum insured total), `statutoryShares` (exact ratio as numerator/denominator) | 10 |
+| 3 | Claim | `excessOverValue` (total minus value, zero when not exceeding), `refundShares` (premium times the excess over the same denominator) | 5 |
+| 4 | Definition | `sameSubjectMatter`, `sameInsurableInterest`, `sameInsuredEvent`, `multipleInsurers`, `exceedsInsuredValue`, combined in `isDoubleInsurance` | 6 |
+| Dispute | Interpretive scope | `allocationPermitted`, `capWaivableByAgreement`, two readings side by side | 4 |
+
+Paragraph 1 is the only one with no modelled consequence. The text says the policyholder "shall notify" and says nothing about the effect of failing to notify; the module therefore models only the conditions under which the duty arises and what counts as performance, and records the statutory consequence as empty (`noticeBreachConsequence = none`). It does not turn non-notification into release from liability, termination, or interest.
+
+### Exact representation of allocation and refund
+
+All money is a `Nat` of fen. The paragraph 2 ratio (sum insured over the total of sums insured) rarely divides in fen, so the module stores ratios as a numerator/denominator pair instead of dividing, which removes rounding. Two substantive results then hold as identities:
+
+- `shares_conserve_payable`: Σᵢ (payable × sum insuredᵢ) = payable × Σᵢ sum insuredᵢ — the shares add up to exactly the payable amount, neither more nor less.
+- `aggregate_capped_by_value`: truncating the payable amount at the insurable value before allocating makes the shares add up to the truncated amount, which never exceeds the insurable value. The first sentence of paragraph 2 therefore holds universally.
+
+Two consequences are recorded separately: `capped_below_denominator` (under double insurance the truncated amount is strictly below the allocation denominator, so the ratio is a genuine fraction) and `share_strictly_below_own_sum` (**a single insurer's share is always strictly below its own sum insured** — the joint consequence of "total exceeds value" and "proportional allocation", which contradicts the common practice of each insurer paying up to its own sum insured).
+
+Paragraph 3 reuses the same denominator with `excessOverValue` as the base. It is strictly positive whenever double insurance holds (`double_has_positive_excess`) and zero when the total does not exceed the value (`excess_zero_when_within_value`), so the claim and the definition are two sides of one thing. The refund numerators sum to "excess times total premium" (`refund_total_equals_excess_times_premium`), and no single insurer's numerator exceeds "its premium times the sum insured total" (`refund_numerator_le_premium_times_denominator`).
+
+### Counterexample ledger: each of the five requirements is necessary
+
+The five requirements of paragraph 4 are not decoration. Five concrete ledgers refute "one missing, still double insurance":
+
+| Missing requirement | Theorem |
+|---|---|
+| Same subject matter | `different_subject_matter_is_not_double` |
+| Same insurable interest | `different_interest_is_not_double` |
+| Same insured event | `different_insured_event_is_not_double` |
+| Two or more insurers | `same_insurer_twice_is_not_double` |
+| Total exceeds value | `equal_value_is_not_double`, `not_exceeding_is_not_double` |
+
+"Exceeds" is strict: an exact equality is not double insurance (`equal_value_is_not_double`). One ledger convention must be applied beforehand: **"two or more insurers" counts insurers, not policies**. Several policies of the same insurer on the same risk must first be consolidated into one row (sums insured and premiums added), otherwise `multipleInsurers` rejects the ledger for a repeated insurer.
+
+### Interpretive gap: the scope of "unless the contract provides otherwise"
+
+Paragraph 2 contains two sentences — a ceiling (the total shall not exceed the insurable value) and a default allocation (proportional sharing). The exception clause opens the second sentence. Two readings:
+
+- Reading A: the clause modifies only the second sentence; the ceiling is mandatory, and agreement can change *how* the loss is shared but not *whether* the total may exceed the value.
+- Reading B: the clause modifies the whole paragraph, so agreement may override the ceiling.
+
+The module adopts reading A (`capWaivableByAgreement = false`) and proves that the two readings reach opposite outcomes on the same over-value allocation: `interpretiveGap_cap_waiver_diverges`. It also pins down where they diverge — below the value both readings agree (`cap_readings_agree_within_value`), and the split occurs exactly on the over-value side.
+
+This item is registered as an **`interpretiveGap`**: the provision is not self-contradictory; the disagreement is about the scope of the clause, to be settled by judicial interpretation or prevailing doctrine. Following the repository's No-Hiding Rule it is exposed as a theorem inside the module for legal review, and it is **not** registered as a `legislativeDefect` — it is neither a drafting defect nor a logical deadlock.
+
+The absence of any consequence for breaching the paragraph 1 duty is deliberate legislative silence (the shape of `constructiveLeave`); the module records it as empty via `notice_breach_has_no_stipulated_consequence` rather than filling it in.
+
+### Source and model registration
+
+The `@[legal_source]` `statuteText` and the `@[legal_model]` `statuteModel` bind the verbatim quotation, the edition date, the interpretive methods and every judgment of this module (`moduleJudgments`) in one place, so each theorem statement traces back to a specific paragraph.
+
+| Module | Law identity | Edition | Registered provision |
+|---|---|---|---|
+| `InsuranceLawDoubleInsurance.lean` | `cn_03_010` | 2015-04-24 | Article 56, paragraphs 1 to 4 |
+
+The law identity is the `law_id` from `reports/national_300_skeleton_index.json`; the edition date is the commencement date of the 2015 amendment; the quotation is taken verbatim from `corpus/insurance_law_2015_article_56.md` with the four paragraphs reproduced and separated by blank lines. `moduleJudgments` registers 20 substantive judgments covering the decision predicates, the allocation and refund numerators and denominators, and the switch between the two readings.
+
+### Out of scope
+
+Premium rating and its supervision (Articles 136 et seq.), the ex post determination of insurable value and the under-insurance rule (Article 55), and the special rules for marine insurance (Articles 182 et seq.) are outside this article and are not rebuilt here. The actual loss and the assessed indemnity are questions of fact, registered as `externalFacts` and not inferred by the module.
+
+---
+
 ## Limits on relief for late notice of an insured event
 
 [Article 21 of the PRC Insurance Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4c715a53f3d4402c89f62ae77809f638.html) (third amendment of 24 April 2015) requires the policyholder, insured or beneficiary to notify the insurer promptly upon learning of the event. [InsuranceNotice](../../CnLaw/Semantics/CivilCommercial/Insurance/InsuranceNotice.lean) assumes this version applies and all other payment conditions are met. Timeliness, fault, attribution among multiple parties, causation and knowledge through other channels require prior findings. Do not enter unresolved facts as negative findings. The model sets no fixed reporting deadline.
@@ -13530,6 +13856,1442 @@ This module verifies statutory rules. It does not purport to decide individual c
 - Article 7(2) requires the same conduct plus reliance on an established transfer or sale and serious harm. No prior invalidity claim is needed. Under either this paragraph or Article 6, the court must support the other spouse’s corresponding request for partition during marriage or for a reduced or zero share for the actor at divorce division. The stages exclude each other in one assessment. The model fixes no shares.
 
 Supply established facts and claims for one act after checking temporal applicability. False only means this route did not trigger. Assess separately other grounds under Article 1066(1), refusal to pay medical expenses for a seriously ill person needing treatment whom a spouse must legally support under Article 1066(2), and Article 1092 discretion and suits for renewed division upon discovery after divorce.
+
+---
+
+## Maritime Law — General Provisions, Conflict Rules and Supplementary Provisions: the Ship Definition, Flag and Conflict Rules
+
+Chapter 1 "General Provisions" (Articles 1–6, 6 articles), Chapter 15 "Application of Law in Foreign-related Relations" (Articles 295–305, 11 articles) and Chapter 16 "Supplementary Provisions" (Articles 306–310, 5 articles) are modelled in `MaritimeBasic.lean` (34 theorems), covering 22 articles. The corpus' actual chapter boundaries are 295–305 for Chapter 15 and 306–310 for Chapter 16; the calculation-unit conversion in Article 306 is already modelled in `MaritimeCore.lean` and is imported rather than duplicated.
+
+### General provisions: sea carriage and the ship (Articles 2, 3)
+
+**Sea carriage (Article 2)**: `SeaCarriage` carries the object of carriage (`CarriageKind`: goods, passengers) and the route (`CarriageRoute`: sea only, direct sea-to-river, direct river-to-sea, inland only). `isSeaCarriage` is true on the three non-inland routes; `is_sea_carriage_iff` proves the test is equivalent to "the route is not inland only"; `goods_and_passenger_both_sea_carriage` and `direct_and_inland_routes` prove both objects and both direct directions count, while inland-only carriage does not.
+
+**The ship (Article 3)**: `Ship` carries five facts — sea-going vessel, other mobile marine unit, military use, government service use, gross tonnage — plus a tackle flag. The `isShip` test is:
+
+```
+isShip s = (s.isSeaGoing || s.isOtherMobileMarineUnit) && !s.military && !s.governmentService && 20 ≤ s.grossTonnage
+```
+
+- **Excluded**: ships used for military purposes and government-service ships (`military_government_and_inland_excluded`); small craft of under 20 gross tonnage (`tonnage_threshold` proves 19 tonnes is excluded and 20 tonnes itself included, following the rule that "below/above includes the boundary"). An inland ship (neither sea-going nor a mobile marine unit) is not a ship under this article either.
+- **Other mobile marine units**: such as offshore drilling platforms, are ships too (`sea_going_and_mobile_units_are_ships`).
+- **Tackle**: the presence of ship's tackle does not change the `isShip` result (`tackle_does_not_change_status`); tackle follows the ship and is not a separate criterion.
+- `is_ship_iff` gives the full unfolding of the test. `Ship` and `isShip` are the authoritative definitions given in this module; the other Maritime Law business modules carry ship requirements as their own Bool facts and are not modified in this batch.
+
+### Nationality, flag and operation between domestic ports (Articles 4, 5)
+
+- **Registration and flag (Article 4)**: `FlagFacts` carries whether the ship has been registered under Chinese law to acquire Chinese nationality, whether it lawfully flies the Chinese flag, and whether it unlawfully flies the flag of another country, region or organisation. `mayFlyChineseFlag` takes registration as the only test ("may", not "shall"); `flagBreach` is the disjunction of "Chinese ship not lawfully flying the Chinese flag" and "unlawfully flying another flag". `registered_ship_has_flag_right` and `flag_breach_rule` prove registration confers the flag right; lawful Chinese flag is no breach; a Chinese ship not lawfully flying its flag or unlawfully flying another flag is in breach; a foreign ship lawfully flying its own flag is not caught by the paragraph.
+- **Carriage and towage between domestic ports (Article 5)**: `CoastalTradeFacts` carries nationality (`ShipNationality`: Chinese/foreign), the statutory or administrative-regulation exception (`statuteException`) and approval by the State Council transport department (`transportMinistryApproval`). `mayOperateDomesticPortTrade`: a Chinese ship may operate; a foreign ship needs approval or a statutory exception. `coastal_trade_rule` proves Chinese ships may operate and unapproved foreign ships without exception may not; `foreign_ship_permitted_by_approval_or_exception` proves both the approval and exception routes.
+
+### Legislative aims and supervisory authorities (Articles 1, 6)
+
+- The five legislative aims of Article 1 are enumerated in `LegislativeAim` (carriage relations, ship relations, parties' rights, marine ecology, high-quality development of carriage and trade); `legislative_aims_recorded` proves the list has all five.
+- The three supervisory authorities of Article 6 are enumerated in `SupervisoryAuthority` (State Council transport department, the relevant local people's government, its transport department); `supervisory_authorities_recorded` proves all three are listed.
+
+### Application of law in foreign-related relations (Articles 295–305)
+
+The conflict rules use the `LegalSystem` enumeration for the connecting points (flag state, forum, place of tort, place of adjustment, place of voyage termination, place of oil damage, state of registration, place of construction, place of lien, closest connection, new flag state, original state of registration), with a family of selection functions. Given a dispute type and the relevant facts, the selection function returns the applicable law:
+
+| Article | Dispute | Connecting point / rule | Selection function | Theorem |
+|---|---|---|---|---|
+| 295 | Contract | Party choice (unless the law provides otherwise); absent choice, closest connection; international sea carriage of goods with loading or discharge port in China applies Chapter 4 | `partyChoiceRespected`, `contractDefaultLaw`, `chapterFourApplies` | `party_choice_and_closest_connection`, `domestic_port_international_carriage_applies_chapter_four` |
+| 296 | Ownership of ship | Flag state; after a change of flag, the new flag state (except a change caused by bareboat charter); under construction: state of registration if registered, place of construction if not | `ownershipAfterFlagChange`, `constructionVesselLaw` | `ownership_flag_change_rule`, `construction_vessel_law_rule` |
+| 297 | Ship mortgage | Flag state; mortgage created before or during bareboat charter: original state of registration; under construction: same as ownership | `shipMortgageLaw`, `constructionVesselLaw` | `ship_mortgage_rule`, `under_construction_mortgage_uses_same_rule` |
+| 298 | Maritime lien | Law of the forum | `maritimeLienLaw` | `security_interest_conflict_rules` |
+| 299 | Possessory lien | Law of the place where the ship is retained | `possessoryLienLaw` | `security_interest_conflict_rules` |
+| 300 | Mutual priority of maritime lien, possessory lien and mortgage | Law of the forum | `lienPriorityLaw` | `security_interest_conflict_rules` |
+| 301 | Collision liability | Party agreement first; absent agreement, same-nationality ships: flag state; collision on the high seas: forum; otherwise: place of tort | `collisionLaw` | `collision_law_rule`, `collision_agreement_always_wins` |
+| 302 | General average | Adjustment: place of adjustment; contribution claims: party agreement or place of voyage termination | `generalAverageAdjustmentLaw`, `generalAverageContributionLaw` | `general_average_conflict_rules` |
+| 303 | Limitation of liability | Law of the forum | `liabilityLimitationLaw` | `limitation_and_oil_pollution_conflict_rules` |
+| 304 | Oil pollution damage | Law of the place where the oil pollution damage results occur | `oilPollutionLaw` | `limitation_and_oil_pollution_conflict_rules` |
+| 305 | Application of foreign law | Must not harm the public interest of the PRC (public order reservation) | `foreignLawMayApply` | `foreign_law_public_interest_bar` |
+
+`collision_agreement_always_wins` proves party agreement prevails in every case (unaffected by same nationality, high seas or the place of tort). Where the same-nationality and high-seas connecting points overlap under Article 301, the special rule prevails: same-nationality ships colliding on the high seas are governed by the law of the flag state (one of the cases in `collision_law_rule`).
+
+### Supplementary provisions (Articles 306–310)
+
+- **Article 306 (calculation unit)**: `sdrBaseDays` records the three conversion dates (date of the court judgment, date of the arbitral award, date agreed by the parties), reusing `MaritimeCore.ConversionDate`. `sdr_definition_reuses_core` reuses `MaritimeCore.calc_unit_is_sdr` and `MaritimeCore.sdr_add` (conversion is additive in the number of units). The conversion function `sdrToRmbFen`, the rate structure `SdrRate` and `ConversionDate` all live in `MaritimeCore` and are not redefined here.
+- **Article 307 (treaties and customs)**: `treatyPrecedence` is true iff China is a party, the treaty differs from this Law and the clause is not reserved; `treaty_precedence_rule` proves the three inapplicable cases. `customMayApply` requires that neither statute nor treaty provides and that the public interest is not harmed; `custom_law_rule` proves three cases.
+- **Article 308 (international cooperation and reciprocity)**: `stateSupportsInternationalMaritimeCooperation` records state support for international maritime cooperation; `reciprocalMeasuresPermitted` is conditional on discriminatory measures; `international_cooperation_and_reciprocity` proves both cases.
+- **Article 309 (mutual protection organisations)**: `MutualMember` enumerates shipowners, operators, managers and charterers; `MutualCoverKind` enumerates loss, liability and expense; `mutual_protection_organization_rule` proves all four member classes and all three covered kinds.
+- **Article 310 (commencement)**: `maritimeLawCommencement` is 1 May 2026, proved by `maritime_law_commencement`.
+
+### Modelling boundaries and interpretive gaps
+
+- "Mobile marine unit", "used for military or government service", "discriminatory", "actual circumstances" and the like are matters of fact or defined elsewhere; they are carried by Bool parameters without unfolding the determination.
+- **Interpretive positions**: Article 295's "unless the law provides otherwise" is represented by `statuteSpecialRule`; what law then applies is decided by that special provision and not presumed here. Article 296's exception for a flag change caused by bareboat charter is read as keeping the original flag state's law. Article 301's overlap of same nationality and high seas follows the special rule.
+- **Interpretive gaps**: Chapter 15 does not provide for the case where foreign law cannot be ascertained (whether forum law substitutes), nor for renvoi, nor for mandatory rules beyond the public order reservation; this module does not create such rules.
+- The Article 306 SDR conversion and the period algebra are reused from `MaritimeCore` and not rebuilt.
+
+### Statute and model registration
+
+| Module | Statute ID | Edition | Articles registered | Theorems |
+|---|---|---|---|---|
+| `MaritimeBasic.lean` | `maritime_law` | 2025-10-28 | Articles 1–6, 295–310 | 34 |
+
+Source registration: the module registers `statuteText` (Article 1, the primary source) and `statuteText2`–`statuteText6`, `statuteText295`–`statuteText310` — 22 `@[legal_source]` entries, quotations taken verbatim from `corpus/maritime_law.md`.
+
+---
+
+## Maritime Law — contracts of carriage of goods by sea: carrier's period of responsibility, dual-track limits, and aggregate cap
+
+This batch lands `MaritimeCargoCarriage.lean`, covering the first three sections of Chapter IV
+(Articles 43 to 72, 30 articles). Sections 4 to 8 (transport documents, electronic records,
+delivery, modification and rescission, multimodal transport) belong to `MaritimeCargoDocuments`.
+The module has 70 theorems and reuses `sdrToRmbFen` and `periodElapsed`
+from `MaritimeCore` without rebuilding conversion or period algebra.
+
+### Article 57: dual-track limit and the breakpoint
+
+Paragraph 1 writes the limit as two tracks: 666.67 units of account per package (or other
+freight unit), or 2 units of account per kilogram of gross weight, whichever is higher. Units
+of account are recorded as integers in hundredths of a unit (0.01 SDR): `centiSdrPerPiece = 66667`,
+`centiSdrPerKg = 200`; `pieceTrack = 66667 × pieces`, `weightTrack = 200 × grossKg`, and
+`cargoLimit = max (pieceTrack) (weightTrack)`.
+
+`cargo_limit_is_max_of_two_tracks` and `cargo_limit_is_one_of_two_tracks` (the limit is exactly
+one of the two tracks, never a compromise), with `cargo_limit_monotone_pieces` and
+`cargo_limit_monotone_weight`, give the structure. `cargo_limit_rmb_monotone` connects the
+conversion to Article 306 (reusing `sdrToRmbFen`, then dividing by 100 and truncating to fen).
+
+**Breakpoint**: `cargo_limit_scales_with_pieces` factors out the piece count: with n pieces of
+d kg each, `cargoLimit n (n*d) = n × cargoLimitPerPiece d` (auxiliary lemma `max_mul_right`).
+
+- `density_cutoff_piece_wins`: `d ≤ 333` implies `cargoLimitPerPiece d = 66667`;
+- `density_cutoff_weight_wins`: `334 ≤ d` implies `cargoLimitPerPiece d = 200 × d`;
+- `density_breakpoint_exact`: `cargoLimitPerPiece 333 = 66667`, `cargoLimitPerPiece 334 = 66800`,
+  and the value strictly increases.
+
+Solving `200·d = 66667` gives d = 333.335; on integer kilograms the breakpoint falls between
+333 and 334 — 333 kg per piece or less makes the per-piece track higher, 334 kg or more makes
+the per-kilogram track higher, independent of the number of pieces.
+
+**Container piece count (paragraph 2)**: `containerPieces declaredInBill declaredPieces` takes
+the declared count when declared (`container_declared_pieces_counted`) and 1 otherwise
+(`container_undeclared_is_one_piece`). `container_declaration_sensitivity` is a discrete
+counterexample: one container of 500 pieces × 10 kg (5000 kg) yields `max(66667, 1000000) =
+1000000` when undeclared but `max(33333500, 1000000) = 33333500` when declared — a 33-fold
+difference. Paragraph 3 is reflected by `undeclared_container_plus_appliance_two_units`: when
+the count is undeclared and the appliance is not provided by the carrier, the goods count as
+one piece and the appliance itself as another, two in total.
+
+**Proviso**: `declaredValueOverride` models the declared nature and value displacing the
+statutory limit (`declared_value_overrides_limit`, `no_declaration_uses_default_limit`).
+
+### Article 65: aggregate ceiling and the order of composition
+
+Article 65 states only a ceiling: the total compensation claimed against the carrier, the
+actual carrier and their servants or agents may not exceed the limit of Article 57 or 58. It is
+a cap on the claimants' side and coexists with the joint liability of Article 64 on the
+liability-bearer side. Two orders of composition are modelled side by side:
+
+- `totalCapLast` (statutory reading): each claimant is first limited to `min c cap`, then the
+  aggregate is capped: `min cap (Σ min c cap)`;
+- `totalCapFirst` (comparison reading): the aggregate claim is first capped to
+  `min cap claims.sum`, and then each claimant takes `min` with that capped amount.
+
+`total_cap_last_respects_cap` (A ≤ cap) and `total_cap_last_le_cap_first` (A ≤ B) give the
+general relation; `cap_order_matters` gives the strict counterexample: with limit L > 0 and two
+claimants claiming L each, A = L and B = 2L — **only A satisfies the Article 65 ceiling**. The
+auxiliary lemmas `min_step`, `mem_le_sum`, `first_cap_map_eq` and `cap_first_eq` close the
+simplification of B.
+
+**Interpretive gap**: Article 65 does not say how the ceiling is allocated among several
+claimants (no pro-rata rule). `splitWithinCap` splits the cap arbitrarily to the first
+claimant; `cap_does_not_determine_allocation` proves that (0, cap) and (cap, 0), which both
+respect the ceiling, are different allocations — the provision does not determine a unique
+allocation. Registered as an `interpretiveGap`, not a legislative defect. Article 66 is carried
+by `recourse_does_not_raise_external_cap`: internal recourse does not change the external cap.
+
+### Article 47: period of responsibility, and the exemption structure of Article 52
+
+`Packing` splits containerised and non-containerised carriage; `liabilityPeriod` gives the
+endpoints: containerised "receipt → delivery" (`container_period_from_receipt_to_delivery`),
+non-containerised "loading → discharge" (`noncontainer_period_from_loading_to_discharge`).
+`inLiabilityPeriod` tests membership (both endpoints inclusive). Discrete counterexample
+`period_depends_on_packing`: with receipt 0, loading 10, delivery 20, discharge 30, the time
+point 5 before loading is inside the containerised period and outside the non-containerised
+one. Paragraph 2 is `periodWithAgreement`: an agreement may extend the non-containerised period
+to "receipt → delivery" (`agreement_expands_noncontainer`).
+
+The twelve exemptions of Article 52(1) are enumerated by `ExemptCause`, listed in `exemptCauses`,
+and `exemption_list_has_twelve` proves there are exactly twelve. Paragraph 2: `exemptIn` applies
+all twelve to international carriage and removes items 1 and 2 for domestic carriage
+(`nautical_fault_and_fire_exempt_abroad_only`); the other ten apply to both
+(`remaining_ten_causes_exempt_in_both`). Paragraph 3: `burdenOnCarrier` places the burden on
+the carrier except for fire (`carrier_bears_burden_except_fire`, `fire_burden_not_on_carrier`).
+
+**Is the exemption list closed?** `twelfthCatchall` models item 12 as a general no-fault clause
+("other causes not due to the fault of ..."), with `twelfth_catchall_requires_no_fault`. The
+text contains no open catch-all of the "other causes provided by laws and administrative
+regulations" kind — the list is closed in number (twelve items) and half-open in substance
+through the no-fault standard. Item 1 (nautical fault) lists only the fault of servants and
+contains no proviso for the carrier's own fault, while item 2 (fire) has one.
+`only_fire_has_carrier_fault_exception` proves this asymmetry;
+`fire_exemption_lost_on_carrier_fault` gives the consequence when the fire stems from the
+carrier's own fault.
+
+Articles 48 to 51 are carried by `dueDiligenceRequired` (domestic voyage duty),
+`deviationExcused` (reasonable deviation), `delayEstablished` (explicit deadline
+internationally, reasonable period domestically), and `deemedLost` (the 60-day deemed loss,
+reusing `periodElapsed`). Article 53's double proof for live animals
+(`live_animal_exemption_requires_both_proofs`), Article 54's three channels for deck carriage
+and the bill-of-lading requirement (`deck_carriage_lawful_iff`,
+`deck_exemption_requires_lawful_deck_carriage`,
+`deck_agreement_without_bill_not_against_good_faith`), Article 55's mixed causes
+(`mixed_cause_limited_to_liable_share`), and Article 56's actual value and saved costs
+(`actual_value_two_valued`, `indemnity_never_exceeds_actual_value`) are all in the module.
+
+Articles 59 to 66 are carried by `chapterDefenceApplies` (contract or tort, party or non-party),
+`servantDefence` (within the scope of employment), `limitAvailable` / `compensationWithLimit`
+(Article 60 strips the limit, with the strict counterexample
+`liability_limit_stripping_changes_outcome`), `segmentExemptionEnforceable` (segment exemption
+requires the bill of lading), `chapterDutyApplies` (applies to the actual carrier),
+`specialAgreementBindsActualCarrier` (written consent), and `jointLiability`. Articles 67 to 72
+cover the shipper's duties: `shipperDeliveryDuty`, `shipperMisstatementLiable`,
+`dangerNoticeComplete`, `dangerDisposalRight`, `consentedCargoStillDisposable`,
+`gaSharingSurvivesDangerDisposal`, `freightOwedByConsignee`, and `shipperLiableForCarrierLoss`.
+
+### Legal sources and model registration
+
+| Module | Source id | Edition | Registered articles | Theorems |
+|---|---|---|---|---|
+| `MaritimeCargoCarriage.lean` | `maritime_law` | 2025-10-28 | Articles 43 to 72 (30 articles) | 70 |
+
+The primary source is Article 57 (`statuteText`); the other 29 articles are registered in
+`supporting` (`statuteText43` to `statuteText72`, verbatim from `corpus/maritime_law.md`).
+`moduleJudgments` registers 59 substantive judgments, and the model value of `statuteModel` is
+that tuple, so sources and judgments close over one dependency closure.
+
+### What is not modelled
+
+The behavioural standards of Articles 48 to 50 ("due diligence", "properly and carefully",
+"reasonable") do not enter the quantitative model and are external facts. Limitation of
+liability, maritime liens and ship liens, transfer of bills of lading, electronic records,
+delivery procedures, and multimodal segment liability belong to other modules
+(`MaritimeLiabilityLimitation`, `MaritimeShipSecurity`, `MaritimeCargoDocuments`, etc.). The
+missing allocation rule of Article 65 is registered as an interpretive gap to be filled by a
+judicial or administrative interpretation.
+
+---
+
+## Maritime Law — carriage of goods by sea: transport documents, delivery, rescission, and multimodal transport
+
+This batch lands `MaritimeCargoDocuments.lean`, covering sections 4 to 8 of Chapter IV
+(Articles 73 to 104, 32 articles, including the electronic transport records section).
+The module has 136 theorems and reuses `MaritimeCore.periodElapsed` (delivery notice
+windows and the auction period for liened goods) and `MaritimeCargoCarriage.cargoLimit`
+(the Chapter's dual-track limit when the multimodal segment cannot be determined).
+
+### Transport documents (Articles 73 to 81)
+
+**Article 73** — the issuance duty `billIssueDuty` requires the carrier to have received or
+loaded the goods and the shipper to have requested the bill
+(`bill_issue_requires_request_and_receipt_or_loading`). `BillSigner` has three cases
+(carrier, authorised person, master); `signerBindsCarrier` is true for all
+(`all_bill_signers_bind_carrier`), and `master_signature_equals_carrier_signature` treats
+the master's signature as the carrier's.
+
+**Article 74** — `billItems` lists eleven items and `bill_items_are_eleven` proves
+`billItems.length = 11`. Item (8) is added only for multimodal bills:
+`requiredBillItemCount true = 11` and `requiredBillItemCount false = 10`
+(`multimodal_bill_has_eleven_required_items`, `general_bill_has_ten_required_items`).
+Paragraph 2 severs omissions from the nature of the bill: `billNatureOk` looks only at
+whether Article 44(7)'s definition is met, and `bill_valid_even_when_items_missing` shows
+a bill with missing items remains valid while `bill_invalid_when_definition_not_met` shows
+completeness cannot cure a failure of the definition. **Conclusion: the enumeration is
+closed at eleven items (ten for an ordinary bill) but open as to validity — an omission
+does not affect the nature of the bill.**
+
+**Article 75** — `annotatedStage`: a received-for-shipment bill annotated with the vessel
+name and loading date is deemed a shipped bill (`annotated_received_bill_is_shipped_bill`,
+`unannotated_received_bill_stays_received`).
+
+**Articles 76 to 78** — reservations and evidence: `reservationGrounds` has four grounds
+(`reservation_grounds_are_four`). `contraryEvidenceAdmitted` is
+"lawful reservation or non-good-faith third party"; a bare bill blocks contrary evidence
+against a good-faith third party
+(`bare_bill_blocks_contrary_evidence_against_good_faith_third_party`) while a lawful
+reservation unlocks it (`reservation_admits_contrary_evidence_against_good_faith_third_party`).
+Article 77: `apparentConditionDeemedGood` deems the apparent condition good absent an
+annotation (`no_apparent_annotation_deems_goods_good`). Article 78: `billIsPrimaFacie`
+makes an unreserved bill prima facie evidence (`unreserved_bill_is_prima_facie`).
+
+**Article 79** — `relationSource`: where a bill is issued, the carrier's rights and duties
+against the consignee and bill holder follow the bill
+(`bill_governs_relations_when_issued`); where no bill is issued, the chapter applies
+(`chapter_governs_relations_when_no_bill`). Paragraph 2: `loadingChargeOwedByConsignee` is
+true only when the bill expressly so states
+(`consignee_loading_charge_not_owed_without_bill_statement`).
+
+**Articles 80 and 81** — transfer: `transferMode` distinguishes a straight bill (not
+transferable), an order bill (transferable by endorsement), and a bearer bill (transferable
+without endorsement) (`straight_bill_not_transferable`, `order_bill_transfer_by_endorsement`,
+`bearer_bill_transfer_without_endorsement`); `billTransferable` mirrors this and
+`otherTransportDocumentTransferable = false` records Article 81's non-transferability of
+other documents.
+
+### Electronic transport records (Articles 82 to 86)
+
+Article 82: `electronicRecordValid` shows electronic form alone does not negate validity
+(`electronic_form_alone_does_not_negate_validity`; validity depends only on statutory
+conditions). Article 83: `eRecordUseAllowed` requires consensus
+(`e_record_use_requires_consensus`). Article 84: `eRecordRequirements` has four requirements
+(`e_record_has_four_requirements`) and `eRecordMeetsRequirements` is their conjunction
+(`e_record_requirements_are_conjunctive`). Article 85: `negotiableExtraRequirements`
+requires transferability information, a transfer procedure, and reliable control
+(`negotiable_record_needs_three_extras`). Article 86: `conversionAllowed` requires the
+consensus of carrier, shipper, and document holder plus explanatory information and
+consistent content (`conversion_requires_consensus_annotation_and_consistency`);
+`conversionPreservesRights` and `originalInvalidAfterConversion` capture invariance of
+rights and invalidation of the original.
+
+### Delivery (Articles 87 to 95)
+
+**Article 87** — `deliveryChannels` has five cases (`delivery_channels_are_five`);
+`deliveryChannelFor` maps straight, order, and bearer bills to the named consignee, the
+endorsee, and the holder, with a blank-endorsed order bill also going to the holder (four
+`*_delivered_to_*` theorems).
+
+**Article 88** — notice period: reuse of `periodElapsed`. `inNoticeWindow delivery span day`
+covers days 1 to `span` after delivery; `noticeWindowElapsed delivery span day` is
+`periodElapsed (delivery+1) span day`; `notice_in_window_iff` proves "inside the window iff
+after delivery and not yet elapsed". `noticeSpan` is 7 days for non-container goods and 15
+days for container goods; `container_notice_window_covers_noncontainer` shows the 15-day
+window contains the 7-day window; boundary theorems (`notice_first_day_is_after_delivery`,
+`notice_seventh_day_is_in_time`, `notice_eighth_day_is_late`,
+`container_notice_fifteenth_day_in_time`, `container_notice_sixteenth_day_is_late`,
+`delivery_day_itself_is_not_in_notice_window`) verify the endpoints. Paragraph 1:
+`deliveryPrimaFacie` deems the goods delivered as described and sound absent written notice.
+Paragraph 3: `writtenNoticeRequired` waives notice after a joint inspection or survey
+(`joint_inspection_excuses_written_notice`).
+
+**Article 89** — economic loss from delay: `delayLossNoticeInTime` reuses the same window
+with 60 days (`delay_notice_sixtieth_day_is_in_time`,
+`delay_notice_sixtyfirst_day_is_late`); `delayLiability` makes notice within 60 days a
+precondition of liability.
+
+**Articles 90 and 91** — inspection: `inspectionCostBearer` has the requesting party pay
+first (`inspection_fee_paid_by_requester`); `inspectionRecourse` allows recovery from the
+liable party; `facilitationDuty` imposes mutual facilitation.
+
+**Article 92** — notice equivalence: `noticeEffective` is true for notice to either the
+carrier or the actual carrier (`notice_to_actual_carrier_equals_notice_to_carrier`,
+`either_carrier_notice_is_effective`).
+
+**Article 93** — undelivered goods: `unclaimedCostBearer` chooses the shipper where nobody
+claims the goods and the consignee where the consignee has exercised its rights but delays
+or refuses delivery (two theorems).
+
+**Article 94** — lien: `lienAllowed` requires unpaid charges and no adequate security;
+`freightLienAllowed` adds the freight-prepaid exception (no lien for unpaid freight when
+the document states prepaid, unless the consignee is the shipper), with
+`prepaid_freight_blocks_lien_when_consignee_not_shipper` and
+`prepaid_freight_lien_exception_when_consignee_is_shipper`; a prepaid statement does not
+block a lien for other charges.
+
+**Article 95** — auction and proceeds: `lienAuctionEligible` is true when 60 days have
+elapsed from the day after arrival with no claim, or the goods are perishable, or costs may
+exceed value; four boundary/early-auction theorems fix the cases. The three distribution
+functions `proceedsToCreditors`, `proceedsToShipper`, and `shortfallFromShipper` satisfy
+`proceeds_split_conserves_auction_total`; the insufficient, surplus, and recourse cases are
+`shipper_receives_nothing_when_proceeds_insufficient`,
+`shipper_receives_residual_after_creditors`, and
+`carrier_shortfall_equal_claims_minus_proceeds`; `unclaimedSurplusToState` approximates one
+year by 12 months for escheat.
+
+### Modification and rescission (Articles 96 to 99)
+
+**Article 96** — `shipperInstructions` lists four requests
+(`shipper_has_four_instruction_rights`); `instructionAllowed` requires the liability period
+and compensation of the carrier; `carrierRefusalGrounds` has three grounds
+(`carrier_has_three_refusal_grounds`); `carrierMayRefuse` requires anticipated loss and
+missing security together (`anticipated_loss_without_missing_security_is_not_refusal`),
+while missing documents also permit refusal (`missing_transport_document_permits_refusal`);
+`refusalNoticeRequired` gives immediate notice.
+
+**Article 97** — pre-departure shipper rescission: `shipperRescissionCharge` is half the
+freight plus loading/unloading and related costs when the goods are loaded;
+`rescissionCharge` lets an agreed amount prevail. `shipperHalfFreight` models "half" by
+integer division; `odd_freight_half_leaves_one_unit_unspecified` exposes an
+**interpretive gap**: the Article does not say how to round half of an odd number of fen.
+
+**Article 98** — mutual rescission on no-fault impossibility: `mutualRescissionRight`,
+`freightRefunded` (refund of paid freight), `mutualRescissionNoCompensation` (no damages
+between the parties), and `documentReturnDuty` (return of issued transport documents).
+
+**Article 99** — substituted discharge: `dischargeFulfilsContract` treats discharge at the
+agreed port or, on no-fault impossibility, at a nearby safe port as performance
+(`nearby_safe_port_discharge_deemed_performance`).
+
+### Multimodal transport (Articles 100 to 104)
+
+**Article 100** — `multimodalContract` requires sea carriage plus another mode
+(`multimodal_contract_requires_sea_and_another_mode`, `sea_plus_road_is_multimodal`,
+`sea_alone_is_not_multimodal`, `land_only_is_not_multimodal`); `multimodalOperator`
+requires contracting in one's own name. **Article 101** — `multimodalPeriod` (receipt to
+delivery) has the same endpoints as the container liability period in
+`MaritimeCargoCarriage` (`multimodal_period_equals_container_window`) and covers the
+non-container loading-to-discharge window (`multimodal_period_covers_noncontainer_window`).
+**Article 102** — `operatorWholeRouteLiability` keeps external whole-route responsibility
+while internal allocation binds only the segment carriers
+(`internal_segment_agreement_does_not_alter_operator_liability`,
+`internal_allocation_is_distinct_from_external_liability`).
+
+**Articles 103 and 104: assembling segment limits.** `Segment` enumerates sea, road, rail,
+and air; `SegmentLaw` carries each segment law's `cap` and `timeBar` (values are external
+facts); `operativeCap` selects the segment law's cap when the segment is known and the
+Chapter's `cargoLimit` dual-track limit when it is unknown; `operativeTimeBar` is analogous;
+`multimodalRecovery = min loss applicableCap`. Theorems come in three layers:
+
+1. Selection: `known_segment_uses_segment_law_cap`, `unknown_segment_uses_chapter_cap`,
+   `unknown_segment_uses_chapter_dual_track_limit` (back to
+   `max (66667 × pieces) (200 × gross kg)`), `known_segment_uses_segment_law_time_bar`,
+   `unknown_segment_uses_chapter_time_bar`.
+2. Allocation: `segment_cap_binds_when_below_loss`,
+   `full_recovery_when_loss_within_segment_cap`, `recovery_never_exceeds_loss`,
+   `recovery_never_exceeds_applicable_cap`, `unknown_segment_recovery_uses_chapter_limit`.
+3. **Same goods, different segments, different limits**:
+   `same_loss_different_segment_recovery` uses an example segment law (sea cap 2, road cap
+   5) and the same loss 4 to obtain 2 versus 4; `unknown_segment_cap_may_fall_below_segment_cap`
+   and `unknown_segment_cap_may_exceed_segment_cap` prove the Chapter fallback can be lower
+   than a large segment cap and higher than a small one — there is no monotonic relation
+   between the fallback and the segment limits.
+
+**Another interpretive gap**: `consignee_refusal_shortfall_allocations_overlap` (Articles
+93(2) and 95(2)) shows that where the consignee has exercised its rights but delays or
+refuses delivery and auction proceeds fall short, Article 93 puts costs and risks on the
+consignee while Article 95 directs the shortfall claim to the shipper; the text does not
+specify which prevails. Recorded as an `interpretiveGap`, not a legislative defect.
+
+### Sources and model registration
+
+| Module | Source id | Edition | Articles modelled | Theorems |
+|---|---|---|---|---:|
+| `MaritimeCargoDocuments.lean` | `maritime_law` | 2025-10-28 | Articles 73 to 104 (32 articles) | 136 |
+
+The primary source is Article 103 (`statuteText`); the other 31 articles are registered as
+`supporting` (`statuteText73` to `statuteText102`, `statuteText104`, verbatim from
+`corpus/maritime_law.md`). `moduleJudgments` registers 71 substantive judgments,
+and the value of `statuteModel` is that tuple, closing sources and judgments in the same
+dependency closure.
+
+### Not modelled
+
+Behavioural standards ("reasonable", "timely", "objective conditions", "perishable") and
+factual findings remain external facts. The numeric segment limits and time bars are inputs
+through `SegmentLaw`; `exampleLaw` and `largeLaw` only illustrate structural differences and
+do not assert legal values.
+
+---
+
+## Maritime Law Chapter 3 — Crew: the Master's Powers, Abandonment Order and Agency Rules
+
+Chapter 3 "Crew" (Articles 33–42, 10 articles) is modelled in `MaritimeCrew.lean` (25 theorems), covering all of Articles 33 to 42; Section 1 general provisions (33–36) and Section 2 the master (37–42).
+
+### Scope of crew (Article 33)
+
+Article 33 — "Crew means all persons serving on board, including the master" — is carried by the `Crew` structure with three facts: on board, serving on board, and the master-role flag. `isCrew` tests "on board and serving on board" (`is_crew_iff`); `crew_includes_master_and_excludes_non_serving` proves both that the master counts as crew and that a person on board who is not serving (e.g. a passenger) does not. Whether a person is "serving on board" is an external fact.
+
+### Certificate requirements and delegation (Articles 34, 35)
+
+| Article | Person and condition | Requirement |
+|---|---|---|
+| 34(1) | Chinese crew | Obtain a crew competency certificate and a health certificate under the laws and administrative regulations on crew management |
+| 34(2) | Foreign crew working on a Chinese-flagged ship | Governed by the laws and administrative regulations on crew management |
+| 35 | Chinese crew on ships engaged in international voyages | Hold the seafarer's book and relevant certificates issued by the maritime administration authority |
+
+`certificateRequired` requires both the competency certificate and the health certificate of Chinese crew (`chinese_crew_certificate_requirement`); the paragraph does not directly cover foreign crew (`foreign_crew_certificate_outside_paragraph_one`, which does not mean foreign crew have no certificate requirements — paragraph 2 refers separately). `foreignCrewOnChineseShip` identifies "foreign nationality × Chinese-flagged ship" (`foreign_crew_on_chinese_ship_covered`); `seafarerBookRequired` requires both "Chinese nationality × international voyage" (`chinese_international_voyage_seafarer_book`).
+
+**Delegation placeholders**: the specific certificate types, conditions of acquisition, issuance and inspection are left to the laws and administrative regulations on crew management; `certificateStandardsDelegated` records only this authorising interface (`certificate_standards_delegated`), without unfolding the subordinate legislation.
+
+### Employment contract and referral (Article 36)
+
+`crewEmploymentContractRequired` records the duty of the crew employer to conclude a labour contract with the crew under the relevant laws, administrative regulations and international treaties on crew labour and social security to which China is a party; `crewGapDelegated` records that matters of crew engagement and labour/social-security rights and duties not provided for in this Law are governed by the relevant laws and administrative regulations. Both are proved by `labor_contract_and_delegation`.
+
+### The master's powers (Articles 37–39)
+
+- **Management, command, orders and protection (Article 37)**: `orderBinds` takes "within the scope of authority" as a necessary condition and imposes a duty of compliance on crew, passengers and other persons on board (`order_within_scope_binds_onboard`); orders outside that scope fall outside the duty of compliance in this paragraph (`order_outside_scope_not_binding`). `ProtectedObject` enumerates seven protected objects — the ship, persons on board, documents, mail, cargo, other property and the ecological environment — and `masterProtectionDuty` is true for all seven (`master_protects_all_objects`).
+- **Confinement and report (Article 38)**: `masterMayConfine` is conditional on a person being suspected of unlawful or criminal activity on board (`master_confine_power`); after taking measures the master shall make a report signed by the master and at least two persons on board. `twoSignersSufficient` sets the threshold as `n ≥ 2` (`two_signers_sufficient`, shared with the two witnesses in Article 39).
+- **Birth, death and wills (Article 39)**: `vitalEventLoggingRequired` covers both birth and death; `deathCertificateInventoryRequired` requires an inventory of the deceased's belongings only for a death certificate (`vital_records_and_inventory`); `willAttestationRequired` records the duty to attest a will (`will_attested`). The article separately requires two witnesses to the certificate, sharing the signatory threshold with Article 38.
+
+### Rescue and abandonment order (Article 40)
+
+The rescue duty and the power to abandon ship in Article 40(1) are each conditional on an external fact: `masterOrganizesRescue` corresponds to "endangering the safety of persons on board and property" (`rescue_duty_when_endangered`); `masterMayAbandon` corresponds to "sinking or destruction is inevitable" (`abandon_only_when_inevitable`).
+
+The abandonment order in Article 40(2) is modelled with `EvacueeClass` (passengers, crew, master) and `abandonRank` (0, 1, 2); `leavesBefore` means the smaller rank leaves first:
+
+- **A total order at class level**: `evacuation_strict_stages` proves passengers before crew, crew before the master, passengers before the master; `evacuation_order_total` proves that of any two classes either they are the same class or one precedes the other.
+- **A partial order at individual level (ties within a class)**: `master_last_and_same_class_tie` proves the master precedes no class (the master leaves last) and that no precedence arises within a class (no order among passengers or among crew; they may leave together).
+
+It is therefore not a total order over every individual, but a layered structure of "a strict total order among the three classes × no order within a class". The master's leaving last is absolute and is not altered by acting appointment or by a pilot being on board. Pre-departure rescue and pollution-prevention measures are modelled with `PreDepartureItem`, enumerating the eight expressly listed objects (logbook, engine log, oil record book, radio log book, charts and documents used on the voyage, valuables, mail and cash, and closing oil tank valves and similar equipment); `preDepartureMeasureDue` is true for all eight (`pre_departure_measures_due`). The words "equipment and the like" are illustrative, and objects outside the enumeration are not judged.
+
+### Pilot and the master's responsibility (Article 41)
+
+`masterCommandResponsibilityDischargedByPilot` is false whether or not a pilot is on board: a pilot's conduct of navigation does not discharge the master's responsibility for managing and commanding the ship (`pilot_does_not_discharge_command`). The article only provides that the responsibility is not discharged; it does not determine whether the pilot himself bears liability.
+
+### Boundaries of the agency rule and interpretive gaps (Article 42)
+
+Article 42 provides only that where the master dies or is for some reason unable to perform his duties during a voyage, **the deck officer with the highest rank acts as master** (statutory acting appointment); `mayActAsMaster` requires all three of vacancy, deck-officer status and highest rank (`highest_deck_officer_may_act`), and the shipowner, operator or manager shall appoint a new master before the next port of departure (`newMasterRequiredBeforeNextDeparture`, `new_master_before_next_departure`).
+
+**Boundary**: Chapter 3 does **not** provide for the master's general authority to enter into commercial contracts on behalf of the shipowner, for entrusted agency, apparent agency, or the effect of an act beyond authority. The master's special authority to conclude salvage contracts on behalf of the shipowner is in Article 184 and belongs to `MaritimeSalvage.lean`, outside this module's source registration; this chapter creates no general commercial agency and does not regulate the effect of an ultra vires act. The module registers both as interpretive gaps and does not read the acting appointment in Article 42 as a general rule of external agency.
+
+### Modelling boundaries
+
+"Suspected of unlawful or criminal activity", "other necessary measures", "scope of authority", "the relevant quarters", "family members", "sinking or destruction is inevitable" and "endangering the safety of persons on board and property" are matters of fact or to be defined by other norms; they are carried by `Bool` parameters or enumerations, without unfolding the determination process. "Other persons on board" in Article 37(2) and Article 40(1) is carried by `OnboardRole.otherOnboard`, without deciding whether they are "serving persons" under Article 33. Special rules on the master's powers in the chapters on carriage of goods, salvage, collision and general average are not repeated here. Matters delegated to subordinate legislation, such as certificate standards and crew labour and social security, are represented only as interfaces.
+
+### Statute and model registration
+
+| Module | Statute ID | Edition | Articles registered | Theorems |
+|---|---|---|---|---|
+| `MaritimeCrew.lean` | `maritime_law` | 2025-10-28 | Articles 33–42 | 25 |
+
+The primary source is Article 33 (definition of crew); the other nine are registered in `statuteModel.supporting` as `relatedProvision`. `moduleJudgments` registers 24 substantive judgments (all 24 substantive `@[legal_model]` definitions are in the tuple), and the model value is that tuple, so source and judgments close over the same dependency closure. `statuteText` and `statuteText34` to `statuteText42` — 10 quotation blocks — are taken verbatim from `corpus/maritime_law.md`. The types `Crew`, `CrewNationality`, `CertificateKind`, `OnboardRole`, `ProtectedObject`, `EvacueeClass` and `PreDepartureItem` are marked `legal_auxiliary`.
+
+---
+
+## Maritime Law Chapter 10 General Average: Elements, Three Sets of Amount Formulas and Contribution Conservation
+
+Chapter 10 (Articles 202–212, 11 articles) is formalised in `MaritimeGeneralAverage.lean` (50 theorems), covering all 11 articles.
+
+### Elements and exclusions (Article 202)
+
+The elements are carried by six Boolean fields of `GeneralAverageAct`: same maritime voyage (`sameVoyage`), common danger (`commonDanger`), for common safety (`commonSafetyPurpose`), intentionally (`intentional`), reasonably (`reasonable`), and directly caused (`directLoss`). `qualifiesAsGeneralAverage` takes their conjunction. `general_average_requires_all_elements` proves that all six elements make a general average; `general_average_without_common_danger` and `general_average_without_direct_loss` prove that lacking common danger or direct loss defeats it.
+
+`excludedFromGeneralAverage` takes the disjunction of three exclusions: loss caused by delay (including market loss and other indirect loss) and loss or expense caused by pollution. `delay_loss_excluded`, `indirect_loss_excluded` and `pollution_loss_excluded` prove each exclusion. `allowable` conjoins the elements with the exclusions: `allowable_all_elements` gives the allowable case, and `excluded_loss_not_allowable` proves that a delay loss is not allowable even if the other elements are present.
+
+### Port-of-refuge expenses and substituted expenses (Articles 203, 204)
+
+`portOfRefugeExpensesAllowable` conjoins vessel damage, safe completion of the voyage and necessary repairs; `port_of_refuge_expenses_allowable`, `port_of_refuge_requires_safe_completion` and `port_of_refuge_requires_repair` prove the positive case and the negative cases. `portOfRefugeItems` enumerates the four items (port charges, crew wages and provisions, fuel and stores, and loss or expense of unloading, storing, reloading or shifting), with `port_of_refuge_items_count`.
+
+The Article 204 cap is `substitutedExpense additional original = min additional original`: `substituted_expense_le_original` proves that the substituted expense allowed into general average never exceeds the substituted general average special expense; `substituted_expense_le_additional` proves it also does not exceed the actual extra expense. Within the original amount it is allowed in full (`substituted_expense_within_original_keeps_additional`), above it is capped (`substituted_expense_exceeds_original_capped`). `substitutionAllowed` requires the original expense itself to be allowable (`substitution_requires_allowable_original`).
+
+### Burden of proof and fault (Articles 205, 206)
+
+`burdenOfProofOnClaimant` records that the party requesting contribution bears the burden of proving the loss is allowable (`claimant_bears_burden`); `allowableOnlyIfProven` records that an unproven loss is not allowed (`unproven_claim_not_allowable`). Under Article 206, `gaContributionRightPreserved` is always true: fault possibly causing the accident does not extinguish the claim for contribution (`contribution_right_survives_fault`); `faultDefencesAvailable` records that the non-faulty or the faulty party may claim compensation or raise a defence on that fault (`fault_defence_available`).
+
+### Three formulas for general average sacrifice (Article 207)
+
+- Ship: `shipSacrificeByRepair repairCost newForOldDeduction = repairCost - newForOldDeduction` (reasonable repair cost less reasonable new-for-old deduction; `ship_sacrifice_repair_le_cost`); `shipSacrificeUnrepaired reasonableDepreciation estimatedRepair = min reasonableDepreciation estimatedRepair` (unrepaired: reasonable depreciation, capped by estimated repair cost; `ship_sacrifice_unrepaired_le_estimated_repair`); `shipSacrificeTotalLoss soundValue nonGARepair damagedValue = soundValue - nonGARepair - damagedValue` (actual total loss or repair cost exceeding repaired value; `ship_sacrifice_total_loss_le_sound_value`).
+- Cargo: `cargoSacrificeLost shippedValue insurance freight = shippedValue + insurance + freight - freight`; `cargo_sacrifice_lost_formula` simplifies it to shipped value plus insurance; `cargoSacrificeDamagedSold shippedValue insurance freight netProceeds = shippedValue + insurance + freight - netProceeds` (damaged cargo sold before agreement on the degree of damage; `cargo_sacrifice_damaged_sold_le_gross`).
+- Freight: `freightSacrifice freightLost operatingExpensesSaved = freightLost - operatingExpensesSaved` (`freight_sacrifice_le_freight_lost`); it is zero when the operating expenses cover the lost freight (`freight_sacrifice_zero_when_expenses_cover`).
+
+### Three formulas for contributory value and conservation of contribution (Article 208)
+
+- Ship: `shipContributoryBySound soundValue nonGALoss = soundValue - nonGALoss` (sound value at voyage termination less loss not from general average), or `shipContributoryByActual actualValue gaSacrifice = actualValue + gaSacrifice` (actual value at voyage termination plus general average sacrifice); `ship_contributory_sound_le_sound`, `ship_contributory_actual_at_least_actual`.
+- Cargo: `cargoContributoryByShipped shippedValue insurance freight nonGALoss freightAtCarrierRisk = shippedValue + insurance + freight - nonGALoss - freightAtCarrierRisk` (`cargo_contributory_shipped_le_gross`), or `cargoContributoryBySale netProceeds gaSacrifice = netProceeds + gaSacrifice` (cargo sold before arrival). `passengerLuggageContributory = false`, with `passenger_luggage_not_contributory`: passengers' luggage and personal effects do not contribute.
+- Freight: `freightContributory freightAtRiskAtEnd operatingExpensesAfterGA gaSacrifice = freightAtRiskAtEnd - operatingExpensesAfterGA + gaSacrifice`.
+
+**Ratio and conservation**: the contribution ratio is the party's contributory value divided by the total contributory value; the denominator is `totalContributoryValue contributories = totalWeight contributories` (the sum of all contributory values). `contributionNumerators` reuses `proRataNumerator`. `contribution_numerators_sum` proves that the sum of the numerators equals sacrifice total × total contributory value. `contributionAmount sacrificeTotal basis denominator = sacrificeTotal * basis / denominator`; `contribution_sum_eq_sacrifice_of_divides` proves that when the total contributory value divides the sacrifice total (`sacrificeTotal = totalWeight * k`, positive denominator), the contributions of all parties sum to the total general average sacrifice. There is no rounding dust when the division is exact.
+
+### Undeclared, misdeclared and under-declared cargo (Article 209)
+
+`undeclaredCargoParticipates = true`: undeclared or misdeclared cargo still contributes (`undeclared_cargo_participates`); `undeclaredCargoSacrificeAllowable = false`: its own special sacrifice is not allowed (`undeclared_cargo_sacrifice_excluded`). `underdeclaredContributoryValue` uses the actual value for contribution and `underdeclaredSacrificeBasis` uses the declared value for sacrifice; `underdeclared_actual_and_declared_basis` proves both.
+
+### Interest, security and adjustment rules (Articles 210–212)
+
+Article 210: `interestBearing isSpecialSacrifice isAdvance = isSpecialSacrifice || isAdvance`, with `special_sacrifice_bears_interest` and `advance_bears_interest`. Article 211: `securityRequired` records that interested parties may require contribution security (`security_required_on_request`); `depositCustodianIsAdjuster` records that a cash deposit is paid into a bank in the name of the average adjuster as custodian (`deposit_in_adjuster_name`); `finalLiabilityAfterSecurity finalShare deposit = finalShare`, and `security_does_not_change_final_liability` proves that providing, using or returning the deposit does not change final contribution liability. Article 212: `adjustmentRuleEffective` records that contract rules prevail (`contract_rule_prevails`), `chapterRuleApplies` records that the chapter applies absent agreement (`chapter_rule_without_contract`), and an agreed rule excludes the chapter (`contract_rule_excludes_chapter`).
+
+### Interpretive gaps (all registered as `interpretiveGap`, not legislative defects)
+
+1. **"Beneficiary" in Article 208 and contribution by unsaved cargo**: the text limits contributors to "beneficiaries", but the contributory-value formulas do not expressly remove cargo lost and unsaved. `nonSalvedCargoContributes` reads `true` as beneficiary-only contribution and `false` as participation under the contributory-value formula; `non_salved_cargo_readings_differ` proves the two readings give opposite answers for the same unsaved cargo.
+2. **"Reasonable new-for-old deduction" in Article 207**: no formula is given; the amount is left to reasonable assessment.
+3. **Interest under Article 210**: rate, start and end of the period are not specified.
+4. **Characterisation and proof of undeclared, misdeclared or under-declared cargo under Article 209**: the text does not state how this interacts with the general burden of proof in Article 205.
+5. **Scope of "other special circumstances" in Article 203**: the residual category is not defined.
+
+### Legal source and model registration
+
+| Module | Source ID | Edition | Registered articles | Theorems |
+|---|---|---|---|---|
+| `MaritimeGeneralAverage.lean` | `maritime_law` | 2025-10-28 | Articles 202–212 | 50 |
+
+The main source is Article 202 (definition and exclusions), the other ten articles are registered through `supporting`; `moduleJudgments` registers 39 substantive judgments, and the value of `statuteModel` is that tuple, so source and judgments close over the same dependency closure. Conservation reuses `MaritimeCore.proRataNumerator` and `numerator_conserve`.
+
+### Out of scope
+
+The detailed adjustment procedure, the accounting treatment of general average security, and the interaction with hull insurance are not expanded. New-for-old deductions, reasonable depreciation, estimated repair costs and other valuations, the interest rate and period under Article 210, "other special circumstances" under Article 203, and the characterisation and proof under Article 209 are external facts or interpretive gaps. The relation between "beneficiary" in Article 208 and unsaved cargo is recorded as two readings. The statute does not specify a rounding rule for non-exact contribution ratios; the module proves the numerator identity and the contribution conservation in the divisible case only.
+
+---
+
+## Maritime Law Chapter 13 (first half): Insurable Value Formulas, the Insured-Amount Cap, Layered Consequences of Non-Disclosure and the Warranty Time Split
+
+The first half of Chapter 13 (Articles 240–262, 23 articles) is formalised in `MaritimeInsuranceContract.lean` (52 theorems), covering all 23 articles. It covers Section 1 general provisions (Articles 240–245), Section 2 formation, rescission and transfer of the contract (Articles 246–259), and Section 3 the insured's obligations (Articles 260–262). Section 4 of Chapter 13 (the insurer's liability), starting at Article 263, is outside this module.
+
+### Contract definition, contents and insurable subjects (Articles 240–242)
+
+The closed enumerations of Articles 241 and 242 are carried by inductive types. The eight contract-content items are enumerated by `ContractContentItem`; `contractContentList` has exactly eight entries (`contract_content_list_has_eight`, `every_contract_content_listed`). The seven insurable subjects of Article 242 are enumerated by `InsurableSubject` (ship, cargo, ship operating income, expected cargo profit, crew wages and other remuneration, liability to third parties, and other property, liabilities and expenses); `insurable_subject_list_has_seven` and `every_insurable_subject_listed` prove the list has seven entries and is exhaustive.
+
+The maritime insurance accident in Article 240(2) is carried by `isMaritimeInsuranceAccident` (an agreed accident that is a maritime accident or an inland/land accident connected with maritime navigation). `maritime_insurance_accident_scope` establishes that an inland or land accident connected with maritime navigation qualifies and that an unagreed accident does not. As to reinsurance under Article 242(2), `original_insured_no_reinsurance_benefit_by_default` proves that, absent a contrary agreement, the original insured does not enjoy reinsurance benefits.
+
+### Insurable value: agreed value prevails, and the four statutory formulas (Article 243)
+
+`compensationValueBasis (agreedValue : Option Nat) (statutoryValue : Nat)` records Article 243(1): a written agreed value controls, and absent agreement the statutory formula applies. `compensation_value_basis_agreed_or_statutory` proves both branches. When no value is agreed, the four statutory formulas are:
+
+- `shipInsurableValue`: hull, machinery and equipment, plus fuel, stores, tackle, provisions and fresh water on board, plus the insurance premium (a sum of nine components);
+- `cargoInsurableValue`: invoice price at the place of dispatch (or the actual value of non-trade goods there), plus freight and the insurance premium;
+- `freightInsurableValue`: total freight receivable by the carrier plus the insurance premium;
+- `otherInsurableValue`: actual value of the subject matter plus the insurance premium.
+
+`ship_and_cargo_values_formula` and `freight_and_other_values_formula` expand the four formulas item by item; all four formulas include the insurance premium `insurancePremium`.
+
+### The insured-amount cap and the void excess (Article 244)
+
+Article 244 provides that the insured amount may not exceed the insurable value and that the excess is void. `effectiveInsuredAmount = min insuredAmount insurableValue`: `effective_amount_equals_insured_when_within` proves that within the value the effective amount is the insured amount, while `effective_amount_equals_value_when_excess` proves it is cut down to the insurable value above it. `voidExcess = insuredAmount − effectiveInsuredAmount`: `excess_part_void` proves the excess equals the insured amount minus the insurable value and is positive; `excess_zero_when_within` proves there is no void excess when the amount is within value.
+
+### The duty of disclosure and its layered consequences (Articles 247–248)
+
+`disclosureDuty` conjoins four requirements: before conclusion, known or ought to be known by the insured, material, and not already known to the insurer without inquiry. `disclosure_duty_scope` gives the equivalence, and `insurer_known_unasked_or_after_conclusion_no_duty` proves that no disclosure is required where the insurer knew and did not ask and that the duty does not extend beyond the conclusion of the contract.
+
+`DisclosureFault` distinguishes intentional from non-intentional non-disclosure:
+
+- **Intentional non-disclosure**: `insurerMayDemandAdditionalPremium .intentional = false`, `premiumRefundableOnRescission .intentional … = false`, and `insurerLiableBeforeRescission .intentional … = false`, conjoined in `intentional_nondisclosure_consequences` — no demand for an additional premium, no refund of premium, and no liability for losses before rescission.
+- **Non-intentional non-disclosure**: the insurer may rescind or require a corresponding increase in premium (`negligent_nondisclosure_additional_premium`); the refund rules are fixed by `premium_refund_rules_after_rescission` — full refund if rescinded before the insurance liability starts, unexpired premium refunded if rescinded after it starts, but for voyage insurance the insurer may retain the premium; `negligent_nondisclosure_liability` proves liability for losses before rescission, except where the undisclosed matter affected the occurrence of the accident.
+- The right of rescission lapses if not exercised within 30 days from when the insurer knew or ought to have known the ground: `rescission_right_extinguished_after_thirty_days` proves it survives on day 30 and is extinguished on day 31.
+
+### Standard-term prompt and explanation duties (Article 249)
+
+`clausePromptDutyTriggered` combines "exempts or limits the insurer's liability" with "material interest" for the insured; `standard_clause_prompt_duty_trigger` settles the trigger. `standardClauseBecomesPart` carries the consequence in Article 249(2): `standard_clause_effect_cases` proves that without prompting and knowledge the clause does not become part of the contract, that it becomes part of it when prompted, and that it becomes part of it where the insured knew or ought to have known its content.
+
+### Subject already lost or impossible to lose at conclusion (Article 250)
+
+`insurerLiableWhenSubjectAlreadyLost` is the negation of "the insured knew or ought to have known and the subject was already lost"; `insurerMayKeepPremiumOnKnownLoss` records the insurer's right to retain the premium; `insurerKnewSubjectImpossibleToLose` records the insurer's knowledge or constructive knowledge that the subject could not suffer loss, in which case the insured may recover the premium paid. `known_loss_at_conclusion_and_impossible_loss` conjuncts all three.
+
+### Double insurance (Article 251)
+
+The elements and pro-rata allocation directly reuse `Cover`, `isDoubleInsurance`, `statutoryShares`, `statutoryDenominator` and `shares_conserve_payable` from the Insurance Law Article 56 module; no duplicate model is built. The maritime-specific rule in Article 251(3) is carried by `highestInsurableValue`:
+
+- Article 251(3) takes the highest insurable value among the contracts: `highest_insurable_value_dominates` proves every contract's insurable value is at most that highest value; `maritimeDoubleCompensationValue` and `maritime_double_uses_highest_contract_value` (300, 500, 400 → 500) fix the standard.
+- `maritimeDoubleInsurance covers values = isDoubleInsurance covers (highestInsurableValue values)`: `maritime_double_requires_sum_exceeds_highest_value` proves the sum of insured amounts must still exceed the highest insurable value.
+- Article 251(1) caps aggregate compensation at the damaged value: `maritime_double_aggregate_capped`; Article 251(2) allocates pro rata by insured amount: `maritime_double_shares_conserve`; the paying insurer's recourse: `excessPaidOverShare` and `excess_paid_insurer_recovers_from_others`.
+
+### Rescission, transfer and open cover (Articles 252–259)
+
+- Article 252: before the insurance liability starts the insured may rescind, paying a handling fee and receiving a premium refund (`insured_may_rescind_before_coverage`).
+- Article 253: after the liability starts no rescission without a statutory or contractual ground (`after_coverage_rescission_rules`); the article's premium split is carried by `premiumForPeriod`, and `rescission_premium_conserves` proves premium from start to rescission plus premium from rescission to expiry equals the full-term premium.
+- Article 254: after liability starts the insured may not rescind cargo carriage or voyage insurance (`cargo_voyage_insurance_no_rescission_after_start`).
+- Article 255: effect of transfer of a cargo insurance policy and the joint liability of insured and transferee for unpaid premium (`cargo_insurance_transfer_effects`).
+- Article 256: transfer of the ship insurance contract requires the insurer's consent; without it the contract rescinds upon transfer, or at voyage end if the transfer occurs mid-voyage (`ship_insurance_transfer_consent_and_timing`); unexpired premium is refunded after rescission (`ship_transfer_rescission_premium_refund`).
+- Article 257: an open cover contract must be in writing (`open_cover_written_form_required`).
+- Article 258: separate policies are issued on the insured's request, and where inconsistent with the open cover, the separate policy controls (`separate_policy_controls_on_inconsistency`).
+- Article 259: intentional non-declaration or misdeclaration excludes liability for that shipment while the insurer may still collect the premium (`open_cover_intentional_nondisclosure`); for non-intentional non-declaration or misdeclaration the insured may supplement or correct, and the insurer is entitled to compute compensation by the Article 243(2) insurable value (`open_cover_negligent_correction_and_default_rule`); the article applies absent agreement or a different agreement.
+
+### Premium payment and warranties (Articles 260–261)
+
+Article 260: `immediatePremiumPayment` records the principle of immediate payment after conclusion, and `mayRefusePolicyBeforePremium` records the insurer's right to refuse to issue the policy before payment (`premium_payment_and_policy_issuance_rules`).
+
+Article 261 splits time into three stages with `WarrantyStage` and carries liability in `insurerLiableForWarrantyBreach`:
+
+1. **Before the breach of warranty**, the insurer is liable for losses.
+2. **From the breach until the notice of rescission reaches the insured**, the insurer bears no liability, except where the insured proves either that the breach had no influence on the occurrence of the accident or that the accident occurred after the breach was cured.
+3. **After the notice of rescission reaches the insured**, the contract has been rescinded and no liability remains.
+
+`warranty_breach_time_split` conjoins the five cases. Rescission requires written notice and takes effect when the notice reaches the insured (`warranty_rescission_requires_written_notice_delivery`); on breach the insurer may rescind or require modified terms or an increased premium (`warranty_breach_remedies`).
+
+### Notice and mitigation (Article 262)
+
+`immediateNoticeAndMitigationDuty` and `followInsurerSpecialNotice` record the duties to notify immediately, take reasonable measures, and follow the insurer's special notice (`accident_notice_and_mitigation_duties`); `insurerLiableForExpandedLoss` and `expanded_loss_not_covered` prove that losses aggravated by a breach of the preceding paragraph are not covered.
+
+### Modelling boundaries and interpretive gaps
+
+1. Amounts, values, premiums and damaged values are recorded as `Nat` integers in fen, with no rounding; `premiumForPeriod` carries the Article 253(2) premium split as daily rate times days.
+2. The written agreement in Article 243(1) is represented only by whether an `Option Nat` is present; the formal effect of writing is not expanded.
+3. **Interpretive gap**: Article 261 expressly addresses only the stages before breach and from breach until the rescission notice arrives; it does not separately state liability after the notice arrives. The module records `afterRescissionNotice` as no liability, following the effect of rescission; this bridging position is registered as an interpretive gap.
+4. Under Article 248 for non-intentional non-disclosure with liability started and a voyage policy, the text says the insurer "may not refund" the premium; the module records `premiumRefundableOnRescission … = false` as an authorised option, not a mandatory retention.
+5. Whether the insured or insurer knew or ought to have known, whether the matter affected the accident, whether liability had started, whether the policy is a voyage policy, whether the contract provides otherwise, whether consent to transfer was given, and whether the breach was cured are external facts recorded only as Bool inputs or parameters.
+6. Article 259(3) cross-refers to the insurable value in Article 243(2); the module records that cross-reference only through `openCoverUsesStatutoryValueOnNegligentMisdeclaration`, with the values themselves carried by the four Article 243 formulas.
+
+### Statute and model registration
+
+| Module | Statute ID | Edition | Articles registered | Theorems |
+|---|---|---|---|---|
+| `MaritimeInsuranceContract.lean` | `maritime_law` | 2025-10-28 | Articles 240–262 | 52 |
+
+The primary source is Article 243 (agreed insurable value and the four statutory formulas); the other 22 articles are registered in `statuteModel.supporting` as `relatedProvision`. `moduleJudgments` registers 55 substantive judgments (all 55 `@[legal_model]` definitions are in the tuple), and the model value is that tuple, so source and judgments close over the same dependency closure. All 23 quotation blocks (`statuteText` and the per-article texts) are taken verbatim from `corpus/maritime_law.md`.
+
+---
+
+## Maritime Law, Chapter 13 (second half): indemnity and payment — the three-way loss division, abandonment, subrogation and the indemnity cap
+
+The second half of Chapter 13 (Articles 263–282, 20 articles) is modelled in `MaritimeInsuranceIndemnity.lean` (49 theorems), covering Section 4 on the insurer's liability (Articles 263–270), Section 5 on loss of the subject-matter insured and abandonment (Articles 271–276), and Section 6 on payment of indemnity (Articles 277–282). The indemnity cap and proportional structure connect to `effectiveInsuredAmount = min sumInsured insurableValue` in the preceding `MaritimeInsuranceContract.lean` (Article 244).
+
+### Prompt payment, indemnity cap and under-insurance (Articles 263, 264)
+
+Article 263's duty of prompt payment is recorded by `insurerPromptPaymentDuty`. The Article 264 cap is carried by `lossIndemnity`: total loss is paid by `totalLossPayable` (that is, `effectiveInsuredAmount`), and partial loss by `partialLossPayable` — where the sum insured does not exceed the insurable value, the payment is `loss × sumInsured ÷ insurableValue`, capped at the sum insured; where the sum insured exceeds the insurable value, it is truncated to the effective insured amount. `loss_indemnity_le_sum_insured` proves that indemnity never exceeds the sum insured for either total or partial loss; `proportional_partial_payable_le_loss` proves the proportional partial payment does not exceed the loss; `full_insurance_partial_loss_recovery` proves that under full insurance, with loss not exceeding the sum insured, the actual loss is paid.
+
+### Accumulation across several accidents (Article 265)
+
+`perAccidentPayable` limits each accident to the effective insured amount; `aggregateAccidentPayable` adds the per-accident payments without a policy-period aggregate cap, and `aggregate_can_exceed_sum_insured` proves the rule with two losses of 80 under a sum insured of 100, aggregating to 160. The proviso is carried by `successiveAccidentPayable`: when `priorPartialUnrepaired` and `newIsTotalLoss` both hold, only the effective insured amount is paid (as for a total loss), without adding the earlier partial loss; `unrepaired_partial_then_total_loss_pays_total` states the universal result.
+
+### Sue-and-labour expenses, general average contribution and exclusions (Articles 266–270)
+
+- Article 266: `sueAndLabourPayable` pays, in addition to the loss indemnity, the necessary and reasonable expenses of avoiding or reducing a recoverable loss, inspection and valuation, and compliance with the insurer's special notice. The expense payment itself is capped at the effective insured amount (`sue_and_labour_le_cap`) and, under under-insurance, proportioned to sum insured over insurable value. `sue_and_labour_paid_in_addition` proves that under full insurance with expenses within the sum insured the total is "loss indemnity + expenses", and `sue_and_labour_expense_can_exceed_indemnity` proves, with a total loss of 100 plus expenses of 50 giving 150, that expenses do not consume the loss indemnity.
+- Article 267: `generalAveragePayable` pays the general average contribution in proportion to sum insured over contribution value where the sum insured is lower, and in full otherwise (`general_average_full_insurance_pays_full`, `general_average_under_insurance_proportional`).
+- Article 268: `insurerLiableForIntentionalLoss` records that loss intentionally caused by the insured is not payable (`intentional_loss_not_paid`).
+- Article 269: `cargoExcludedByStatute` covers the six statutory grounds (delay in navigation, delay in delivery, market fluctuations, natural wastage, inherent defect and natural characteristics, unsuitable packing), and `insurerLiableForCargoLoss` gives effect to "unless the contract otherwise provides"; `cargo_statutory_exclusions` and `cargo_agreement_overrides_exclusions` prove the exclusion and the priority of agreement respectively.
+- Article 270: `shipExcludedByStatute` covers unseaworthiness at the commencement of the voyage and natural wear or corrosion; `unseaworthiness_exclusion_and_time_policy_exception` proves that under a time policy unseaworthiness unknown and not ought to have been known to the insured falls outside the exclusion; `insurerLiableForFreightLoss` applies the same rule to freight insurance (`freight_insurance_applies_ship_exclusion_rule`).
+
+### The three-way loss division and actual total loss (Articles 271, 273, 274)
+
+The three cases of actual total loss are carried by `isActualTotalLoss`: loss of the subject-matter, serious damage causing it to lose completely its original form or utility, and inability to restore it to the insured (`actual_total_loss_three_causes`). `isPartialLoss` means loss that is neither actual nor constructive total loss (`partial_loss_iff_not_total`); `classifyLoss` gives a single classification with actual total loss taking priority, and `loss_kind_exhaustive` proves the three categories are exhaustive. `missingVesselDeemedActualTotalLoss` carries Article 274: where the vessel has not arrived within a reasonable time and no news is received for 60 days, absent contrary agreement, she is deemed an actual total loss (`missing_sixty_days_deemed_actual_total_loss`); before 60 days she is not (`missing_before_sixty_not_deemed`), and contrary agreement excludes the rule (`missing_contract_override`).
+
+### The critical test for constructive total loss (Article 272)
+
+`shipConstructiveTotalLoss inevitable avoidCost insurableValue` means "actual total loss appears unavoidable, or the cost of avoiding it exceeds the insurable value"; the cargo version, `cargoConstructiveTotalLoss`, compares the sum of that cost and the cost of forwarding the goods to destination with the insurable value. `ship_constructive_total_loss_boundary_strict` and `cargo_constructive_total_loss_boundary_strict` prove that cost exactly equal to the insurable value, where actual total loss is not inevitable, is not a constructive total loss, while one fen more is — the text says "exceeds", so the boundary stands on the side of no constructive total loss. `constructive_total_loss_when_inevitable` proves that where actual total loss is inevitable, the amount of cost is immaterial.
+
+### Abandonment (Articles 275, 276)
+
+`abandonmentDutyTriggered` records that where the loss is a constructive total loss and the insured claims indemnity as for a total loss, the insured must abandon the subject-matter; `abandonmentClaimValid` requires a reasonable time and no conditions. `abandonmentResponse` carries `accepted / declined / deemedDeclined`, including the rule that the insurer's failure to give notice within a reasonable time is deemed a refusal; `abandonmentWithdrawable` proves that acceptance cannot be withdrawn. `abandonmentEffect` proves that upon acceptance all rights and obligations of the insured in the abandoned property pass to the insurer (`accepted_abandonment_transfers_all_rights_and_duties`).
+
+### Subrogation, deductions and discharge (Articles 277–280)
+
+`insurerMayRequireClaimProof` records the right to require proof before payment. `subrogationTriggered` is triggered by third-party causation and payment by the insurer; `subrogatedClaimAmount = min claimAgainstThirdParty indemnityPaid`, and `subrogated_claim_limited_to_indemnity_paid` proves the subrogated claim is limited to the indemnity paid. `abandonmentTransferObject` and `subrogationTransferObject` record the object transferred as `subjectMatterRightsAndDuties` (rights and obligations in the abandoned property) and `thirdPartyClaimRight` (the claim against the third party) respectively; `abandonment_and_subrogation_transfer_different_objects` proves they differ. Article 279's commensurate reduction is carried by `insurerMayReduceForWaiverOrFault` and `reducedIndemnity`, with `reduced_indemnity_le` proving the reduced amount does not exceed the original indemnity. Article 280's set-off and refund are carried by `payableAfterThirdPartyRecovery` and `refundFromInsurer`; `third_party_offset_prevents_double_recovery` proves double recovery is avoided, and `excess_recovery_refunded` proves the excess is refunded.
+
+### The insurer's abandonment of rights and acquisition after total loss (Articles 281, 282)
+
+Article 281 is carried by `insurerMayAbandonSubjectRightsToDischarge` (waiver of rights plus full payment of the agreed indemnity), `abandonmentNoticeWithinSevenDays` (notice within seven days; `seven_day_notice_boundary` proves the day-7/day-8 boundary), and `preNoticeMitigationCostsRepayable` (reimbursement of reasonable expenses paid before notice). Article 282 is carried by `insurerAcquiresAllSubjectRights`, `insurerAcquiresPartialSubjectRights` and `insurerSubjectRightShare`: for a total loss with the full sum insured paid and outside Article 281, the insurer acquires all rights under full insurance (`full_insurance_total_loss_acquires_all_rights`) and a proportional part of the rights under under-insurance (`under_insurance_acquires_partial_rights`), with a share below 100% (`under_insurance_right_share_less_than_full`).
+
+### Modelling boundaries and interpretive gaps
+
+1. Amounts, insurable values, expenses and indemnities are recorded as `Nat` integers in fen; proportional payments use `Nat` division without rounding. Repair costs, inspection costs and deduction amounts are input parameters.
+2. **Interpretive gap (Article 272: who decides and when)**: the text does not say who determines that "actual total loss appears unavoidable", or at what point; the module carries this as the external `Bool` input `inevitable` without modelling the determination procedure.
+3. **Interpretive gap (Article 275: reasonable time)**: "a reasonable time" has no fixed length; the module carries it as the `Bool` inputs `notifiedInTime` and `reasonableTime`, leaving it to external fact-finding.
+4. **Interpretive gap (Article 266: order of the two caps)**: where the sum insured is below the insurable value, the text does not specify how "payment in proportion" interacts with "capped at an amount equal to the sum insured"; the module proportions first and then caps at the effective insured amount, registered as a modelling choice.
+5. **Interpretive gap (concurrence of actual and constructive total loss)**: Article 273 defines partial loss as loss that is neither actual nor constructive total loss, but does not say whether constructive total loss may still be found once actual total loss has occurred; `classifyLoss` gives actual total loss priority and this is registered as an interpretive gap.
+6. **Interpretive gap (amounts of "commensurate reduction" under Articles 279, 280)**: the text allows reduction and set-off without fixing how the amount is determined; the module takes the deduction amount and the amount already recovered from the third party as input parameters.
+7. **Modelling choice (Article 265)**: each accident's payment is capped at the effective insured amount without repeating Article 264's under-insurance proportion; whether the later loss is a "total loss" for the proviso is carried as a `Bool` input.
+8. Facts such as intention, seaworthiness, knowledge or ought-to-know, whether the contract otherwise provides, and whether expenses are necessary and reasonable are external facts carried only as `Bool` inputs.
+
+### Statute and model registration
+
+| Module | Statute ID | Edition | Articles registered | Theorems |
+|---|---|---|---|---|
+| `MaritimeInsuranceIndemnity.lean` | `maritime_law` | 2025-10-28 | Articles 263–282 | 49 |
+
+The primary source is Article 272 (the critical test for constructive total loss); the other 19 articles are registered in `statuteModel.supporting` as `relatedProvision`. `moduleJudgments` registers 46 substantive judgments (all 46 `@[legal_model]` definitions are in the tuple), and the model value is that tuple, so source and judgments close over the same dependency closure. All 20 quotation blocks (`statuteText` and the per-article texts) are taken verbatim from `corpus/maritime_law.md`.
+
+---
+
+## Maritime Law Chapter 11 Liability Limitation: Eligible Subjects, Tiered Tonnage Limits, Passenger Limit and the Article 221 Aggregation Gap
+
+Chapter 11 (Articles 213–224, 12 articles) is formalised in `MaritimeLiabilityLimitation.lean` (50 theorems), covering all 12 articles.
+
+### Eligible subjects, third parties and conduct bar (Articles 213–215, 218)
+
+`eligibleSubject` records that the shipowner and the salvor may limit liability; `chartererOperatorManagerAsOwner` records that the charterer, operator and manager are governed by the provisions on the shipowner. `thirdPartyMayLimit` conjoins "the claim is brought against a person other than the owner or salvor" with "the owner or salvor is liable for that person's act or fault"; `third_party_may_limit_when_owner_liable` proves the third party cannot limit when the owner is not liable. `insurerSharesLimit` follows the insured's limiability (`insurer_shares_insured_limit`). The Article 218 bar is carried by `conductBarsLimitation` as intent or recklessness with knowledge that loss would probably result (`intentional_or_reckless_bars_limitation`).
+
+### Limitable claims and exclusions (Articles 216, 217)
+
+The four categories of Article 216(1) are carried by `LimitableClaim`; `limitableClaimList` is the closed list — `limitable_claim_list_has_four` proves it has exactly four entries and `every_limitable_claim_listed` proves the four exhaust the enumeration; `claimKindListed` gives membership. Paragraph 2 excludes item 4 when it involves contracted remuneration to the responsible person (`prevention_item_contracted_reward_excluded`); without contracted remuneration it remains limitable (`prevention_item_without_contracted_reward`).
+
+The six exclusions of Article 217 are carried by `ExcludedClaim`; `excluded_claim_list_has_six` and `every_excluded_claim_listed` prove it is a closed list of six. `limitationApplies listed excluded barred` takes the conjunction of "within the Article 216 list", "not an Article 217 exclusion" and "not barred under Article 218"; `exclusion_overrides_listing` proves exclusions override the list and `conduct_bar_overrides_listing` proves the conduct bar overrides it.
+
+### Tiered tonnage limits (Article 219)
+
+`personalInjuryTonnageLimit` and `nonPersonalInjuryTonnageLimit` are written in integer SDR units as cumulative formulas: 300–500 gross tons have bases 500000 and 250000, and the excess over 500 tons is accumulated in four tiers (personal injury 1000, 800, 600, 400; non-personal injury 500, 400, 300, 200), each tier truncated by `min (tons - start) width`. Numeric checks: `tonnage_limit_300_base`, `tonnage_limit_1500` (personal 1,500,000 / non-personal 750,000), `tonnage_limit_2000` (2,000,000 / 1,000,000), `tonnage_limit_2001` (2,000,800 / 1,000,400), `tonnage_limit_30000` (24,400,000 / 12,200,000), `tonnage_limit_70000` (48,400,000 / 24,200,000).
+
+**The 2× relation**: `personal_is_twice_non_personal` proves that for every tonnage the personal-injury limit is exactly twice the non-personal-injury limit (base 500000 = 2 × 250000 and all four tier slopes are doubled). **Monotonicity and piecewise linearity**: `personal_tonnage_monotone` proves the limit is non-decreasing in tonnage (combining `min_excess_monotone` tier by tier), and `non_personal_tonnage_monotone` follows from the 2× relation; `personal_linear_within_second_tier` proves that within 2000–30000 tons `limit b = limit a + 800 * (b - a)`, i.e. the second tier is linear; `tonnage_limit_rises_with_tonnage` checks strict increases at the thresholds 500, 2000, 30000, 70000 and 80000. **Accumulation across tiers**: `cumulative_segments_not_flat_tier` proves that at 30000 tons the highest applicable rate 800 times the whole tonnage gives 24,000,000, which differs from the accumulated 24,400,000.
+
+**Salvors, port facilities and the personal-injury shortfall**: `salvorDeemedTonnage = 1500`, and `non_ship_salvor_uses_1500_ton_limit` proves that a salvor not operating from a ship is computed as a 1500-ton ship (1,500,000 / 750,000); `portFacilityClaimPriority` records the priority of claims for damage to port works, docks, waterways and navigational aids over other claims in item 2 under Article 219(4). `personalInjuryShortfall limit claims = claims - limit` records the Article 219(3) shortfall where the personal-injury limit is insufficient; `shortfall_zero_when_limit_covers` and `shortfall_joins_property_fund` prove the shortfall is zero when covered and positive otherwise, ranking pari passu with non-personal-injury claims. Limits for ships under 300 tons and coastal ships are set by the State Council transport department (delegated legislation) and are not given numeric values.
+
+### Passenger limit and its relation to Article 115 (Article 220)
+
+`passengerAccidentLimit capacity = 175000 * capacity` records the per-accident limit for passenger personal injury computed on the certified passenger capacity (`passenger_accident_limit_ten` checks capacity 10 → 1,750,000). `art115PerPassengerLimitSdr` reuses `MaritimePassengerCarriage.personalInjuryLimit` (175000 per passenger in 0.01 SDR units) and divides by 100 back to integer SDR (`art115_per_passenger_limit_is_175000`). `passenger_limits_relation` proves `passengerAccidentLimit n = art115PerPassengerLimitSdr * n`: Article 115 is the per-passenger individual cap, while Article 220 is the per-accident aggregate cap computed on certified capacity; both use the same 175000 SDR benchmark and coincide numerically for a full complement, but their objects and claim structures differ. Article 115 is already modelled in `MaritimePassengerCarriage` and is not duplicated here.
+
+### The Article 221 aggregation gap: `interpretiveGap` (required registration)
+
+Article 221 provides that the limits of Articles 219 and 220 apply to "the aggregate of claims arising from the same distinct occurrence", but where the same occurrence produces both passenger personal injury (Article 220, 175000 × certified capacity) and crew or third-party personal injury (Article 219(1), personal-injury tonnage limit), the text does not say whether the two limits are added, the higher is taken, or each applies separately. The module models all three readings side by side:
+
+- **Addition**: `payableUnderAdd`, `min (combinedLimitAdd personal tonnage limit passenger limit) (passenger claims + other personal claims)`;
+- **Higher only**: `payableUnderMax`, capping the aggregate claims at `max personal tonnage limit passenger limit`;
+- **Separate application**: `payableUnderSeparate`, passenger claims capped by Article 220 and other personal claims capped by Article 219(1).
+
+**Counterexample values**: take a 1500-ton ship (personal-injury tonnage limit 1,500,000 SDR), certified capacity 10 (passenger limit 1,750,000 SDR), passenger claims 1,800,000 and other personal claims 1,450,000. `art221_three_readings_differ` proves the amounts payable are 3,250,000 under addition, 1,750,000 under "higher only" and 3,200,000 under separate application — pairwise different. The divergence is an interpretive gap (`interpretiveGap`), not a legislative defect. `sameAccidentAggregate` records that the Article 221 aggregate consolidates claims against the owner, the salvor and persons for whose acts or faults they are liable (`art221_binds_total_claims_against_all_responsible`).
+
+### Limitation fund, release of security and set-off (Articles 222–224)
+
+Article 222: `fundAmount limit interest = limit + interest`, with `fund_exceeds_limit_with_interest` proving the fund exceeds the limit when interest is positive; `fundDeemedByAllResponsible` records the fiction that a fund constituted by any responsible person is deemed constituted by all (`fund_established_by_one_deemed_by_all`). Article 223: `propertyRightsBarred` records that after the fund is constituted no claimant may exercise any right against any property of the responsible person (`fund_bars_rights_against_property`), and `securityReleased` records the release or return of security already given (`fund_releases_security`). Article 224: `setOffBalance` records the mutual set-off balance and `limitAfterSetOff` applies the limit to the difference; `setoff_limit_applies_to_net_difference` proves the limit applies only to the difference, and `setoff_changes_amount_under_limit` gives the numbers — limit 750,000, claim 900,000, counterclaim 300,000: capping the gross claim yields 750,000, while the net difference yields only 600,000; `setoff_equal_claims_zero` proves equal claims net to zero. Fund distribution reuses `MaritimeCore.proRataNumerator` and `numerator_conserve` (`fund_distribution_numerators_conserve`).
+
+### Other interpretive gaps (registered as interpretive gaps, not legislative defects)
+
+1. Article 222 specifies the interest period "from the date of the occurrence to the date of constitution of the fund" but not the rate or method of computation; this is left to external assessment and is an interpretive gap.
+2. Under Article 219, the priority interaction between the paragraph 3 personal-injury shortfall and paragraph 4 port-facility claims is qualified by "without prejudice to paragraph 3"; the ranking between the shortfall and other non-personal claims is not further specified. The module records the shortfall only as a pari passu claimant.
+3. The standards for "the owner or salvor is liable for that person's act or fault" (Article 214) and "recklessly with knowledge that such loss would probably result" (Article 218) are external facts.
+
+### Legal source and model registration
+
+| Module | Source ID | Edition | Registered articles | Theorems |
+|---|---|---|---|---|
+| `MaritimeLiabilityLimitation.lean` | `maritime_law` | 2025-10-28 | Articles 213–224 | 50 |
+
+The main source is Article 219 (tiered tonnage limits), and the other eleven articles are registered through `statuteModel.supporting` as `relatedProvision`; `moduleJudgments` registers 35 substantive judgments and `statuteModel`'s value is that tuple, so source and judgments close over the same dependency closure. The relation between Article 220 and Article 115 reuses `MaritimePassengerCarriage.personalInjuryLimit`; fund distribution reuses `MaritimeCore.proRataNumerator` and `numerator_conserve`.
+
+### Out of scope
+
+The limits for ships under 300 tons and coastal ships under Article 219 (delegated to the State Council transport department and effective after State Council approval) are not given numeric values; the insurance relation of Article 215, the interest rate and computation under Article 222, the detailed preservation and security procedure under Article 223, and the litigation procedure for set-off under Article 224 are not expanded; the identity of subjects under Article 213, attribution of liability under Article 214, characterisation of claims under Article 216 and the intent/recklessness assessment under Article 218 are external facts; the three readings of Article 221 are presented side by side without selecting a unique interpretation.
+
+---
+
+## Maritime Law Chapter 12 Oil Pollution Damage: Strict Liability, Closed Exemptions, Independent Tonnage Limit and the Article 239 Fusion
+
+Chapter 12 (Articles 225–239, 15 articles, a whole new chapter inserted by the 2025 revision) is formalised in `MaritimeOilPollution.lean` (61 theorems), covering all 15 articles. The chapter has three sections: general provisions (Articles 225–230), oil pollution damage from ships carrying oil in bulk (Articles 231–236), and fuel oil pollution damage (Articles 237–239).
+
+### Scope and heads of recoverable damage (Article 225)
+
+`withinChapterScope` records the territorial scope of the sea areas under PRC jurisdiction and navigable waters connected with the sea. The four heads of recoverable damage in Article 225(2) are enumerated by `OilDamageHead` (property damage outside the ship and consequential loss of income; costs of preventive measures and loss caused by them; loss of income from ecological damage; costs of reasonable restoration measures already or to be taken). `oilDamageHeadList` is a closed list: `oil_damage_head_list_has_four` proves it has exactly four entries and `every_oil_damage_head_listed` proves the four exhaust the enumeration.
+
+### Strict liability, three exemptions and victim fault (Article 226)
+
+`ownerLiableForOilDamage` returns true whether or not the owner is at fault; `owner_liable_regardless_of_fault` establishes **strict liability without fault**.
+
+`OilExemptionGround` enumerates the three exemptions: war, armed conflict, terrorist activity or irresistible natural disaster; intentional act of a third party; negligence or other wrongful act of the department responsible for lighthouses or other navigational aids in the performance of its duties. `exemption_ground_list_has_three` proves the list has exactly three entries and `every_exemption_ground_listed` proves it is exhaustive — a **closed list with no residual catch-all**. `ownerExemptFromOilLiability` conjoins the three textual requirements (ecological damage; timely and reasonable measures taken; damage still unavoidable); `exemption_requires_ecological_damage`, `exemption_requires_timely_reasonable_measures` and `exemption_requires_unavoidable` prove that dropping any requirement defeats the exemption — the three grounds operate only within ecological damage.
+
+`VictimFaultDegree` (no fault, partial fault, full fault) and `victimFaultReducesLiability` carry Article 226(3): where the damage is wholly or partly caused by the victim's fault, liability to that victim may be wholly or partly excused (`victim_fault_full_or_partial_reduces`, `no_victim_fault_no_reduction`).
+
+### Independent tonnage limit: `oilTonnageLimit` (Article 233)
+
+- **4.51 million** (`oilLimitBase = 4510000`): the per-incident base limit for ships of **5000 gross tons or less**; above 5000 tons, the excess over 5000 tons adds **631** SDR per ton (`oilLimitPerTon`).
+- **89.77 million** (`oilLimitCap = 89770000`): the **cap in any case**, not a second tier. `oilTonnageLimit tons = min (4510000 + 631 * (tons - 5000)) 89770000`, defined for all tonnages using truncated Nat subtraction.
+- **Cap threshold**: `oil_limit_140118_below_cap` (140,118 tons → 89,769,458) and `oil_limit_140119_cap` (140,119 tons → 89,770,000), combined in `oil_limit_cap_threshold_is_tight` to prove 140,119 tons is the first capped tonnage; `oil_limit_capped_from_threshold` proves every larger tonnage is capped.
+- **Monotonicity and piecewise linearity**: `oil_limit_monotone`; `oil_limit_linear_within_tier` proves `limit b = limit a + 631 * (b - a)` below the cap; `oil_limit_at_or_below_threshold` proves every ship of 5000 tons or less gets 4510000. `oilLimitRmbFen` reuses `MaritimeCore.sdrToRmbFen` and `oil_limit_rmb_monotone` keeps monotonicity after conversion.
+- **Two independent limit systems**: Article 217(2) excludes Section 2 oil pollution claims from the Chapter 11 general limitation (`section_two_oil_claim_excluded_from_general_limit`). `oil_limit_independent_of_general_limit` compares the numbers: at 5000 tons the oil limit is 4,510,000 against the general non-personal-injury limit of 2,200,000; at 140,119 tons, 89,770,000 against 38,223,800; `general_limit_can_exceed_oil_cap` proves that at 500,000 tons the general limit of 110,200,000 exceeds the oil cap. Each system has its own formula and neither substitutes for the other.
+
+### Conduct bar and joint liability (Articles 227, 228)
+
+`ownerOilLimitationAvailable` makes intent or recklessness with knowledge that damage would probably result the bar (`oil_limitation_bar_iff` proves the contrast). `jointAndSeveralOilLiability` records joint and several liability of two or more ships for damage that cannot reasonably be separated (`two_or_more_ships_joint_liability`); `liableOwnerOilCap` still returns `oilTonnageLimit` for every tonnage and `joint_liability_keeps_oil_limitation` proves joint liability does not alter the claimed owner's oil limit.
+
+### Scope of Sections 2 and 3, definitions, exempt persons (Articles 231, 232, 237, 238)
+
+`sectionTwoCoversBulkOilCarriage` (bulk oil carriage falls under Section 2), `isSectionTwoOil` (persistent hydrocarbon mineral oil, including lubricating oil), `sectionThreeCoversFuelOil` (non-persistent fuel oil of Section 2 ships and fuel oil of other ships; `section_three_covers_non_persistent_or_other_ship_fuel` checks three combinations), `isFuelOil` (hydrocarbon mineral oil used as ship fuel, including lubricating oil), and `fuelOilOwnerProvisionsApply` (owner provisions extend to the bareboat charterer, operator and manager; `fuel_oil_owner_provisions_extend_to_charterer_operator_manager`).
+
+The six exempt persons in Article 232 (Section 2) and Article 238 (Section 3) are enumerated by `SectionTwoExemptPerson` and `SectionThreeExemptPerson` (item 3 in Section 3 is the voyage or time charterer). `sectionTwoExemptPersonList` and `sectionThreeExemptPersonList` are closed lists: `section_two_exempt_person_list_has_six`, `every_section_two_exempt_person_listed`, `section_three_exempt_person_list_has_six`, `every_section_three_exempt_person_listed` prove six entries and exhaustiveness. Both provisos are identical in structure: `exemptPersonShielded` conjoins "on the list" with "no own intent or recklessness"; three tests (`listed_person_without_own_intent_is_shielded`, `listed_person_with_own_intent_or_recklessness_bears_liability`, `unlisted_person_not_shielded`) fix the exception.
+
+### Article 239 fusion
+
+`fuelOilLimitUsesChapter11` records that fuel oil pollution limits follow Chapter 11. Article 239(2) places fuel oil pollution damage and other limitable damage under Article 216 "within the same limit of liability" — the **fusion**: `fuelOilPropertyLimit tons = nonPersonalInjuryTonnageLimit tons` (property-type fuel oil damage carried by the non-personal-injury limit), `fusedLimitPayout limit f o = min limit (f + o)`, and `fuel_oil_and_other_claims_fuse_into_same_limit` proves both classes are aggregated and capped by the single limit. `fuel_oil_claim_not_under_oil_tonnage_limit` proves fuel oil pollution does not use the independent Article 233 oil limit (5000 tons: general limit 2,200,000 vs oil limit 4,510,000). **Conclusion: fuel oil pollution (Section 3) joins the Article 219 general limit system under Chapter 11, and does not enter the independent oil limit of Article 233.**
+
+### Compulsory insurance, direct action and insurer defences (Article 229)
+
+`ownerMustInsureOrGuarantee` records the duty to insure pollution liability or obtain financial security; `directActionAgainstInsurer` records the direct action against the liability insurer or financial guarantor (`direct_action_available`). `insurerOilLiabilityCap` selects the Article 233 oil limit or the Article 239 (Chapter 11) limit according to the damage type, with `insurer_liable_within_oil_or_fuel_limit` proving the insurer's liability does not exceed either limit. `insurerMayInvokeOilLimitation` returns true regardless of whether the owner has lost the limitation right; `owner_lost_limitation_insurer_still_can_limit` proves the owner's loss does not affect the insurer. `insurerIntentDefence` carries the owner's intentional-damage defence (`insurer_intent_defence_requires_owner_intent`); among the three `OwnerDefenceReason` cases bankruptcy and liquidation cannot be invoked (`insurer_cannot_invoke_bankruptcy_or_liquidation`) while other owner defences can (`insurer_may_invoke_other_owner_defences`). The insurer's use of the owner's defences against a third party, with bankruptcy and liquidation expressly excluded, is comparable to the double-insurance contribution structure of Article 56 of the Insurance Law.
+
+### Limitation fund and recourse (Articles 230, 234–236)
+
+`oilFundRequiredToInvokeLimitation` records that invoking the Section 2 limit requires constituting a fund (`invoking_oil_limitation_requires_fund`); `OilFundEstablisher` (owner, insurer, financial guarantor) and `fundDeemedByAll` record that a fund constituted by any responsible person is deemed constituted by all (`any_responsible_party_fund_deemed_by_all`); `oilFundAmount limit interest = limit + interest` with `oil_fund_exceeds_limit`; `securityBarred` records that arrest is barred once a fund is constituted and the owner is entitled to limit (`fund_bars_security_when_owner_entitled`); `subrogatedClaim = min paidAmount claimAmount` with `subrogation_limited_to_paid_amount` carries pre-distribution payment subrogation; `fundDistributionRank` places prevention measure claims in the same rank (`prevention_measures_equal_standing`); pro rata distribution reuses `MaritimeCore.proRataNumerator` and `numerator_conserve` (`oil_fund_distribution_numerators_conserve`). `ownerRecourseAgainstThirdPartyPreserved` records that Article 230 recourse is unaffected.
+
+### Interpretive gap and modelling boundaries
+
+1. **`interpretiveGap`**: the parenthetical in Article 229(2) ("not exceeding the limits of Articles 233 and 239") leaves unresolved how the personal-injury and non-personal-injury limits apply to fuel oil claims, because Article 239 itself only refers to Chapter 11. This module carries property-type fuel oil damage by the non-personal-injury limit (`fuelOilPropertyLimit`) and leaves personal injury to Article 219(1); the choice is registered as an interpretive gap.
+2. "Wholly caused by", "intentional act of a third party", "negligence or other wrongful act of the department", "cannot reasonably be separated" (Article 228), and "relevant State regulations" (Article 229) are external facts or delegated legislation, recorded as booleans or external inputs.
+3. The identities of the persons in Articles 232 and 238, whether a salvor acted with the owner's consent or under a competent authority's order, and whether a person "provides services to the ship", are external facts.
+4. The security-release procedure of Article 235 and the exercise of subrogation under Article 236 are not expanded; the State oil pollution compensation fund system of Article 229 is recorded as a statutory source only and not quantified.
+5. Amounts are integer SDR units and tonnages integer gross tons; the oil limit formula is defined for all natural tonnages, with the base carried below 5000 tons only for total-function completeness.
+
+### Legal source and model registration
+
+| Module | Source ID | Edition | Registered articles | Theorems |
+|---|---|---|---|---|
+| `MaritimeOilPollution.lean` | `maritime_law` | 2025-10-28 | Articles 225–239 | 61 |
+
+The main source is Article 233 (independent oil pollution tonnage limit); the other fourteen articles are registered through `statuteModel.supporting` as `relatedProvision`. `moduleJudgments` registers 42 substantive judgments (all 42 `@[legal_model]` definitions are in the tuple), and the model value is that tuple, so source and judgments close over the same dependency closure. The fifteen `statuteText` quotations are taken verbatim from `corpus/maritime_law.md`.
+
+---
+
+## Maritime Law — contract of carriage of passengers by sea: carrier liability, passenger limits, and baggage rules
+
+This batch lands `MaritimePassengerCarriage.lean`, covering Chapter V (Articles 105 to 126,
+22 articles). The module has 49 theorems, reuses the period approach of `MaritimeCore`, and
+compares `MaritimeCargoCarriage.exemptIn` to prove the difference between the two chapters'
+exemption structures.
+
+### Basis of liability: fault liability plus two presumptions, with no nautical-fault exemption
+
+Article 112(1) requires fault on the part of the carrier or its servants or agents acting
+within the scope of employment or entrustment. Paragraph 2 places the burden of proving
+fault on the claimant, except in the cases of paragraphs 3 and 4. Paragraph 3 presumes fault
+for personal injury, self-carried baggage, and baggage carried in the passenger's vehicle
+when caused by sinking, collision, stranding, explosion, fire, or a defect of the ship
+(`presumedFault` recognises only these six accident kinds for the first three heads;
+`presumed_accident_categories_are_six` proves `presumedAccidents.length = 6`). Paragraph 4
+presumes fault for all other baggage "whatever the accident" —
+`other_luggage_presumed_regardless_of_cause` shows that other baggage is presumed even for a
+cause outside the list. `burdenOnClaimant` proves the claimant bears the burden outside the
+presumption (`claimant_bears_burden_outside_presumption`), and `establishesFault` proves that
+within the presumption the carrier is deemed at fault without proof of fault and escapes only
+by contrary evidence, while outside it fault must be proved
+(`presumption_establishes_fault_and_rebuttal_clears`).
+
+Unlike Article 52 in Chapter IV, Chapter V has no independent list of exemptions and **no
+nautical-fault exemption**: fire is merely one of the accident kinds triggering the
+presumption of fault, not an exemption. `passengerExemptions` lists passenger fault,
+passenger intent, and passenger health; `no_nautical_fault_exemption_passenger_chapter`
+compares `MaritimeCargoCarriage.exemptIn false ExemptCause.nauticalFault = true` and shows
+that international carriage of goods has the nautical-fault exemption while the passenger
+enumeration does not include it. Article 113 is modelled by `passengerFaultRelief` and
+`exemptedByPassenger`: passenger intent excuses liability for both injury and baggage loss,
+while health excuses only personal injury (`passenger_intent_or_health_excuse`).
+
+### Passenger compensation limits (Article 115) and deductibles
+
+Limits are recorded as integers in units of 0.01 of a unit of account (one hundredth of an SDR):
+
+| Head | Statutory limit | Module constant (0.01 SDR) |
+|---|---:|---:|
+| Personal injury, per passenger | 175000 | 17500000 |
+| Self-carried baggage, per passenger | 1800 | 180000 |
+| Passenger vehicle (including baggage in it), per vehicle | 10000 | 1000000 |
+| Other baggage, per passenger | 2700 | 270000 |
+
+`passenger_limits_values` proves the four values; `passenger_limits_strictly_ordered` proves
+self-carried < other baggage < vehicle < personal injury. Deductibles may be agreed only for
+vehicles and other baggage, capped at 300 and 135 units of account respectively
+(`deductible_caps_are_300_and_135`); `deductibleCap` is 0 for self-carried baggage and
+personal injury (`self_carried_luggage_has_no_deductible`); exceeding the cap by one unit is
+not allowed (`deductible_above_cap_invalid_below_valid`); `netOfDeductible` proves the
+deduction never exceeds the loss (`deductible_never_increases_compensation`). A written
+agreement may raise the limit, and `writtenHigherLimit` proves it can only raise, never lower,
+the statutory limit (`written_agreement_never_lowers_limit`, echoing Article 108(2)).
+`recoverWithinLimit` proves recovery is bounded by both the limit and the actual loss
+(`recovery_within_limit`). Article 116 forfeiture depends on the party's own intent or
+recklessness: `intent_or_recklessness_forfeits_limit` and
+`each_party_forfeits_only_by_own_conduct` show that the carrier's limit is lost only through
+the carrier's own conduct and the servant's limit only through the servant's own conduct.
+
+### Contract, passenger duties, and baggage rules (Articles 105 to 114, 117)
+
+- Article 105: `passengerContractOk` requires a suitable ship, carriage by sea, and payment
+  of the fare (`passenger_contract_requires_all_three`).
+- Article 106: `isPassenger` treats a person accompanying goods as a passenger only with the
+  carrier's consent (`goods_escort_requires_carrier_consent`); `isLuggage` excludes live
+  animals (`live_animals_excluded_from_luggage`).
+- Article 107: `ticketVoucherRole` is registered as `.evidence`, not as a constitutive
+  requirement (`ticket_voucher_is_evidence_not_constitutive`).
+- Article 108: `voidClauseKinds.length = 4` (`void_clause_kinds_are_four`), and one void term
+  does not affect the others (`void_clause_is_severable`).
+- Article 109: `carriagePeriod` is "on board or (fare includes shuttle and shuttle leg and
+  not in a port facility)"; `port_facility_time_excluded` and
+  `shuttle_leg_requires_fare_inclusion` give the thresholds; port-facility time is included
+  for self-carried baggage received and not yet returned
+  (`self_carried_custody_extends_to_port`), and checked baggage's period starts at delivery
+  (`checked_luggage_period_requires_delivery`).
+- Articles 110 and 111: all four fare irregularities trigger supplementary payment
+  (`any_fare_irregularity_triggers_supplement`); disembarkation requires refusal and does not
+  extinguish the fare claim (`disembark_requires_refusal_and_claim_survives`); dangerous
+  goods may be disposed of (`dangerous_goods_disposable`); disposal carries no liability for
+  the carrier while the passenger answers for damage
+  (`disposal_without_liability_and_passenger_bears_damage`).
+- Article 114: `valuablesCap` proves zero without agreed custody, the statutory limit with
+  custody, and the agreed higher amount where a written agreement raises it
+  (`valuables_agreement_controls_cap`).
+- Article 117: `inNoticeWindow` uses the inclusive window starting the day after the event and
+  including the fifteenth day (`fifteenth_day_timely_and_sixteenth_late`); joint inspection
+  waives written notice (`joint_inspection_waives_written_notice`); missing timely notice
+  with no contrary evidence deems the baggage intact, while contrary evidence rebuts the
+  deeming (`late_notice_deems_intact_unless_contrary_evidence`).
+
+### Responsible parties, joint liability, and insurance (Articles 118 to 126)
+
+Article 118: against the carrier, `chapterDefenceApplies` does not vary with whether the
+claimant is a party or whether the claim sounds in contract or tort
+(`defence_ignores_claimant_and_basis`); servants and agents must act within the scope of
+employment or entrustment (`servant_defence_follows_scope`). Article 119: delegation does not
+reduce the carrier's responsibility for the whole carriage
+(`delegation_does_not_reduce_carrier_liability`), and the carrier answers for the actual
+carrier's fault (`carrier_answers_for_actual_carrier_fault`). Article 120: the Chapter's
+liability rules bind the actual carrier and its servants and agents
+(`chapter_binds_actual_carrier_and_servants`). Article 121: a special agreement binds the
+actual carrier only with its written express consent, while it always binds the carrier
+(`special_agreement_consent_split`). Article 122: joint liability requires both to be liable
+and is symmetric (`joint_liability_requires_both_and_is_symmetric`). Article 123:
+`aggregateCap` caps total claims (`aggregate_cap_bounds_total`). Article 124: mutual recourse
+is preserved (`mutual_recourse_preserved`). Article 125: liability insurance or a financial
+guarantee, either one (`insurance_or_guarantee_required`). Article 126: passengers have a
+direct claim and the carrier's forfeiture does not strip the insurer's limit benefit
+(`direct_claim_and_insurer_limit_survive`); the insurer may defend on intentional conduct and
+may invoke defences other than bankruptcy or liquidation (`insurer_defences_bifurcation`).
+
+### Interpretive gap
+
+**The limit head for valuables deposited with the carrier is unspecified**: Article 114(2)
+provides that valuables agreed to be kept by the carrier are compensated "in accordance with
+Article 115", but Article 115 grades limits as "personal injury / self-carried baggage /
+vehicle (including its baggage) / other baggage". Whether deposited valuables fall under
+self-carried baggage (1800 units) or other baggage (2700 units) is not stated.
+`deposited_valuables_limit_category_gap` proves the two classifications yield unequal
+amounts; it is registered as an `interpretiveGap`, not a legislative defect.
+
+### Relation to the Chapter XI limitation regime
+
+This module does not involve Article 220. Article 115 is Chapter V's per-passenger or
+per-vehicle compensation limit; Article 220 is Chapter XI's casualty limit computed as the
+certificated passenger capacity times 175000 units of account. Their interaction, and the
+known split in Article 221 over how to combine limits when one casualty produces both
+passenger personal injury and injury to crew or third parties, belongs to Chapter XI and is
+not registered here.
+
+### Sources and model registration
+
+| Module | Source id | Edition | Articles modelled | Theorems |
+|---|---|---|---|---:|
+| `MaritimePassengerCarriage.lean` | `maritime_law` | 2025-10-28 | Articles 105 to 126 (22 articles) | 49 |
+
+The primary source is Article 115 (`statuteText`); the other 21 articles are registered as
+`supporting` (`statuteText105` to `statuteText114`, `statuteText116` to `statuteText126`,
+verbatim from `corpus/maritime_law.md`). `moduleJudgments` registers 56 substantive
+judgments, and the value of `statuteModel` is that tuple, closing sources and judgments in
+the same dependency closure.
+
+### Not modelled
+
+Behavioural standards ("suitable", "reckless", "knowing that damage would probably result")
+and findings on accident cause, degree of fault, scope of employment, written consent, and
+contrary evidence remain external facts. Conversion of units of account into RMB is outside
+this module and reuses `MaritimeCore.sdrToRmbFen`; ship property rights and maritime liens,
+carriage of goods, and limitation of maritime claims belong to `MaritimeShipSecurity`,
+`MaritimeCargoCarriage`, `MaritimeCargoDocuments`, and the Chapter XI module.
+
+---
+
+## Maritime Law Chapter IX: salvage — no cure no pay, the reward ceiling, and special compensation
+
+Chapter IX (Articles 180–201, 22 articles) lands `MaritimeSalvage.lean` (137 theorems), covering all 22 articles.
+
+### Scope, definitions and exclusion (Articles 180–183)
+
+Article 180(1)'s scope is `salvageScopeOk` (waters at sea or navigable waters connected therewith + salvage of a vessel or other property in danger); missing either element removes the chapter (`salvage_scope_outside_waters`, `salvage_scope_not_vessel_or_property`). Paragraph 2 brings in craft other than vessels that are not used for military or government service (`nonMilitaryCraftSalvageCovered`, `military_or_government_craft_excluded`). Paragraph 3 separates mandatory provisions (`mandatoryArticle`: Articles 185, 186, 187) from suppletive ones (`chapterRuleEffective`): the rest applies only where the contract has no or no different agreement, while mandatory rules survive a contrary agreement (`mandatory_rule_overrides_contract`, `default_rule_displaced_by_contract`, `default_rule_applies_without_different_agreement`).
+
+Article 181 requires property to be neither permanently nor intentionally attached to the shore (`isSalvageProperty`), includes freight at risk (`freightAtRiskIncluded`), and lists three salvage payment forms (`salvagePaymentKinds`, length 3). Article 182 excludes fixed and floating platforms and mobile offshore drilling units already in place for exploration, exploitation or production of seabed mineral resources (`excludedInstallations`, length 3; `installationExcluded`). Article 183 imposes on the master a duty to save life at sea unless it seriously endangers the ship and those on board (`masterLifeSalvageDuty`).
+
+### Salvage contract (Articles 184–185)
+
+Agreement between salvor and salvee forms the contract (`salvageContractFormed`); the master of the vessel in danger may bind the shipowner (`masterBindsShipowner`), and the master or shipowner may bind the owners of property on board (`masterOrShipownerBindsCargoOwners`). Article 185's two grounds for annulment or variation (duress/distress plus manifest unfairness; payment clearly excessive or clearly too low for the services actually rendered) are disjoined in `salvageContractVoidable`; absent both the contract stands (`ordinary_salvage_contract_not_voidable`).
+
+### Duties of salvor and salvee (Articles 186–187)
+
+Article 186's four salvor duties (due care, preventing or minimising environmental damage, seeking other salvors when reasonably necessary, accepting reasonable requests) are enumerated in `salvorDuties` and conjoined in `salvorDutiesOk`; the proviso for unreasonable requests is `unreasonableRequestLeavesRewardIntact`. Article 187's three salvee duties (co-operation, preventing or minimising environmental damage, timely acceptance of reasonable delivery requests once the property is at a safe place) are enumerated in `salveeDuties` and conjoined in `salveeDutiesOk`.
+
+### No cure no pay (Article 188)
+
+`effectAchieved salvedValue := decide (0 < salvedValue)` takes **positive salved value** as the test of effect: both total and partial salvage count once salved value is positive (`partial_effect_is_effect`), and zero salved value means no effect (`no_effect_when_no_value`, `effect_achieved_iff_positive_value`). An effective salvage earns a reward (`rewardEntitlement`, `effective_salvage_entitled`); without effect there is no salvage payment except under Article 191 or another law (`salvagePaymentEntitlement`, `no_effect_without_exception_no_payment`, `no_effect_with_exception_still_entitled`).
+
+### Ten factors and the reward ceiling (Article 189)
+
+The ten factors of paragraph 1 are enumerated in `salvageFactors` (length 10) and treated as external discretionary inputs. Paragraph 2's rule that reward may not exceed the salved value of the ship and other property is modelled as `rewardCap reward salvedValue = min reward salvedValue`: `reward_cap_le_salved_value` proves the capped reward never exceeds salved value; rewards below the ceiling are unchanged (`reward_within_cap_unchanged`), those above are cut to salved value (`reward_above_cap_reduced_to_salved_value`), zero salved value yields zero ceiling (`zero_salved_value_zero_reward`), and the ceiling never raises a claim (`reward_cap_never_exceeds_claim`).
+
+### Salved value (Article 190)
+
+`salvedValue gross deductions = gross - deductions`, with deductions totalling taxes, inspection and quarantine fees, and unloading, storage, valuation and sale costs (`totalDeductions`); salved value never exceeds the estimated value or actual sale proceeds (`salved_value_le_gross`) and more deductions give a lower value (`more_deductions_less_salved_value`). Paragraph 2 excludes the crew's private effects and passengers' accompanied baggage (`includedInSalvedValue`).
+
+### Special compensation (Article 191)
+
+Three tiers are fixed by `specialCompPercent`: base 100% of salvage expenses, 130% where an effect of preventing or minimising environmental damage is achieved, and a court/arbitral ceiling of 200%; `specialCompensation expense tier = expense * specialCompPercent tier / 100`. Theorems: base equals the expenses (`base_special_comp_equals_expense`), the ceiling is twice the expenses (`court_maximum_is_twice_expense`), and base ≤ environmental-effect tier ≤ ceiling (`base_within_environment_effect`, `environment_effect_within_court_maximum`); for expenses 1000 the tiers give 1000, 1300 and 2000 (`special_comp_tier_example`).
+
+Paragraph 4's difference rule is `specialCompPayment`: nothing payable when reward is not lower than special compensation (`special_comp_only_when_exceeds_reward`), otherwise the difference (`special_comp_payment_is_difference`), never exceeding special compensation itself (`special_comp_payment_le_special`). With effect, total payment equals the larger of reward and special compensation (`total_payment_equals_max_with_effect`) and is at least the reward (`effective_payment_at_least_reward`).
+
+**Boundary with no cure no pay**: without effect and outside special compensation, only special compensation remains (`no_effect_payment_only_special`); where the salvage concerns a vessel or cargo posing an environmental damage threat, special compensation equal to the salvage expenses is still payable despite no effect (`environmental_salvage_no_effect_pays_expense`) — the statutory reversal of no cure no pay. Paragraph 5 allows total or partial deprivation for the salvor's fault (`specialCompAfterFault`: `salvor_fault_may_reduce_special_comp`, `salvor_fault_may_forfeit_all_special_comp`, `no_fault_special_comp_intact`); paragraph 6 preserves the shipowner's recourse against other salvees (`owner_keeps_recourse_right`).
+
+### Apportionment and multiple salvors (Articles 192–193)
+
+Article 192 apportions by salved value: `apportionByValue` reuses `proRataNumerator`, and `apportion_by_value_conserves` proves the numerators sum to reward times total salved value; `valueShare` expresses an individual integer share, with the example reward 100 over salved values 200 and 800 giving 20 and 80 summing to 100 (`value_share_200_of_1000`, `value_share_800_of_1000`, `value_shares_sum_to_reward`). Article 193 lets multiple salvors agree on the reward or, failing agreement, go to court or arbitration (`multiSalvorReward`, `agreed_multi_salvor_reward_controls`, `no_agreement_court_or_arbitration`).
+
+### Life salvage, exclusion grounds and misconduct (Articles 194–196)
+
+Article 194: a life salvor claims no remuneration from those saved (`lifeSalvageFromRescuedPersons = 0`) but takes a reasonable share of the salvage payment, capped by that payment (`lifeSalvageShare`, `life_salvage_share_capped_by_pool`, `life_salvage_share_positive`). Article 195: salvage in normal performance of towage or other service contracts earns no payment unless it is special service outside the obligation (`salvageEligibleByServiceBasis`); salvage against an express and reasonable refusal earns no payment (`salvageEligibleAgainstRefusal`). Article 196: fault making the salvage necessary or more difficult, or fraud or other dishonesty, cancels or reduces the payment (`salvagePaymentAfterSalvorMisconduct`, `salvor_misconduct_cancels_payment`).
+
+### Security, interim payment and auction (Articles 197–199)
+
+Article 197: the salvee provides satisfactory security on the salvor's request (`securityOnRequest`); the shipowner uses best efforts to make cargo owners provide security before delivery (`ownerBestEffortsForCargoSecurity`); without satisfactory security and the salvor's consent the salved property may not be removed (`removalAllowed`: `removal_without_security_or_consent_prohibited`, `removal_with_security_allowed`, `removal_with_consent_allowed`). Article 198: security is reduced by any interim payment (`remainingSecurity`, `interim_payment_reduces_security`, `more_interim_payment_less_security`).
+
+Article 199: after 90 days from salvage, where payment is not made and no satisfactory security is provided, the salvor may apply for a court-ordered forced sale (`auctionEligible`, `auction_not_before_ninety_days`, `auction_at_ninety_days`, `no_auction_after_payment_or_security`); early sale is available where the property cannot be kept, is hard to keep, or keeping costs may exceed its value (`earlyAuctionEligible`). Costs come first (`proceedsAfterCosts`); costs, salvage payment and refunded surplus conserve the proceeds (`auction_proceeds_conserved`); surplus is refunded (`surplus_refunded_to_salvee`), and any shortfall may be recovered (`auctionShortfall`, `salvor_recovers_shortfall`, `no_shortfall_when_proceeds_sufficient`). Proceeds unclaimed for one year from the sale go to the State (`unclaimedYearElapsed`, `escheatsToState`, `escheat_not_before_one_year`, `escheat_after_one_year_unclaimed`, `claimed_property_not_escheated`).
+
+### Ships of the same owner and State authority operations (Articles 200–201)
+
+Salvage between ships of the same owner is covered (`salvageEligibleByOwnership`, `same_owner_ships_salvage_covered`, `different_owner_ships_salvage_covered`); where a competent State authority operates or controls the salvage, the salvor enjoys the chapter's rights and compensation (`stateAuthorityOperationCovered`, `state_authority_salvage_covered`, `non_state_authority_operation_outside_article_201`).
+
+### Interpretive gaps (all registered as `interpretiveGap`, not legislative defects)
+
+1. **Article 191(2), base of the "increase shall not exceed 100% of expenses"**: whether the whole increase over the 100% base is capped at 100% (total ceiling 200%) or a further increase of up to 100% is added to the 30% environmental-effect increase (total 230%). `specialCompensation` adopts the 200% reading; `cap_readings_differ` proves the two readings differ in amount.
+2. **Rounding in Article 192 apportionment**: reward 100 over three salved values of 1 gives 33 each, summing to 99 (`apportion_rounding_shortfall`); the statute fixes no rounding rule.
+3. **Starting point of "90 days from salvage" in Article 199**: from the end of operations, from arrival, or from delivery is unspecified; `auction_start_date_readings_differ` proves the same calendar day yields different results under different starting points.
+4. **Boundary of the "special service outside the obligation" proviso in Article 195(1)**: classification of the same service decides the entitlement (`special_service_classification_changes_eligibility`).
+5. **"Reasonable share" in Article 194**: no formula; `lifeSalvageShare` records a share capped by the salvage payment, with the exact amount left to discretion.
+
+### Legal source and model registration
+
+| Module | Source ID | Edition | Registered articles | Theorems |
+|---|---|---|---|---|
+| `MaritimeSalvage.lean` | `maritime_law` | 2025-10-28 | Articles 180–201 | 137 |
+
+The main source is Article 188 (no cure no pay); the other 21 articles are registered through `supporting`; `moduleJudgments` registers 58 substantive judgments and the value of `statuteModel` is that tuple, so source and judgments close over the same dependency closure.
+
+### Out of scope
+
+Platforms in place for seabed mineral operations and mobile offshore drilling units are excluded by Article 182; the negotiation, litigation and arbitration procedure and evidence rules are not expanded; the weights of the ten factors in Article 189, case-specific classification of special services under Article 195 and the assessment of salvage expenses under Article 191 are external facts and discretion; the one-year period in Article 199 is approximated as 365 days; substantive overlaps with general average and maritime liens are not expanded here.
+
+---
+
+## Ship charter contracts under the Maritime Law: time charter, bareboat charter and statutory off-hire
+
+Chapter VI has 37 articles (127–163) in four sections. This batch lands `MaritimeShipCharter.lean` (122 theorems) covering Articles 127–128 and 138–163, 28 articles in all. The voyage-charter section (129–137) is not rebuilt: its substantive rules are supplied by Article 129(2), which refers to Chapter IV and is already modeled in `MaritimeCargoCarriage` and `MaritimeCargoDocuments`.
+
+### General provisions: writing, and "this chapter is suppletive"
+
+Article 127(2) requires charter contracts in writing; `all_three_kinds_need_writing` proves the requirement covers all three kinds with no exception, and `oral_charter_fails_form` shows an oral charter misses the formal requirement.
+
+Article 128 is the structural clause of the chapter: its rules on the rights and duties of owner and charterer apply "only where the charter contract has no agreement or no different agreement". `chapterRuleEffective` separates the statutory conclusion from "a different agreement exists" and yields both directions: `chapter_rules_are_default_only` (a different agreement displaces the statutory rule) and `default_rule_applies_without_agreement` (absent one, the statutory rule applies unchanged). Suppletive does not mean hollow: both hold together.
+
+The contrast is mandatory law. The chapter's only void clause is Article 129(3) (a voyage-charter term violating Articles 48 and 50 is void); `chapter_six_has_one_void_clause` and `no_void_clause_in_time_or_bareboat` turn the enumeration into a proposition and pin it to the voyage section. **Suppletive and mandatory must not be merged**: the former says "you may agree otherwise", the latter says "agreeing otherwise has no effect".
+
+### Eight structural differences between time and bareboat charter
+
+The two sections are not two versions of one institution but two systems with opposite allocations of duty. `time_versus_bareboat_differences` proves all eight at once, each anchored in text:
+
+| Item | Time charter | Bareboat charter | Provision |
+|---|---|---|---|
+| Crew | supplied by the owner | not supplied | 138 / 153 |
+| Possession | the text says only "use" | "possess, use and operate" | 138 / 153 |
+| Maintenance | owner takes reasonable steps to restore | charterer maintains and repairs | 142(1) / 156 |
+| Insurance | no provision | charterer insures at agreed value and pays | — / 157 |
+| Term list | 14 items incl. speed and fuel consumption | 16 items incl. survey, maintenance, insurance, termination | 139 / 154 |
+| Sub-charter / transfer | notice suffices | owner's written consent required | 146 / 159 |
+| Mortgage over the ship | no restriction | charterer's written consent required | — / 160 |
+| Arrears grace | 0 days | more than seven consecutive days | 149 / 161(1) |
+
+The term-list difference is computed, not asserted: `termListed` and `termCount` give 14 (`time_charter_term_count`) and 16 (`bareboat_term_count`), while `speed_and_fuel_only_in_time` and `inspection_maintenance_insurance_termination_only_in_bareboat` assign every distinguishing item. Speed and fuel consumption appear because the owner crews the ship and the charterer cares about performance; survey, maintenance and insurance appear because the charterer keeps the ship up.
+
+### Off-hire: a statutory default rule, and only in time charters
+
+Article 142(2): where the ship does not conform to the agreed seaworthy or other condition and cannot operate normally for **24 consecutive hours**, hire is not payable for the operating time thereby lost, unless the charterer caused the condition. Three results:
+
+1. **The threshold is exactly 24 hours.** `off_hire_needs_full_24_hours` proves 23 hours does not trigger and 24 does; `off_hire_hours_monotone` gives monotonicity in the consecutive duration.
+2. **Owner fault is not an element** (`off_hire_is_fault_independent`). This runs independently of the first paragraph's best-efforts duty: where the owner has done everything reasonable and the ship is still unfit, paragraph 1 is not breached (`persisting_unfitness_is_not_maintenance_breach`) yet off-hire still arises. Off-hire is a no-fault remedy, not a breach remedy.
+3. **Off-hire relieves only the hire for the operating time thereby lost** — not the whole hire. `off_hire_deduction_conserves_total` proves payable hire plus relief equals hire computed over total time; `off_hire_is_partial_not_full_waiver` proves payable hire stays positive when the off-hire period is shorter than the total.
+
+Its normative status needs two joints, Article 128 and Article 162:
+
+- For time charters the 24-hour rule **is statutory** (Article 142 applies directly) but **only suppletive** (Article 128 admits a different agreement). `off_hire_is_a_default_rule` proves both faces: `offHireEffective true false = true` (statutory absent a different agreement) and `offHireEffective true true = false` (not applicable given one). The correct description is "statutory default rule", not a choice between "statutory" and "contractual".
+- For bareboat charters, Article 162's cross-reference list is "Articles 143, 144(1), 151 and 152" and **excludes Article 142**. `off_hire_rule_not_imported` and `off_hire_statutory_only_in_time_charter` prove there is no 24-hour statutory off-hire in bareboat charter. The only statutory off-hire there is Article 161(2): on loss or missing of the ship, hire stops from the day of loss or of the last news, and prepaid hire is refunded pro rata (`bareboat_statutory_off_hire_only_on_loss`); everything else is contractual.
+
+Two further consequences of the closed list: Article 144(2) (prior owner consent for live animals or dangerous goods) is not imported (`dangerous_cargo_consent_not_imported`), and neither is Article 147 (transfer of ownership does not affect the charter) (`ownership_transfer_rule_not_imported`). `import_list_is_exactly_four` fixes the list at four items.
+
+### Bareboat charter and ship security interests
+
+Article 158(2) allocates arrest risk by cause: `arrestLossBearer` assigns ownership disputes and owner debts to the owner and the charterer's own possession, use or operation to the charterer (`owner_bears_arrest_from_title_and_debt`, `charterer_bears_own_operation_arrest`). Cause follows burden, the mirror image of Article 158(1).
+
+Bareboat charter does not change the ranking of maritime liens, ship liens and mortgages: the chapter contains no ranking clause, and Articles 153 ff. transfer possession and operation, not ownership, so the Article 25 exception ("a lien is not extinguished by transfer of ownership") cannot be triggered either. `charterSecurityOrder` reuses `MaritimeShipSecurity.securityPrecedes` directly; `bareboat_does_not_alter_security_order` proves the ranking during a bareboat charter is the same function, `security_rank_independent_of_charter` fixes the four ranks at 0/1/2/3, and `lien_order_survives_bareboat` gives two concrete pairs at judicial sale.
+
+Article 150 must also be separated from Article 30: it covers "cargo and property on board belonging to the charterer and the income from sub-chartering the ship", not the ship itself. `hire_lien_covers_three_targets`, `hire_lien_excludes_third_party_cargo` and `hire_lien_is_not_ship_lien` delimit the scope, and `hire_lien_outside_security_ranking` shows it never enters the four-rank order — the two "liens" are different institutions.
+
+### Arrears, the last voyage, and the hire-purchase clause
+
+Article 149 gives termination for arrears in time charter with no grace period (`time_charter_termination_without_grace`), while Article 161(1) requires "more than seven consecutive days": `day_seven_insufficient` proves day seven does not suffice and `day_eight_sufficient` proves day eight does. `same_default_different_grace` puts 0 and 7 side by side: the same arrears produce different temporal consequences in the two regimes.
+
+The overrun right of Article 152 needs two elements (a reasonable calculation of approximate completion, and possible excess); `overrunHireRate` takes the greater of contract and market rate — `market_rate_dominates` (market higher: market applies), `contract_rate_is_floor` (market not higher: contract applies), `overrun_rate_not_below_contract` (the overrun rate is never below the contract rate).
+
+The hire-purchase clause of Article 163 is "title passes on full payment", which does not conflict with the registration-opposability rule of Article 8: `title_transfer_and_registration_are_distinct_relations` holds both, because the first settles internal attribution and the second opposability to third parties. They are different relations, not contradictory ones.
+
+Two supporting pieces on the state of the ship: return condition is bounded by natural wear (`natural_wear_excluded`, `excessive_wear_breaches`) with repair and compensation as alternatives (`redelivery_remedies_are_alternative`); the charterer's salvage share is "fifty per cent of the balance after deductions", the order of the four deductions being irrelevant (`deduction_order_irrelevant`), while `refund_and_used_are_complementary` and `off_hire_deduction_conserves_total` turn "pro rata" into checkable conservation statements.
+
+### Interpretive gaps found (all registered as `interpretiveGap`, not legislative defects)
+
+1. **Consequences of silence under Article 140(2).** The charterer must notify its decision within 48 hours of the owner's notice; the consequence of missing that window is unstated. `decisionWindowRespected` uses "not later than the 48th hour after notice" (deliberately not `MaritimeCore.hoursElapsed`, which expresses "elapsed" and is monotone, diverging from "still within the window" after the deadline). Three readings give opposite answers on termination and on hire (`silence_reading_gap`).
+2. **Whether "other condition" in Article 142(2) covers arrest.** The time-charter section has no allocation clause like Article 158, so whether arrest for owner debts counts is unstated (`arrest_off_hire_readings_diverge`).
+3. **Which day fixes the market rate under Article 152.** The redelivery day and the voyage-end day diverge whenever the contract rate is at most the redelivery-day market rate and that rate is below the voyage-end rate (`market_rate_basis_diverges`).
+4. **Effect of a mortgage set without the charterer's written consent under Article 160.** Paragraph 2 provides damages only; voidness versus validity-with-damages is unstated (`mortgage_without_consent_readings_diverge`).
+5. **Registration of a bareboat charter.** The chapter contains no occurrence of "registration" at all (`chapter_six_mentions_registration` is false for all four sections); Article 127 requires writing only, and Article 8 ties opposability to ownership. The effect of an unregistered bareboat charter against third parties therefore depends on ship-registration rules, and the two readings diverge (`bareboat_registration_readings_diverge`, `no_chapter_six_basis_for_registration`).
+6. **Who bears deductions exceeding the salvage award under Article 148.** The balance can go negative and the text does not say who bears it; the truncating reading records zero with the excess borne by nobody (`excess_deduction_is_undetermined`).
+
+### Sources and model registration
+
+| Module | Law identity | Edition | Registered provisions | Theorems |
+|---|---|---|---|---|
+| `MaritimeShipCharter.lean` | `maritime_law` | 2025-10-28 | Articles 8, 30, 127, 128, 138–152, 153–163 | 122 |
+
+The primary source is Article 142 (off-hire); the other 29 articles are registered as `supporting`. `moduleJudgments` registers 78 substantive judgments, and `statuteModel`'s model value is exactly that tuple, so sources and judgments close over one dependency closure.
+
+### Not modeled
+
+Articles 129–137 (voyage charter) are not rebuilt; their rights and duties refer to Chapter IV, already covered by `MaritimeCargoCarriage`. Behavioural standards ("safe port", "due diligence", "reasonable measures", "reasonable calculation") and fact findings are external facts. The substantive requirements for registering a bareboat charter belong to ship-registration rules, absent from this chapter. Salvage-award computation belongs to Chapter IX; this module takes only the deductions and the fifty per cent of Article 148. The doctrinal debate over possession in a time charter is outside the text, so the model records only what the articles state.
+
+---
+
+## Ship ownership under the Maritime Law: the four powers, registration against good faith, finance leases and vessels under construction
+
+Section 1 of Chapter II, "Ownership of Ships" (Articles 7–10, 4 articles), lands `MaritimeShipOwnership.lean` (34 theorems). This module fills a coverage gap: the fifteen earlier maritime modules cited Articles 7–10 without modelling them as a dedicated topic. Article 8 appeared only as a docstring cross-reference in `MaritimeShipCharter`; Article 13 (mortgage) belongs to `MaritimeShipSecurity`; Article 4 (registration for nationality) is already in `MaritimeBasic`. There is no overlap.
+
+### Article 7: the four powers are a conjunction, not a menu
+
+`OwnershipPowers` carries possession, use, income and disposition as four Bool facts; `ownsShip` takes their conjunction. `ownership_needs_all_four` gives the biconditional, `all_four_powers_yield_ownership` the sufficient case, and `ownership_fails_if_any_power_missing` proves all four failure cases at once: lacking any one power is not ownership in the sense of the article. The text lists the four powers with commas, without "or", so they are cumulative constitutive elements, not an optional bundle.
+
+### Article 8(1): registration is not a validity requirement; registration governs opposability
+
+All four changes (creation, change, transfer, extinction) are marked as requiring registration by `ownershipChangeRequiresRegistration`; `all_four_ownership_changes_need_registration` and `no_ownership_change_is_exempt` prove there is no exempt kind.
+
+Registration and opposability split into two propositions:
+
+- `ownershipChangeEffective` is constantly true: an unregistered change is still effective between the parties (`registration_is_not_validity_requirement`, `unregistered_change_still_effective_but_unopposable`);
+- `ownershipMayOpposeGoodFaithThirdParty registered goodFaith := registered || !goodFaith`: an unregistered owner cannot oppose a good-faith third party (`unregistered_cannot_oppose_good_faith`), a registered one can (`registered_can_oppose_good_faith`), and an unregistered owner may still oppose a third party who is not good faith (`unregistered_may_oppose_bad_faith`). The full characterization is `opposable_iff_registered_or_not_good_faith` and `opposable_against_good_faith_iff_registered`.
+
+"Not registered, may not oppose a good-faith third party" is an implication; the determination of good faith (time, knowledge, proof) is not supplied by the article and enters as an external Bool fact. This is the standard opposability model rather than a validity model; the text itself says only "shall register" plus "may not oppose", and the module makes that two-layer structure explicit.
+
+### Article 8(2): the lessor's two remedies are alternatives
+
+- The lessor's ownership follows the same registration-opposability rule: `financeLeaseLessorMayOpposeGoodFaithThirdParty` wraps `ownershipMayOpposeGoodFaithThirdParty`; `finance_lease_lessor_registration_rule` proves unregistered cannot oppose a good-faith third party and registered can;
+- The charterer's duty to pay rent is `financeLeaseRentDuty`, constantly true (`finance_lease_charterer_must_pay_rent`); it is not extinguished by the lessor's non-registration;
+- Trigger: `financeLeaseArrearsRemedyTrigger` is the conjunction of demanded, reasonable period elapsed and still unpaid; `finance_lease_remedy_trigger_iff` gives the biconditional and `finance_lease_no_remedy_before_conditions` proves that missing any condition yields no remedy;
+- Remedies: `FinanceLeaseRemedy` enumerates claiming all rent and rescinding and repossessing the ship; `lessorMayChoose` returns the same trigger for both. `finance_lease_remedies_share_trigger` proves their symmetric standing, and `finance_lease_two_remedies_are_electable` proves both are electable once the trigger holds. The text connects them with "may also" (也可以), so they are **elective alternatives**, not cumulative remedies and not ranked in sequence.
+
+### Article 8(3): writing for a transfer
+
+`transferWritingRequired written := written` tests only whether the contract is in writing: `written_transfer_satisfies_form`, `oral_transfer_fails_form` and `transfer_writing_requirement_iff` prove the written form satisfies, an oral transfer does not, and the form requirement is exactly writing.
+
+### Article 9: co-ownership registration and the three classes of enquirers
+
+Eligible co-owners are of three kinds (legal persons, unincorporated organizations, natural persons), enumerated by `CoOwnerKind`; `coOwnerKindEligible` is true for all three (`all_three_coowner_kinds_eligible`). Co-ownership is decided by headcount: `isCoOwnedShip ownerCount := 2 ≤ ownerCount` ("two or more" includes two). `coownership_registration_required` proves registration is required when the count is at least two, and `single_owner_is_not_coowned` proves a sole owner does not trigger co-ownership registration. Unregistered co-ownership likewise cannot oppose a good-faith third party (`unregistered_coownership_cannot_oppose_good_faith`).
+
+Enquiry subjects are of three kinds: `OwnershipQuerySubject` enumerates the ship's right holder, an interested party and the relevant state organ; `mayQueryOwnershipRegister` is true for all three (`all_three_query_subjects_may_query`, `query_right_held_by_all_three_subjects`). The paragraph treats all three alike as "may enquire in accordance with law"; it **does not provide** for differences in scope or procedure among them, so the module models a uniform permission and leaves the conditions of "in accordance with law" as external facts.
+
+### Article 10: ownership of a ship under construction — conditional priority
+
+`ConstructionAgreement` separates clear agreement, absence of agreement and unclear agreement; `ConstructionOwner` separates the shipbuilder from other parties. `constructionShipOwner` implements the conditional priority:
+
+```
+constructionShipOwner clear agreed   = agreed
+constructionShipOwner absent agreed  = .shipbuilder
+constructionShipOwner unclear agreed = .shipbuilder
+```
+
+`clear_agreement_controls` proves a clear agreement controls; `absent_or_unclear_goes_to_shipbuilder` proves both absence and unclarity vest ownership in the shipbuilder; `construction_owner_cases` gives the three branches; `agreement_prevails_only_when_clear` proves that a non-shipbuilder agreed owner can arise only under a clear agreement (unclear equals absent).
+
+### Interpretive gaps found
+
+- The length of the "reasonable period" in Article 8(2) is not fixed; it enters as the external fact `reasonablePeriodElapsed`, with no number of days assumed;
+- "Unregistered" in that paragraph does not identify ownership registration or finance-lease registration; modelled as the same ship-ownership registration as paragraph 1;
+- Article 9(2) does not fix the conditions or procedure of "enquire in accordance with law" or whether the three classes differ in scope;
+- Article 10 does not prescribe a form for the ownership agreement on a vessel under construction, nor a test for "unclear";
+- The test for "good faith" in Article 8(1) (time, knowledge, proof) is not in the text.
+
+All of these are normative blanks (`interpretiveGap`) or external facts, not legislative defects.
+
+### Source and model registration
+
+| Module | Law identity | Edition | Registered provisions | Theorems |
+|---|---|---|---|---|
+| `MaritimeShipOwnership.lean` | `maritime_law` | 2025-10-28 | Articles 7, 8, 9, 10 | 34 |
+
+Article 7 is the primary source; Articles 8, 9 and 10 are registered as `supporting`. `moduleJudgments` registers 16 substantive judgments (`coveredArticleCount`, `coveredArticle`, `ownsShip`, `ownershipChangeRequiresRegistration`, `ownershipMayOpposeGoodFaithThirdParty`, `ownershipChangeEffective`, `financeLeaseArrearsRemedyTrigger`, `lessorMayChoose`, `financeLeaseRentDuty`, `financeLeaseLessorMayOpposeGoodFaithThirdParty`, `transferWritingRequired`, `coOwnerKindEligible`, `isCoOwnedShip`, `coOwnershipRequiresRegistration`, `mayQueryOwnershipRegister`, `constructionShipOwner`), and the value of `statuteModel` is exactly that tuple, so source and judgments close over one dependency closure.
+
+### Not modelled
+
+Registry review standards and registration procedure, enquiry procedure, formation and validity of finance-lease contracts (general contract law), the ship-status test itself (reuses `MaritimeBasic.Ship`/`isShip`), and period algebra and SDR conversion (reuses `MaritimeCore`) are not rebuilt here; they are external facts, other law or the shared kernel.
+
+---
+
+## Ranking of ship security interests under the Maritime Law, and the shared kernel
+
+Apart from Chapter XI, the Maritime Law gives three independent ranking rules for security interests competing over one ship: Article 19 for mortgages, Article 23 for maritime liens, and Article 30(3) for possessory liens. Only the three together yield the complete order of payment. This batch lands `MaritimeCore.lean` (shared kernel, 30 theorems) and `MaritimeShipSecurity.lean` (ship security interests, 73 theorems).
+
+### Total order over the four kinds of security interest
+
+`securityRank` assigns one rank each: maritime lien 0, ship lien 1, registered mortgage 2, unregistered mortgage 3. The first three levels come directly from Article 30(3) ("a ship lien is paid before a ship mortgage and after a maritime lien") and Article 19(2) ("registered ones are paid before unregistered ones"); the fourth is the pro-rata rule of Article 19(3).
+
+The three properties of a total order are settled one by one: `security_precedes_irrefl` rules out reflexivity, `security_precedes_asymm` rules out symmetry, and `security_precedes_trans` inherits transitivity from `Nat.lt_trans` on ranks. `security_precedes_total` gives three exhaustive branches — a before b, the same kind, or b before a; `security_comparable` narrows this to "two distinct kinds always have an order", which is the positive statement of "total order rather than partial order": no pair is neither before, nor after, nor of the same rank. `security_strict_total` strengthens it: for distinct kinds exactly one branch holds.
+
+The pairwise result is `four_kind_order`, with three pointwise corollaries: `maritime_lien_first`, `ship_lien_between`, and `registered_before_unregistered_kind`.
+
+### The fourth kind is not ranked; it shares pro rata
+
+Unregistered mortgages have no order between them — Article 19(3) gives pro-rata payment by secured claim, not ranking. `unregistered_no_priority` proves that two unregistered mortgages precede neither one another, and `unregistered_shares_ignore_time` proves their numerators depend only on claim amounts, never on registration time. Strictly then, the four-part structure is "three payment layers plus one intra-layer pro-rata rule": the first three order, the fourth apportions. Reading the fourth as a ranking would turn Article 19(3) into a variant of Article 19(1).
+
+### Within a layer, time orders again
+
+Article 19(1) orders registered mortgages among themselves by registration time, so the complete position is not a single rank but a pair "rank × time within the layer": `payoutKey` builds the key and `keyPrecedes` gives the lexicographic order. Two complementary results follow: `key_class_dominates_time` (across layers registration time is irrelevant — a maritime lien does not fall behind because a mortgage was registered earlier) and `key_same_class_uses_time` (within a layer the earlier registration is paid first). `key_precedes_total` proves the lexicographic order on this pair is still total.
+
+### Expenses paid first are a deduction in the distribution function
+
+Article 24 requires litigation costs, preservation, auction and distribution costs, and other common-benefit expenses to be paid out of the proceeds first. `distributableProceeds` defines distributable proceeds as proceeds minus expenses, with `fees_reduce_pool` and `fees_exhaust_pool` as the two boundaries. Because the deduction happens before layering, expenses are subject to no ranking at all (`prior_total_maritime_lien` shows the first layer has no prior claims, so its available amount is the post-deduction proceeds itself).
+
+Layer-by-layer payment uses four functions: `kindTotal` (total claims in a layer), `priorTotal` (total claims ahead of it), `layerAvailable` (available balance in the layer), and `layerPaid` (amount actually paid, the smaller of layer total and balance). The central counterexample is `later_layers_zero_not_proportional`: when first-layer claims exhaust the proceeds, the ship lien and both mortgage classes drop to zero — later claims are zeroed, not reduced pro rata across layers. Pro-rata sharing happens only inside one layer, captured by `layer_takes_all_available_when_insufficient` and `layer_full_when_sufficient`.
+
+### Inside maritime liens: base order, proviso, and intra-group rules
+
+Article 23(1) gives the base order (items 1 to 5 of Article 22); the proviso moves item 4 (salvage) to the front when it occurred after items 1 to 3. Paragraph 2 gives intra-group rules: items 1, 2, 3 and 5 share pro rata with no order among them, while for item 4 the later claim is paid first.
+
+`lienItemBaseRank` and `lienItemEffectiveRank` give the base and effective orders. `salvage_moves_to_front` and `salvage_stays_third` are the two sides of the proviso, `tort_property_always_last` fixes item 5 last, and `other_items_keep_order` and `injury_before_dues` show the proviso moves only salvage without disturbing items 1 to 3. `lien_items_are_totally_ordered` proves the five effective ranks are pairwise distinct (a permutation of 0 to 4), so maritime liens are internally totally ordered as well.
+
+That the intra-group rules are not structurally uniform is the point: `two_group_regimes_differ` sets pro-rata against reverse chronology, `salvage_group_later_first` states reverse chronology (the earlier claim is paid later), and `pro_rata_group_has_no_order` shows that under pro-rata neither precedes the other. **Inter-group and intra-group rules differ in structure and cannot share one implementation.**
+
+### Interpretive gaps found
+
+**Two registered mortgages registered at the same time** (`same_registration_time_is_gap`): Article 19(1) only says by order of registration time, and the pro-rata rule of Article 19(3) covers only unregistered mortgages. When the times coincide neither applies, and paragraph 1 yields no unique order. This is a coverage gap rather than a self-contradiction, so it is registered as an `interpretiveGap`, not a `legislativeDefect`.
+
+**The quantifier in the Article 23 proviso** (`hook_quantifier_readings_diverge`): the proviso reads "occurred after items 1 to 3". The universal reading (later than all three) makes the order unique; the existential reading (later than any one of them) yields a cycle — salvage before port dues, port dues before wages, wages before salvage. The module models the universal reading and proves the divergence as a comparable proposition. With times (wages 1, injury 3, port dues 5, salvage 4) the universal reading does not trigger while the existential one does, so the two readings answer "does salvage move to the front" oppositely.
+
+### Shared kernel: which parts are substantive, which are tooling
+
+`MaritimeCore.lean` has four parts: calculation unit and conversion, period algebra, pro-rata allocation, and ranking abstraction. Labelling follows one question: would changing this definition change the statutory conclusion?
+
+The four `legal_model` functions are substantive: `sdrToRmbFen` encodes Article 306 sentence 2 (RMB amount = RMB fen per SDR × number of SDRs); `periodElapsed` encodes the test for "a full year" or "a full sixty days" (start plus period not later than the day); `proRataNumerator` encodes pro-rata payment under Article 19(3), Article 23(2) and elsewhere (numerator = pool × weight); `outranks` encodes "paid before". Five more are substantive on the same test: `calcUnitIsSdr`, `convertAt`, `hoursElapsed`, `suspendedExpiry`, `totalWeight`.
+
+The `legal_auxiliary` declarations carry external facts or identifiers: `SdrRate` (the rate is published by the IMF and the article fixes no figure), `ConversionDate`, `Weighted`, `Rank`, `PeriodUnit`, plus the conservation lemmas. The test: swap the representation and the statutory conclusion is unchanged; change `sdrToRmbFen` into a division or move the conversion date, and Article 306's conclusion changes at once.
+
+The most substantive period result is `bar_on_suspension_is_effective`: were suspension allowed, the expiry day would necessarily move, so "suspension allowed with the postponed date as expiry" cannot hold together with Article 28(2)'s prohibition. That turns a prohibitory sentence from a comment into a checkable incompatibility.
+
+### Source and model registration
+
+| Module | Law identity | Edition | Registered provisions | Theorems |
+|---|---|---|---|---|
+| `MaritimeCore.lean` | `maritime_law` | 2025-10-28 | Articles 19, 23, 28, 30, 306 | 30 |
+| `MaritimeShipSecurity.lean` | `maritime_law` | 2025-10-28 | Articles 12, 16, 17, 18, 19, 20, 22, 23, 24, 25, 27, 28, 30, 31, 32 | 73 |
+
+`MaritimeCore` takes Article 306 as primary source and Articles 19, 23, 28, 30 as `supporting`; `MaritimeShipSecurity` takes Article 19 as primary and the other fourteen as `supporting`. Their `moduleJudgments` register 9 and 34 substantive judgments respectively, and the model value of `statuteModel` is exactly that tuple, so source and judgments close over one dependency closure.
+
+### Not modelled
+
+Article 11 (definition of ship mortgage) serves as the type interface filled by the creation requirements of Article 12; the registration items of Article 13, the construction-stage registration documents of Article 14, the compulsory insurance duty of Article 15, the definition of maritime lien in Article 21, the accessory transfer in Article 26, and the Chapter XI boundary in Article 29 are left to other modules of this batch or the next. Registry review standards, arrest and auction procedure (Article 27 is registered as a Boolean requirement; the procedure itself belongs to the Special Maritime Procedure Law), and limitation of liability (Article 29 expressly excludes Chapter XI's effect on this chapter) are external facts or other law, and are not rebuilt here.
+
+---
+
+## Maritime Law Chapter 14 — Time Bars: Period Types, 90-Day Recourse and Dual Caps
+
+Chapter 14 "Time Bars" (Articles 283–294, 12 articles) is modelled in `MaritimeTimeBar.lean` (40 theorems), covering all of Articles 283 to 294. Period arithmetic reuses `periodElapsed` from `MaritimeCore.lean`; one year is converted as 365 days and six months as 180 days, which is a modelling convention.
+
+### Period type × accrual point (Articles 283–292)
+
+Article 283 enumerates litigation and arbitration in `DisputeForum`; `disputeForumPermitted` permits both (`dispute_forum_permitted_both`). The other periods are carried by `TimeBar`, a pair of "claim category × accrual point"; the length is given by `timeBarYears`, the accrual point is enumerated in `AccrualPoint` and mapped by `timeBarOf`:
+
+| Claim category | Period | Accrual point | Article |
+|---|---|---|---|
+| Carriage of goods by sea (against carrier / actual carrier) | 1 year | delivery or due delivery | 284(1) |
+| Carriage of goods by sea (against shipper / consignee / transport document holder) | 1 year | knowledge or ought to have known of the infringement | 284(1) |
+| Carriage of passengers by sea | 2 years | due disembarkation (death); disembarkation or due disembarkation (injury, luggage) | 285 |
+| Ship charter | 2 years | knowledge or ought to have known of the infringement | 286 |
+| Sea towage | 1 year | knowledge or ought to have known of the infringement | 287 |
+| Ship collision | 2 years | occurrence of the collision | 288(1) |
+| Collision recourse | 1 year | joint payment of damages | 288(2) |
+| Salvage at sea | 2 years | termination of salvage operations | 289 |
+| General average contribution | 1 year | conclusion of the general average adjustment | 290 |
+| Marine insurance indemnity | 2 years | knowledge or ought to have known of the insured accident | 291 |
+| Oil pollution damage from ships | 3 years | occurrence of the damage | 292 |
+
+The ten periods are proved by `cargo_bar_one_year`, `passenger_bar_two_years`, `charter_bar_two_years`, `towage_bar_one_year`, `collision_bar_two_years`, `collision_recourse_bar_one_year`, `salvage_bar_two_years`, `general_average_bar_one_year`, `marine_insurance_bar_two_years`, and `oil_pollution_bar_three_years`. The two classes of counterparty in cargo carriage are distinguished by the Boolean parameter of `cargoClaimTimeBar` (`cargo_against_carrier_accrual`, `cargo_against_other_side_accrual`). `barredOn_iff_period_elapsed` proves that a claim is time-barred on a given day exactly when the start date plus the period is no later than that day.
+
+### 90-day recourse time bar (Article 284(2))
+
+`cargoRecourseTriggered` records the two triggering conditions: the period in the preceding paragraph has already expired, or less than ninety days remain before expiry. `cargoRecourseExpiry` fixes the expiry at "the day the recourse claimant settles the original compensation claim + 90 days". `cargo_recourse_triggered_of_expired` proves that expiry always triggers the recourse bar; `cargo_recourse_not_triggered_when_ample` proves no trigger where the period has not expired and at least ninety days remain; `recourse_extends_beyond_ordinary_expiry` proves that where less than ninety days remain, the recourse expiry falls after the ordinary expiry, so the recourse claimant receives the full ninety days; `ninety_days_shorter_than_cargo_year` proves that ninety days is shorter than the one-year cargo period (90 < 365).
+
+### Dual caps (three years under Article 285, six years under Articles 290 and 292)
+
+All three cases take `min ordinary expiry long-stop expiry`:
+
+- **Passenger death (Article 285(1))**: `passengerDeathExpiry` distinguishes whether death occurred during carriage. Death during carriage runs two years from due disembarkation (`passenger_death_during_carriage`); death after disembarkation caused by an injury during carriage takes the earlier of two years from death and three years from disembarkation (`passenger_death_after_disembark_cap`, `passenger_death_cap_prevails`). Injury and luggage claims run two years from disembarkation or due disembarkation (`passenger_injury_baggage_from_disembark`).
+- **General average contribution (Article 290)**: `generalAverageExpiry = min (adjustment end + 1 year) (voyage end + 6 years)`; `general_average_expiry_le_six_year_cap` proves the six-year cap, while `general_average_cap_prevails` and `general_average_ordinary_prevails` prove respectively that the cap prevails when the ordinary period runs past it and that the ordinary period prevails when it does not.
+- **Oil pollution damage from ships (Article 292)**: `oilPollutionExpiry = min (damage occurrence + 3 years) (accident occurrence + 6 years)`; `oil_pollution_expiry_le_six_year_cap`, `oil_pollution_cap_prevails`, and `oil_pollution_ordinary_prevails` give the same two priority cases.
+
+The long-stop is therefore not a separate period running on its own, but a ceiling on the ordinary period: whichever expires first governs.
+
+### Suspension and interruption (Articles 293, 294)
+
+- **Suspension (Article 293)**: `inFinalSixMonths` is true only within the last six months before expiry; `suspensionApplies` requires both that window and the existence of force majeure or another obstacle (`suspension_only_in_final_six_months`, `suspension_not_applied_before_final_six_months`); `suspendedExpiry` resets expiry to the day the cause is removed plus 180 days (`suspension_full_six_months_boundary`).
+- **Interruption (Article 294)**: `InterruptionGround` enumerates the four general grounds — demand for performance, suit, arbitration, and the debtor's agreement to perform — plus the maritime-specific ground of applying for ship arrest (`interruption_ground_count`, `arrest_application_is_interruption_ground`). `interruptionStartDay` takes the application date for arrest (`arrest_interrupts_on_application_date`); `restartDay` takes the end of the relevant proceedings for suit, arbitration and arrest proceedings, and the interruption date otherwise (`suit_restarts_after_procedure_end`); `interruptionExpiry` adds the full period back from the restart date (`interruption_restart_gives_full_period`).
+- **Differences from Articles 194 and 195 of the Civil Code**: the six-month consequence after the cause is removed matches the second paragraph of Article 194 of the Civil Code; however, this chapter states the suspension ground only as "force majeure or another obstacle" without listing the specific situations in Article 194. Interruption grounds are positively listed in four items, with no catch-all equivalent to Article 195's "other circumstances having the same effect as bringing a suit or applying for arbitration"; instead the second paragraph adds ship arrest as an interruption ground and fixes the interruption date at the application date. The comparison provisions are not registered as sources of this module. Article 28(2), registered in `MaritimeCore.lean`, provides that the one-year period for maritime liens may not be suspended or interrupted — a special exception to Chapter 14.
+
+### Effect of expiry and interpretive gaps
+
+Chapter 14 regulates only the period, its accrual, suspension and interruption. It does not provide whether the substantive claim is extinguished upon expiry, nor, as Article 192 of the Civil Code does, that expiry yields a defence. `timeBarExpired` records only the fact that the period has expired (`time_bar_expired_iff`); it does not equate expiry with extinction of the claim. The effect is registered as an interpretive gap to be filled by the general rules of the Civil Code and judicial interpretation.
+
+Other modelling boundaries: periods are computed in days as `Nat`, without leap years or varying month lengths; "knowledge or ought to have known", "force majeure or another obstacle", "conclusion of the relevant proceedings", and "settling the original compensation claim" are facts for external determination, carried as `Bool` or date parameters; the cross-reference in Article 288(3) to claims under Article 179 is registered for coverage only, without unfolding the liability structure of Article 179. The three-year cap in Article 285 applies only to the branch of death after disembarkation caused by an injury during carriage.
+
+### Statute and model registration
+
+| Module | Statute ID | Edition | Articles registered | Theorems |
+|---|---|---|---|---|
+| `MaritimeTimeBar.lean` | `maritime_law` | 2025-10-28 | Articles 283–294 | 40 |
+
+The primary source is Article 284 (the one-year cargo period and the 90-day recourse bar); the other eleven articles are registered in `statuteModel.supporting` as `relatedProvision`. `moduleJudgments` registers 24 substantive judgments (all 24 substantive `@[legal_model]` definitions are in the tuple), and the model value is that tuple, so source and judgments close over the same dependency closure. All 12 quotation blocks (`statuteText` and the per-article texts) are taken verbatim from `corpus/maritime_law.md`.
+
+---
+
+## Maritime Law Chapters VII and VIII: towage contracts, the four collision cases, and the property/personal-injury dichotomy
+
+Chapter VII (Articles 164–173, 10 articles) and Chapter VIII (Articles 174–179, 6 articles) total 16 articles. This batch lands `MaritimeTowageAndCollision.lean` (117 theorems), covering all 16 articles of both chapters.
+
+### Formation, duties and termination of a towage contract
+
+Article 164 breaks a maritime towage contract into four elements: the tower uses a tug, the towage is by sea, from one place to another, and the towed party pays the towage fee. `towageContractOk` conjoins four Boolean terms; `towage_contract_all_elements` gives the right combination and four counterexample theorems show that removing any single element defeats formation. The exclusion of harbour tug services in the second paragraph is captured by `harborTugCovered` (`harbour_tug_service_excluded`). Article 165's writing requirement is checked by `towageWrittenOk` (`oral_towage_fails`, `written_towage_ok`); its seven agreed terms are enumerated by `towageTerms`, of length exactly 7 (`towage_terms_count`).
+
+Article 166 imposes **two-sided** tow-worthiness duties: seven facts for the tower (due care, seaworthiness, tow-worthiness, manning, towage tackle, supplies, other equipment) and five for the towed party (preparation, due care, tow-worthiness, truthful disclosure, towage certificates and related documents), each a conjunction. `tug_duties_all_required` and `towed_duties_all_required` turn the enumerated items into "all required", while `tug_missing_care_fails`, `towed_missing_certificates_fails` and similar theorems give single-miss counterexamples. `towageDutiesBothOk` records that the two parties' duties stand together.
+
+Articles 167 and 168 split by the moment towage begins: where force majeure or another cause not attributable to either party prevents performance or continued performance, either party may terminate and neither is liable (`terminationAllowed`, `terminationMutualExemption`). Fee already paid before towage begins is refunded in full (`prestart_refund_full`); after towage begins the fee is fixed by the part actually completed (`earnedFee`: `earned_fee_zero_completed`, `earned_fee_full_completed`). `termination_fee_differs_by_phase` proves the same figures give different amounts in the two phases. Article 169's deemed performance requires both that the towed object cannot reach the destination and that it is handed over at a place near the destination or at a safe port or anchorage chosen by the tug's master, to the towed party or its agent (`alternativeDelivery`). Article 170's lien is expressed by `towageLienExists`, its object pinned to the towed object by `towageLienObjectIsTowed`.
+
+### Article 171: internal fault liability, two exemptions, and suppletiveness
+
+- **Fault proportions**: `proportionalShare loss own other = loss * own / (own + other)`. Where only one party is at fault it bears the whole loss (`single_fault_bears_full_loss`); where both are at fault the loss is split by the degrees of fault, and the shares conserve the loss subject to an explicit divisibility condition (`both_fault_shares_conserved`, `both_fault_pair_conserves`). Concrete figures are given by `share_30_of_100` and `share_70_of_100`, and a share never exceeds the loss (`share_capped_by_loss`).
+- **Two exemptions**: `TugExemptGround` (nautical fault, salvage fault) applies only if the tower proves it (`tug_exemption_requires_proof`, `nautical_fault_exempts_tug_when_proved`, `salvage_fault_exempts_tug_when_proved`). The exemption reaches only the towed party's loss, not the tower's own (`exemption_only_against_towed_party_claim`).
+- **Suppletiveness**: paragraph 3 ("applies only where the contract has no agreement or no different agreement") is split by `towageRuleEffective` into a statutory conclusion and an "agreed otherwise" bit (`towage_rules_default_only`, `towage_rules_apply_without_agreement`).
+
+### Article 172: joint liability of the tower and towed party to third parties
+
+Unlike the collision rules of Chapter VIII, towage makes the tower and the towed party **jointly** liable to third parties for both property loss and personal injury: `towageThirdPartyLiability` returns the full amount for both harm kinds (`towage_joint_liability_property`, `towage_joint_liability_injury`). Internal contribution is `towageContributionRight`; `towage_contribution_conservation` proves that after paying in full the payer recovers the other party's share, and `towage_contribution_30_70` gives the 30:70 arithmetic. The statutory contribution right yields only to a different agreement (`towageContributionDefault`). This module reads the first sentence's external joint liability as not variable by contract (`towageExternalJointAlways`, `towage_external_joint_not_derogable_by_contract`), confining the "unless otherwise agreed" clause to the second sentence's contribution right.
+
+### Article 173: the characterisation switch (`requalifyAsCarriage`)
+
+Article 173 is not a supplement to towage but a **switch of regime**: when three elements are all present, the whole tow is deemed carriage of goods by sea. `requalifyAsCarriage ownerTowsOwnOrOperatedBarge carriesCargo seaFromPortToPort` conjoins:
+
+1. the tug owner tows a barge that it owns or operates (not another's barge);
+2. the barge carries cargo;
+3. the towage goes by sea from one port to another.
+
+`all_three_conditions_requalify` gives the positive case; `no_cargo_stays_towage`, `unrelated_barge_stays_towage` and `same_port_not_requalified` give one counterexample per element. `regimeOfTowage` maps the result to the two-valued choice "maritime towage (Chapter VII)" or "carriage of goods by sea (Chapter IV)" (`requalified_is_carriage`, `nonrequalified_is_towage`).
+
+### Chapter VIII: the four-way division of collision liability
+
+`collisionOwnShare` compresses Articles 176, 177 and 178(1) into a six-branch function:
+
+| Case | Provision | Outcome | Theorem |
+|---|---|---|---|
+| Force majeure or other cause not attributable to either party | 176 | no liability (0) | `no_fault_no_liability` |
+| Cause that cannot be ascertained | 176 | no liability (0) | `unknown_cause_no_liability` |
+| Fault of one ship | 177 | that ship bears all | `one_ship_fault_fully_liable` |
+| Mutual fault | 178(1) first limb | split by degrees of fault | `both_faults_proportional_30_70`, `both_faults_proportional_70_30` |
+| Equal degrees of fault | 178(1) second limb | equal split (loss/2) | `equal_faults_average` |
+| Mutual fault, proportion unascertainable | 178(1) second limb | equal split (loss/2) | `ratio_unknown_average` |
+
+**The key distinction**: "cause unascertainable" (176) and "mutual fault but proportion unascertainable" (178) are not the same. In the first even fault is undetermined and the outcome is zero; in the second both ships' fault is established and only the ratio is unknown, so the outcome is an equal split. `unknown_cause_vs_ratio_unknown` proves the amounts differ (0 versus 50 on a loss of 100); `unknown_cause_equals_no_fault_outcome` shows "cause unknown" and "no fault" match in amount while differing in premise; `equal_fault_and_unknown_ratio_same_outcome` shows "equal degrees" and "proportion unascertainable" match. Normalisation of the proportions is built into the denominator `own + other`; the shares sum exactly to the loss only when divisible, and `both_fault_pair_conserves` states the divisibility premise explicitly.
+
+Article 174's four elements (contact, damage, sea or navigable waters connected to the sea, a ship) are `collisionOccurrenceOk`, with a counterexample for each missing element (`contact_required_for_collision`, etc.); paragraph 2 extends the chapter to non-military, non-government craft (`nonMilitaryCraftCovered`). Article 175 conditions the rescue duty on not seriously endangering the ship or its people (`collisionRescueDuty`) and lists four notice items — ship's name, home port, port of departure, port of destination — (`collisionNoticeItems` of length 4), limited to "as far as possible" (`collisionNoticeDuty`). Article 179 extends the chapter to improper manoeuvring or breach of navigation rules where no contact occurs but loss results (`noContactExtension`, with one positive and two counterexample theorems).
+
+### Article 178: property loss (several) versus personal injury (joint and several) towards third parties
+
+`HarmKind` (property loss, personal injury) is the harm kind. Article 178(2) first sentence addresses loss to the colliding ships and their cargo and other property on board, split by the paragraph-1 ratio (`bothShipsPropertyLiability`, `ship_and_cargo_loss_follows_fault_ratio`). As to third parties the rule forks:
+
+- **Third-party property loss**: `collisionThirdPartyLiability .propertyLoss loss ownShare = ownShare`; each ship pays only its own share; `property_liability_capped` shows any payment up to that share is within the cap; `collisionContribution .propertyLoss = 0`, so several liability carries no internal contribution (`property_no_contribution`).
+- **Third-party personal injury**: `collisionThirdPartyLiability .personalInjury loss ownShare = loss`; each party is liable externally for the full amount (joint and several). After full payment the payer deducts its own share and recovers the rest (`collisionContribution .personalInjury`, `injury_contribution_after_full_payment`); `full_payer_net_burden_is_own_share` proves conservation: after recovering the other ship's share the full payer's net burden is exactly its own share.
+- **The core of the dichotomy**: `liability_dichotomy` proves, for `ownShare < loss`, that `property liability = ownShare < loss = personal-injury liability` — on the same collision and the same ratio the external liabilities strictly differ.
+
+Cross-chapter comparison: `thirdPartyPropertyLiability` places Chapter VII towage's "joint (full)" beside Chapter VIII collision's "several (own share)", and `chapter_seven_and_chapter_eight_property_differ` proves they differ whenever the share is below the full amount.
+
+### Intersection with ship security interests
+
+Collision damages claims enter the maritime lien. `collisionSecurityOrder` reuses `MaritimeShipSecurity.securityPrecedes` directly; `collision_does_not_change_security_order` proves the proportional liability does not change the ranking of the four security kinds, with a concrete pair in `collision_maritime_lien_precedes_ship_lien`.
+
+### Interpretive gaps found (all registered as `interpretiveGap`, not legislative defects)
+
+1. **Rounding of the equal split (Article 178(1), last limb)**: for an odd loss the floor and ceiling readings diverge (`average_rounding_readings_diverge`), and the floor reading fails to conserve the loss (`average_floor_does_not_conserve`). The text fixes no rounding rule.
+2. **The boundary between "cause unascertainable" and "proportion unascertainable"**: where one ship's fault is established but whether the other was also at fault cannot be established, the 176 zero-liability reading and the 178 equal-split reading give opposite outcomes (`unclear_mutual_fault_classification_changes_outcome`).
+3. **Scope of the Article 173 requalification**: whether "deemed carriage of goods by sea" turns the whole contract into carriage or only the barge's cargo leg is unstated; the two readings differ numerically in `requalificationScope` (`requalification_scope_readings_differ`).
+4. **Reach of "unless otherwise agreed" in Article 172**: it sits next to the contribution right, and whether a towage contract may weaken the first sentence's external joint liability to third parties (privity being in issue) is unstated. This module adopts the reading that the external joint liability stands and only the internal contribution is variable, leaving the other reading open.
+
+### Sources and model registration
+
+| Module | Law identity | Edition | Registered provisions | Theorems |
+|---|---|---|---|---|
+| `MaritimeTowageAndCollision.lean` | `maritime_law` | 2025-10-28 | Articles 164–179 | 117 |
+
+The primary source is Article 178 (proportional collision liability and the third-party dichotomy), with the other fifteen articles registered as `supporting`. `moduleJudgments` registers 46 substantive judgments and `statuteModel`'s model value is exactly that tuple, so sources and judgments close over one dependency closure.
+
+### Not modeled
+
+Harbour tug services excluded by Article 164(2); the carrier's substantive rights and duties after Article 173's requalification, left to `MaritimeCargoCarriage` and `MaritimeCargoDocuments`; the internal ordering of maritime-lien claims under Articles 22 and 23, handled by `MaritimeShipSecurity`; and the behavioural standards and factual determinations — due care, tow-worthiness, safe port, degrees of fault, proof.
 
 ---
 
@@ -23421,6 +25183,199 @@ This module formalizes Articles 36–40 of the Supreme People's Court *Interpret
 
 ---
 
+## Structure, computable provisions and cross-statute differences in the Labour Law
+
+The [Labour Law of the People's Republic of China](https://www.mohrss.gov.cn/xxgk2020/fdzdgknr/zcfg/fl/202011/t20201102_394625.html) (adopted 5 July 1994 by the Standing Committee of the Eighth National People's Congress, amended in 2009 and 2018) has 13 chapters and 107 articles: Chapter I General Provisions (Articles 1 to 9), Chapter II Promotion of Employment (Articles 10 to 15), Chapter III Labour Contracts and Collective Contracts (Articles 16 to 35), Chapter IV Working Hours, Rest and Leave (Articles 36 to 45), Chapter V Wages (Articles 46 to 51), Chapter VI Labour Safety and Health (Articles 52 to 57), Chapter VII Special Protection for Female Employees and Underage Workers (Articles 58 to 65), Chapter VIII Vocational Training (Articles 66 to 69), Chapter IX Social Insurance and Welfare (Articles 70 to 76), Chapter X Labour Disputes (Articles 77 to 84), Chapter XI Supervision and Inspection (Articles 85 to 88), Chapter XII Legal Liability (Articles 89 to 105), Chapter XIII Supplementary Provisions (Articles 106 to 107).
+
+Of the 107 articles, 103 have semantic models. Articles 1, 4, 5 and 6 are declaratory — legislative purpose, threshold-free statements and "advocate and encourage" language — and do not take the form of constitutive requirements; the reasons for not modelling them are stated article by article.
+
+### Module allocation
+
+| Module | Articles | Theorems |
+|---|---|---|
+| `LaborLawGeneralProvisions.lean` | Articles 2, 3, 7, 8, 9 (Articles 1, 4, 5, 6 not modelled) | 28 |
+| `LaborLawEmploymentPromotion.lean` | Articles 10 to 14 (Article 15(2) delegates to `ChildLaborHiring.lean`) | 25 |
+| `LaborLawContractFormation.lean` | Articles 16 to 27 | 86 |
+| `LaborLawContractTermination.lean` | Articles 28 to 35 | 42 |
+| `LaborLawWorkingHoursSupplement.lean` | Articles 37, 40, 43, 45 | 31 |
+| `LaborLawWages.lean` | Articles 46 to 51 | 32 |
+| `LaborLawSafety.lean` | Articles 52 to 57 | 22 |
+| `LaborLawWomenMinors.lean` | Articles 58 to 65 | 20 |
+| `LaborLawVocationalTraining.lean` | Articles 66 to 69 | 23 |
+| `LaborLawSocialInsurance.lean` | Articles 70 to 76 | 40 |
+| `LaborLawDisputes.lean` | Articles 77 to 81, 83, 84 (Article 82 delegates to `LaborArbitrationLimitation.lean`) | 45 |
+| `LaborLawInspection.lean` | Articles 85 to 88 | 17 |
+| `LaborLawLiability.lean` | Articles 89 to 105 | 34 |
+| `LaborLawSupplementary.lean` | Articles 106, 107 | 16 |
+| `LaborWorkingTime.lean` (existing) | Articles 36, 38, 39, 42 | 14 |
+| `OvertimeHoursCap.lean` (existing) | Article 41 | — |
+| `Overtime.lean` (existing) | Article 44 | — |
+| `LaborArbitrationLimitation.lean` (existing) | Article 82 limitation period and Article 43 award period | 12 |
+| `ChildLaborHiring.lean` (existing) | Article 15(2) | — |
+
+### Division of labour with the existing Labour Contract Law models
+
+More than forty modules already exist for the Labour Contract Law, covering probation tiers, economic compensation, compensation for unlawful termination, redundancy thresholds, non-compete restrictions and double wages for failure to conclude a written contract. The 14 modules here **rebuild none of that substance** and do only three things: first, provisions unique to the Labour Law (working-hour caps, piece-rate quotas, monthly payment, shift prohibitions during the three protected periods for female employees, supervision and inspection powers, legal-liability mapping); second, **cross-statute difference theorems**, for example the dominance of Article 21's flat six-month cap over the later statute's tiered caps and the condition for their equality (`laborLaw_cap_dominates_lcl`, `cap_equal_iff`), the two-way difference between Article 25's four grounds and Article 39 of the later statute's six (`lcl39_two_extra_grounds`, `art25_breach_scope_wider`), the strength relation between Article 20's renewal after ten years and Article 14(1) of the later statute (`laborLaw_renewal_implies_lcl`, `lcl_renewal_strictly_stronger`), and "priority in employment" under Article 27 versus "priority in retention" under the later statute (`retention_gap`); third, reuse of constants from the later statute's `Basic.lean` via `open` rather than duplicating them.
+
+### Systematic comparison across the overlapping area
+
+`LaborContractLawCross.lean` reduces each rule difference between the two statutes to a computable decision and fixes the direction of the difference (18 theorems). After running the four self-checks of the anti-manufactured-defect rule, the overlapping area contains **no** case where the same facts, the same subject and the same conclusion are inverted with the later statute silent, and no step that both statutes leave uncovered yet necessarily occurs. Every difference is substitution, refinement or expansion by the later statute — ordinary generational evolution — so the module registers no defect at all.
+
+| Matter | Labour Law | Labour Contract Law | Direction | Theorem |
+|---|---|---|---|---|
+| Medical-period protection | Article 29(2): "illness or injury" | Article 42(3): "illness or **non-work-related** injury" | narrowed | `art29_protects_where_art42_does_not` |
+| Grounds of termination | Article 23 includes "a termination condition agreed by the parties" | Article 44 lists six statutory grounds only | agreed condition dropped | `agreed_condition_has_no_art44_counterpart` |
+| Economic compensation | Article 28 covers Articles 24, 26, 27 only | Article 46 lists seven items | expanded | `art46_compensates_worker_resignation`, `art46_never_narrower` |
+| Liquidated damages | Article 19(7) makes breach liability a mandatory clause | Article 25 permits only service period and non-compete | narrowed | `other_ground_penalty_forbidden_only_by_later_law` |
+| Collective-agreement floor | Article 35 compares only against the collective agreement | Article 55 adds "not below the local minimum standard" | added floor | `collective_below_local_minimum`, `sole_divergence_point` |
+
+Two points deserve attention. First, the gap in medical-period protection falls on work-related injury that has not been assessed as total or partial loss of work capacity and is still within the medical period: protected under Article 29, outside Article 42's scope (`art29_protects_where_art42_does_not`), while the later statute's protected set is a subset of the earlier one (`art42_protects_implies_art29`) — the narrowing is one-directional. Second, the expansion of compensation is likewise one-directional (`no_regression_in_compensation`): every ground the earlier statute compensates the later one compensates too, and it adds "resignation under Article 38" and "expiry of a fixed-term contract".
+
+### Bridge theorems against the three existing topics
+
+Upstream already has three topic models for the Labour Law. This direction never rebuilds them; it pins the constants on both sides with bridge theorems, so that a drift on either side makes the bridge fail:
+
+| Upstream module | Articles | Bridges in this direction | What is pinned |
+|---|---|---|---|
+| `OvertimeHoursCap.lean` | Article 41 | `LaborWorkingTime.art41_caps_default`, `art42_does_not_change_monthly_cap`; `LaborLawWorkingHoursSupplement` reuses `assessOvertimeLegality` directly | The 1 / 3 / 36 hour caps do not shift; the Article 42 exemption suspends the caps but does not change the monthly cap itself |
+| `Overtime.lean` | Article 44 | `art44_rates_match_overtime_module`, `art44_minimum_amounts_use_declared_rates`, `art44_compensatory_rest_branch_is_zero` | 150 / 200 / 300 correspond one-to-one with the 3 / 4 / 6 of `rateTwice`; the amount layer `minimumFen` uses the same multipliers; the compensatory-rest branch being zero also agrees |
+| `ChildLaborHiring.lean` | Article 15 | Not rebuilt; Article 15(2) points to that module | The prohibition on hiring under sixteen is not re-modelled here |
+
+All three bridges are closed by `by decide` or by citing upstream theorems directly, with no new axiom. The Article 44 bridge matters most: this direction declares percentages while upstream declares doubled multipliers, two different representations, and `art44_percent_doubled_rate_cross_check` fixes them by cross-multiplication (2 × 150 = 3 × 100) instead of division, so no rounding can enter.
+
+### Article 91 against Labour Contract Law Article 85: four differences in one institution
+
+`LaborLawWageRemedies.lean` (28 theorems) reduces the differences between Article 91 and Article 85 to computable decisions. Both provisions list the same situations and order administrative payment, yet all four of the following differ:
+
+| Difference | Labour Law Article 91 | Labour Contract Law Article 85 | Theorem |
+|---|---|---|---|
+| Item order | overtime pay at (2), minimum wage at (3) | minimum wage at (2), overtime pay at (3) | `item_index_ordering_diverges`, `second_item_is_different_matter` |
+| Trigger | ordering follows the finding, no overdue precondition | order payment within a deadline first; extra damages only on overdue | `overdue_gate_introduced_by_later_law` |
+| Nature of damages | "may order damages", discretionary, no rate | "shall order ... fifty to one hundred per cent of the amount due", mandatory with a band | `damages_strength_changes`, `extra_damages_band_is_nondegenerate` |
+| Scope of item (4) | only "rescission of the contract" | "rescission **or termination**" | `termination_added_as_covered_exit`, `art85_fourth_never_narrower` |
+
+The first is the easiest to get wrong: both statutes list four items and both mention overtime pay and minimum wage, but **the item numbers are swapped**. `second_item_is_different_matter` proves that mapping by item number conflates two different matters — Article 91(2) is overtime pay while Article 85(2) is minimum wage.
+
+The damages band is expressed by cross-multiplication (`withinExtraDamagesBand`: `2×y ≥ p ∧ y ≤ p`), with four theorems fixing that both endpoints are reachable and both overflows are not, so no division and no rounding enters.
+
+**Link to Article 44**: the subject matter of Article 91(2) is "remuneration for extended working time", and all three overtime categories of Article 44 fall within its scope — though the rest-day category is conditional on "no compensatory rest being arranged", so that category's scope carries a condition (`unconditional_categories_always_pay`, `rest_day_pay_requires_cannot_arrange`, `art91_second_limb_covers_all_art44`). This is precisely the normative basis on which Article 85(3) "arranging overtime without paying overtime pay" overlaps substantively with Article 26(1) of the Labour Security Inspection Regulation "withholding or unjustifiably delaying wages" — overtime pay is not listed separately in the Regulation, but by the reference chain of Articles 44 and 91 it counts as remuneration.
+
+### Article 100 against Social Insurance Law Articles 63 and 86: one hollow shell, six fillings
+
+Article 100 of the Labour Law says only: "Where an employer, without justified reason, fails to pay social insurance contributions, the labour administrative department shall order it to pay within a time limit; where it still fails to pay after the deadline, a late fee may be charged." Every enforcement instrument is supplied by Articles 63 and 86 of the Social Insurance Law. `LaborLawSocialInsuranceRemedies.lean` (25 theorems) reduces the six differences to computable decisions:
+
+| Difference | Labour Law Article 100 | Social Insurance Law Articles 86, 63 | Theorem |
+|---|---|---|---|
+| Competent authority | labour administrative department | social insurance premium collection agency | `article_tool_assignment` |
+| Trigger | "without justified reason", a subjective element | "fails to pay on time and in full", purely objective | `objective_trigger_drops_subjective_element` |
+| Order content | pay within a time limit | pay **or make up the shortfall** (partial payment is covered) | `supplement_added_for_partial_payment`, `art86_order_never_narrower` |
+| Late fee | "may" charge, no rate, no starting point | "from the date of arrears, five ten-thousandths per day", mandatory | `art100_leaves_late_fee_open`, `art86_fills_all_three_gaps` |
+| Fine | none | where still unpaid after the deadline, one to three times the amount in arrears | `fine_added_by_later_law`, `fine_band_nondegenerate` |
+| Enforcement | none | Article 63 in three layers: account inquiry and transfer application, then guarantee or deferred-payment agreement, then court seizure and auction | `enforcement_chain_added_by_later_law`, `enforcement_order_fixed` |
+
+**The trigger is the easiest to overlook**: Article 100 says "without justified reason", asking why; Article 86 says "fails to pay on time and in full", looking only at the objective state. On the same facts — a justified reason but late and short payment — the earlier provision does not apply while the later one does, fixed by `objective_trigger_drops_subjective_element`.
+
+The late-fee arithmetic is expressed as a numerator identity rather than a division: `lateFeeExact p n = p * n * 5`, so `one_year_fee_numerator` states directly that 365 days yield 1825 times the principal, i.e. 18.25% annualised. `fee_strictly_increases_with_days` proves the fee is strictly increasing in the number of days when the principal is positive — the formal statement of "the longer the arrears, the dearer".
+
+Article 63's three layers are modelled by ordering dependencies (`enforcement_order_fixed`: inquiry before transfer, transfer before guarantee, guarantee before auction), and Articles 63 and 86 are two different instruments — the former governs how the money is collected, the latter how much is charged when it is not (`two_burdens_are_cumulative`). Article 100 has neither.
+
+**The earlier provision has not been expressly repealed**; both remain in force, and this module treats it as the later statute filling a hollow shell rather than registering a conflict.
+
+### Article 95 against the Special Provisions on Labour Protection for Women Workers, Articles 13 and 15: four structural differences
+
+`LaborLawWomenProtectionRemedies.lean` (21 theorems) does structural comparison only and **recomputes no penalty amount** — the per-person and lump-sum bands of Article 13 are already fully modelled upstream by `WomenWorkerPenalty.lean` (`per_person_band`, `fixed_band`, `sum_bounds`, `amount_iff`), and this module does not duplicate that arithmetic.
+
+| Difference | Labour Law Article 95 | Special Provisions Articles 13, 15 | Theorem |
+|---|---|---|---|
+| Grouping of elements | correction order, fine and compensation **in one article** | penalty in Article 13, compensation in Article 15, **split across two** | `measures_split_across_two_articles`, `compensation_moved_to_art15` |
+| Competent authority | labour administrative department, **one** | human resources and social security / work safety, **split by type of violation** | `authority_splits_in_two`, `both_authorities_have_jurisdiction` |
+| Fine amount | **none stated** | 1000 to 5000 yuan per affected worker; 50,000 to 300,000 yuan lump sum | `fine_amount_added_by_regulation`, `both_fine_bases_used` |
+| Order content and escalation | "order correction" | "order correction within a time limit", "order treatment within a time limit", plus stopping operations or requesting closure where serious | `deadline_written_into_later_law`, `escalation_three_tiers` |
+
+Splitting does not change coverage: `coverage_preserved` proves both statutes cover the same set of measures, differing only in where they are placed — the earlier packs three into one article, the later spreads them over two.
+
+The authority item is the important one: Article 95 says only "labour administrative department", whereas Article 13 allocates jurisdiction by type of violation between human resources and social security and work safety (`competentAuthority` is parameterised by violation class), and both authorities do have jurisdiction (`both_authorities_have_jurisdiction`), so the single expression "labour administrative department" must already be split under the later statute.
+
+**Two things this module deliberately does not do**: it does not place per-person and lump-sum amounts on one scale — the two bands target different violations (`basis_is_function_of_violation` fixes that the basis is a function of the violation class), and one violation falls into one band only; and it recomputes no amount summation.
+
+### Article 72 against Social Insurance Law Articles 57 and 58: substantive duty against procedural duty
+
+`LaborLawSocialInsuranceRegistration.lean` (21 theorems) separates three layers: the substantive contribution duty (Labour Law Article 72(2)), the entity's own registration duty (Social Insurance Law Article 57(1)), and the duty to register employees (Article 58(1)). Each has its own source and its own triggering fact (`three_layers_have_distinct_sources`, `registration_triggers_differ`).
+
+**The central theorem is `non_registration_does_not_excuse_contribution`**: given the same employment, the contribution duty holds whether or not registration has been made. This is precisely the normative point of the fallback assessment in the second sentence of Article 58(1) — "where social insurance registration has not been made, the social insurance agency shall assess the contributions payable" shows that the procedural design does not open an exit from paying, but secures the amount even when the procedure is missing. Three companion theorems fix the boundaries:
+
+- `registration_is_not_necessary`: employment without registration still creates the duty
+- `registration_is_not_sufficient`: registration without employment creates no duty
+- `duty_and_determination_are_independent`: the registration state changes **how the amount is determined** (by declaration when registered, by assessment when not), not whether the duty exists (`determination_differs`)
+
+The two thirty-day windows start from different points — the entity's from the date of establishment, the employee's from the first day of work — so each deadline shifts with its own start point (`employee_deadline_follows_first_work_day`) and the two cannot be merged (`windows_cannot_be_merged`).
+
+The mandatory and voluntary scopes are separated as well: the "must" of Article 72 reaches only employers and their workers, while Article 58(2) makes participation "voluntary" for self-employed persons without employees, part-time workers not covered by an employer, and other flexible workers (`mandatory_class_is_singleton` proves the mandatory class is exactly employees).
+
+**One deliberate restraint**: in practice an entity usually obtains its registration certificate before registering employees, but neither Article 57 nor Article 58 states that dependency. The module therefore only records `articlesStipulatePrecedence = false` and does not assume a precedence the text does not state — writing operational order into the norm would create a precondition the source does not contain.
+
+Maternity leave needs to be layered explicitly: Article 62 of the Labour Law sets a statutory **floor of not less than ninety days**, while Article 7(1) of the Special Provisions on Labour Protection for Female Employees gives an administrative-regulation baseline of **ninety-eight days**. These are not two expressions of one rule — ninety days satisfies the former and fails the latter, a gap of eight days (`ninety_days_gap`).
+
+### Structural findings
+
+- **The two caps in Article 36 are consistent**: twice the weekly cap of 2640 minutes equals eleven times the daily cap of 480 minutes, so forty-four hours is exactly the daily standard times five and a half days and does not touch the Article 38 floor of at least one rest day per week; but the piece-rate consistency required by Article 37 does not by itself guarantee compliance with the weekly average (`art37_six_full_days_breach_weekly_cap`).
+- **Scope of Article 43**: even with the Article 41 requirements satisfied and an Article 42 exemption available, extending hours for workers covered by the prohibitions in Article 61(2) and Article 63 remains unlawful (`art43_special_protection_blocks_extension`), so Article 43 is not a restatement within Chapter IV.
+- **The qualifying standard for "continuous work" under Article 45 is set by external rules**: the article says only "continuous" and does not say whether the same employer is required, so this direction models only the threshold (`art45_threshold_boundary`) and the consequence that a break restarts the clock (`art45_interruption_resets_clock`). The standard itself appears in the Ministry of Human Resources and Social Security reply on the measures for paid annual leave (Ren She Ting Han [2009] No. 149): twelve continuous months with the same employer and twelve continuous months across different employers both count.
+- **Procedural path under Article 79**: every lawful route to litigation passes through arbitration (`litigation_requires_arbitration`), yet a route exists from arbitration to suit without mediation (`mediation_is_not_prerequisite`); for collective-contract disputes under Article 84, negotiation is a statutory precondition (`negotiation_required_for_collective_only`).
+- **Article 105 as a fallback**: where another statute or administrative regulation already provides a penalty, the reference is external and the same act may not be punished under both this Law and the external rule (`external_priority`, `single_source`).
+- **Article 107 is not retroactive**: it applies on 1 January 1995 itself, does not reach conduct before commencement, and the scope of application expands monotonically with the date (`governed_on_effective_day`, `no_retroactivity`, `governed_monotone`).
+
+### Linkage with the Trade Union Law
+
+The eight articles of the Labour Law that mention trade unions (Articles 7, 27, 30, 33, 41, 80, 81, 88) are compared article by article with the Trade Union Law in `CnLaw/Semantics/Social/TradeUnions/UnionLaborLawCross.lean`: qualifying subject (the Labour Law's "worker" against the Trade Union Law's "persons whose main source of livelihood is wage income"), the reach of the right to comment (Article 30 covers only termination, whereas the two paragraphs of Article 22 of the Trade Union Law together cover every type of measure), prior notice and the duty to reply (found only in the Trade Union Law), the timing of procedure (the redundancy explanation and overtime consultation in the Labour Law are ex ante, while Article 23 of the Trade Union Law is ex post negotiation), and the two gaps that must fall back to the Labour Law (the party concluding a collective contract where no union is established, and the composition of the labour-dispute mediation committee).
+
+### Modelling boundaries
+
+Fact-finding on labour relations and labour-contract relations, the determination of serious breach of discipline and serious dereliction of duty, medical periods and capacity assessments, specific minimum-wage standards, social-insurance contribution rates and benefit formulas, physical labour intensity grading and the catalogue of prohibited work, special working-hour systems and annual-leave days, fine ranges, and the determination of "serious circumstances" and "major accidents" are all supplied by external rules or fact-finding. Every module in this direction carries them as parameters or Boolean facts and builds in neither values nor criteria. The starting point of the fifteen-day period in Article 34 has a general rule to fall back on — both Article 154 of the General Principles of Civil Law and Article 201 of the Civil Code provide that, for periods counted in days, the opening day is not counted and counting begins the next day — so this direction carries both counting conventions side by side and records their arithmetic consequences (`art34_counting_convention_diverges`) without asserting a textual defect.
+
+### Source and legal-model registration
+
+Each module in this topic registers the provision it relies on as a source
+(`statuteText`, tagged `@[legal_source]`) and builds a complete legal model
+(`statuteModel`, tagged `@[legal_model]`), binding the verbatim quotation, the
+edition date, the interpretive methods and the module's own computed judgments
+(`moduleJudgments`) in one place, so every theorem statement resolves to a
+specific paragraph of a specific edition. The table lists the registered
+provision per module.
+
+| Module | Source ID | Edition | Provision |
+|---|---|---|---|
+| `LaborArbitrationLimitation.lean` | `cn_06_010` | 2018-12-29 | Art. 82, para. 1 |
+| `LaborContractLawCross.lean` | `cn_06_010` | 2018-12-29 | Art. 28, para. 1 |
+| `LaborLawContractFormation.lean` | `cn_06_010` | 2018-12-29 | Art. 19, para. 1 |
+| `LaborLawContractTermination.lean` | `cn_06_010` | 2018-12-29 | Art. 30, para. 1 |
+| `LaborLawDisputes.lean` | `cn_06_010` | 2018-12-29 | Art. 79, para. 1 |
+| `LaborLawEmploymentPromotion.lean` | `cn_06_010` | 2018-12-29 | Art. 12, para. 1 |
+| `LaborLawGeneralProvisions.lean` | `cn_06_010` | 2018-12-29 | Art. 3, para. 1 |
+| `LaborLawInspection.lean` | `cn_06_010` | 2018-12-29 | Art. 86, para. 1 |
+| `LaborLawLiability.lean` | `cn_06_010` | 2018-12-29 | Art. 91, para. 1 |
+| `LaborLawSafety.lean` | `cn_06_010` | 2018-12-29 | Art. 52, para. 1 |
+| `LaborLawSocialInsurance.lean` | `cn_06_010` | 2018-12-29 | Art. 72, para. 1 |
+| `LaborLawSocialInsuranceRegistration.lean` | `cn_06_010` | 2018-12-29 | Art. 72, para. 1 |
+| `LaborLawSocialInsuranceRemedies.lean` | `cn_06_010` | 2018-12-29 | Art. 100, para. 1 |
+| `LaborLawSupplementary.lean` | `cn_06_010` | 2018-12-29 | Art. 106, para. 1 |
+| `LaborLawVocationalTraining.lean` | `cn_06_010` | 2018-12-29 | Art. 66, para. 1 |
+| `LaborLawWageRemedies.lean` | `cn_06_010` | 2018-12-29 | Art. 91, para. 1 |
+| `LaborLawWages.lean` | `cn_06_010` | 2018-12-29 | Art. 46, para. 1 |
+| `LaborLawWomenMinors.lean` | `cn_06_010` | 2018-12-29 | Art. 58, para. 1 |
+| `LaborLawWomenProtectionRemedies.lean` | `cn_06_010` | 2018-12-29 | Art. 95, para. 1 |
+| `LaborLawWorkingHoursSupplement.lean` | `cn_06_010` | 2018-12-29 | Art. 41, para. 1 |
+| `LaborWorkingTime.lean` | `cn_06_010` | 2018-12-29 | Art. 36, para. 1 |
+
+Modules that rely on other statutes keep their source registration in the matching
+topic document; this table covers only the provisions registered as `@[legal_source]`
+in the current round. Source IDs follow `law_id` in
+`reports/national_300_skeleton_index.json`; the edition date is that of the amended
+text the module models, and every quotation is taken verbatim from the matching
+`corpus/` file.
+
+---
+
 ## Legal aid means condition and verification
 
 The [PRC Legal Aid Law](https://www.shanghai.gov.cn/zjfcgj/20250919/55e60eb8ae9a44e9b8ed7d9f71392ce5.html) (promulgated 20 August 2021, effective 1 January 2022) maps to `CnLaw.Semantics.LegalAidMeans`. Using the generated skeleton, `source_items` checks paragraph status and all nine item paths in Articles 32 and 42. Each call to `evaluate` covers one application. Callers must supply complete facts and establish the link between the claim and the relevant person, act or case.
@@ -23622,6 +25577,110 @@ Anchored to the active upper national statutes—PRC Population and Family Plann
 - **98-day national floor non-regression and lawful local diversity**: `zero_infants_returns_none`, `all_six_provinces_never_regress_below_national_floor`, `compliant_birth_strictly_exceeds_national_floor`, `noncompliant_birth_keeps_national_floor`, and `six_provinces_pass_national_floor_filing_review` prove that across all six jurisdictions and both Jiangsu normative layers, every valid childbirth guarantees at least the national Art. 7 floor (compliant 1st–3rd births exceed it by at least 30 days, and even non-compliant births keep the full 98-day baseline), clearing `LocalUltraViresContract` as lawful regional policy discretion (`constructiveLeave`) under *Population and Family Planning Law* Art. 25.
 - **Same-fact divergence, Art. 9 transitional catch-up, and Shenzhen alignment**: `same_fact_first_child_maternity_divergence`, `same_fact_second_child_zhejiang_leads`, `same_fact_difficult_birth_guangdong_shenzhen_advantage`, `same_fact_marriage_leave_divergence`, `same_fact_paternity_and_parental_divergence`, `parental_leave_three_year_age_boundary`, `shenzhen_aligns_with_guangdong_after_repeal`, `zhejiang_marriage_leave_2024_effective_boundary`, and `zhejiang_marriage_art9_transitional_catchup` certify exact day counts and verified `LeaveUnit`s across all six jurisdictions, the age-3 cutoff, Shenzhen's alignment with Guangdong from `2023-07-01` onward, and both the pre-effective applicability gate (`2024-09-26` vs. `2024-09-27`) and Art. 9's 1-year transitional top-up rule (`13 - daysAlreadyTaken`) under the 2024 *Zhejiang Marriage Leave Provisions*.
 - **No-hiding statutory gaps and scope limits**: `zhejiang_fourth_child_extension_gap` preserves the literal gap in Zhejiang Art. 22(1) for lawful 4th-or-higher births (`none`, while keeping the national Art. 7 floor intact); `jiangsu_statute_vs_implementing_plan_gap` keeps Jiangsu's statutory floor (`+30` maternity, unspecified parental days) distinct from Implementation Plan `Su Fa [2022] No. 8` (`+60` maternity, `10` parental days). Parental leave models the single-child-under-3 statutory baseline; multi-child stacking (e.g., cumulative per child under Shanghai `Hu Fu Gui [2022] No. 18` Art. 3 vs. non-cumulative in Guangdong/Jiangsu practice) and employer-consented discretionary leave extensions or spouse transfers (Beijing Art. 19(2), 19(4)) remain external practice determinations.
+
+---
+
+## Whole-Statute Structure and Organisation-Size Thresholds under the Trade Union Law
+
+The [Trade Union Law](https://www.mohrss.gov.cn/xxgk2020/fdzdgknr/zcfg/fl/202011/t20201102_394624.html) (adopted April 3, 1992 by the Fifth Session of the Seventh National People's Congress, amended in 2001, 2009 and 2021, with the 2021 text in force since January 1, 2022) has 7 chapters and 58 articles. Chapter 1 General Provisions (articles 1 to 9), Chapter 2 Trade Union Organisations (articles 10 to 19), Chapter 3 Rights and Obligations of Trade Unions (articles 20 to 35), Chapter 4 Grassroots Trade Union Organisations (articles 36 to 42), Chapter 5 Funds and Property of Trade Unions (articles 43 to 49), Chapter 6 Legal Liability (articles 50 to 56), Chapter 7 Supplementary Provisions (articles 57 to 58).
+
+[`TradeUnionLawFull.lean`](../../CnLaw/Semantics/Social/TradeUnions/TradeUnionLawFull.lean) encodes the article intervals of all seven chapters as computable structure, proving that articles 1 to 58 map one-to-one onto the chapter intervals with no gap and no overlap (`articles_covered`, `chapters_contiguous`, `every_article_has_chapter`, `boundary_articles`), and connects the 58 generated structural skeletons to the shape proofs (`skeleton_endpoints`, `all_sections_single_source`, `all_sections_article_numbers`).
+
+### Division of labour with the existing topical modules
+
+Five modules under `CnLaw/Semantics/Social/TradeUnions/` cover specific provisions; this module supplies the whole-statute structure and the remaining computable provisions:
+
+| Module | Provisions covered |
+|---|---|
+| `Committee.lean` | Article 11 paragraph 1 (membership numbers and forms of organisation) |
+| `Transfer.lean` | Article 18 paragraph 1, Article 52 paragraph 1 (job transfer and retaliation) |
+| `Funds.lean` | Article 43 paragraph 1 items (1) and (2) (membership dues and the two-percent contribution) |
+| `PaymentOrder.lean` | Article 44 (payment order and enforcement) |
+| `Remedies.lean` | Article 53 items (1) and (2) (reinstatement and twice annual income) |
+| This module | Articles 14, 16, 17, 18 paragraph 2, 19, 41, 51, 55, plus the whole-statute structure |
+
+Those five modules import only `CnLaw.Kernel.Basic`, so their article numbers were previously asserted by file-header comments alone. This module pins the locations with the skeleton's paragraph and item counts: Article 11 has five paragraphs and carries a discretion tag (`committee_module_article_shape`), Articles 18 and 52 have two paragraphs each (`transfer_module_article_shape`), Article 43 has three paragraphs with five items under paragraph 1 (`funds_module_article_shape`), Article 44 is a single tagged paragraph (`payment_order_module_article_shape`), and Article 53 is a single paragraph with two items (`remedies_module_article_shape`). The six covered articles sit in Chapters 2, 5 and 6 (`covered_articles_chapters`); the remaining 52 articles have no topical semantic model yet (`uncovered_article_count`).
+
+### Two bases that cannot be substituted for each other
+
+Article 11 uses **membership count** (twenty-five) as its threshold base, while Article 14 uses **staff count** (two hundred). Members are the part of the staff that joined voluntarily, so two hundred staff do not imply twenty-five members. Article 14 reads "the **trade union** of an enterprise, public institution or social organisation with two hundred or more staff may appoint a full-time union chair", so an established union is a precondition; where no union exists the article does not apply.
+
+Hence "two hundred staff and twenty-four members" is a consistent combination: the Article 14 size condition is met while the Article 11 duty to establish a grassroots committee is not triggered (`two_hundred_staff_twenty_four_members`, `member_base_is_not_staff_base`). Below twenty-five members Article 11 offers three parallel options — establish separately, establish jointly, or elect one organiser — rather than a duty; the two branches are exclusive and exhaustive (`committee_regime_exhaustive`, `committee_regime_exclusive`), twenty-four members trigger no duty (`committee_not_required_at_24`) and twenty-five do (`committee_required_at_25`). The "may" in Article 14 is an authorisation, not a duty: 199 staff fail the size condition (`chair_not_at_199`), and without an established union no size triggers it (`chair_requires_union`).
+
+### Threshold arithmetic for terms, proposals and recall
+
+Article 16 makes the term an **enumeration** rather than an interval: a grassroots committee serves three or five years (`grassroots_terms_are_two`), four years is not a lawful term (`grassroots_term_four_not_listed`), and local federations and industrial unions serve five years (`higher_term_is_five`), which happens to be one of the grassroots options (`higher_term_is_a_grassroots_option`); the overlap is not a conflict.
+
+Article 17 gives two parallel routes to a temporary members' meeting or delegates' meeting: the grassroots committee itself, or "one third or more" of the members. This module models only the members' route: the threshold is inclusive, so it rounds up (`proposalThreshold`) — one member suffices out of three (`proposal_at_3`), two out of four (`proposal_at_4`), thirty-four out of one hundred (`proposal_at_100`). The threshold really reaches one third (`proposal_threshold_suffices`) and is minimal — one member fewer falls short (`proposal_threshold_tight`); it divides exactly when the membership is a multiple of three (`proposal_threshold_exact_on_multiples`). A proposal by the committee is an independent route and is not subject to the membership threshold.
+
+Article 18 paragraph 2 requires "more than half" of all members or all delegates, which excludes exactly half, so the threshold is half plus one (`recallThreshold`): one out of one (`recall_at_1`), two out of two (`recall_at_2`), fifty-one out of one hundred (`recall_at_100`). The threshold is a strict majority (`recall_is_strict_majority`) and is minimal (`recall_is_minimal`).
+
+### Article 19: two readings of the starting day
+
+Article 19 gives two formulations: for full-time officers the contract is extended "for a period equivalent to the tenure", and for part-time officers "until the term expires". The statute writes only "from the day of taking office" and does not fix the starting day of the extension period; Article 2 of the Supreme People's Court Interpretation on Several Issues Concerning the Application of the Trade Union Law of the People's Republic of China in Civil Trials (Fa Shi [2003] No. 11, amended by Fa Shi [2020] No. 17) supplies it for the full-time branch: "the period shall be counted from the day on which the term of the trade-union post expires, and the extended period shall equal the period of service in that post."
+
+This module states both readings side by side. **Reading A (statutory text)** continues the extension from the contract months still unperformed on the day of taking office, giving the remaining contract plus the months served (`fullTimeExtendedTerm`), with a net increase of exactly the months served (`full_time_net_increase`). **Reading B (judicial interpretation)** counts from the expiry of the post's term, giving the remaining term plus the months served and never shortening the original contract (`judicialExtendedTerm`, `judicial_never_shortens`), with a net increase of the expiry day plus the period served minus the remaining contract (`judicial_net_increase`).
+
+With remaining contract `c`, remaining term `t` and months served `s`, all measured from the day of taking office, the two readings differ by exactly `t - c` — the gap between the expiry of the post's term and the expiry of the original contract (`bases_differ_by_term_gap`). With 12 months left on the contract, a 36-month term served in full and no statutory exclusion, reading A adds 36 months (total 48), reading B adds 60 months (total 72), ending at months 48 and 72 respectively (`bases_diverge_on_same_facts`, `ends_differ_on_same_facts`). They agree exactly when the remaining contract equals the remaining term, that is, when the contract expires on the same day as the post's term (`net_increases_agree_iff`).
+
+The part-time branch is fully characterised as follows: where the remaining contract is shorter than the term it extends to the term's expiry (`part_time_extends_when_shorter`), otherwise the original term stands (`part_time_keeps_when_longer`), and in no case does the extension shorten the original term (`part_time_never_shortens`); on the same facts the full-time end point under reading B and the part-time end point also differ (`full_time_and_part_time_ends_differ_on_same_facts`). The proviso adds two exclusions — serious personal misconduct during the tenure, and reaching the statutory retirement age (`ExtensionExclusion`); when an exclusion applies none of the three computations extends the contract, which stays at the months remaining on the day of taking office (`exclusion_blocks_extension`, `exclusion_overrides_both_bases`). The text of Article 19 does not itself fix the starting day, so the divergence between the judicial reading and the statutory-text reading is presented as two parallel readings and registered as an item awaiting review (`interpretiveGap`) rather than as a legislative defect.
+
+### Cross-check against the Labour Law
+
+The Labour Law (adopted 1994, amended 2018) has 107 articles, of which eight mention trade unions: Articles 7, 27, 30, 33, 41, 80, 81 and 88. Article-by-article comparison with this Law yields three differences that are verifiable from the text alone (`CnLaw/Semantics/Social/TradeUnions/UnionLaborLawCross.lean`):
+
+| Difference | Labour Law | Trade Union Law | Theorem |
+|---|---|---|---|
+| Eligible subject | Article 7 says "worker" | Article 3 adds "whose main source of livelihood is wage income" | This Law's class is a strict subset of the Labour Law's (`union_scope_within_labor`, `union_scope_is_strict`) |
+| Scope of the union's right to comment | Article 30 covers only "terminating the labour contract" | Article 22(1) covers "disciplinary measures against employees", Article 22(2) covers "unilateral termination" | The two paragraphs together leave no gap for any kind of measure, and this holds whichever way the interpretive question "is termination a disciplinary measure" is resolved (`union_articles_cover_all`); this Law is strictly wider on measures that do not terminate the contract (`union_strictly_wider`); keeping either paragraph alone leaves a gap (`advice_clause_alone_leaves_termination_open`, `notice_clause_alone_leaves_reprimand_open`) |
+| Prior notice and duty to reply | Article 30 only says the union "has the right to demand reconsideration"; no prior notice, no duty to reply | Article 22(2) requires prior notice of the reasons, consideration of the union's opinion, and written notice of the outcome | Prior notice and the duty to reply exist only in this Law (`prior_notice_is_union_only`, `reply_duty_only_in_union_law`) |
+
+Two procedural duties sit on the Labour Law side only: layoffs require thirty days' advance explanation and a hearing of opinions (Article 27), and overtime requires consultation with the union and the workers (Article 41); both are ex ante procedures. Article 23 of this Law is premised on a violation of labour law that has already infringed employees' rights, i.e. an ex post remedy, so the two do not overlap (`procedures_are_labor_only`, `union_remedy_is_after_the_fact`).
+
+Two matters are not covered by this Law and fall back to the Labour Law: the party that signs a collective contract where no union has been established (Labour Law Article 33(2), `no_union_falls_back_to_labor`), and the composition and chair of a labour-dispute mediation committee (Article 80 requires all three representatives and a union chair, while Article 29(1) of this Law says only that the union "participates", `union_clause_alone_insufficient`).
+
+### Working time, rest and arbitration limitation
+
+The computable parts of Labour Law Articles 36, 38, 39 and 42, and of the Labour Dispute Mediation and Arbitration Law Articles 27 and 43, are carried by two modules.
+
+`LaborWorkingTime.lean`: the two caps in Article 36 are mutually consistent — twice the weekly cap of 2640 minutes equals eleven times the daily cap of 480 minutes, i.e. forty-four hours is exactly the daily standard times five and a half days, so the weekly cap does not touch the Article 38 floor of at least one rest day per week (`caps_consistent`, `weekly_cap_leaves_rest_day`). The second sentence constrains the average over a accounting period, so a single week above forty-four hours does not by itself violate it (`single_week_over_cap_allowed`). Article 38 is expressed as "no more than six working days" (`six_working_days_satisfy`, `seven_working_days_violate`), with the complement relation between working and rest days (`rest_days_from_worked`); Article 39 alternative arrangements require approval by the labour administration (`alternative_needs_approval`). Article 42's three grounds plus "none of them" form an exhaustive partition — there is no fourth exemption (`art42_grounds_partition`); invoking any ground suspends the Article 41 caps (`art42_suspends_caps`) without changing the cap values themselves (`art42_does_not_change_monthly_cap`).
+
+`LaborArbitrationLimitation.lean`: the limitation period for applying for arbitration changes from sixty days under Labour Law Article 82 to one year under Article 27 of the Labour Dispute Mediation and Arbitration Law, an extension of 305 days (`extension_days`); the starting point changes from "the day the dispute arose" to "the day the party knew or ought to have known that the right was infringed". Anything already out of time under the one-year period was necessarily out of time under the sixty-day period (`one_year_expired_implies_sixty_days_expired`), while the converse fails — day 100 is a counterexample (`window_widened`). Interruption and suspension under Article 27(2) and 27(3) never shorten the available period (`interruption_extends_capacity`, `suspension_extends_capacity`); the arrears-of-remuneration rule in Article 27(4) removes the one-year limit while the employment relationship subsists (`wage_arrear_exempt_while_employed`) and restores it once the relationship ends (`termination_starts_one_year_clock`). The award period changes from sixty days under Article 82 to forty-five days plus a fifteen-day extension under Article 43, with exactly the same ceiling (`award_ceiling_unchanged`, `award_never_exceeds_sixty`).
+
+### Supervision and funds
+
+`UnionSupervisionFinance.lean`: the right to demand correction under Article 20 presupposes a violation of the workers' congress system (`no_violation_no_correction_right`), and the duty in the second paragraph presupposes that a statute or regulation requires the matter to go to the workers' congress — with no such requirement, no duty arises (`no_statute_no_duty`). Article 24's "designed, constructed and put into operation simultaneously" requires all three links (`missing_link_fails`), and the response to the union's opinion must be in writing; Article 25 requires only timely study and reply, with no written form (`written_notice_only_in_art24`), but where employees' lives are endangered the duty rises to a mandatory timely decision (`imminent_danger_imposes_stronger_duty`). The five funding sources in Article 43 are exhaustive (`funding_sources_exhaustive`), and pre-tax deduction applies only to the employer's two-percent contribution (`pre_tax_only_for_employer_contribution`). Article 45's four requirements — independent funds, budget, final accounts, audit committee — are all necessary (`missing_any_requirement_unlawful`). The three prohibited interferences in Article 47 are exhaustive (`interference_types_exhaustive`).
+
+### Cross-references and remaining computable provisions
+
+Article 51 refers to Article 3 (the right to join and organise unions) and Article 12 (establishment requires approval by the higher union, which may send personnel to assist), and the two referenced substantive provisions sit in Chapters 1 and 2 (`art51_cites_across_chapters`), with all cited numbers inside the statute (`art51_cited_in_range`). Article 55 refers to Article 47 (funds and property may not be misappropriated, diverted or arbitrarily reallocated), which belongs to Chapter 5 (`art55_cites_art47`). Article 38 refers to Articles 36 and 37, all three in Chapter 4 (`art38_cites_same_chapter`). The protection in Article 19 and the remedy in Article 53 sit in Chapters 2 and 6 (`protection_and_remedy_in_different_chapters`).
+
+Article 41 paragraph 2 allows part-time members of a grassroots committee to spend at most three working days per month on union meetings or work (`three_days_within`), and four working days exceed the cap (`four_days_beyond`). Article 58 provides that the Law takes effect on the date of promulgation and repeals the Trade Union Law promulgated by the Central People's Government on June 29, 1950 (`prior_law_predates_current`); Article 57 delegates the implementing rules for agency unions to the All-China Federation of Trade Unions together with the relevant state organs (`agency_union_rules_delegated`).
+
+Whether a union exists, the membership roll, the total wage bill, the start and end of a tenure, and what counts as "without justified reason" or "serious circumstances" are all established externally and are not modelled here.
+
+### Source and legal-model registration
+
+Each module in this topic registers the provision it relies on as a source
+(`statuteText`, tagged `@[legal_source]`) and builds a complete legal model
+(`statuteModel`, tagged `@[legal_model]`), binding the verbatim quotation, the
+edition date, the interpretive methods and the module's own computed judgments
+(`moduleJudgments`) in one place, so every theorem statement resolves to a
+specific paragraph of a specific edition. The table lists the registered
+provision per module.
+
+| Module | Source ID | Edition | Provision |
+|---|---|---|---|
+| `TradeUnionLawFull.lean` | `cn_06_006` | 2021-12-24 | Art. 19, para. 1 |
+| `UnionLaborLawCross.lean` | `cn_06_006` | 2021-12-24 | Art. 22, para. 1 |
+| `UnionSupervisionFinance.lean` | `cn_06_006` | 2021-12-24 | Art. 20, para. 1 |
+
+Modules that rely on other statutes keep their source registration in the matching
+topic document; this table covers only the provisions registered as `@[legal_source]`
+in the current round. Source IDs follow `law_id` in
+`reports/national_300_skeleton_index.json`; the edition date is that of the amended
+text the module models, and every quotation is taken verbatim from the matching
+`corpus/` file.
 
 ---
 
