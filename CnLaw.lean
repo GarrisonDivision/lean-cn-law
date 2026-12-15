@@ -84,6 +84,7 @@ import CnLaw.Generated.Economic.IncomeTaxLaw
 import CnLaw.Generated.Economic.PersonalPensionTaxNotice
 import CnLaw.Generated.Economic.SmePaymentRegulation
 import CnLaw.Generated.EditionHistory
+import CnLaw.Generated.FuturesDerivativesLaw
 import CnLaw.Generated.JudicialInterpAudit
 import CnLaw.Generated.NationalAudit310
 import CnLaw.Generated.Procedural.CivilCriminalOverlap
@@ -459,6 +460,14 @@ import CnLaw.Semantics.CivilCommercial.Family.SpousalJointDebt
 import CnLaw.Semantics.CivilCommercial.Family.SpousalProperty
 import CnLaw.Semantics.CivilCommercial.Family.Stepfamily
 import CnLaw.Semantics.CivilCommercial.Family.VisitationRightEnforcement
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.CrossBorder
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InstitutionPrudential
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.InvestorProtection
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.LiabilityBands
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.MarketStructure
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SettlementDelivery
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.SupervisionLimits
+import CnLaw.Semantics.CivilCommercial.FuturesDerivatives.TradingRules
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.AgencyAfterDeath
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilCodeTimeEffect
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilTimeLimits

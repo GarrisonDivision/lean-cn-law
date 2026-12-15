@@ -2030,18 +2030,37 @@
         "severityThreshold": 2
       },
       "parenthesis_issues": 0
+    },
+    {
+      "id": "futures_derivatives_law",
+      "title_zh": "中华人民共和国期货和衍生品法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "法律/期货和衍生品法",
+      "articles": 155,
+      "paragraphs": 266,
+      "items": 119,
+      "open_texture_articles": 57,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 4,
+        "fairnessOrGoodFaith": 8,
+        "discretionaryMay": 36,
+        "reasonableScope": 10,
+        "indeterminateStandard": 3,
+        "severityThreshold": 8
+      },
+      "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 132,
-    "articles": 4973,
+    "corpora_count": 133,
+    "articles": 5128,
     "unnumbered_sections": 10,
-    "paragraphs": 7523,
-    "items": 2656,
-    "open_texture_articles": 1698,
+    "paragraphs": 7789,
+    "items": 2775,
+    "open_texture_articles": 1755,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1217,
-    "in_scope_resolved_refs": 1217,
+    "resolved_refs": 1282,
+    "in_scope_resolved_refs": 1282,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 0,
