@@ -121,6 +121,7 @@ import CnLaw.Generated.Social.LaborInspectionRegulationArticle17
 import CnLaw.Generated.Social.LaborInspectionRegulationArticle20
 import CnLaw.Generated.Social.LaborLaw
 import CnLaw.Generated.Social.LegalAidLaw
+import CnLaw.Generated.Social.MedicalInsuranceLaw
 import CnLaw.Generated.Social.MedicalLeaveRegulation
 import CnLaw.Generated.Social.MedicalSecurityFundRegulation
 import CnLaw.Generated.Social.MigrantWorkerWagePaymentRegulation

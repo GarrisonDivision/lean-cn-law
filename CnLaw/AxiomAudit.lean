@@ -573,6 +573,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.legislation_law_numbering_ok
 #print axioms CnLaw.Generated.litigation_fee_measures_increasing_ok
 #print axioms CnLaw.Generated.litigation_fee_measures_numbering_ok
+#print axioms CnLaw.Generated.medical_insurance_law_increasing_ok
+#print axioms CnLaw.Generated.medical_insurance_law_numbering_ok
 #print axioms CnLaw.Generated.medical_leave_regulation_increasing_ok
 #print axioms CnLaw.Generated.medical_leave_regulation_numbering_ok
 #print axioms CnLaw.Generated.medical_security_fund_regulation_increasing_ok

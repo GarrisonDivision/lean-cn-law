@@ -2197,6 +2197,30 @@ SPECS.append(CorpusSpec(
     ),
 ))
 
+SPECS.append(CorpusSpec(
+    id="medical_insurance_law",
+    department="Social",
+    local_file="medical_insurance_law.md",
+    lawrefbook_path="",
+    china_law_path="法律/医疗保障法",
+    title_zh="中华人民共和国医疗保障法",
+    title_en="Medical Insurance Law of the People's Republic of China",
+    norm_level="nationalLaw",
+    enacted_date="2026-08-28",
+    amended_date="2026-08-28",
+    effective_date="2027-01-01",
+    expected_start_article=1,
+    document_number="中华人民共和国主席令第八十号",
+    official_source=OfficialSource(
+        url="http://www.npc.gov.cn/npc/c2/c30834/202608/t20260828_457228.html",
+        body_selector="id:Zoom",
+        start_marker="第一章 总则",
+        start_occurrence=2,
+        end_marker="第五十六条 本法自2027年1月1日起施行。",
+        expected_text_sha256="59b01a60f00ae76e293a37f7ed087549dbb73dde9ed4b2c3acbdee7a99a3603e",
+    ),
+))
+
 SPECS.extend(pinned_specs(CorpusSpec))
 
 
