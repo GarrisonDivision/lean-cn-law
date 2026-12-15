@@ -490,7 +490,11 @@
       "lines": 111,
       "document_number": "法释〔2025〕12号",
       "commencement_provisions": [
-        { "article": 21, "paragraph": 1, "effect_only": false }
+        {
+          "article": 21,
+          "paragraph": 1,
+          "effect_only": false
+        }
       ]
     },
     {
@@ -2831,6 +2835,26 @@
       "lines": 161,
       "department": "Economic",
       "document_number": "中华人民共和国国务院令第802号"
+    },
+    {
+      "id": "patent_law",
+      "department": "CivilCommercial",
+      "local_file": "corpus/patent_law.md",
+      "lawrefbook_path": "",
+      "china_law_path": "法律/专利法",
+      "source_url": "http://www.npc.gov.cn/c2/c30834/202011/t20201119_308800.html",
+      "title_zh": "中华人民共和国专利法",
+      "title_en": "Patent Law of the People's Republic of China",
+      "norm_level": "nationalLaw",
+      "enacted_date": "1984-03-12",
+      "amended_date": "2020-10-17",
+      "effective_date": "2021-06-01",
+      "expected_start_article": 1,
+      "parent_law_id": null,
+      "sha256": "7f91e1802eb2eaa6bf3a0aacb668261fb0b7ff817cfd4f0024fd5f46fc90a694",
+      "bytes": 32514,
+      "lines": 276,
+      "document_number": "中华人民共和国主席令第五十五号（修改决定）"
     }
   ],
   "historical_editions": [

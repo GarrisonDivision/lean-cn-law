@@ -2030,18 +2030,37 @@
         "severityThreshold": 2
       },
       "parenthesis_issues": 0
+    },
+    {
+      "id": "patent_law",
+      "title_zh": "中华人民共和国专利法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "法律/专利法",
+      "articles": 82,
+      "paragraphs": 147,
+      "items": 24,
+      "open_texture_articles": 49,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 6,
+        "discretionaryMay": 36,
+        "reasonableScope": 11,
+        "fairnessOrGoodFaith": 2,
+        "indeterminateStandard": 1,
+        "severityThreshold": 2
+      },
+      "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 132,
-    "articles": 4973,
+    "corpora_count": 133,
+    "articles": 5055,
     "unnumbered_sections": 10,
-    "paragraphs": 7523,
-    "items": 2656,
-    "open_texture_articles": 1698,
+    "paragraphs": 7670,
+    "items": 2680,
+    "open_texture_articles": 1747,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1217,
-    "in_scope_resolved_refs": 1217,
+    "resolved_refs": 1233,
+    "in_scope_resolved_refs": 1233,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 0,

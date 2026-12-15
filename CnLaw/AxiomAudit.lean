@@ -564,6 +564,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.online_consumer_interp1_numbering_ok
 #print axioms CnLaw.Generated.online_judicial_auction_increasing_ok
 #print axioms CnLaw.Generated.online_judicial_auction_numbering_ok
+#print axioms CnLaw.Generated.patent_law_increasing_ok
+#print axioms CnLaw.Generated.patent_law_numbering_ok
 #print axioms CnLaw.Generated.pension_fund_investment_increasing_ok
 #print axioms CnLaw.Generated.pension_fund_investment_numbering_ok
 #print axioms CnLaw.Generated.pension_system_transition_increasing_ok
@@ -5970,6 +5972,52 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.JointWork.share_iff
 #print axioms CnLaw.Semantics.JointWork.text_difference
 #print axioms CnLaw.Semantics.JointWork.whole_protected
+-- CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentApplication
+#print axioms CnLaw.Semantics.PatentApplication.amendment_allowed_of_design
+#print axioms CnLaw.Semantics.PatentApplication.amendment_allowed_of_invention
+#print axioms CnLaw.Semantics.PatentApplication.application_unity_iff
+#print axioms CnLaw.Semantics.PatentApplication.design_copy_is_three_months
+#print axioms CnLaw.Semantics.PatentApplication.design_priority_is_six_months
+#print axioms CnLaw.Semantics.PatentApplication.filing_documents_iff
+#print axioms CnLaw.Semantics.PatentApplication.genetic_source_iff
+#print axioms CnLaw.Semantics.PatentApplication.invention_copy_is_sixteen_months
+#print axioms CnLaw.Semantics.PatentApplication.invention_priority_is_twelve_months
+#print axioms CnLaw.Semantics.PatentApplication.priority_claim_iff
+-- CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentCompulsoryLicense
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.compulsory_ground_iff
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.compulsory_license_is_non_exclusive
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.domestic_supply_not_required_of_monopoly
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.domestic_supply_required_iff
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.evidence_required_iff
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.judicial_review_after_three_months
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.judicial_review_at_three_months
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.judicial_review_timely_iff
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.non_implementation_ground_iff
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.semiconductor_allowed_iff
+-- CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentEligibility
+#print axioms CnLaw.Semantics.PatentEligibility.design_grantable_iff
+#print axioms CnLaw.Semantics.PatentEligibility.design_novelty_iff
+#print axioms CnLaw.Semantics.PatentEligibility.grace_iff
+#print axioms CnLaw.Semantics.PatentEligibility.grace_of_outside_six_months
+#print axioms CnLaw.Semantics.PatentEligibility.invention_inventiveness_iff
+#print axioms CnLaw.Semantics.PatentEligibility.novelty_iff
+#print axioms CnLaw.Semantics.PatentEligibility.novelty_of_conflicting
+#print axioms CnLaw.Semantics.PatentEligibility.novelty_of_prior_art
+#print axioms CnLaw.Semantics.PatentEligibility.patentable_iff
+#print axioms CnLaw.Semantics.PatentEligibility.patentable_of_novelty_failure
+#print axioms CnLaw.Semantics.PatentEligibility.practicality_iff
+#print axioms CnLaw.Semantics.PatentEligibility.utility_inventiveness_iff
+-- CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentExamination
+#print axioms CnLaw.Semantics.PatentExamination.deemed_withdrawn_iff
+#print axioms CnLaw.Semantics.PatentExamination.examination_triggered_iff
+#print axioms CnLaw.Semantics.PatentExamination.lawsuit_timely_iff
+#print axioms CnLaw.Semantics.PatentExamination.office_action_withdrawn_iff
+#print axioms CnLaw.Semantics.PatentExamination.publication_due_iff
+#print axioms CnLaw.Semantics.PatentExamination.reexamination_after_three_months
+#print axioms CnLaw.Semantics.PatentExamination.reexamination_at_three_months
+#print axioms CnLaw.Semantics.PatentExamination.reexamination_timely_iff
+#print axioms CnLaw.Semantics.PatentExamination.rejection_required_iff
+#print axioms CnLaw.Semantics.PatentExamination.request_in_time_iff
 -- CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentGrantDelay
 #print axioms CnLaw.Semantics.PatentGrantDelay.assessDeductions_conflict_iff
 #print axioms CnLaw.Semantics.PatentGrantDelay.assessDeductions_days_iff

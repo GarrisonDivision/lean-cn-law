@@ -64,6 +64,7 @@ import CnLaw.Generated.CivilCommercial.InsuranceLawArticle56
 import CnLaw.Generated.CivilCommercial.IpPunitiveInterp
 import CnLaw.Generated.CivilCommercial.MineralResourcesInterp
 import CnLaw.Generated.CivilCommercial.OnlineConsumerInterp1
+import CnLaw.Generated.CivilCommercial.PatentLaw
 import CnLaw.Generated.CivilCommercial.PersonalInjuryInterp
 import CnLaw.Generated.CivilCommercial.PrivateLendingInterp
 import CnLaw.Generated.CivilCommercial.PropertyServiceInterp
@@ -490,6 +491,10 @@ import CnLaw.Semantics.CivilCommercial.IntellectualProperty.AudiovisualCopyright
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.EmploymentWork
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.IpPunitiveDamages
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.JointWork
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentApplication
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentCompulsoryLicense
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentEligibility
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentExamination
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentGrantDelay
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentInvalidation
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentLawfulSource
