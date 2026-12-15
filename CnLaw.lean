@@ -449,7 +449,10 @@ import CnLaw.Semantics.CivilCommercial.Family.SpousalJointDebt
 import CnLaw.Semantics.CivilCommercial.Family.SpousalProperty
 import CnLaw.Semantics.CivilCommercial.Family.Stepfamily
 import CnLaw.Semantics.CivilCommercial.Family.VisitationRightEnforcement
+import CnLaw.Semantics.CivilCommercial.ForeignRelated.FamilyRelations
 import CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions
+import CnLaw.Semantics.CivilCommercial.ForeignRelated.PersonalStatus
+import CnLaw.Semantics.CivilCommercial.ForeignRelated.PropertyAndObligations
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.AgencyAfterDeath
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilCodeTimeEffect
 import CnLaw.Semantics.CivilCommercial.GeneralProvisions.CivilTimeLimits
