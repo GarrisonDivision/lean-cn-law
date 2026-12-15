@@ -26,7 +26,8 @@ Following the completed Phase-1 pilot (`v0.1`) and Stage II (`v0.2`: all 1,260 a
 | Public Question | Progress | Live Verified Ledger (Auto-Synced on Merge) |
 |---|---|---|
 | **300 National Laws: Baseline Formalization** | `██████████` **100%** | All **300 / 300** active national laws completed baseline formalization and full-network sweeps (**23,256** substantive articles, **48,546** verbatim-verified rules across static, dual-model semantic, and Z3 audits), plus a static audit baseline across **584** active State Council administrative regulations |
-| **Topic-level Semantic Modeling (Lean 4)** | `███████░░░` **69.0%** (national laws) | **207 / 300** national laws have a model and proof for at least one topic. Each law counts once, regardless of how many articles are modeled. The core library also includes 36 judicial interpretations, 16 administrative regulations and 38 departmental and local rules. It contains 13,461 public Lean proofs in total. |
+| **Topic-level Semantic Modeling (Lean 4)** | `████████░░` **81.7%** (national laws) | **245 / 300** national laws have a model and proof for at least one topic. Each law counts once, regardless of how many articles are modeled. The core library also includes 36 judicial interpretations, 16 administrative regulations and 38 departmental and local rules. It contains 15,058 public Lean proofs in total. |
+| **NormVerify Article Coverage** | `█░░░░░░░░░` **0.35%** | Last machine verification snapshot 5ff488f5: **82 / 23,249** numbered articles with complete text mapping and selected structured projections; 96 article/edition groups examined; partial or uncertain excluded. This does not verify every legal judgment. |
 | **Defect Discovery & Human Legal Review** | `█░░░░░░░░░` **2.2%** | **16** confirmed by human review · **711** machine-screened candidates awaiting human legal review (**501** backed by Lean 4 mathematical proofs) — [**Progress Dashboard**](https://lean-cn-law.com/en/docs/dashboard.html) · [**Defect Review Center**](https://lean-cn-law.com/en/defects/index.html) |
 <!-- status-summary:end -->
 
@@ -226,7 +227,7 @@ One commit, a single comment, a Discussion reply or a public project draft count
   <tr>
     <td align="center" width="145">
       <a href="https://github.com/1152405245hwc-coder">
-        <img src="https://avatars.githubusercontent.com/u/279400421?u=2518cbb87eb769a6782fe9da77da2627a2cf2cb3&amp;v=4&amp;s=96" width="64" height="64" alt="1152405245hwc-coder" /><br />
+        <img src="https://avatars.githubusercontent.com/u/279400421?v=4&amp;s=96" width="64" height="64" alt="1152405245hwc-coder" /><br />
         <sub><b>@1152405245hwc-coder</b></sub>
       </a>
     </td>
