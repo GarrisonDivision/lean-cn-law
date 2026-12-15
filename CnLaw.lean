@@ -304,6 +304,9 @@ import CnLaw.Semantics.CivilCommercial.Company.ResolutionRemedies
 import CnLaw.Semantics.CivilCommercial.Company.ShareholderInspection
 import CnLaw.Semantics.CivilCommercial.Company.Transactions
 import CnLaw.Semantics.CivilCommercial.Company.UltraViresCorporateSurety
+import CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerLiabilityRules
+import CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerRemediesAndEnforcement
+import CnLaw.Semantics.CivilCommercial.ConsumerProtection.ConsumerStandardTerms
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.Defect
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.DefectPunitiveCap
 import CnLaw.Semantics.CivilCommercial.ConsumerProtection.FoodSafetyTenfold
