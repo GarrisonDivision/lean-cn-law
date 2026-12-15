@@ -83,6 +83,7 @@ import CnLaw.Generated.Economic.BeneficialOwnershipMeasures
 import CnLaw.Generated.Economic.IitTransitionNotice
 import CnLaw.Generated.Economic.IncomeTaxImpl
 import CnLaw.Generated.Economic.IncomeTaxLaw
+import CnLaw.Generated.Economic.NetworkDataSecurityRegulation
 import CnLaw.Generated.Economic.PersonalPensionTaxNotice
 import CnLaw.Generated.Economic.SmePaymentRegulation
 import CnLaw.Generated.EditionHistory
@@ -552,6 +553,7 @@ import CnLaw.Semantics.CivilCommercial.JudicialInterpretations.TemporalEffect
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillActs
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillDates
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.BillRecourse
+import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.ChequeCompletion
 import CnLaw.Semantics.CivilCommercial.NegotiableInstruments.EndorsementChain
 import CnLaw.Semantics.CivilCommercial.Partnership.DebtExposure
 import CnLaw.Semantics.CivilCommercial.Partnership.ExitSettlement
