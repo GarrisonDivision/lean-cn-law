@@ -490,7 +490,11 @@
       "lines": 111,
       "document_number": "法释〔2025〕12号",
       "commencement_provisions": [
-        { "article": 21, "paragraph": 1, "effect_only": false }
+        {
+          "article": 21,
+          "paragraph": 1,
+          "effect_only": false
+        }
       ]
     },
     {
@@ -2831,6 +2835,25 @@
       "lines": 161,
       "department": "Economic",
       "document_number": "中华人民共和国国务院令第802号"
+    },
+    {
+      "id": "commercial_bank_law",
+      "department": "CivilCommercial",
+      "local_file": "corpus/commercial_bank_law.md",
+      "lawrefbook_path": "",
+      "china_law_path": "法律/商业银行法",
+      "source_url": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126",
+      "title_zh": "中华人民共和国商业银行法",
+      "title_en": "Commercial Bank Law of the People’s Republic of China",
+      "norm_level": "nationalLaw",
+      "enacted_date": "1995-05-10",
+      "amended_date": "2015-08-29",
+      "effective_date": "2015-10-01",
+      "expected_start_article": 1,
+      "parent_law_id": null,
+      "sha256": "34b4875bb686e30f2e8a5058329fd6a359d0d7b349f586badda57bf65f72150c",
+      "bytes": 29328,
+      "lines": 342
     }
   ],
   "historical_editions": [

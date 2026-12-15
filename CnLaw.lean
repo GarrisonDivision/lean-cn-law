@@ -52,6 +52,7 @@ import CnLaw.Generated.CivilCommercial.CivilCodeTimeEffect
 import CnLaw.Generated.CivilCommercial.CivilCodeTort
 import CnLaw.Generated.CivilCommercial.CivilCodeTortInterp1
 import CnLaw.Generated.CivilCommercial.CivilLimitationInterp
+import CnLaw.Generated.CivilCommercial.CommercialBankLaw
 import CnLaw.Generated.CivilCommercial.CompanyLaw
 import CnLaw.Generated.CivilCommercial.CondominiumOwnershipInterp
 import CnLaw.Generated.CivilCommercial.ConstructionContractInterp1
@@ -689,7 +690,12 @@ import CnLaw.Semantics.Economic.Audit.Organization
 import CnLaw.Semantics.Economic.ElectricPower.Billing
 import CnLaw.Semantics.Economic.Finance.DepositInsuranceCap
 import CnLaw.Semantics.Economic.FinancialRegulation.BeneficialOwnership
+import CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankDeposits
+import CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankEntry
 import CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankFines
+import CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance
+import CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankLending
+import CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision
 import CnLaw.Semantics.Economic.FinancialRegulation.PublicOffer
 import CnLaw.Semantics.Economic.GovernmentProcurement.ProcurementPanel
 import CnLaw.Semantics.Economic.ImportExportInspection.Export
