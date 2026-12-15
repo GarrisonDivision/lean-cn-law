@@ -22,7 +22,7 @@ import CnLaw.Generated.Social.LaborLaw
 边界：本模块只处理可计算部分。是否"经协商""生产经营需要""严重违反纪律"之类属于
 立法留白与解释空间（`constructiveLeave` / `interpretiveGap`），不伪装成缺陷。
 第三十四条的十五日异议期、第八十二条的六十日仲裁期间等程序期限只建模为常量与
-链条关系，不判定个案中起算点。
+比较关系，不判定个案中起算点，也不将申请时效与受理后审限相加。
 
 ## 工时条款的读法（重要，避免误读）
 
@@ -116,26 +116,32 @@ theorem every_article_has_chapter :
 theorem boundary_articles :
     chapterOf 1 = some 1 ∧ chapterOf articleCount = some chapterCount := by decide
 
-/-! 与自动生成骨架（`scripts/build_skeleton.py` 产物）衔接：107 个 `Sec` 的条号首尾正确。 -/
+/-! 与自动生成骨架（`scripts/build_skeleton.py` 产物）衔接：对全部 107 个 `Sec` 做全量校验。 -/
 
 open CnLaw.Generated.LaborLaw in
-/-- 骨架首条与末条条号。 -/
+/-- 骨架全部条目的条号恰为 1 至 107，无重复、无缺口。 -/
 @[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
-theorem skeleton_endpoints : sec_1.articleNo = 1 ∧ sec_107.articleNo = articleCount := by
+theorem skeleton_endpoints :
+    sections.map (fun s => s.articleNo) = (List.range articleCount).map (fun i => i + 1) ∧
+      sections.length = articleCount := by
   constructor <;> decide
 
 open CnLaw.Generated.LaborLaw in
-/-- 骨架全部取自同一语料文件，未混入其他法律的条文。 -/
+/-- 骨架全部条目均取自同一语料文件，未混入其他法律的条文。 -/
 @[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
 theorem skeleton_single_source :
-    sec_1.sourceFile = "corpus/labor_law.md" ∧ sec_107.sourceFile = "corpus/labor_law.md" := by
-  constructor <;> decide
+    sections.all (fun s => s.sourceFile == "corpus/labor_law.md") = true := by
+  decide
 
 /-! ## 二、年龄与主体资格 -/
 
 /-- 第十五条、第九十四条：禁止招用未满十六周岁的未成年人。 -/
 @[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
 def minWorkingAge : Nat := 16
+
+/-- 第五十八条：未成年工指年满十六周岁未满十八周岁的劳动者（下界独立取值）。 -/
+@[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
+def minorLowerAge : Nat := 16
 
 /-- 第五十八条：未成年工指年满十六周岁未满十八周岁的劳动者。 -/
 @[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
@@ -145,9 +151,9 @@ def minorUpperAge : Nat := 18
 @[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
 theorem minor_age_band_nonempty : minWorkingAge < minorUpperAge := by decide
 
-/-- 第五十八条的未成年工下界与第十五条的禁用童工门槛是同一条线，全法无内部冲突。 -/
+/-- 第十五条的禁用童工门槛与第五十八条的未成年工下界各自独立取值后比较，二者同为十六周岁。 -/
 @[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
-theorem minor_lower_bound_consistent : minWorkingAge ≤ minWorkingAge := by decide
+theorem minor_lower_bound_consistent : minWorkingAge = minorLowerAge := by decide
 
 /-! ## 三、劳动合同期限与通知期 -/
 
@@ -179,9 +185,13 @@ theorem probation_is_half_year : probationMaxMonths * 2 = 12 := by decide
 @[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
 theorem notice_is_thirty_days : noticeDays = 30 := rfl
 
-/-- 第二十七条的优先录用窗口（六个月）短于第二十条的无固定期限门槛（十年）。 -/
+/-- 第二十条的十年门槛换算为月数：十乘以十二等于一百二十个月。 -/
 @[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
-theorem rehire_window_below_open_ended : rehirePriorityMonths < openEndedServiceYears := by decide
+def openEndedServiceMonths : Nat := openEndedServiceYears * 12
+
+/-- 第二十七条的优先录用窗口（六个月）短于第二十条的无固定期限门槛（一百二十个月）。 -/
+@[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
+theorem rehire_window_below_open_ended : rehirePriorityMonths < openEndedServiceMonths := by decide
 
 /-! ## 四、工时与休息：第三十六条与第三十八条的可行排班边界
 
@@ -291,8 +301,13 @@ theorem general_overtime_never_breaks_cap (days : Nat) (h : days ≤ 31) :
 
 /-! ### 第四十二条：延长工时限制的例外开关 -/
 
+/-- 第四十二条的版本化法源与逐字原文（2018 年修正版）。 -/
+@[legal_source] def art42Text : LawSource.SourceText where
+  provision := ⟨.registered "cn_06_010", "2018-12-29", 42, "1"⟩
+  quotation := "有下列情形之一的，延长工作时间不受本法第四十一条规定的限制：\n（一）发生自然灾害、事故或者因其他原因，威胁劳动者生命健康和财产安全，需要紧急处理的；\n（二）生产设备、交通运输线路、公共设施发生故障，影响生产和公众利益，必须及时抢修的；\n（三）法律、行政法规规定的其他情形。"
+
 /-- 第四十二条列举的三类例外情形。 -/
-@[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
+@[legal_model, legal_non_action]
 inductive Art42Ground where
   /-- （一）自然灾害、事故或者因其他原因，威胁劳动者生命健康和财产安全，需要紧急处理的。 -/
   | emergencyThreat
@@ -303,24 +318,60 @@ inductive Art42Ground where
   deriving DecidableEq, Repr
 
 /-- 第四十二条情形下不受第四十一条时长限制。免于限制不等于该延长自动合法。 -/
-@[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
+@[legal_model]
 def exemptFromArt41 (ground : Option Art42Ground) : Bool := ground.isSome
 
+/-- 第四十二条明列的三类情形，依原文顺序对应三个构造子。 -/
+@[legal_model] def art42Grounds : LegalModel (List Art42Ground) :=
+  ⟨{ source := art42Text, methods := [.literal]
+     conclusion := "第四十二条明列三类不受第四十一条时长限制的情形：紧急处理威胁生命健康和财产安全的灾害事故、必须及时抢修的设备设施故障、法律行政法规规定的其他情形。"
+     scopeNote := "仅覆盖本版本条明列的三类情形，不扩展其他事实类型。"
+     assumptions := ["三类情形是否成立由外部事实认定，本模型只按已认定的类别归类。"]
+     externalFacts := ["是否发生自然灾害、事故或者因其他原因威胁劳动者生命健康和财产安全且需要紧急处理；设备、线路、设施故障是否影响生产和公众利益且必须及时抢修；是否属法律、行政法规规定的其他情形。"] },
+   [.emergencyThreat, .urgentRepair, .statuteProvided]⟩
+
+/-- 三个构造子与第四十二条三项原文的枚举映射。 -/
+@[legal_model] def art42GroundsMapping : LegalModel.EnumerationMapping art42Grounds where
+  entries := [
+    ("发生自然灾害、事故或者因其他原因，威胁劳动者生命健康和财产安全，需要紧急处理的", [.emergencyThreat]),
+    ("生产设备、交通运输线路、公共设施发生故障，影响生产和公众利益，必须及时抢修的", [.urgentRepair]),
+    ("法律、行政法规规定的其他情形", [.statuteProvided])]
+  termsPresent := by decide
+  distinctTerms := by decide
+  distinctValues := by decide
+  complete := by decide
+
+/-- 第四十二条的实质判断绑定：已归入任一并列情形即免于第四十一条时长限制，不属于任何一类时仍受第四十一条约束。 -/
+@[legal_model] def art42Binding : LegalModel ((Option Art42Ground → Bool) × List Art42Ground) :=
+  LegalModel.mk
+    { source := art42Text, methods := [.literal]
+      conclusion := "属于第四十二条列举三类情形之一的延长工作时间，不受第四十一条规定的限制；不属于任何一类时仍受第四十一条时长限制约束。"
+      scopeNote := "仅判断第四十一条时长限制是否适用。免于时长限制不等于延长工作时间自动合法，仍须符合第四十三条等规定。"
+      assumptions := ["三类情形是否成立由外部事实认定，门禁只核验已认定类别下的开关。"]
+      externalFacts := ["是否存在第四十二条列举的紧急威胁、必须及时抢修的故障或法律行政法规规定的其他情形。"] }
+    (exemptFromArt41, art42Grounds.expected)
+
 /-- 落在第四十二条三类情形之一时，不受第四十一条时长上限约束。 -/
-@[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
 theorem art42_exempt (g : Art42Ground) : exemptFromArt41 (some g) = true := by
   simp [exemptFromArt41]
 
 /-- 不属于第四十二条任何情形时，回到第四十一条的时长判断。 -/
-@[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
 theorem art42_not_exempt : exemptFromArt41 none = false := by
   simp [exemptFromArt41]
 
-/-- 三类情形数目固定为三，与法条列举一致。 -/
-@[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
+/-- 三类情形恰为第四十二条列举的三类，且枚举映射覆盖三项、无重复。 -/
 theorem art42_grounds_are_three :
-    [Art42Ground.emergencyThreat, Art42Ground.urgentRepair, Art42Ground.statuteProvided].length
-      = 3 := by decide
+    art42Grounds.expected = [Art42Ground.emergencyThreat, Art42Ground.urgentRepair,
+      Art42Ground.statuteProvided] ∧
+      art42GroundsMapping.entries.length = 3 := by decide
+
+/-- 纯模型负例：重复第一项并漏掉抢修时列表长度仍为三，故仅检查长度挡不住类别错误；
+    该列表不等于第四十二条三类情形的枚举映射。不标法律属性。 -/
+example :
+    ([Art42Ground.emergencyThreat, Art42Ground.emergencyThreat, Art42Ground.statuteProvided] :
+        List Art42Ground).length = 3 ∧
+      [Art42Ground.emergencyThreat, Art42Ground.emergencyThreat, Art42Ground.statuteProvided] ≠
+        art42Grounds.expected := by decide
 
 /-! ## 六、加班报酬（第四十四条） -/
 
@@ -379,22 +430,17 @@ theorem pregnancy_start_after_seven_months : pregnancyProtectionMonths = 7 := rf
 
 /-! ## 八、劳动争议程序期限（第八十二条、第八十三条、第八十四条） -/
 
-/-- 第八十二条：自争议发生之日起六十日内提出书面仲裁申请。 -/
+/-- 第八十二条：自劳动争议发生之日起六十日内提出书面仲裁申请。现行《劳动争议调解仲裁法》第二十七条将申请仲裁的时效期间规定为一年，自知道或者应当知道权利被侵害之日起计算；该申请时效与本条旧六十日规定、以及受理后的裁决期限，均不是相加关系。 -/
 @[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
 def arbitrationFilingDays : Nat := 60
 
-/-- 第八十二条：仲裁裁决一般应在收到申请六十日内作出。 -/
+/-- 第八十二条：仲裁裁决一般应在收到仲裁申请的六十日内作出。现行《劳动争议调解仲裁法》第四十三条规定应当自受理仲裁申请之日起四十五日内结束；案情复杂需要延期的，经劳动争议仲裁委员会主任批准可以延期并书面通知当事人，延长期限不得超过十五日。受理后审限与申请时效起算点不同，不是相加关系。 -/
 @[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
 def arbitrationAwardDays : Nat := 60
 
 /-- 第八十三条、第八十四条：不服裁决自收到裁决书十五日内起诉。 -/
 @[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
 def litigationDays : Nat := 15
-
-/-- 从提出申请到裁决作出的最长期限合计一百二十日。 -/
-@[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]
-theorem arbitration_chain_max_days :
-    arbitrationFilingDays + arbitrationAwardDays = 120 := by decide
 
 /-- 起诉期（十五日）短于仲裁申请期（六十日），程序链条上两端不等长。 -/
 @[legal_auxiliary "全法结构/数值常量的纯计算辅助或算术性质证明，不承载独立法律判断，具体条号与法源见声明注释"]

@@ -12828,7 +12828,6 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.LaborDispatchFine.review_iff
 #print axioms CnLaw.Semantics.LaborDispatchFine.source_paragraphs
 -- CnLaw.Semantics.Social.LaborContract.LaborLawFull
-#print axioms CnLaw.Semantics.LaborLawFull.arbitration_chain_max_days
 #print axioms CnLaw.Semantics.LaborLawFull.art42_exempt
 #print axioms CnLaw.Semantics.LaborLawFull.art42_grounds_are_three
 #print axioms CnLaw.Semantics.LaborLawFull.art42_not_exempt
