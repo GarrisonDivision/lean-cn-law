@@ -1429,6 +1429,8 @@ def resolvedRefs_chunk_19 : List Ref := [
   { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_52, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_81, path := "2", idx := some 1 }, words := "本法第八十条第二款、第八十一条第二款" },
   { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_57, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_57, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_63, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_63, path := "1", idx := some 0 }, words := "前款" },
+  { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_64, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_63, path := "", idx := none }, words := "前条" },
+  { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_66, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_65, path := "", idx := none }, words := "前条" },
   { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_73, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_65, path := "2", idx := some 1 }, words := "本法第六十五条第二款、第六十六条至第七十条" },
   { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_73, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_66, path := "", idx := none }, words := "本法第六十五条第二款、第六十六条至第七十条" },
   { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_73, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_67, path := "", idx := none }, words := "本法第六十五条第二款、第六十六条至第七十条" },
@@ -1479,11 +1481,11 @@ def resolvedRefs_chunk_19 : List Ref := [
   { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_199, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_90, path := "", idx := none }, words := "本法第九十条" },
   { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_200, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_105, path := "", idx := none }, words := "本法第一百零五条" },
   { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_201, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_107, path := "1", idx := some 0 }, words := "本法第一百零七条第一款" },
-  { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_201, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_107, path := "2", idx := some 1 }, words := "本法第一百零七条第二款" },
-  { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_202, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_118, path := "", idx := none }, words := "本法第一百一十八条、第一百二十条第一款、第四款" },
 ]
 
 def resolvedRefs_chunk_20 : List Ref := [
+  { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_201, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_107, path := "2", idx := some 1 }, words := "本法第一百零七条第二款" },
+  { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_202, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_118, path := "", idx := none }, words := "本法第一百一十八条、第一百二十条第一款、第四款" },
   { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_202, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_120, path := "1", idx := some 0 }, words := "本法第一百一十八条、第一百二十条第一款、第四款" },
   { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_202, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_120, path := "4", idx := some 3 }, words := "本法第一百一十八条、第一百二十条第一款、第四款" },
   { site := { sec := CnLaw.Generated.SecuritiesLaw.sec_202, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.SecuritiesLaw.sec_120, path := "5", idx := some 4 }, words := "本法第一百二十条第五款" },
