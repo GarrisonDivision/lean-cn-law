@@ -11,35 +11,35 @@
     }
   },
   "summary": {
-    "total_deduplicated": 727,
+    "total_deduplicated": 728,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 711,
-    "candidate_with_lean_proof": 501,
+    "candidate_to_review_total": 712,
+    "candidate_with_lean_proof": 502,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 517,
+    "total_with_lean_proof": 518,
     "review_progress_pct": 2.2,
     "raw_channel_counts": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
-      "deep_semantics_exposed": 38,
+      "deep_semantics_exposed": 39,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 801,
+    "raw_total_before_dedup": 802,
     "deduplicated_merged_count": 74,
     "channel_dedup_presence": {
       "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
-      "deep_semantics_exposed": 32,
+      "deep_semantics_exposed": 33,
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
@@ -49,8 +49,8 @@
     "admin_regs_z3_proved_raw": 95,
     "ji_static_proved_raw": 71,
     "ji_static_mechanical_raw": 9,
-    "deep_semantics_exposed_scanned": 38,
-    "deep_semantics_exposed_new_unique": 11
+    "deep_semantics_exposed_scanned": 39,
+    "deep_semantics_exposed_new_unique": 12
   },
   "by_department": [
     {
@@ -83,10 +83,10 @@
       "slug": "civil-commercial",
       "issue_number": 443,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
-      "total": 178,
+      "total": 179,
       "confirmed": 11,
-      "candidate_to_review": 167,
-      "candidate_with_lean_proof": 98,
+      "candidate_to_review": 168,
+      "candidate_with_lean_proof": 99,
       "candidate_doctrinal_only": 69
     },
     {
