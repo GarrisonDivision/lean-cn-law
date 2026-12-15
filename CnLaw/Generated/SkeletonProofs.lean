@@ -1562,6 +1562,7 @@ def resolvedRefs_chunk_21 : List Ref := [
   { site := { sec := CnLaw.Generated.MaritimeLaw.sec_284, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.MaritimeLaw.sec_284, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.MaritimeLaw.sec_288, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.MaritimeLaw.sec_178, path := "3", idx := some 2 }, words := "本法第一百七十八条第三款" },
   { site := { sec := CnLaw.Generated.MaritimeLaw.sec_288, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.MaritimeLaw.sec_179, path := "", idx := none }, words := "本法第一百七十九条" },
+  { site := { sec := CnLaw.Generated.CollectiveEconomicOrganizationLaw.sec_12, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CollectiveEconomicOrganizationLaw.sec_11, path := "", idx := none }, words := "前条" },
   { site := { sec := CnLaw.Generated.CollectiveEconomicOrganizationLaw.sec_15, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.CollectiveEconomicOrganizationLaw.sec_13, path := "", idx := none }, words := "本法第十三条第七项、第九项、第十项" },
   { site := { sec := CnLaw.Generated.CollectiveEconomicOrganizationLaw.sec_17, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CollectiveEconomicOrganizationLaw.sec_17, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.CollectiveEconomicOrganizationLaw.sec_19, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.CollectiveEconomicOrganizationLaw.sec_19, path := "1", idx := some 0 }, words := "前款" },

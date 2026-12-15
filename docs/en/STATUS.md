@@ -13,9 +13,9 @@
 |---|---:|---|
 | Current corpus entries (Civil Code books & excerpts separate) / historical editions | **136 (110 distinct laws & regulations: 19 national laws, 36 judicial interpretations, 17 admin regulations, 38 departmental/local rules) / 2 historical editions** | [Corpus manifest](../../corpus/manifest.json) |
 | Current numbered articles / paragraphs / items | **5,472 + 10 unnumbered sections / 8,359 / 2,988** | [Structural audit](../../reports/skeleton_audit.json) |
-| Resolved in-corpus article references / historical locations / external targets | **1,385 / 1 / 1** (0 numbering errors, 0 parenthesis mismatches, 0 unresolved in-corpus refs) | [Reference proofs](../../CnLaw/Generated/SkeletonProofs.lean) |
+| Resolved in-corpus article references / historical locations / external targets | **1,386 / 1 / 1** (0 numbering errors, 0 parenthesis mismatches, 0 unresolved in-corpus refs) | [Reference proofs](../../CnLaw/Generated/SkeletonProofs.lean) |
 | Core Lean source files / public theorems (`CnLaw`, zero `sorry` / zero custom axioms) | **1286 / 16,474** | [Axiom audit](../../CnLaw/AxiomAudit.lean) |
-| Registered deep findings and legal assessments | **23 total (16 classifications retained, 7 under review; 4 retained legislative technical defects)** | [Current summary](../../results/summary.json) |
+| Registered deep findings and legal assessments | **22 total (16 classifications retained, 6 under review; 4 retained legislative technical defects)** | [Current summary](../../results/summary.json) |
 | 300-statute national deterministic static audit | **300/300 live laws · 23,257 articles · 137 high-signal findings (24 Lean-proved)** | [National static audit](../../reports/national_310_static_audit.md) |
 | 300-statute dual-model semantic sweep & blind screening | **300 laws / 854 units · 393 surviving review (148 high-priority, 799 filtered) · 10 newly Lean-proved** | [National semantic audit](../../reports/national_300_semantic_audit/README.md) |
 | 300-statute Layer-1 Lean 4 structural skeleton (`CnLawNational.S`) | **300/300 laws · 23,258 articles/bodies · 37,894 paragraphs · 376 files · 1,235 theorems** | [Layer-1 index](../../CnLawNational/S/Index.lean) |
@@ -24,7 +24,7 @@
 | State Council administrative regulations M3.2 static baseline | **584 active regulations · 22,155 articles · 534 high-signal leads (58 deterministically proved)** | [Admin regs summary](../../results/admin_regs/summary.json) |
 | State Council administrative regulations M3.4 Z3 solver (`AdminRegsZ3Discoveries`) | **584 active regulations · 22,155 articles · 95 findings across 50 regulations (62 Lean 4 theorems)** | [Admin regs Z3 audit](../../reports/admin_regs_z3_audit.md) |
 | SPC/SPP judicial interpretations M3.2 static audit (`JudicialInterpAudit`) | **727 directories / 576 active (9,016 articles · 4,310 references) · 80 findings (71 Lean-proved + 9 mechanical)** | [JI static audit](../../reports/ji_static_audit.md) |
-| Unified 2-bucket defect ledger (7-channel deduplicated) | **736 deduplicated entries: 16 confirmed by human review · 720 machine-screened candidates awaiting review (510 Lean-4-proved, 19 newly surfaced from deep semantics)** | [Unified defect ledger](../../results/unified_defects_ledger.json) |
+| Unified 2-bucket defect ledger (7-channel deduplicated) | **735 deduplicated entries: 16 confirmed by human review · 719 machine-screened candidates awaiting review (509 Lean-4-proved, 19 newly surfaced from deep semantics)** | [Unified defect ledger](../../results/unified_defects_ledger.json) |
 <!-- status:end -->
 
 ## 2. Recent results

@@ -11,20 +11,20 @@
     }
   },
   "summary": {
-    "total_deduplicated": 736,
+    "total_deduplicated": 735,
     "confirmed_total": 16,
     "confirmed_by_taxonomy": {
       "legislativeDefect": 4,
       "interpretiveGap": 7,
       "constructiveLeave": 5
     },
-    "candidate_to_review_total": 720,
-    "candidate_with_lean_proof": 510,
+    "candidate_to_review_total": 719,
+    "candidate_with_lean_proof": 509,
     "candidate_doctrinal_only": 210,
-    "total_with_lean_proof": 526,
-    "review_progress_pct": 2.17,
+    "total_with_lean_proof": 525,
+    "review_progress_pct": 2.18,
     "raw_channel_counts": {
-      "core_deep_audit": 23,
+      "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 36,
       "national_static_300": 137,
@@ -32,10 +32,10 @@
       "admin_regs_z3": 95,
       "ji_static_audit": 80
     },
-    "raw_total_before_dedup": 810,
+    "raw_total_before_dedup": 809,
     "deduplicated_merged_count": 74,
     "channel_dedup_presence": {
-      "core_deep_audit": 23,
+      "core_deep_audit": 22,
       "national_semantic_300": 393,
       "national_z3_300": 32,
       "national_static_300": 134,
@@ -95,10 +95,10 @@
       "slug": "administrative",
       "issue_number": 444,
       "issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/444",
-      "total": 161,
+      "total": 160,
       "confirmed": 0,
-      "candidate_to_review": 161,
-      "candidate_with_lean_proof": 115,
+      "candidate_to_review": 160,
+      "candidate_with_lean_proof": 114,
       "candidate_doctrinal_only": 46
     },
     {
@@ -6839,50 +6839,6 @@
       "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/443",
       "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20%E3%80%8A%E8%AF%81%E5%88%B8%E6%B3%95%E3%80%8B%E7%AC%AC210%E6%9D%A1%20%28454e82e54474%29",
       "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Findings/NationalAudit/CivilCommercial.lean"
-    },
-    {
-      "id": "core_deep_audit:2e71f1e8d240",
-      "primary_id": "2e71f1e8d240",
-      "review_bucket": "candidate_to_review",
-      "taxonomy": null,
-      "law": "collective_economic_organization_law第12条第1款",
-      "articles": [
-        12
-      ],
-      "citation_zh": "collective_economic_organization_law第12条第1款",
-      "department": "行政法",
-      "department_en": "Administrative Law",
-      "topic_class": "obligation_or_ambiguity_gap",
-      "topic_label_zh": "权利义务、解释口径或救济空白",
-      "topic_label_en": "Obligation, Ambiguity, or Remedy Gap",
-      "priority": "high",
-      "title_zh": "前条待核：未核验覆盖",
-      "summary_zh": "前条待核：未核验覆盖",
-      "summary_en": "前条待核：未核验覆盖",
-      "counterexample_zh": "",
-      "quote": "前条",
-      "official_url": "",
-      "has_lean_proof": true,
-      "lean_file": "CnLaw/Generated/SkeletonProofs.lean",
-      "lean_files": [
-        "CnLaw/Generated/SkeletonProofs.lean"
-      ],
-      "lean_theorems": [
-        "CnLaw.Generated.all_resolved_refs_sound"
-      ],
-      "source_channels": [
-        "core_deep_audit"
-      ],
-      "source_ids": [
-        {
-          "channel": "core_deep_audit",
-          "id": "2e71f1e8d240"
-        }
-      ],
-      "review_url": "https://github.com/lean-cn-law/lean-cn-law/issues/444",
-      "department_issue_url": "https://github.com/lean-cn-law/lean-cn-law/issues/444",
-      "review_form_url": "https://github.com/lean-cn-law/lean-cn-law/issues/new?template=legal_review.yml&title=%5B%E6%B3%95%E5%AD%A6%E5%A4%8D%E6%A0%B8%5D%20collective_economic_organization_law%E7%AC%AC12%E6%9D%A1%E7%AC%AC1%E6%AC%BE%20%282e71f1e8d240%29",
-      "lean_file_url": "https://github.com/lean-cn-law/lean-cn-law/blob/main/CnLaw/Generated/SkeletonProofs.lean"
     },
     {
       "id": "national_semantic_300:0b92a912c319",
