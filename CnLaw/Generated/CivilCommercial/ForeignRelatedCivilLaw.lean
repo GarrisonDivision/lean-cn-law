@@ -19,7 +19,7 @@ def sec_1 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 12 }
+    lineNo := 11 }
 
 def sec_2 : Sec :=
   { id := "foreign_related_civil_law#art2"
@@ -29,7 +29,7 @@ def sec_2 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 14 }
+    lineNo := 13 }
 
 def sec_3 : Sec :=
   { id := "foreign_related_civil_law#art3"
@@ -119,7 +119,7 @@ def sec_11 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 35 }
+    lineNo := 37 }
 
 def sec_12 : Sec :=
   { id := "foreign_related_civil_law#art12"
@@ -129,7 +129,7 @@ def sec_12 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 37 }
+    lineNo := 39 }
 
 def sec_13 : Sec :=
   { id := "foreign_related_civil_law#art13"
@@ -139,7 +139,7 @@ def sec_13 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 40 }
+    lineNo := 43 }
 
 def sec_14 : Sec :=
   { id := "foreign_related_civil_law#art14"
@@ -149,7 +149,7 @@ def sec_14 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 42 }
+    lineNo := 45 }
 
 def sec_15 : Sec :=
   { id := "foreign_related_civil_law#art15"
@@ -159,7 +159,7 @@ def sec_15 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 45 }
+    lineNo := 49 }
 
 def sec_16 : Sec :=
   { id := "foreign_related_civil_law#art16"
@@ -169,7 +169,7 @@ def sec_16 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 47 }
+    lineNo := 51 }
 
 def sec_17 : Sec :=
   { id := "foreign_related_civil_law#art17"
@@ -179,7 +179,7 @@ def sec_17 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 50 }
+    lineNo := 55 }
 
 def sec_18 : Sec :=
   { id := "foreign_related_civil_law#art18"
@@ -189,7 +189,7 @@ def sec_18 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 52 }
+    lineNo := 57 }
 
 def sec_19 : Sec :=
   { id := "foreign_related_civil_law#art19"
@@ -199,7 +199,7 @@ def sec_19 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 54 }
+    lineNo := 59 }
 
 def sec_20 : Sec :=
   { id := "foreign_related_civil_law#art20"
@@ -209,7 +209,7 @@ def sec_20 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 56 }
+    lineNo := 61 }
 
 def sec_21 : Sec :=
   { id := "foreign_related_civil_law#art21"
@@ -219,7 +219,7 @@ def sec_21 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 59 }
+    lineNo := 65 }
 
 def sec_22 : Sec :=
   { id := "foreign_related_civil_law#art22"
@@ -229,7 +229,7 @@ def sec_22 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 61 }
+    lineNo := 67 }
 
 def sec_23 : Sec :=
   { id := "foreign_related_civil_law#art23"
@@ -239,7 +239,7 @@ def sec_23 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 63 }
+    lineNo := 69 }
 
 def sec_24 : Sec :=
   { id := "foreign_related_civil_law#art24"
@@ -249,7 +249,7 @@ def sec_24 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 65 }
+    lineNo := 71 }
 
 def sec_25 : Sec :=
   { id := "foreign_related_civil_law#art25"
@@ -259,7 +259,7 @@ def sec_25 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 67 }
+    lineNo := 73 }
 
 def sec_26 : Sec :=
   { id := "foreign_related_civil_law#art26"
@@ -269,7 +269,7 @@ def sec_26 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 69 }
+    lineNo := 75 }
 
 def sec_27 : Sec :=
   { id := "foreign_related_civil_law#art27"
@@ -279,7 +279,7 @@ def sec_27 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 71 }
+    lineNo := 77 }
 
 def sec_28 : Sec :=
   { id := "foreign_related_civil_law#art28"
@@ -289,7 +289,7 @@ def sec_28 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 73 }
+    lineNo := 79 }
 
 def sec_29 : Sec :=
   { id := "foreign_related_civil_law#art29"
@@ -299,7 +299,7 @@ def sec_29 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 75 }
+    lineNo := 81 }
 
 def sec_30 : Sec :=
   { id := "foreign_related_civil_law#art30"
@@ -309,7 +309,7 @@ def sec_30 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 77 }
+    lineNo := 83 }
 
 def sec_31 : Sec :=
   { id := "foreign_related_civil_law#art31"
@@ -319,7 +319,7 @@ def sec_31 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 80 }
+    lineNo := 87 }
 
 def sec_32 : Sec :=
   { id := "foreign_related_civil_law#art32"
@@ -329,7 +329,7 @@ def sec_32 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 82 }
+    lineNo := 89 }
 
 def sec_33 : Sec :=
   { id := "foreign_related_civil_law#art33"
@@ -339,7 +339,7 @@ def sec_33 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 84 }
+    lineNo := 91 }
 
 def sec_34 : Sec :=
   { id := "foreign_related_civil_law#art34"
@@ -349,7 +349,7 @@ def sec_34 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 86 }
+    lineNo := 93 }
 
 def sec_35 : Sec :=
   { id := "foreign_related_civil_law#art35"
@@ -359,7 +359,7 @@ def sec_35 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 88 }
+    lineNo := 95 }
 
 def sec_36 : Sec :=
   { id := "foreign_related_civil_law#art36"
@@ -369,7 +369,7 @@ def sec_36 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 91 }
+    lineNo := 99 }
 
 def sec_37 : Sec :=
   { id := "foreign_related_civil_law#art37"
@@ -379,7 +379,7 @@ def sec_37 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 93 }
+    lineNo := 101 }
 
 def sec_38 : Sec :=
   { id := "foreign_related_civil_law#art38"
@@ -389,7 +389,7 @@ def sec_38 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 95 }
+    lineNo := 103 }
 
 def sec_39 : Sec :=
   { id := "foreign_related_civil_law#art39"
@@ -399,7 +399,7 @@ def sec_39 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 97 }
+    lineNo := 105 }
 
 def sec_40 : Sec :=
   { id := "foreign_related_civil_law#art40"
@@ -409,7 +409,7 @@ def sec_40 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 99 }
+    lineNo := 107 }
 
 def sec_41 : Sec :=
   { id := "foreign_related_civil_law#art41"
@@ -419,7 +419,7 @@ def sec_41 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 102 }
+    lineNo := 111 }
 
 def sec_42 : Sec :=
   { id := "foreign_related_civil_law#art42"
@@ -429,7 +429,7 @@ def sec_42 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 104 }
+    lineNo := 113 }
 
 def sec_43 : Sec :=
   { id := "foreign_related_civil_law#art43"
@@ -439,7 +439,7 @@ def sec_43 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.indeterminateStandard, OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 106 }
+    lineNo := 115 }
 
 def sec_44 : Sec :=
   { id := "foreign_related_civil_law#art44"
@@ -449,7 +449,7 @@ def sec_44 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 108 }
+    lineNo := 117 }
 
 def sec_45 : Sec :=
   { id := "foreign_related_civil_law#art45"
@@ -459,7 +459,7 @@ def sec_45 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 110 }
+    lineNo := 119 }
 
 def sec_46 : Sec :=
   { id := "foreign_related_civil_law#art46"
@@ -469,7 +469,7 @@ def sec_46 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 112 }
+    lineNo := 121 }
 
 def sec_47 : Sec :=
   { id := "foreign_related_civil_law#art47"
@@ -479,7 +479,7 @@ def sec_47 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 114 }
+    lineNo := 123 }
 
 def sec_48 : Sec :=
   { id := "foreign_related_civil_law#art48"
@@ -489,7 +489,7 @@ def sec_48 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 117 }
+    lineNo := 127 }
 
 def sec_49 : Sec :=
   { id := "foreign_related_civil_law#art49"
@@ -499,7 +499,7 @@ def sec_49 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 119 }
+    lineNo := 129 }
 
 def sec_50 : Sec :=
   { id := "foreign_related_civil_law#art50"
@@ -509,7 +509,7 @@ def sec_50 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 121 }
+    lineNo := 131 }
 
 def sec_51 : Sec :=
   { id := "foreign_related_civil_law#art51"
@@ -519,7 +519,7 @@ def sec_51 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 124 }
+    lineNo := 135 }
 
 def sec_52 : Sec :=
   { id := "foreign_related_civil_law#art52"
@@ -529,7 +529,7 @@ def sec_52 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/foreign_related_civil_law.md"
-    lineNo := 126 }
+    lineNo := 137 }
 
 def sections : List Sec :=
   [sec_1, sec_2, sec_3, sec_4, sec_5, sec_6, sec_7, sec_8, sec_9, sec_10, sec_11, sec_12, sec_13, sec_14, sec_15, sec_16, sec_17, sec_18, sec_19, sec_20, sec_21, sec_22, sec_23, sec_24, sec_25, sec_26, sec_27, sec_28, sec_29, sec_30, sec_31, sec_32, sec_33, sec_34, sec_35, sec_36, sec_37, sec_38, sec_39, sec_40, sec_41, sec_42, sec_43, sec_44, sec_45, sec_46, sec_47, sec_48, sec_49, sec_50, sec_51, sec_52]
