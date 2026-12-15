@@ -139,6 +139,7 @@ import CnLaw.Generated.Social.ShanghaiResidentPensionImplementation
 import CnLaw.Generated.Social.ShanghaiResidentPensionMeasures
 import CnLaw.Generated.Social.ShanghaiResidentPensionSubsidy
 import CnLaw.Generated.Social.ShenzhenWagePayment
+import CnLaw.Generated.Social.SocialAssistanceLaw
 import CnLaw.Generated.Social.SocialInsuranceAdministrationArticle18
 import CnLaw.Generated.Social.SocialInsuranceAdministrationArticle24
 import CnLaw.Generated.Social.SocialInsuranceAdministrationArticle31

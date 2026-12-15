@@ -641,6 +641,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.shenzhen_wage_payment_numbering_ok
 #print axioms CnLaw.Generated.sme_payment_regulation_increasing_ok
 #print axioms CnLaw.Generated.sme_payment_regulation_numbering_ok
+#print axioms CnLaw.Generated.social_assistance_law_increasing_ok
+#print axioms CnLaw.Generated.social_assistance_law_numbering_ok
 #print axioms CnLaw.Generated.social_insurance_administration_article_18_increasing_ok
 #print axioms CnLaw.Generated.social_insurance_administration_article_18_numbering_ok
 #print axioms CnLaw.Generated.social_insurance_administration_article_24_increasing_ok
