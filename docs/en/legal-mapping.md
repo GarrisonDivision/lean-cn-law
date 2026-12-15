@@ -21520,6 +21520,22 @@ The model leaves appointment authority under Art. 16, promotion eligibility and 
 
 ---
 
+## Anti-Drug Law, Article 2 — statutory definition of narcotics and the boundary of lawful use
+
+[PRC Anti-Drug Law](https://flk.npc.gov.cn/), adopted 29 December 2007, effective 1 June 2008 (`cn_04_051`; checked 15 December 2026).
+Module `CnLaw.Semantics.Administrative.DrugControl.Definitions`, theorem namespace `CnLaw.Semantics.DrugControlDefinitions`.
+Linked to [legal review claim #444](https://github.com/lean-cn-law/lean-cn-law/issues/444).
+
+| Provision | Scenario and result | Public theorems |
+| --- | --- | --- |
+| Art. 2(1) | The definition first lists opium, heroin, methamphetamine (ice), morphine, cannabis and cocaine; any other substance must satisfy all three conditions: State-regulated, addiction-forming, and a narcotic or psychotropic drug. | `drugStatus_iff` |
+| Art. 2(2) | When any of medical treatment, teaching or research needs is met and the conduct is lawful, the five activities of production, operation, use, storage and transport share the same permission condition. The prohibition of illegal conduct in Art. 21(3) is cited only as systemic support. | `permissions2p2_iff`, `permissions2p2_uniform` |
+| Arts. 2(1), 2(2) | Tests two parallel readings side by side: classifying narcotics by substance scope, and excluding lawful-use situations from the term “narcotics”. Both are `unverified`, do not enter the current rule set, and disagree on a synthetic case. | `scopeCandidates_disagree_and_pending` |
+
+Model boundary: the supplied statutory text covers only the Anti-Drug Law and does not contain the text of Criminal Law Art. 357, so no cross-statute quotation is invented and no divergence between the two definitions is decided. Whether another substance belongs to the open category is an externally determined fact; no control list, addiction threshold or quantity threshold is invented. All theorems are anti-false-positive checks, not defects entered into the ledger, and await legal review; candidate readings are not classified as legislative defects, interpretive gaps or constructive leave. Independent Norm comparison and legal review remain pending.
+
+---
+
 ## Anti-Drug Law, Articles 47 and 48(1) — duration of compulsory isolation for drug rehabilitation and subsequent community rehabilitation
 
 [PRC Anti-Drug Law](https://www.sz.gov.cn/cn/xxgk/zfxxgj/zcfg/content/post_8979670.html), adopted 29 December 2007, effective 1 June 2008 (`cn_04_051`).
@@ -23553,6 +23569,24 @@ A company issues 1 billion units. At 100 fen per unit and A of 125 billion fen, 
 Starting with all four checks satisfied, `transfer` proves that for any transfer within the donor balance, keeping all other portfolios fixed, only the recipient’s resulting 5% test determines continued success. For two portfolios within their limits, `two_portfolios` proves the aggregate issuance test holds and reaching its ceiling requires equal holdings. With three portfolios holding 5, 5 and 1 units out of 100, every portfolio passes while their sum exceeds the ceiling. The checks serve distinct purposes. No legislative defect is inferred.
 
 In `CnLaw.Semantics.NssfConcentration`, `before_iff`, `invalid_iff` and `assessed_iff` characterize the three outcomes. `all_checks_iff` gives necessary and sufficient conditions for all four checks.
+
+---
+
+## Protection of returned overseas Chinese and their relatives — benefits after settlement abroad
+
+The [PRC Law on the Protection of the Rights and Interests of Returned Overseas Chinese and Their Relatives](https://www.gjxfj.gov.cn/gjxfj/xxgk/fgwj/flfg/webinfo/2016/03/1460585589853219.htm) (`cn_06_003`) took effect on 1991-01-01. The model uses the second amendment of 2009-08-27. Both paragraphs of Article 20 and Article 28 match `lexifina/china-law@8cfb75cf` including punctuation.
+Module `CnLaw.Semantics.Social.ReturnedOverseasChinese.Settlement`, namespace `CnLaw.Semantics.ReturnedOverseasChinese`.
+
+| Provision | Rule and limits | Public theorems |
+| --- | --- | --- |
+| Art. 20(1), final clause | No organization or individual may impair the lawful interests of a returned overseas Chinese person or a qualifying relative who settles abroad with approval. Applying or travelling alone does not establish settlement. | `nonImpairment_iff`, `no_settlement` |
+| Art. 20(2) | For covered employees who settle abroad after special retirement (离休), retirement (退休) or withdrawal from service (退职), test continuation of each existing special retirement payment, retirement payment, withdrawal payment or pension separately. | `continuation_iff` |
+| Art. 28 | Stopping, withholding, appropriating or diverting a covered payment triggers an order by the relevant unit or competent authority to pay arrears, together with compensation according to law. | `arrears_iff`, `outside_scope` |
+| Art. 28 | Administrative discipline applies to directly responsible supervisors and other directly responsible personnel. Criminal liability requires a crime. | `personal_effects_iff` |
+
+Anonymous examples check missing approval and pension evidence for a retired relative, all three evidence states for diversion of a withdrawal payment, and the following synthetic case. A returned overseas Chinese special retiree settles abroad. The payment is withheld, the supervisor is directly responsible and no crime occurred. Arrears, compensation and discipline follow. If only direct responsibility becomes uncertain, discipline remains unresolved while monetary remedies stand. Ruling out the sole act of withholding removes all three triggers. Diversion alone also triggers monetary remedies for a covered withdrawal payment.
+
+Article 23(1) of the [Implementing Measures, State Council Order No. 410](https://xzfg.moj.gov.cn/law/download?LawID=89&t=1781839280328&type=pdf), effective 2004-07-01, addresses retirement or special retirement under national rules, approval to settle abroad, pension collection by proxy and proof of life. The model tests only express statutory conditions. Missing approval evidence can leave Article 20(1) unresolved while paragraph 2 is assessed separately. This does not establish actual eligibility to collect without approval. Review is needed on withdrawal from service and collection procedures. Status, existing entitlement, conduct and criminal elements require external findings. The model determines neither amounts nor a legislative defect.
 
 ---
 
