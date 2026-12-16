@@ -17,6 +17,10 @@ OFFICIAL_HOSTS = {"jdjc.mof.gov.cn", "rsj.beijing.gov.cn", "www.bjdch.gov.cn",
                    "www.ssf.gov.cn", "nync.ln.gov.cn", "www.mee.gov.cn", "chinajob.mohrss.gov.cn",
                    "www.beijing.gov.cn", "www.guide.gov.cn", "jiangsu.chinatax.gov.cn", "rsj.liaoyuan.gov.cn", "www.mof.gov.cn", "rsj.sh.gov.cn", "app.www.gov.cn", "www.shanghai.gov.cn", "www.mohrss.gov.cn", "www.mct.gov.cn", "hrss.zs.gov.cn", "www.sz.gov.cn", "www.npc.gov.cn"}
 DEFAULT_BODY_SELECTORS = ("class:txt_txt", "id:zoom", "class:TRS_Editor")
+# 全国人大网仅对该专利法页面提供明文 HTTP；不得推广到其它路径或重定向目标。
+HTTP_OFFICIAL_URLS = {
+    "http://www.npc.gov.cn/c2/c30834/202011/t20201119_308800.html",
+}
 BLOCKS = {"article", "blockquote", "br", "div", "h1", "h2", "h3", "h4", "h5",
           "h6", "li", "p", "section", "td", "th"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
@@ -185,11 +189,15 @@ def extract_official_pdf_text(source: OfficialSource, raw: str) -> str:
 
 def _validate_url(url: str) -> None:
     parts = urllib.parse.urlsplit(url)
-    # The NPC site only serves its December 2017 law pages over plain HTTP.
-    npc_http = parts.scheme == "http" and parts.hostname == "www.npc.gov.cn"
-    if (parts.scheme != "https" and not npc_http) or parts.hostname not in OFFICIAL_HOSTS or (
-        parts.username or parts.password or parts.port not in (None, 443, 80 if npc_http else None)
-    ):
+    # 明文 HTTP 仅允许确切需要的官方页面；精确匹配同时排除其它路径、端口、
+    # 查询串、凭据以及经重定向改变后的 URL。
+    exact_http = parts.scheme == "http" and url in HTTP_OFFICIAL_URLS
+    if exact_http:
+        if parts.hostname not in OFFICIAL_HOSTS or parts.username or parts.password:
+            raise ValueError(f"Unsupported official source URL: {url}")
+        return
+    if (parts.scheme != "https" or parts.hostname not in OFFICIAL_HOSTS or
+            parts.username or parts.password or parts.port not in (None, 443)):
         raise ValueError(f"Unsupported official source URL: {url}")
 
 

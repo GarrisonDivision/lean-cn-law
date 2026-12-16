@@ -63,23 +63,35 @@ theorem design_scope_governed_by_pictures_iff (f : DesignScopeFacts) :
   unfold designScopeGovernedByPictures
   rw [FactStatus.and_eq_established_iff, not_established]
 
-/-- 第 65 条：侵权纠纷的协商、起诉与行政处理，十五日起诉期限与强制执行。 -/
+/-- 第 65 条：侵权纠纷的协商、起诉与行政处理，十五日起诉期限与强制执行。
+    不愿协商或者协商不成，即打开起诉或者请求行政处理的途径；已走哪条途径另行记录。 -/
 @[legal_model] structure InfringementDisputeFacts where
+  unwillingToConsult : FactStatus
   consultationFailed : FactStatus
   lawsuitChosen : FactStatus
   departmentHandlingRequested : FactStatus
 
+/-- 起诉或者请求行政处理的途径是否开放，取决于不愿协商或者协商不成。 -/
 @[legal_model] def judicialOrAdministrativeRemedyAvailable
     (f : InfringementDisputeFacts) : FactStatus :=
-  f.consultationFailed.and (f.lawsuitChosen.or f.departmentHandlingRequested)
+  f.unwillingToConsult.or f.consultationFailed
+
+/-- 已选择起诉或者请求行政处理，用于另行记录实际走过的途径。 -/
+@[legal_model] def remedyPathTaken (f : InfringementDisputeFacts) : FactStatus :=
+  f.lawsuitChosen.or f.departmentHandlingRequested
 
 theorem judicial_or_administrative_remedy_available_iff
     (f : InfringementDisputeFacts) :
     judicialOrAdministrativeRemedyAvailable f = .established ↔
-      f.consultationFailed = .established ∧
-        (f.lawsuitChosen = .established ∨ f.departmentHandlingRequested = .established) := by
+      f.unwillingToConsult = .established ∨ f.consultationFailed = .established := by
   unfold judicialOrAdministrativeRemedyAvailable
-  rw [FactStatus.and_eq_established_iff, or_established]
+  rw [or_established]
+
+theorem remedy_path_taken_iff (f : InfringementDisputeFacts) :
+    remedyPathTaken f = .established ↔
+      f.lawsuitChosen = .established ∨ f.departmentHandlingRequested = .established := by
+  unfold remedyPathTaken
+  rw [or_established]
 
 @[legal_model] structure AdministrativeOrderFacts where
   infringementEstablished : FactStatus
@@ -487,52 +499,121 @@ theorem pre_litigation_evidence_preservation_available_iff
   unfold preLitigationEvidencePreservationAvailable
   rw [FactStatus.and_eq_established_iff]
 
-/-- 第 74 条：侵犯专利权的三年诉讼时效及临时保护使用费的诉讼时效起算。 -/
+/-- 第 74 条：侵犯专利权的三年诉讼时效及临时保护使用费的诉讼时效起算。
+    最终期限为已核定并扣除中止、中断与顺延后的届满日（公历序数日），
+    模型以主张日与最终期限比较，不再以经过的整年数判定。 -/
 @[legal_model] structure InfringementLimitationFacts where
   knowsInfringementAndInfringer : FactStatus
-  yearsSinceKnowledge : Nat
+  claimDate : Nat
+  finalDeadline : Nat
 
 @[legal_model] def infringementLimitationTimely (f : InfringementLimitationFacts) : FactStatus :=
-  f.knowsInfringementAndInfringer.and (FactStatus.ofBool (f.yearsSinceKnowledge ≤ 3))
+  f.knowsInfringementAndInfringer.and (FactStatus.ofBool (f.claimDate ≤ f.finalDeadline))
 
 theorem infringement_limitation_timely_iff (f : InfringementLimitationFacts) :
     infringementLimitationTimely f = .established ↔
-      f.knowsInfringementAndInfringer = .established ∧ f.yearsSinceKnowledge ≤ 3 := by
+      f.knowsInfringementAndInfringer = .established ∧ f.claimDate ≤ f.finalDeadline := by
   simp [infringementLimitationTimely, FactStatus.and_eq_established_iff, ofBool_established]
 
-theorem infringement_limitation_after_three_years (f : InfringementLimitationFacts)
-    (h : 3 < f.yearsSinceKnowledge) : infringementLimitationTimely f = .negated := by
+theorem infringement_limitation_after_deadline (f : InfringementLimitationFacts)
+    (h : f.finalDeadline < f.claimDate) : infringementLimitationTimely f = .negated := by
   unfold infringementLimitationTimely
-  have hb : FactStatus.ofBool (f.yearsSinceKnowledge ≤ 3) = .negated := by
+  have hb : FactStatus.ofBool (f.claimDate ≤ f.finalDeadline) = .negated := by
     simp [FactStatus.ofBool, Nat.not_le.mpr h]
   rw [hb]
   cases f.knowsInfringementAndInfringer <;> rfl
 
+/-- 第 74 条第 1 款起算下：主张日恰为核定最终届满日，时效是否显著取决于知悉事实。 -/
+theorem infringement_limitation_on_deadline (f : InfringementLimitationFacts)
+    (h : f.claimDate = f.finalDeadline) :
+    infringementLimitationTimely f = f.knowsInfringementAndInfringer := by
+  unfold infringementLimitationTimely
+  simp [h]
+  cases f.knowsInfringementAndInfringer <;> rfl
+
+/-- 第 74 条第 1 款起算下：届满次日提出主张，时效不成立。 -/
+theorem infringement_limitation_day_after_deadline (f : InfringementLimitationFacts)
+    (h : f.claimDate = f.finalDeadline + 1) :
+    infringementLimitationTimely f = .negated := by
+  apply infringement_limitation_after_deadline
+  rw [h]
+  exact Nat.lt_succ_self _
+
 @[legal_model] structure ProvisionalFeeLimitationFacts where
   knowsUse : FactStatus
   knewBeforeGrant : Bool
-  yearsSinceKnowledge : Nat
-  yearsSinceGrant : Nat
+  claimDate : Nat
+  deadlineFromKnowledge : Nat
+  deadlineFromGrant : Nat
+
+/-- 临时保护使用费时效的最终期限：授权前已知悉的以授权日起算，否则以知悉日起算。 -/
+@[legal_model] def provisionalFeeFinalDeadline (f : ProvisionalFeeLimitationFacts) : Nat :=
+  if f.knewBeforeGrant then f.deadlineFromGrant else f.deadlineFromKnowledge
 
 @[legal_model] def provisionalFeeLimitationTimely
     (f : ProvisionalFeeLimitationFacts) : FactStatus :=
-  f.knowsUse.and (FactStatus.ofBool
-    (if f.knewBeforeGrant then f.yearsSinceGrant ≤ 3 else f.yearsSinceKnowledge ≤ 3))
+  f.knowsUse.and (FactStatus.ofBool (f.claimDate ≤ provisionalFeeFinalDeadline f))
 
 theorem provisional_fee_limitation_timely_iff (f : ProvisionalFeeLimitationFacts) :
     provisionalFeeLimitationTimely f = .established ↔
-      f.knowsUse = .established ∧
-        (if f.knewBeforeGrant then f.yearsSinceGrant ≤ 3 else f.yearsSinceKnowledge ≤ 3) := by
-  unfold provisionalFeeLimitationTimely
-  rw [FactStatus.and_eq_established_iff]
-  cases f.knewBeforeGrant <;> simp [ofBool_established]
+      f.knowsUse = .established ∧ f.claimDate ≤ provisionalFeeFinalDeadline f := by
+  simp [provisionalFeeLimitationTimely, FactStatus.and_eq_established_iff, ofBool_established]
 
 theorem provisional_fee_limitation_runs_from_grant (f : ProvisionalFeeLimitationFacts)
     (h : f.knewBeforeGrant = true) :
     provisionalFeeLimitationTimely f =
-      f.knowsUse.and (FactStatus.ofBool (f.yearsSinceGrant ≤ 3)) := by
-  unfold provisionalFeeLimitationTimely
+      f.knowsUse.and (FactStatus.ofBool (f.claimDate ≤ f.deadlineFromGrant)) := by
+  unfold provisionalFeeLimitationTimely provisionalFeeFinalDeadline
   simp [h]
+
+theorem provisional_fee_limitation_runs_from_knowledge (f : ProvisionalFeeLimitationFacts)
+    (h : f.knewBeforeGrant = false) :
+    provisionalFeeLimitationTimely f =
+      f.knowsUse.and (FactStatus.ofBool (f.claimDate ≤ f.deadlineFromKnowledge)) := by
+  unfold provisionalFeeLimitationTimely provisionalFeeFinalDeadline
+  simp [h]
+
+/-- 授权日起算：届满日当日主张，时效取决于知悉事实。 -/
+theorem provisional_fee_limitation_on_deadline_from_grant
+    (f : ProvisionalFeeLimitationFacts) (h : f.knewBeforeGrant = true)
+    (hd : f.claimDate = f.deadlineFromGrant) :
+    provisionalFeeLimitationTimely f = f.knowsUse := by
+  rw [provisional_fee_limitation_runs_from_grant f h]
+  simp [hd]
+  cases f.knowsUse <;> rfl
+
+/-- 授权日起算：届满次日主张，时效不成立。 -/
+theorem provisional_fee_limitation_day_after_deadline_from_grant
+    (f : ProvisionalFeeLimitationFacts) (h : f.knewBeforeGrant = true)
+    (hd : f.claimDate = f.deadlineFromGrant + 1) :
+    provisionalFeeLimitationTimely f = .negated := by
+  rw [provisional_fee_limitation_runs_from_grant f h]
+  have hb : FactStatus.ofBool (f.claimDate ≤ f.deadlineFromGrant) = .negated := by
+    rw [hd]
+    simp [FactStatus.ofBool, Nat.not_le.mpr (Nat.lt_succ_self f.deadlineFromGrant)]
+  rw [hb]
+  cases f.knowsUse <;> rfl
+
+/-- 知悉日起算：届满日当日主张，时效取决于知悉事实。 -/
+theorem provisional_fee_limitation_on_deadline_from_knowledge
+    (f : ProvisionalFeeLimitationFacts) (h : f.knewBeforeGrant = false)
+    (hd : f.claimDate = f.deadlineFromKnowledge) :
+    provisionalFeeLimitationTimely f = f.knowsUse := by
+  rw [provisional_fee_limitation_runs_from_knowledge f h]
+  simp [hd]
+  cases f.knowsUse <;> rfl
+
+/-- 知悉日起算：届满次日主张，时效不成立。 -/
+theorem provisional_fee_limitation_day_after_deadline_from_knowledge
+    (f : ProvisionalFeeLimitationFacts) (h : f.knewBeforeGrant = false)
+    (hd : f.claimDate = f.deadlineFromKnowledge + 1) :
+    provisionalFeeLimitationTimely f = .negated := by
+  rw [provisional_fee_limitation_runs_from_knowledge f h]
+  have hb : FactStatus.ofBool (f.claimDate ≤ f.deadlineFromKnowledge) = .negated := by
+    rw [hd]
+    simp [FactStatus.ofBool, Nat.not_le.mpr (Nat.lt_succ_self f.deadlineFromKnowledge)]
+  rw [hb]
+  cases f.knowsUse <;> rfl
 
 /-- 第 75 条：不视为侵犯专利权的五项法定情形，以及先用权与行政审批例外。 -/
 @[legal_model] structure EnumeratedNonInfringementFacts where
@@ -654,6 +735,7 @@ theorem drug_administrative_adjudication_available_iff
   claimScopeGovernedByClaims : ClaimScopeFacts → FactStatus
   designScopeGovernedByPictures : DesignScopeFacts → FactStatus
   judicialOrAdministrativeRemedyAvailable : InfringementDisputeFacts → FactStatus
+  remedyPathTaken : InfringementDisputeFacts → FactStatus
   administrativeLawsuitTimely : AdministrativeOrderFacts → FactStatus
   compulsoryEnforcementAvailable : OrderEnforcementFacts → FactStatus
   damagesMediationAvailable : DamagesMediationFacts → FactStatus
@@ -692,7 +774,7 @@ theorem drug_administrative_adjudication_available_iff
 
 @[legal_model] def moduleJudgments : ModuleJudgments :=
   ⟨claimScopeGovernedByClaims, designScopeGovernedByPictures,
-    judicialOrAdministrativeRemedyAvailable, administrativeLawsuitTimely,
+    judicialOrAdministrativeRemedyAvailable, remedyPathTaken, administrativeLawsuitTimely,
     compulsoryEnforcementAvailable, damagesMediationAvailable, civilLawsuitAfterFailedMediation,
     methodBurdenOnManufacturer, methodBurdenDischarged, evaluationReportEvidence,
     priorArtDefenseEstablished, patentInfringementNotConstituted,
@@ -794,9 +876,9 @@ theorem drug_administrative_adjudication_available_iff
     scopeNote :=
       "仅核验法定条件组合、期限界限与数额上限；不判断是否落入保护范围、是否属于现有技术或者现有设计、是否构成假冒专利、侵权损失或者利益的具体数额、是否需要采取保全措施以及药品专利链接的实体判断。"
     assumptions :=
-      ["期限以外部核定的天数或者整年数表示；'内'按不超过法定期间处理；金额以人民币元为单位并采用精确整数；起诉、登记、通知与证据等均由外部核定；FactStatus 采用强 Kleene 三值逻辑，未定不视为否定。"]
+      ["期限以外部核定的最终期限（公历序数日，已扣除中止、中断与顺延）与主张日比较；金额以人民币元为单位并采用精确整数；起诉、登记、通知与证据等均由外部核定；FactStatus 采用强 Kleene 三值逻辑，未定不视为否定。"]
     externalFacts :=
-      ["权利要求内容或者图片、照片表示的外观设计是否成立及解释是否超出，是否协商不成、是否起诉或者请求行政处理、是否认定侵权成立并作出处理通知、收到通知及经过天数、是否起诉且是否停止侵权、是否请求调解及调解是否失败、是否属于新产品制造方法专利、是否制造同样产品、是否提供不同方法证明、是否提交专利权评价报告、是否提交现有技术或者现有设计证据、是否假冒专利及违法所得数额、是否构成犯罪、是否采取各项调查措施及当事人是否配合、是否在全国有重大影响、是否属于本行政区域或者跨区域、是否同一专利权、损失、利益与许可使用费是否确定及数额、是否故意且情节严重、是否尽力举证及侵权人是否拒绝提供或者提供虚假账簿资料、是否存在侵权或者即发侵权与难以弥补损害、证据是否可能灭失或者难以取得、是否知道侵权及侵权人、知道或者应当知道的时点与经过年数、是否属于第 75 条各项情形以及是否属于审批所需信息。"]
+      ["权利要求内容或者图片、照片表示的外观设计是否成立及解释是否超出，是否不愿协商或者协商不成、是否起诉或者请求行政处理、是否认定侵权成立并作出处理通知、收到通知及经过天数、是否起诉且是否停止侵权、是否请求调解及调解是否失败、是否属于新产品制造方法专利、是否制造同样产品、是否提供不同方法证明、是否提交专利权评价报告、是否提交现有技术或者现有设计证据、是否假冒专利及违法所得数额、是否构成犯罪、是否采取各项调查措施及当事人是否配合、是否在全国有重大影响、是否属于本行政区域或者跨区域、是否同一专利权、损失、利益与许可使用费是否确定及数额、是否故意且情节严重、是否尽力举证及侵权人是否拒绝提供或者提供虚假账簿资料、是否存在侵权或者即发侵权与难以弥补损害、证据是否可能灭失或者难以取得、是否知道侵权及侵权人、主张日与核定的最终期限、知道或者应当知道的时点以及是否属于第 75 条各项情形以及是否属于审批所需信息。"]
   } moduleJudgments
 
 end CnLaw.Semantics.PatentEnforcement
