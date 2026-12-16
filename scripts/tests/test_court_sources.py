@@ -404,5 +404,54 @@ class CourtSourcesTest(unittest.TestCase):
                 verify_civil_corpus(tmp_root, entries)
 
 
+    def test_http_exception_is_limited_to_exact_pinned_tender_source(self):
+        from court_sources import HTTP_OFFICIAL_URLS, _validate_url
+
+        tender = "http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-01/04/content_2036284.htm"
+        self.assertEqual(HTTP_OFFICIAL_URLS, {tender})
+        _validate_url(tender)
+        spec = next(s for s in SPECS if s.id == "tender_bidding_law")
+        self.assertEqual(spec.official_source.url, tender)
+        self.assertRegex(spec.official_source.expected_text_sha256 or "", r"^[0-9a-f]{64}$")
+        _validate_url("https://www.court.gov.cn/zixun/xiangqing/1.html")
+        for bad in (
+            "http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-01/04/content_2036285.htm",
+            "http://www.npc.gov.cn/",
+            "http://www.court.gov.cn/zixun/xiangqing/1.html",
+            "http://fake.npc.gov.cn/zgrdw/npc/xinwen/2018-01/04/content_2036284.htm",
+            tender + "?x=1",
+            tender + "#top",
+            tender.replace("http://", "http://user:pass@"),
+            tender.replace("http://www.npc.gov.cn", "http://www.npc.gov.cn:80"),
+            "https://www.court.gov.cn:8443/zixun/xiangqing/1.html",
+            "https://www.court.gov.cn:80/zixun/xiangqing/1.html",
+            "https://unlicensed.example.com/zixun/xiangqing/1.html",
+        ):
+            with self.subTest(url=bad):
+                with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
+                    _validate_url(bad)
+
+    def test_redirect_target_uses_same_exact_url_validation(self):
+        from unittest import mock
+        from court_sources import _OfficialRedirectHandler
+
+        handler = _OfficialRedirectHandler()
+        tender = "http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-01/04/content_2036284.htm"
+        for bad in (
+            "http://www.npc.gov.cn/other.html",
+            "http://www.npc.gov.cn/zgrdw/npc/xinwen/2018-01/04/content_2036285.htm",
+            "http://www.court.gov.cn/zixun/xiangqing/1.html",
+            "https://www.court.gov.cn:8443/zixun/xiangqing/1.html",
+        ):
+            with self.subTest(url=bad):
+                with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
+                    handler.redirect_request(None, None, 302, "Found", {}, bad)
+        with mock.patch("urllib.request.HTTPRedirectHandler.redirect_request", return_value="ok"):
+            for good in ("https://www.court.gov.cn/zixun/xiangqing/1.html", tender):
+                with self.subTest(url=good):
+                    self.assertEqual(
+                        handler.redirect_request(None, None, 302, "Found", {}, good), "ok")
+
+
 if __name__ == "__main__":
     unittest.main()
