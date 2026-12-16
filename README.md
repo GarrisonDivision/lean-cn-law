@@ -28,7 +28,7 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 | 核心维度 | 当前进度 | 说明 |
 |---|---|---|
 | **全国 300 部法律基础形式化** | `██████████` **100%** | 全部 **300 / 300 部**现行全国性法律完成结构化建模与全网排查（覆盖 **23,256 条**法条、**48,546 条**规则），同步完成 **584 部**国务院行政法规排查 |
-| **专题深度建模（Lean 4）** | `████████░░` **82.0%** | **246 / 300** 部全国性法律已有至少一个专题的规则模型与数学证明（每部法律只计一次），另覆盖 36 件司法解释、17 部行政法规与 38 件部门规章与地方细则，累计 14,386 项公开 Lean 证明。 |
+| **专题深度建模（Lean 4）** | `████████░░` **82.3%** | **247 / 300** 部全国性法律已有至少一个专题的规则模型与数学证明（每部法律只计一次），另覆盖 36 件司法解释、17 部行政法规与 38 件部门规章与地方细则，累计 14,689 项公开 Lean 证明。 |
 | **逐条机器对齐核验** | `█░░░░░░░░░` **0.35%** | 已完成 **82 / 23,249** 条现行法条的逐条原文对照与规则核验（已检视 96 组条文；仅计完整通过项，不含部分通过或待确认条文）。 |
 | **疑似漏洞发现与人工复核** | `█░░░░░░░░░` **2.2%** | 已人工复核确认 **16 项** · 机器筛出待复核 **711 项**（其中 **501 项**已附 Lean 4 证明） |
 <!-- status-summary:end -->
@@ -108,7 +108,7 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 需要我判断时再问，代我公开发布前先确认。
 ```
 
-仓库内置的[六个官方技能](.agents/skills/README.md)会自动按你的目标分工：有代码环境的助手负责查重、建模与验证，仅用浏览器也可直接参与法学复核。
+仓库内置的[官方 Agent Skills 套件](.agents/skills/README.md)会自动按你的目标分工：有代码环境的助手负责查重、建模与验证，仅用浏览器也可直接参与法学复核。
 
 ### 方式三：加入社区微信群与交流互动
 
@@ -150,7 +150,7 @@ LEAN-CHINA-LAW 是**中国首个面向成文法体系的开源 Lean 4 形式化�
 
 - **方法论输出**：美国移民法形式化项目 [lean-us-immigration](https://github.com/TingRubato/lean-us-immigration) 在其 `NOTICE` 中正式声明借鉴本项目的证明规范与语料复核流程。
 - **学术引用**：研究论文 [StatuteCert-CN](https://github.com/ctf714/lean-china-law) 正式引用本项目，评价我们**开创**（*pioneered*）了中国法 Lean 4 形式化探索；[LawDiff](https://github.com/hhr2449/LawDiff) 与 [Policy-Comparison](https://github.com/sgly2004/Policy-Comparison) 亦直接引用我们的案例与方法。
-- **语料与基准收录**：入选 [vjeux/slean](https://github.com/vjeux/slean) Lean 4.36 法律测试集与麻省理工学院 [GigaLean Corpus](https://github.com/ricfulop/mit-cba-gigalean-corpus)（收录 1,939 份形式化文件），六个官方 Agent Skills 已获 [AI SOTA Feed](https://github.com/FutureGadget/ai-sota-feed-bot) 收录。
+- **语料与基准收录**：入选 [vjeux/slean](https://github.com/vjeux/slean) Lean 4.36 法律测试集与麻省理工学院 [GigaLean Corpus](https://github.com/ricfulop/mit-cba-gigalean-corpus)（收录 1,939 份形式化文件），官方 Agent Skills 套件已获 [AI SOTA Feed](https://github.com/FutureGadget/ai-sota-feed-bot) 收录。
 
 ### 与美国同类项目 `lexifina/lean-us-law` 的直接对比
 

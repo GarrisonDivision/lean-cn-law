@@ -183,12 +183,19 @@ def extract_official_pdf_text(source: OfficialSource, raw: str) -> str:
     return _check_pin(source, "\n\n".join(body) + "\n")
 
 
+# 确需明文 HTTP 的法源按完整 URL 逐一登记：www.npc.gov.cn 的 TLS 握手在本机不可用，
+# 仅社会救助法这一次抓取走官方页面原样的 http，不放开域名、其他路径或 HTTP 重定向。
+PLAINTEXT_OFFICIAL_SOURCES = frozenset({
+    "http://www.npc.gov.cn/c2/c30834/202604/t20260430_454303.html",
+})
+
+
 def _validate_url(url: str) -> None:
     parts = urllib.parse.urlsplit(url)
-    # The NPC site serves some of its law pages over plain HTTP.
-    npc_http = parts.scheme == "http" and parts.hostname == "www.npc.gov.cn"
-    if (parts.scheme != "https" and not npc_http) or parts.hostname not in OFFICIAL_HOSTS or (
-        parts.username or parts.password or parts.port not in (None, 443, 80 if npc_http else None)
+    https = parts.scheme == "https"
+    plaintext = parts.scheme == "http" and url in PLAINTEXT_OFFICIAL_SOURCES
+    if (not https and not plaintext) or parts.hostname not in OFFICIAL_HOSTS or (
+        parts.username or parts.password or parts.port not in ((None, 443) if https else (None, 80))
     ):
         raise ValueError(f"Unsupported official source URL: {url}")
 

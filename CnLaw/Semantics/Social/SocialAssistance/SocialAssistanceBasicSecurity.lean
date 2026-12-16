@@ -357,18 +357,73 @@ theorem edgeToBasic_iff (p : EdgeSpecialPerson) :
           p.otherSpecialDifficulty = .established) := by
   simp [edgeToBasic, edgeSpecialEligible, FactStatus.and_eq_established_iff, or_established_iff]
 
-/-- 省级政府在低保标准或者指导标准基础上上浮一定比例确定边缘标准，比例由地方规定。 -/
-@[legal_auxiliary "上浮标准的纯算术：低保标准乘（100 加上浮百分比）再除以 100"]
-def upliftedStandard (basicStandard upliftPercent : Nat) : Nat :=
-  basicStandard * (100 + upliftPercent) / 100
+/-- 上浮标准的精确比值：边缘标准恰为 低保标准 ×（100 加上浮百分比）÷ 100。
+以（分子，分母）保存，不将除法结果截断为自然数，避免丢弃余数改变法定门槛。 -/
+@[legal_auxiliary "上浮标准的纯算术：保留正分母 100 的精确比值，不截断余数"]
+def upliftedStandardRatio (basicStandard upliftPercent : Nat) : Nat × Nat :=
+  (basicStandard * (100 + upliftPercent), 100)
 
-@[legal_model] def marginalStandardUplift : LegalModel (Nat → Nat → Nat) :=
+/-- 收入严格低于上浮后门槛的交叉相乘比较：收入 × 100 严格小于标准分子。
+分母 100 恒正，交叉相乘与精确比值的大小比较等价。 -/
+@[legal_auxiliary "上浮后门槛的交叉相乘比较，正分母 100 恒正"]
+def incomeBelowUplifted (income basicStandard upliftPercent : Nat) : Bool :=
+  decide (income * 100 < basicStandard * (100 + upliftPercent))
+
+/-- 交叉相乘与正分母精确比值比较等价。 -/
+@[legal_auxiliary "正分母 100 下交叉相乘与有理数比值比较的一致性"]
+theorem incomeBelowUplifted_iff_ratio (income basic percent : Nat) :
+    incomeBelowUplifted income basic percent = true ↔
+      (income : Rat) < (basic : Rat) * (100 + (percent : Rat)) / 100 := by
+  unfold incomeBelowUplifted
+  rw [decide_eq_true_eq]
+  have hc : (0 : Rat) < 100 := by decide
+  rw [Rat.lt_div_iff hc]
+  push_cast
+  constructor
+  · intro h
+    exact_mod_cast h
+  · intro h
+    exact_mod_cast h
+
+@[legal_model] structure UpliftFacts where
+  perCapitaIncome : Nat
+  basicStandard : Nat
+  upliftPercent : Nat
+  propertyCompliant : FactStatus
+
+@[legal_model] def marginalUpliftEligible (f : UpliftFacts) : FactStatus :=
+  (FactStatus.ofBool (incomeBelowUplifted f.perCapitaIncome f.basicStandard f.upliftPercent)).and
+    f.propertyCompliant
+
+/-- 第3款的比例与第1款资格联算：以低保标准或指导标准为基数，按省级政府确定的比例上浮
+确定边缘标准；家庭人均收入严格低于该精确上浮标准且财产状况符合规定的，属于低保边缘家庭。 -/
+@[legal_model] def marginalStandardUplift : LegalModel (UpliftFacts → FactStatus) :=
   ⟨{ source := art21p3
-     methods := [.literal]
-     conclusion := "省级政府在最低生活保障标准或者指导标准基础上，按一定上浮比例确定最低生活保障边缘家庭标准或者指导标准。"
-     scopeNote := "上浮百分比作为地方参数输入；只给出比例计算，不决定具体比例。"
-     externalFacts := ["当地最低生活保障标准或者指导标准、省级人民政府确定的上浮比例。"] },
-   fun basic percent => upliftedStandard basic percent⟩
+     supporting := [⟨art21p1, .relatedProvision, "第1款以家庭人均收入低于当地最低生活保障边缘家庭标准且财产状况符合规定为要件。"⟩]
+     methods := [.literal, .systematic]
+     conclusion := "省级政府在最低生活保障标准或者指导标准基础上，按一定比例上浮确定最低生活保障边缘家庭标准或者指导标准；家庭人均收入按正分母交叉相乘严格低于该上浮标准的，属于最低生活保障边缘家庭。"
+     scopeNote := "低保标准或者指导标准与上浮百分比均为地方参数；标准按精确比值计算，收入与标准的比较用交叉相乘，保留余数，不作整数截断。"
+     assumptions := ["低保标准或者指导标准、上浮百分比均为地方公布的非负整数，上浮百分比按百分数计；收入与标准以同一分币口径计量。"]
+     externalFacts := ["当地最低生活保障标准或者指导标准、省级人民政府确定的上浮比例、家庭人均收入、财产状况。"] },
+   marginalUpliftEligible⟩
+
+theorem marginalUpliftEligible_iff (f : UpliftFacts) :
+    marginalUpliftEligible f = .established ↔
+      f.perCapitaIncome * 100 < f.basicStandard * (100 + f.upliftPercent) ∧
+        f.propertyCompliant = .established := by
+  simp [marginalUpliftEligible, incomeBelowUplifted, FactStatus.and_eq_established_iff, ofBool_decide_iff]
+
+/-- 比例与资格联算的全称性质覆盖三类边界：整除（10000 分上浮 50% 得 15000 分）、
+余数非零且收入等于截断值（10001 分上浮 50%，精确门槛 15001.5 分，收入 15001 分成立）、
+收入恰等于精确标准（20000 分上浮 50% 得 30000 分，不成立）；财产待核时整体待核。 -/
+theorem marginal_uplift_joint_cases :
+    marginalUpliftEligible ⟨14999, 10000, 50, .established⟩ = .established ∧
+    marginalUpliftEligible ⟨15000, 10000, 50, .established⟩ = .negated ∧
+    marginalUpliftEligible ⟨15001, 10001, 50, .established⟩ = .established ∧
+    marginalUpliftEligible ⟨15002, 10001, 50, .established⟩ = .negated ∧
+    marginalUpliftEligible ⟨30000, 20000, 50, .established⟩ = .negated ∧
+    marginalUpliftEligible ⟨15001, 10001, 50, .undetermined⟩ = .undetermined := by
+  decide
 
 /-! ## 第二十二条：刚性支出困难家庭的双阈值与比例 -/
 
@@ -386,7 +441,8 @@ def upliftedStandard (basicStandard upliftPercent : Nat) : Nat :=
   prescribedPercent : Nat
 
 @[legal_model] def expenseRatioExceeds (f : RigidFacts) : FactStatus :=
-  FactStatus.ofBool (decide (f.totalIncome * f.prescribedPercent < f.necessaryExpense * 100))
+  if f.totalIncome = 0 then .undetermined
+  else FactStatus.ofBool (decide (f.totalIncome * f.prescribedPercent < f.necessaryExpense * 100))
 
 @[legal_model] def rigidEligible (f : RigidFacts) : FactStatus :=
   (FactStatus.ofBool (decide (f.perCapitaIncome < f.priorYearDisposableIncome))).and
@@ -397,22 +453,31 @@ def upliftedStandard (basicStandard upliftPercent : Nat) : Nat :=
      supporting := [⟨art23, .relatedProvision, "四类救助对象的收入、财产等状况认定办法由省级人民政府制定。"⟩]
      methods := [.literal, .systematic]
      conclusion := "家庭人均收入低于上年度当地居民人均可支配收入、财产状况符合当地规定，且必需支出占家庭总收入比例超过设区的市级以上地方人民政府规定比例的，属于刚性支出困难家庭，依实际需要给予必要医疗、教育等救助。"
-     scopeNote := "占比按严格超过判断；规定比例和上年度人均可支配收入为地方参数，不内嵌数值。"
-     assumptions := ["家庭总收入与必需支出按同一统计口径计量；家庭总收入为零时以交叉相乘判定。"]
+     scopeNote := "占比按严格超过判断；规定比例和上年度人均可支配收入为地方参数，不内嵌数值。家庭总收入为零时占比无定义，该情形单列为待核，由地方认定口径另行规定，不据交叉相乘推出全国性的资格判断。"
+     assumptions := ["家庭总收入与必需支出按同一统计口径计量；家庭总收入为零时占比无定义，模型返回待核，不作成立或否定的推定。"]
      externalFacts := ["家庭人均收入、上年度当地居民人均可支配收入、财产状况、必需支出、家庭总收入及地方规定比例。"] },
    rigidEligible⟩
 
-theorem expenseRatioExceeds_iff (f : RigidFacts) :
+theorem expenseRatioExceeds_iff (f : RigidFacts) (h : f.totalIncome ≠ 0) :
     expenseRatioExceeds f = .established ↔
       f.totalIncome * f.prescribedPercent < f.necessaryExpense * 100 := by
-  simp [expenseRatioExceeds, ofBool_decide_iff]
+  simp [expenseRatioExceeds, h, ofBool_decide_iff]
+
+/-- 家庭总收入为零时占比无定义：单列为待核（地方口径另行认定），
+不因必需支出从 0 分到 1 分就由交叉相乘推出全国性的资格成立。 -/
+theorem expenseRatioExceeds_zero_denominator (expense percent : Nat) :
+    expenseRatioExceeds ⟨0, 0, .established, expense, 0, percent⟩ = .undetermined := by
+  simp [expenseRatioExceeds]
 
 theorem rigidEligible_iff (f : RigidFacts) :
     rigidEligible f = .established ↔
       f.perCapitaIncome < f.priorYearDisposableIncome ∧
         f.propertyCompliant = .established ∧
+        f.totalIncome ≠ 0 ∧
         f.totalIncome * f.prescribedPercent < f.necessaryExpense * 100 := by
-  simp [rigidEligible, expenseRatioExceeds, FactStatus.and_eq_established_iff, ofBool_decide_iff]
+  by_cases h : f.totalIncome = 0
+  · simp [rigidEligible, expenseRatioExceeds, h, FactStatus.and_eq_established_iff]
+  · simp [rigidEligible, expenseRatioExceeds, h, FactStatus.and_eq_established_iff, ofBool_decide_iff]
 
 /-- 收入恰好等于上年度人均可支配收入时不成立；刚好等于规定比例亦不成立（须“超过”）。 -/
 theorem rigid_boundaries (d : Nat) (h : 0 < d) :
@@ -434,24 +499,29 @@ theorem rigid_boundaries (d : Nat) (h : 0 < d) :
     (ofBool_decide_iff _).2 h2
   have hC0 : FactStatus.ofBool (decide (10000 * 50 < 100000 * 100)) = .established :=
     (ofBool_decide_iff _).2 (by decide)
+  have h0 : (10000 : Nat) ≠ 0 := by decide
   refine ⟨?_, ?_, ?_, ?_⟩
   · unfold rigidEligible expenseRatioExceeds
-    change (FactStatus.ofBool (decide (d - 1 < d))).and
-      (FactStatus.established.and
-        (FactStatus.ofBool (decide (10000 * 50 < 100000 * 100)))) = .established
-    rw [hLt, hC0]; rfl
-  · unfold rigidEligible
-    change (FactStatus.ofBool (decide (d < d))).and _ = .negated
-    rw [hNot]; rfl
+    rw [ite_eq_right h0, hLt, hC0]; rfl
   · unfold rigidEligible expenseRatioExceeds
-    change (FactStatus.ofBool (decide (d - 1 < d))).and
-      (FactStatus.established.and
-        (FactStatus.ofBool (decide (10000 * 50 < 5000 * 100)))) = .negated
-    rw [hLt, hC1]; rfl
+    rw [ite_eq_right h0, hNot]; rfl
   · unfold rigidEligible expenseRatioExceeds
-    change (FactStatus.ofBool (decide (d - 1 < d))).and
-      (FactStatus.established.and
-        (FactStatus.ofBool (decide (10000 * 50 < 5001 * 100)))) = .established
-    rw [hLt, hC2]; rfl
+    rw [ite_eq_right h0, hLt, hC1]; rfl
+  · unfold rigidEligible expenseRatioExceeds
+    rw [ite_eq_right h0, hLt, hC2]; rfl
+
+/-- 家庭总收入为零时，即使人均收入低于上年度标准和财产合规，整体仍待核：
+不会因必需支出从 0 分变为 1 分而转为成立。 -/
+theorem rigid_zero_income_pending (d : Nat) (h : 0 < d) :
+    rigidEligible ⟨d - 1, d, .established, 0, 0, 50⟩ = .undetermined ∧
+    rigidEligible ⟨d - 1, d, .established, 1, 0, 50⟩ = .undetermined := by
+  have hlt : d - 1 < d := Nat.sub_lt h (by decide)
+  have hLt : FactStatus.ofBool (decide (d - 1 < d)) = .established :=
+    (ofBool_decide_iff _).2 hlt
+  refine ⟨?_, ?_⟩
+  · unfold rigidEligible expenseRatioExceeds
+    rw [hLt]; rfl
+  · unfold rigidEligible expenseRatioExceeds
+    rw [hLt]; rfl
 
 end CnLaw.Semantics.Social.SocialAssistance.SocialAssistanceBasicSecurity
