@@ -28,7 +28,7 @@ Current progress at a glance (full breakdowns on the [Progress Dashboard](https:
 | Dimension | Progress | Overview |
 |---|---|---|
 | **300 National Laws: Baseline Formalization** | `██████████` **100%** | All **300 / 300** active national laws structured and screened (**23,256** articles, **48,546** rules), plus **584** State Council administrative regulations |
-| **Topic-Level Modeling (Lean 4)** | `████████░░` **82.3%** | **247 / 300** national laws have a rule model and proof for at least one topic (each law counts once), plus 36 judicial interpretations, 17 administrative regulations, and 38 departmental and local rules (14,694 public Lean proofs in total). |
+| **Topic-Level Modeling (Lean 4)** | `████████░░` **82.3%** | **247 / 300** national laws have a rule model and proof for at least one topic (each law counts once), plus 36 judicial interpretations, 17 administrative regulations, and 38 departmental and local rules (14,659 public Lean proofs in total). |
 | **Article-Level Machine Verification** | `█░░░░░░░░░` **0.35%** | **82 / 23,249** active numbered articles passed full verbatim text-to-rule machine verification (104 article groups checked; partial or uncertain items excluded). |
 | **Defect Discovery & Human Legal Review** | `█░░░░░░░░░` **2.2%** | **16** confirmed by legal review · **711** machine-screened candidates awaiting review (**501** backed by Lean 4 proofs) |
 <!-- status-summary:end -->
@@ -272,6 +272,12 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
       </a>
     </td>
     <td align="center" width="145">
+      <a href="https://github.com/byronwangby-rgb">
+        <img src="https://avatars.githubusercontent.com/u/289594356?v=4&amp;s=96" width="64" height="64" alt="byronwangby-rgb" /><br />
+        <sub><b>@byronwangby-rgb</b></sub>
+      </a>
+    </td>
+    <td align="center" width="145">
       <a href="https://github.com/Charlie-Wang-03">
         <img src="https://avatars.githubusercontent.com/u/133667618?v=4&amp;s=96" width="64" height="64" alt="Charlie-Wang-03" /><br />
         <sub><b>@Charlie-Wang-03</b></sub>
@@ -283,14 +289,14 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@ChenfaZheng</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/congwen-dotcom">
         <img src="https://avatars.githubusercontent.com/u/319395646?v=4&amp;s=96" width="64" height="64" alt="congwen-dotcom" /><br />
         <sub><b>@congwen-dotcom</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/crazywoola">
         <img src="https://avatars.githubusercontent.com/u/100913391?v=4&amp;s=96" width="64" height="64" alt="crazywoola" /><br />
@@ -298,9 +304,15 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
       </a>
     </td>
     <td align="center" width="145">
-      <a href="https://github.com/FDU-MATH-admin">
-        <img src="https://avatars.githubusercontent.com/u/110413956?u=aec092bf08400ec58d21072d8e90808f9de4c39a&amp;v=4&amp;s=96" width="64" height="64" alt="FDU-MATH-admin" /><br />
-        <sub><b>@FDU-MATH-admin</b></sub>
+      <a href="https://github.com/cuplerGan">
+        <img src="https://avatars.githubusercontent.com/u/270274574?v=4&amp;s=96" width="64" height="64" alt="cuplerGan" /><br />
+        <sub><b>@cuplerGan</b></sub>
+      </a>
+    </td>
+    <td align="center" width="145">
+      <a href="https://github.com/Furinaaa-Cancan">
+        <img src="https://avatars.githubusercontent.com/u/178565715?u=a7babda47b0d2841a5d1d2285c9cd7897790834d&amp;v=4&amp;s=96" width="64" height="64" alt="Furinaaa-Cancan" /><br />
+        <sub><b>@Furinaaa-Cancan</b></sub>
       </a>
     </td>
     <td align="center" width="145">
@@ -309,6 +321,8 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@GarrisonDivision</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/HDH666">
         <img src="https://avatars.githubusercontent.com/u/64251988?v=4&amp;s=96" width="64" height="64" alt="HDH666" /><br />
@@ -321,8 +335,6 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@jiashenggu</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/King-ty">
         <img src="https://avatars.githubusercontent.com/u/56447783?v=4&amp;s=96" width="64" height="64" alt="King-ty" /><br />
@@ -335,6 +347,14 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@laazy</b></sub>
       </a>
     </td>
+    <td align="center" width="145">
+      <a href="https://github.com/LaDeFire">
+        <img src="https://avatars.githubusercontent.com/u/302746471?v=4&amp;s=96" width="64" height="64" alt="LaDeFire" /><br />
+        <sub><b>@LaDeFire</b></sub>
+      </a>
+    </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/LaugHan">
         <img src="https://avatars.githubusercontent.com/u/41116918?v=4&amp;s=96" width="64" height="64" alt="LaugHan" /><br />
@@ -353,8 +373,6 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@linbing110</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Luminous50">
         <img src="https://avatars.githubusercontent.com/u/367756206?v=4&amp;s=96" width="64" height="64" alt="Luminous50" /><br />
@@ -367,6 +385,8 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@maix00</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/mengmengjiang1999">
         <img src="https://avatars.githubusercontent.com/u/37472162?v=4&amp;s=96" width="64" height="64" alt="mengmengjiang1999" /><br />
@@ -385,8 +405,6 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@Nimm0ny</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Penryn-wu">
         <img src="https://avatars.githubusercontent.com/u/317384188?v=4&amp;s=96" width="64" height="64" alt="Penryn-wu" /><br />
@@ -397,6 +415,14 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
       <a href="https://github.com/picasso250">
         <img src="https://avatars.githubusercontent.com/u/1884104?v=4&amp;s=96" width="64" height="64" alt="picasso250" /><br />
         <sub><b>@picasso250</b></sub>
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="145">
+      <a href="https://github.com/randomcat4">
+        <img src="https://avatars.githubusercontent.com/u/273058269?v=4&amp;s=96" width="64" height="64" alt="randomcat4" /><br />
+        <sub><b>@randomcat4</b></sub>
       </a>
     </td>
     <td align="center" width="145">
@@ -417,6 +443,12 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@SamirXueFCIPS</b></sub>
       </a>
     </td>
+    <td align="center" width="145">
+      <a href="https://github.com/SCP-2048">
+        <img src="https://avatars.githubusercontent.com/u/64072482?v=4&amp;s=96" width="64" height="64" alt="SCP-2048" /><br />
+        <sub><b>@SCP-2048</b></sub>
+      </a>
+    </td>
   </tr>
   <tr>
     <td align="center" width="145">
@@ -426,9 +458,21 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
       </a>
     </td>
     <td align="center" width="145">
+      <a href="https://github.com/shay42z">
+        <img src="https://avatars.githubusercontent.com/u/340015957?v=4&amp;s=96" width="64" height="64" alt="shay42z" /><br />
+        <sub><b>@shay42z</b></sub>
+      </a>
+    </td>
+    <td align="center" width="145">
       <a href="https://github.com/Sierror0908">
         <img src="https://avatars.githubusercontent.com/u/168181687?v=4&amp;s=96" width="64" height="64" alt="Sierror0908" /><br />
         <sub><b>@Sierror0908</b></sub>
+      </a>
+    </td>
+    <td align="center" width="145">
+      <a href="https://github.com/Sorenyou">
+        <img src="https://avatars.githubusercontent.com/u/102862945?u=7ff438c2cf75a66038ae4fdbb0d0343a553e5a7a&amp;v=4&amp;s=96" width="64" height="64" alt="Sorenyou" /><br />
+        <sub><b>@Sorenyou</b></sub>
       </a>
     </td>
     <td align="center" width="145">
@@ -437,6 +481,8 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@sunyufeilaw</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/SZULIN02">
         <img src="https://avatars.githubusercontent.com/u/360780132?v=4&amp;s=96" width="64" height="64" alt="SZULIN02" /><br />
@@ -449,8 +495,6 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@taohuang1998th-droid</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/TingRubato">
         <img src="https://avatars.githubusercontent.com/u/29974463?u=90e21a077d5b1efdfafeeaac39060291cc8ec705&amp;v=4&amp;s=96" width="64" height="64" alt="TingRubato" /><br />
@@ -469,10 +513,24 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@Trut2110</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/vexpaer">
         <img src="https://avatars.githubusercontent.com/u/57309907?u=d3853c894a65da5f03e6b0f3231fe89f401f0f98&amp;v=4&amp;s=96" width="64" height="64" alt="vexpaer" /><br />
         <sub><b>@vexpaer</b></sub>
+      </a>
+    </td>
+    <td align="center" width="145">
+      <a href="https://github.com/viceversah90-commits">
+        <img src="https://avatars.githubusercontent.com/u/293065612?v=4&amp;s=96" width="64" height="64" alt="viceversah90-commits" /><br />
+        <sub><b>@viceversah90-commits</b></sub>
+      </a>
+    </td>
+    <td align="center" width="145">
+      <a href="https://github.com/visail">
+        <img src="https://avatars.githubusercontent.com/u/16912179?v=4&amp;s=96" width="64" height="64" alt="visail" /><br />
+        <sub><b>@visail</b></sub>
       </a>
     </td>
     <td align="center" width="145">
@@ -481,14 +539,14 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@w1ndz321</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/weartem13">
         <img src="https://avatars.githubusercontent.com/u/146886523?v=4&amp;s=96" width="64" height="64" alt="weartem13" /><br />
         <sub><b>@weartem13</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/WenjieChenfromChina">
         <img src="https://avatars.githubusercontent.com/u/159882841?v=4&amp;s=96" width="64" height="64" alt="WenjieChenfromChina" /><br />
@@ -513,14 +571,14 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@youwei16</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/yuhaodi11-maker">
         <img src="https://avatars.githubusercontent.com/u/297318140?v=4&amp;s=96" width="64" height="64" alt="yuhaodi11-maker" /><br />
         <sub><b>@yuhaodi11-maker</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/zaenzhang">
         <img src="https://avatars.githubusercontent.com/u/23573175?v=4&amp;s=96" width="64" height="64" alt="zaenzhang" /><br />
@@ -546,7 +604,31 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
 - **License**: Code, formalizations, and documentation are licensed under **Apache License 2.0** ([`LICENSE`](LICENSE)). Verbatim PRC statutory and judicial texts in `corpus/` are public-domain state-organ documents under Article 5(1) of the PRC Copyright Law ([`NOTICE`](NOTICE)).
 - **Disclaimer**: This repository is strictly for legislative research, legal scholarship, and educational purposes; it does not constitute formal legal, tax, or HR advice for any specific case.
 
-## 8. Star History
+## 8. Citation
+
+If this repository's Lean 4 formalizations, structured statutory datasets, or research reports are useful in your research, please cite the project using [`CITATION.cff`](CITATION.cff) (or click **Cite this repository** in the GitHub sidebar). When citing specific coverage figures, draft-amendment tests, or individual proofs, we recommend also noting the **access date**, **Git commit**, or **specific report URL** for reproducibility.
+
+**BibTeX**:
+
+```bibtex
+@software{lean_cn_law,
+  author  = {{Lean CN Law Community}},
+  title   = {{LEAN-CHINA-LAW}: Formal Verification and Legislative Analysis of {PRC} Law},
+  year    = {2026},
+  url     = {https://github.com/lean-cn-law/lean-cn-law},
+  note    = {Portal: https://lean-cn-law.com/}
+}
+```
+
+**APA**:
+
+```text
+Lean CN Law Community. (2026). LEAN-CHINA-LAW: Formal Verification and Legislative Analysis of PRC Law [Computer software]. GitHub. https://github.com/lean-cn-law/lean-cn-law
+```
+
+For Chinese citation formats (GB/T 7714 and PRC legal footnotes), see [README.md](README.md).
+
+## 9. Star History
 
 Passed 100 stars in under 61 hours and 1,247 merged PRs in its launch week; ranked #2 worldwide by forks among Lean repositories created in December 2026 (behind only Google DeepMind), held Top 4 for 10 consecutive updates on MIT's global Lean leaderboard, and entered the Global Top 10 across all three boards (Overall, Star Growth, and Proof Activity) as #1 in Law & Policy on all three.
 
