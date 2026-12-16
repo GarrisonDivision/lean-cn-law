@@ -238,6 +238,7 @@ theorem auctionPresided_iff (p : FactStatus) :
 
 @[legal_model] structure AuctioneerFacts where
   education : FactStatus
+  professionalKnowledge : FactStatus
   experienceYears : Nat
   goodConduct : FactStatus
   dismissedFromOffice : FactStatus
@@ -263,10 +264,13 @@ theorem experienceMet_iff (y : Nat) :
   f.dismissedFromOffice.or
     ((fiveYearBar f.licenseRevoked f.yearsSinceRevocation).or f.intentionalCrimePunished)
 
-/-- 学历、从业年限、品行三项条件成立且无禁止事由，才可担任拍卖师。 -/
+/-- 学历、拍卖专业知识、从业年限、品行四项条件成立且无禁止事由，才可担任拍卖师。
+    第十五条第一项把“高等院校专科以上学历”与“拍卖专业知识”列为两项并列要求，
+    故专业知识是独立输入事实，不并入学历。 -/
 @[legal_model] def appointmentStatus (f : AuctioneerFacts) : FactStatus :=
-  (f.education.and ((experienceMet f.experienceYears).and f.goodConduct)).and
-    (statutoryBar f).not
+  (f.education.and (f.professionalKnowledge.and
+    ((experienceMet f.experienceYears).and f.goodConduct))).and
+      (statutoryBar f).not
 
 @[legal_auxiliary "三值析取在右项成立时为成立，用于合并禁止事由"]
 theorem or_established_right (a : FactStatus) : a.or .established = .established := by
@@ -282,12 +286,37 @@ theorem and_negated_right (a : FactStatus) : a.and .negated = .negated := by
 
 theorem appointmentStatus_iff (f : AuctioneerFacts) :
     appointmentStatus f = .established ↔
-      f.education = .established ∧ 2 ≤ f.experienceYears ∧
-      f.goodConduct = .established ∧ statutoryBar f = .negated := by
+      f.education = .established ∧ f.professionalKnowledge = .established ∧
+      2 ≤ f.experienceYears ∧ f.goodConduct = .established ∧
+      statutoryBar f = .negated := by
   unfold appointmentStatus
   rw [FactStatus.and_eq_established_iff, FactStatus.and_eq_established_iff,
-    FactStatus.and_eq_established_iff, experienceMet_iff]
-  cases h : statutoryBar f <;> simp [FactStatus.not, h, FactStatus.and_established]
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_established_iff,
+    experienceMet_iff]
+  cases h : statutoryBar f <;> simp [FactStatus.not]
+
+/-- 任职成立必然要求专业知识成立，学历成立并不蕴含专业知识成立。 -/
+theorem appointment_requires_professional_knowledge (f : AuctioneerFacts)
+    (h : appointmentStatus f = .established) :
+    f.professionalKnowledge = .established :=
+  ((appointmentStatus_iff f).mp h).2.1
+
+/-- 学历具备而拍卖专业知识欠缺：其他条件相同时，任职判断直接为否定。 -/
+theorem missing_professional_knowledge_bars (f : AuctioneerFacts)
+    (h : f.professionalKnowledge = .negated) :
+    appointmentStatus f = .negated := by
+  unfold appointmentStatus
+  rw [h]
+  cases f.education <;> rfl
+
+/-- 学历具备而拍卖专业知识待核：任职判断保持非肯定，不得视为已具备。 -/
+theorem undetermined_professional_knowledge_not_appointed (f : AuctioneerFacts)
+    (h : f.professionalKnowledge = .undetermined) :
+    appointmentStatus f ≠ .established := by
+  intro hst
+  have hk := appointment_requires_professional_knowledge f hst
+  rw [h] at hk
+  exact (by decide : FactStatus.undetermined ≠ FactStatus.established) hk
 
 /-- 因故意犯罪受过刑事处罚的，直接落入任职禁止。 -/
 theorem intentional_crime_bars (f : AuctioneerFacts)
@@ -427,10 +456,10 @@ theorem foreign_subject_in_prc_applies (f : FactStatus)
          ⟨art32Text, .relatedProvision, "第三十二条界定竞买人。"⟩,
          ⟨art38Text, .relatedProvision, "第三十八条界定买受人。"⟩,
          ⟨art67Text, .relatedProvision, "第六十七条规定外国主体在境内委托拍卖或参加竞买适用本法。"⟩]
-      conclusion := "本法适用于境内拍卖企业进行的拍卖活动；拍卖是公开竞价并将标的转让给最高应价者的买卖方式。拍卖人须为依本法及公司法设立的企业法人，取得省级主管部门审核批准并具备一百万元注册资本等六项条件；经营文物拍卖另须一千万元注册资本与文物专业知识人员。拍卖由拍卖师主持，拍卖师须具备学历、两年以上从业年限与品行条件，且无开除公职、吊销证书未满五年或故意犯罪受刑的禁止事由，资格考核由拍卖行业协会统一组织并发放证书。委托人、竞买人可为公民、法人或其他组织，买受人须为以最高应价购得标的的竞买人；外国主体在境内委托拍卖或参加竞买适用本法。"
+      conclusion := "本法适用于境内拍卖企业进行的拍卖活动；拍卖是公开竞价并将标的转让给最高应价者的买卖方式。拍卖人须为依本法及公司法设立的企业法人，取得省级主管部门审核批准并具备一百万元注册资本等六项条件；经营文物拍卖另须一千万元注册资本与文物专业知识人员。拍卖由拍卖师主持，拍卖师须具备高等院校专科以上学历、拍卖专业知识、两年以上从业年限与品行条件，且无开除公职、吊销证书未满五年或故意犯罪受刑的禁止事由，资格考核由拍卖行业协会统一组织并发放证书。委托人、竞买人可为公民、法人或其他组织，买受人须为以最高应价购得标的的竞买人；外国主体在境内委托拍卖或参加竞买适用本法。"
       scopeNote := "只判资格、条件与身份的组合；第 12 条第六项、第 15 条第三项的兜底或评价性要件按输入事实处理，不自行填充标准。第 5 条行政职责分工、第 17 条行业协会的自律监督不构造可判定谓词。"
-      assumptions := ["注册资本按整数元计，门槛含本数", "学历、品行、从业年限与禁止事由由外部事实核定"]
-      externalFacts := ["是否在中华人民共和国境内、是否拍卖企业", "是否经省级主管部门审核批准", "注册资本数额与是否符合六项条件", "拍卖师学历、从业年限、品行与任职禁止事由", "主体形态为公民、法人或其他组织，以及是否以最高应价购得标的"] }
+      assumptions := ["注册资本按整数元计，门槛含本数", "学历、拍卖专业知识、品行、从业年限与禁止事由由外部事实核定", "拍卖专业知识是与学历并列的独立要件，不并入学历"]
+      externalFacts := ["是否在中华人民共和国境内、是否拍卖企业", "是否经省级主管部门审核批准", "注册资本数额与是否符合六项条件", "拍卖师学历、拍卖专业知识、从业年限、品行与任职禁止事由", "主体形态为公民、法人或其他组织，以及是否以最高应价购得标的"] }
     moduleJudgments
 
 end CnLaw.Semantics.AuctionMarketAccess

@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Basic
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Kernel.TimePeriod
 
 /-!
 # 《中华人民共和国拍卖法》拍卖标的、瑕疵告知与瑕疵责任
@@ -9,6 +10,7 @@ import CnLaw.Kernel.Organization
 覆盖第 6、7、8、18、27、28、33、41、42、43、58、61 条。
 
 只作构成要件与责任分配的结构化判断；是否审批、鉴定、评估以及损害数额由外部事实核定。
+第 61 条第 3 款的一年期间以依法核定的截止日与请求日比较，不使用固定 365 日近似。
 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅标准逻辑公理。
 -/
 
@@ -18,6 +20,7 @@ open CnLaw
 open CnLaw.LegalModel
 open CnLaw.LawSource
 open CnLaw.Organization
+open CnLaw.TimePeriod (Ymd)
 
 /-! ## 法源 -/
 
@@ -310,43 +313,53 @@ theorem disclaimer_excludes_warranty (d : FactStatus) :
     warrantyLiability d .established = .negated := by
   cases d <;> decide
 
-/-- 诉讼时效一年，自知道或者应当知道权利受到损害之日起计算；按日计。 -/
-@[legal_model] def limitationOneYear (daysSinceKnowledge : Nat) : FactStatus :=
-  if daysSinceKnowledge ≤ 365 then .established else .negated
+/-- 一年期间的依法核定截止日。
+    输入为知道或者应当知道权利受到损害之日，以及依法核定的期间截止日；
+    对应日为周年当日，遇闰年 2 月 29 日等无对应日情形按月末核定，
+    法定休假日顺延、中止与中断等调整一并由外部依法核定后反映在截止日中。
+    不使用固定 365 日近似。 -/
+@[legal_model] def limitationWithin (deadline claimDay : Ymd) : FactStatus :=
+  if claimDay.toOrdinal ≤ deadline.toOrdinal then .established else .negated
 
-theorem limitationOneYear_iff (n : Nat) :
-    limitationOneYear n = .established ↔ n ≤ 365 := by
-  unfold limitationOneYear
-  by_cases h : n ≤ 365 <;> simp [h]
+theorem limitationWithin_iff (deadline claimDay : Ymd) :
+    limitationWithin deadline claimDay = .established ↔
+      claimDay.toOrdinal ≤ deadline.toOrdinal := by
+  unfold limitationWithin
+  by_cases h : claimDay.toOrdinal ≤ deadline.toOrdinal <;> simp [h]
 
-theorem limitation_edges :
-    limitationOneYear 365 = .established ∧
-    limitationOneYear 366 = .negated := by
-  unfold limitationOneYear
-  decide
-
-/-- 瑕疵赔偿请求须同时有未说明、损害且在一年期间内。 -/
+/-- 瑕疵赔偿请求须同时有未说明、损害，且请求日不晚于依法核定的期间截止日。 -/
 @[legal_model] def defectClaim (nondisclosure damage : FactStatus)
-    (daysSinceKnowledge : Nat) : FactStatus :=
-  (defectDamages nondisclosure damage).and (limitationOneYear daysSinceKnowledge)
+    (deadline claimDay : Ymd) : FactStatus :=
+  (defectDamages nondisclosure damage).and (limitationWithin deadline claimDay)
 
-theorem defectClaim_iff (n d : FactStatus) (days : Nat) :
-    defectClaim n d days = .established ↔
-      n = .established ∧ d = .established ∧ days ≤ 365 := by
+theorem defectClaim_iff (n d : FactStatus) (deadline claimDay : Ymd) :
+    defectClaim n d deadline claimDay = .established ↔
+      n = .established ∧ d = .established ∧
+        claimDay.toOrdinal ≤ deadline.toOrdinal := by
   unfold defectClaim
-  rw [FactStatus.and_eq_established_iff, defectDamages_iff, limitationOneYear_iff]
+  rw [FactStatus.and_eq_established_iff, defectDamages_iff, limitationWithin_iff]
   constructor
   · intro h; exact ⟨h.1.1, h.1.2, h.2⟩
   · intro h; exact ⟨⟨h.1, h.2.1⟩, h.2.2⟩
 
-/-- 超过一年期间请求赔偿的，时效要件不成立。 -/
-theorem claim_after_one_year_barred (n d : FactStatus) (days : Nat)
-    (h : 365 < days) :
-    defectClaim n d days = .negated := by
-  unfold defectClaim limitationOneYear
-  have h' : ¬ days ≤ 365 := by omega
+/-- 请求日晚于依法核定的期间截止日的，时效要件不成立。 -/
+theorem claim_after_one_year_barred (n d : FactStatus) (deadline claimDay : Ymd)
+    (h : deadline.toOrdinal < claimDay.toOrdinal) :
+    defectClaim n d deadline claimDay = .negated := by
+  unfold defectClaim limitationWithin
+  have h' : ¬ claimDay.toOrdinal ≤ deadline.toOrdinal := by omega
   simp [h']
   exact and_negated_right _
+
+/-- 周年边界对照（《民法典》第 200、202 条公历对应日规则）：
+    2023-03-01 起算的一年期间至 2024-03-01 届满，两日相隔 366 日（2024 年为闰年），
+    2024-03-01 即周年对应日仍为期间最后一日，次日 2024-03-02 起超期。 -/
+theorem anniversary_in_leap_year :
+    (⟨2023, 3, 1⟩ : Ymd).toOrdinal + 366 = (⟨2024, 3, 1⟩ : Ymd).toOrdinal ∧
+    (⟨2023, 3, 1⟩ : Ymd).addYearsClamped? 1 = some ⟨2024, 3, 1⟩ ∧
+    defectClaim .established .established ⟨2024, 3, 1⟩ ⟨2024, 3, 1⟩ = .established ∧
+    defectClaim .established .established ⟨2024, 3, 1⟩ ⟨2024, 3, 2⟩ = .negated := by
+  decide
 
 /-! ## 法源与模型登记 -/
 
@@ -356,7 +369,7 @@ theorem claim_after_one_year_barred (n d : FactStatus) (days : Nat)
    evaluationSatisfied, bidderConditionSatisfied, principalDocuments,
    acceptanceFormalized, discrepancyRemedy, principalSubjectLiability,
    auctioneerJointLiability, defectDamages, auctioneerRecourse, warrantyLiability,
-   limitationOneYear, defectClaim)
+   limitationWithin, defectClaim)
 
 @[legal_model] def statuteModel :=
   LegalModel.mk
@@ -378,8 +391,8 @@ theorem claim_after_one_year_barred (n d : FactStatus) (days : Nat)
          ⟨art61p3Text, .relatedProvision, "第六十一条第三款规定一年诉讼时效。"⟩]
       conclusion := "拍卖标的须为委托人所有或者依法可以处分，且不得为法律、行政法规禁止买卖的标的；需审批才能转让的应在拍卖前办理审批，文物委托拍卖还须经住所地文物行政部门鉴定、许可。拍卖人应向竞买人说明瑕疵，委托人应向拍卖人说明来源和瑕疵；国有资产需评估的应经依法设立的评估机构评估并据以确定保留价。竞买人应具备法律、行政法规对标的规定的特别条件；委托人应提供身份证明、权属或处分证明及其他资料，拍卖人核实后接受委托的应签订书面合同，鉴定结论与合同不符时可要求变更或解除。委托人无权处分的应承担责任，拍卖人明知的承担连带责任；未说明瑕疵造成损害的，买受人可向拍卖人要求赔偿，属委托人责任的拍卖人可追偿；拍卖前声明不能保证真伪或品质的免除瑕疵担保责任，瑕疵赔偿请求权时效为一年。"
       scopeNote := "只判要件组合、期间与责任归属，不裁定赔偿数额、行政处分或产品质量法上的缺陷责任；第 19 条保管义务、第 35 条查阅权等程序性权利不在此判，第 61 条第四款交由产品质量法及其他法律调整。"
-      assumptions := ["各项事实按三值输入，缺证保持待定", "一年按 365 日计算", "评估、鉴定、审批是否依法由外部事实核定"]
-      externalFacts := ["标的是否为委托人所有或依法可以处分、是否属禁止买卖范围", "是否需审批、是否批准，是否文物及是否经鉴定许可", "是否存在瑕疵、是否说明、是否造成损害及损害数额", "国有资产是否需评估、是否已经评估", "竞买人是否具备特别条件、委托人是否提供材料"] }
+      assumptions := ["各项事实按三值输入，缺证保持待定", "一年期间以依法核定的截止日与请求日比较，不使用固定 365 日；周年对应日、月末缺日、法定休假日顺延及中止中断由外部依法核定", "评估、鉴定、审批是否依法由外部事实核定"]
+      externalFacts := ["标的是否为委托人所有或依法可以处分、是否属禁止买卖范围", "是否需审批、是否批准，是否文物及是否经鉴定许可", "是否存在瑕疵、是否说明、是否造成损害及损害数额", "国有资产是否需评估、是否已经评估", "竞买人是否具备特别条件、委托人是否提供材料", "知道或者应当知道权利受到损害之日、依法核定的时效期间截止日与请求日"] }
     moduleJudgments
 
 end CnLaw.Semantics.AuctionSubjectDisclosure
