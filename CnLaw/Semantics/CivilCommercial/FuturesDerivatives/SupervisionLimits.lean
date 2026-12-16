@@ -201,57 +201,156 @@ theorem no_documents_may_refuse (i : InspectionFacts) (h : i.documentsShown = fa
   provision := ⟨.registered "cn_03_023", "2022-04-20", 112, "1"⟩
   quotation := "国务院期货监督管理机构对涉嫌期货违法的单位或者个人进行调查期间，被调查的当事人书面申请，承诺在国务院期货监督管理机构认可的期限内纠正涉嫌违法行为，赔偿有关交易者损失，消除损害或者不良影响的，国务院期货监督管理机构可以决定中止调查。被调查的当事人履行承诺的，国务院期货监督管理机构可以决定终止调查；被调查的当事人未履行承诺或者有国务院规定的其他情形的，应当恢复调查。具体办法由国务院规定。"
 
+/-- 承诺程序的实际阶段（由外部事实核定）。
+`preSigning` 尚未签署承诺认可协议；`performing` 协议已签、履行期未届满且尚未构成未履行；
+`performed` 已完全履行；`breached` 已构成未履行（含未完全履行、因自身原因未履行）。 -/
+@[legal_auxiliary "承诺程序实际阶段的分类枚举，用于区分履行中、履行完毕与已构成未履行，本身不是独立法律判断"]
+inductive CommitmentStage where
+  | preSigning
+  | performing
+  | performed
+  | breached
+  deriving DecidableEq, Repr
+
 @[legal_model] structure CommitmentFacts where
   appliedInWriting : Bool
   commitmentAccepted : Bool
-  performed : Bool
+  stage : CommitmentStage
+  preSigningResumeGround : Bool
   otherCircumstances : Bool
   deriving DecidableEq
 
-/-- 返回（可中止调查，可终止调查，应当恢复调查）。 -/
-@[legal_model] def commitmentJudgments (c : CommitmentFacts) : Bool × Bool × Bool :=
-  let suspended := c.appliedInWriting && c.commitmentAccepted
-  (suspended, suspended && c.performed, suspended && (!c.performed || c.otherCircumstances))
+/-- 承诺程序的判断结果：中止资格与实际阶段分开，终止调查与恢复调查各自列出。
+`suspensionEligible` 只表示书面申请并经认可的中止资格，不表示已经处在履行阶段；
+`stage` 表示实际阶段（签约前、履行中、履行完毕、已构成未履行）。 -/
+@[legal_model] structure CommitmentJudgments where
+  suspensionEligible : Bool
+  stage : CommitmentStage
+  terminationAvailable : Bool
+  resumeDuty : Bool
+  deriving DecidableEq
 
-@[legal_model] def commitmentModel : LegalModel (CommitmentFacts → Bool × Bool × Bool) :=
-  ⟨{ source := art112p1, methods := [.literal],
-     conclusion := "书面申请并作出监管机构认可的承诺后可以中止调查；履行承诺可以终止调查；未履行承诺或者有国务院规定的其他情形应当恢复调查。",
-     scopeNote := "只核验中止、终止、恢复调查的三项条件，不判断承诺内容是否充分、期限是否认可，也不判断具体办法中的其他情形。",
-     externalFacts := ["是否书面申请、承诺是否获认可、是否履行承诺、是否存在国务院规定的其他情形。"] },
+/-- 第 112 条与《证券期货行政执法当事人承诺制度实施办法》第 9、13、15、16 条衔接。
+- 书面申请并获认可承诺：具有中止调查资格；签署承诺认可协议后中止调查。
+- 履行中（期限未届满且尚未构成未履行）：不得仅因尚未履行完毕即恢复调查。
+- 履行完毕：应当终止调查。
+- 已构成未履行，或存在国务院规定的其他应当恢复调查的情形：应当恢复调查。
+- 签约前撤回申请或未能按期签署协议：属于第 16 条第 1 款第 1、2 项、第 2 款的恢复事由，
+  不以承诺已获认可为前提。 -/
+@[legal_model] def commitmentJudgments (c : CommitmentFacts) : CommitmentJudgments where
+  suspensionEligible := c.appliedInWriting && c.commitmentAccepted
+  stage := c.stage
+  terminationAvailable :=
+    c.appliedInWriting && c.commitmentAccepted && decide (c.stage = .performed)
+  resumeDuty :=
+    c.appliedInWriting &&
+      ((c.commitmentAccepted && decide (c.stage = .breached)) ||
+        c.otherCircumstances ||
+        (!c.commitmentAccepted && c.preSigningResumeGround))
+
+@[legal_model] def commitmentModel : LegalModel (CommitmentFacts → CommitmentJudgments) :=
+  ⟨{ source := art112p1, methods := [.literal, .systematic],
+     conclusion := "调查期间书面申请并经监管机构认可承诺后，具有中止调查资格；实际阶段区分签约前、履行中、履行完毕与已构成未履行。完全履行后应当终止调查；已构成未履行或者出现法定其他情形时应当恢复调查。",
+     scopeNote := "衔接《证券期货行政执法当事人承诺制度实施办法》第 9、13、15、16 条：受理后签署承诺认可协议前不停止调查；签署协议后中止调查；完全履行后终止调查；签约前撤回申请或未能按期签署协议、签约后因自身原因未履行或未完全履行，以及国务院规定的其他应当恢复调查情形，应当终止适用承诺并恢复调查（第 16 条第 2 款对第 1 款第 1 至 4 项要求恢复）。本模块只核验调查中止资格、实际阶段、终止与恢复义务的规则结构，不判断承诺内容、认可期限、承诺金和是否构成犯罪等事实，也不把“可以”写成“必须”。",
+     externalFacts := ["是否书面申请、承诺是否获认可、实际阶段（签约前/履行中/履行完毕/已构成未履行）、签约前是否撤回申请或未能按期签署协议、是否存在国务院规定的其他应当恢复调查情形。"] },
    commitmentJudgments⟩
 
 theorem suspend_iff (c : CommitmentFacts) :
-    (commitmentModel.expected c).1 = true ↔
+    (commitmentModel.expected c).suspensionEligible = true ↔
       c.appliedInWriting = true ∧ c.commitmentAccepted = true := by
-  simp [commitmentModel, commitmentJudgments]
+  rcases c with ⟨a, b, s, p, o⟩
+  cases a <;> cases b <;> simp [commitmentModel, commitmentJudgments]
 
 theorem terminate_iff (c : CommitmentFacts) :
-    (commitmentModel.expected c).2.1 = true ↔
-      c.appliedInWriting = true ∧ c.commitmentAccepted = true ∧ c.performed = true := by
-  simp [commitmentModel, commitmentJudgments]
-  grind
+    (commitmentModel.expected c).terminationAvailable = true ↔
+      c.appliedInWriting = true ∧ c.commitmentAccepted = true ∧ c.stage = .performed := by
+  rcases c with ⟨a, b, s, p, o⟩
+  cases a <;> cases b <;> cases s <;> simp [commitmentModel, commitmentJudgments]
 
 theorem resume_iff (c : CommitmentFacts) :
-    (commitmentModel.expected c).2.2 = true ↔
-      c.appliedInWriting = true ∧ c.commitmentAccepted = true ∧
-        (c.performed = false ∨ c.otherCircumstances = true) := by
-  simp [commitmentModel, commitmentJudgments]
-  grind
+    (commitmentModel.expected c).resumeDuty = true ↔
+      c.appliedInWriting = true ∧
+        ((c.commitmentAccepted = true ∧ c.stage = .breached) ∨
+          c.otherCircumstances = true ∨
+          (c.commitmentAccepted = false ∧ c.preSigningResumeGround = true)) := by
+  rcases c with ⟨a, b, s, p, o⟩
+  cases a <;> cases b <;> cases s <;> cases p <;> cases o <;> decide
 
-theorem performed_commitment_no_resume (c : CommitmentFacts)
-    (hp : c.performed = true) (ho : c.otherCircumstances = false) :
-    (commitmentModel.expected c).2.2 = false := by
-  simp [commitmentModel, commitmentJudgments, hp, ho]
+/-- 回归样例：签约后、履行期未届且正常履行中。 -/
+@[legal_auxiliary "承诺程序回归样例输入，不是独立法律判断"]
+def performingFacts : CommitmentFacts :=
+  { appliedInWriting := true, commitmentAccepted := true, stage := .performing,
+    preSigningResumeGround := false, otherCircumstances := false }
 
-theorem unperformed_commitment_resumes (c : CommitmentFacts)
+/-- 回归样例：签约前撤回申请或未能按期签署协议（承诺尚未获认可）。 -/
+@[legal_auxiliary "承诺程序回归样例输入，不是独立法律判断"]
+def preSigningWithdrawalFacts : CommitmentFacts :=
+  { appliedInWriting := true, commitmentAccepted := false, stage := .preSigning,
+    preSigningResumeGround := true, otherCircumstances := false }
+
+/-- 回归样例：承诺已完全履行。 -/
+@[legal_auxiliary "承诺程序回归样例输入，不是独立法律判断"]
+def performedFacts : CommitmentFacts :=
+  { appliedInWriting := true, commitmentAccepted := true, stage := .performed,
+    preSigningResumeGround := false, otherCircumstances := false }
+
+/-- 回归样例：已确认未履行（履行期届满或未完全履行）。 -/
+@[legal_auxiliary "承诺程序回归样例输入，不是独立法律判断"]
+def breachedFacts : CommitmentFacts :=
+  { appliedInWriting := true, commitmentAccepted := true, stage := .breached,
+    preSigningResumeGround := false, otherCircumstances := false }
+
+/-- 履约中：保留中止资格，实际阶段为履行中，既不终止也不恢复调查。 -/
+theorem performing_commitment_regression :
+    (commitmentModel.expected performingFacts).suspensionEligible = true ∧
+    (commitmentModel.expected performingFacts).stage = .performing ∧
+    (commitmentModel.expected performingFacts).terminationAvailable = false ∧
+    (commitmentModel.expected performingFacts).resumeDuty = false := by
+  decide
+
+/-- 签约前撤回申请或逾期未签：承诺尚未获认可仍应恢复调查。 -/
+theorem pre_signing_ground_resumes_without_acceptance :
+    (commitmentModel.expected preSigningWithdrawalFacts).resumeDuty = true := by
+  decide
+
+/-- 约定履行完成：应当终止调查，且不恢复调查。 -/
+theorem performed_commitment_no_resume :
+    (commitmentModel.expected performedFacts).terminationAvailable = true ∧
+    (commitmentModel.expected performedFacts).resumeDuty = false := by
+  decide
+
+/-- 已构成未履行：不终止调查，应当恢复调查。 -/
+theorem breached_commitment_resumes :
+    (commitmentModel.expected breachedFacts).terminationAvailable = false ∧
+    (commitmentModel.expected breachedFacts).resumeDuty = true := by
+  decide
+
+theorem performed_commitment_no_resume_general (c : CommitmentFacts)
+    (ha : c.commitmentAccepted = true) (hstage : c.stage = .performed)
+    (ho : c.otherCircumstances = false) :
+    (commitmentModel.expected c).resumeDuty = false := by
+  rcases c with ⟨a, b, s, p, o⟩
+  simp_all [commitmentModel, commitmentJudgments]
+
+theorem breached_commitment_resumes_general (c : CommitmentFacts)
     (hs : c.appliedInWriting = true) (ha : c.commitmentAccepted = true)
-    (hp : c.performed = false) : (commitmentModel.expected c).2.2 = true := by
-  rw [resume_iff]; exact ⟨hs, ha, Or.inl hp⟩
+    (hstage : c.stage = .breached) :
+    (commitmentModel.expected c).resumeDuty = true := by
+  rcases c with ⟨a, b, s, p, o⟩
+  simp_all [commitmentModel, commitmentJudgments]
+
+theorem pre_signing_ground_resumes (c : CommitmentFacts)
+    (hs : c.appliedInWriting = true) (ha : c.commitmentAccepted = false)
+    (hp : c.preSigningResumeGround = true) :
+    (commitmentModel.expected c).resumeDuty = true := by
+  rcases c with ⟨a, b, s, p, o⟩
+  simp_all [commitmentModel, commitmentJudgments]
 
 theorem other_circumstance_resumes (c : CommitmentFacts)
-    (hs : c.appliedInWriting = true) (ha : c.commitmentAccepted = true)
-    (ho : c.otherCircumstances = true) : (commitmentModel.expected c).2.2 = true := by
-  rw [resume_iff]; exact ⟨hs, ha, Or.inr ho⟩
+    (hs : c.appliedInWriting = true) (ho : c.otherCircumstances = true) :
+    (commitmentModel.expected c).resumeDuty = true := by
+  rcases c with ⟨a, b, s, p, o⟩
+  simp_all [commitmentModel, commitmentJudgments]
 
 @[legal_source] def art117 : LawSource.SourceText where
   provision := ⟨.registered "cn_03_023", "2022-04-20", 117, "1"⟩
