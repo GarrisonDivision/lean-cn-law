@@ -252,9 +252,10 @@ theorem returned_with_improvement_compensable :
 
 /-! ## 第 28 条 承包地调整的禁止与法定例外 -/
 
-/-- 第二十八条第二款的同意门槛：村民会议三分之二以上成员或者三分之二以上村民代表。 -/
+/-- 第二十八条第二款的同意门槛：村民会议三分之二以上成员或者三分之二以上村民代表；
+    总数非正或同意人数超过总数时不构成有效表决。 -/
 @[legal_model] def adjustmentTwoThirds (total yes : Nat) : Bool :=
-  decide (0 < total) && decide (2 * total ≤ 3 * yes)
+  decide (0 < total) && decide (yes ≤ total) && decide (2 * total ≤ 3 * yes)
 
 /-- 成员会议门槛或者村民代表门槛达到其一即满足第二十八条第二款的同意要件。 -/
 @[legal_model] def adjustmentConsent
@@ -301,8 +302,12 @@ inductive AdjustableLand where
    adjustmentLawful⟩
 
 theorem adjustmentTwoThirds_iff (total yes : Nat) :
-    adjustmentTwoThirds total yes = true ↔ 0 < total ∧ 2 * total ≤ 3 * yes := by
-  simp [adjustmentTwoThirds, decide_eq_true_eq]
+    adjustmentTwoThirds total yes = true ↔ 0 < total ∧ yes ≤ total ∧ 2 * total ≤ 3 * yes := by
+  simp [adjustmentTwoThirds, decide_eq_true_eq, and_assoc]
+
+/-- 同意票数超过应到总数时属不自洽输入，不构成有效表决。 -/
+theorem adjustmentTwoThirds_rejects_votes_exceeding_total :
+    adjustmentTwoThirds 3 4 = false := by decide
 
 /-- 三人村民会议中两人同意，恰好达到三分之二。 -/
 theorem adjustmentTwoThirds_exact_three : adjustmentTwoThirds 3 2 = true := by decide

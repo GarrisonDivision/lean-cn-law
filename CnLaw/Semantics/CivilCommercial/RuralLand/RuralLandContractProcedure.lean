@@ -39,6 +39,11 @@ open CnLaw.LegalModel
 open CnLaw.LawSource
 open CnLaw.Organization
 
+@[legal_auxiliary "三值逻辑强 Kleene 析取与成立的纯辅助等价引理，不对应独立规范判断"]
+private theorem fs_or_established_iff (a b : FactStatus) :
+    FactStatus.or a b = .established ↔ a = .established ∨ b = .established := by
+  cases a <;> cases b <;> decide
+
 /-! ## 法源 -/
 
 @[legal_source] def art19Text : SourceText where
@@ -91,9 +96,9 @@ open CnLaw.Organization
 
 /-! ## 第 19 条 承包原则与承包方案同意门槛 -/
 
-/-- 同意人数是否达到应到人数的三分之二以上；总数非正时不构成有效会议。 -/
+/-- 同意人数是否达到应到人数的三分之二以上；总数非正或同意人数超过总数时不构成有效表决。 -/
 @[legal_model] def twoThirds (total yes : Nat) : Bool :=
-  decide (0 < total) && decide (2 * total ≤ 3 * yes)
+  decide (0 < total) && decide (yes ≤ total) && decide (2 * total ≤ 3 * yes)
 
 /-- 承包方案经本集体经济组织成员的村民会议三分之二以上成员或者三分之二以上
 村民代表同意之一，即达到第十九条第三项的门槛。 -/
@@ -104,13 +109,16 @@ open CnLaw.Organization
 @[legal_model] def art19Binding : LegalModel (Nat → Nat → Nat → Nat → Bool) :=
   ⟨{ source := art19Text, methods := [.literal]
      conclusion := "承包方案应当依法经本集体经济组织成员的村民会议三分之二以上成员或者三分之二以上村民代表的同意，二者达到其一即通过；第一项的平等承包权与自愿放弃、第二项的民主协商原则以说明承载。"
-     scopeNote := "只判第三项的同意门槛；会议是否为村民会议、代表如何产生、第（一）项的自愿放弃是否真实、第（二）项的公平合理由外部事实与第十三条另定，不在本判断内。整数比较采用交叉相乘 2 × 应到人数 ≤ 3 × 同意人数，恰好三分之二为通过。"
+     scopeNote := "只判第三项的同意门槛；会议是否为村民会议、代表如何产生、第（一）项的自愿放弃是否真实、第（二）项的公平合理由外部事实与第十三条另定，不在本判断内。整数比较先校验总数非正与同意人数不超过应到人数，再采用交叉相乘 2 × 应到人数 ≤ 3 × 同意人数，恰好三分之二为通过；同意数超过总数或总数为零时表决不自洽、不通过。"
      externalFacts := ["村民会议成员总数与同意人数", "村民代表总数与同意人数"] },
    proposalApproved⟩
 
 theorem twoThirds_iff (total yes : Nat) :
-    twoThirds total yes = true ↔ 0 < total ∧ 2 * total ≤ 3 * yes := by
-  simp [twoThirds, decide_eq_true_eq]
+    twoThirds total yes = true ↔ 0 < total ∧ yes ≤ total ∧ 2 * total ≤ 3 * yes := by
+  simp [twoThirds, decide_eq_true_eq, and_assoc]
+
+/-- 同意票数超过应到总数时属不自洽输入，不构成有效表决，不能借交叉相乘通过。 -/
+theorem twoThirds_rejects_votes_exceeding_total : twoThirds 3 4 = false := by decide
 
 /-- 三人村民会议中两人同意，恰好达到三分之二，门槛通过。 -/
 theorem twoThirds_exact_three : twoThirds 3 2 = true := by decide
@@ -533,34 +541,64 @@ theorem variationGrounds_length : variationGrounds.length = 4 := rfl
 
 /-! ## 第 26 条 国家机关及其工作人员的禁止 -/
 
-/-- 国家机关、其工作人员、利用职权、干涉承包或者变更解除合同三项事实同时成立时，
-落入第二十六条禁止。 -/
+/-- 第二十六条的禁止主体是国家机关或者其工作人员（任一身份成立即可），
+两类主体均须“利用职权”且实施“干涉承包或者变更、解除合同”的行为。 -/
 @[legal_model] def officialInterference
     (stateOrgan staff usingAuthority interference : FactStatus) : FactStatus :=
-  stateOrgan.and (staff.and (usingAuthority.and interference))
+  (stateOrgan.or staff).and (usingAuthority.and interference)
 
 @[legal_model] def art26Binding : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art26Text, methods := [.literal]
-     conclusion := "国家机关及其工作人员不得利用职权干涉农村土地承包或者变更、解除承包合同。国家机关、其工作人员、利用职权、干涉或者变更解除行为四项事实均成立时，落入禁止。"
-     scopeNote := "只判主体、利用职权与行为要件的组合，不判责任形式与赔偿；'干涉'与'变更、解除承包合同'作为同一禁止项处理，二者各自的事实由外部核定。"
+     conclusion := "国家机关及其工作人员不得利用职权干涉农村土地承包或者变更、解除承包合同。只要行为人为国家机关或国家机关工作人员之一，且利用职权实施干涉或者变更、解除承包合同行为，即落入禁止；两类身份不要求同时具备。"
+     scopeNote := "只判主体范围、利用职权与行为要件的组合，不判责任形式与赔偿；主体资格采用国家机关或者国家机关工作人员的三值析取，'利用职权'与'干涉承包或者变更、解除合同'分别判断后再合取；'干涉'与'变更、解除承包合同'作为同一禁止项处理，二者各自的事实由外部核定。"
      externalFacts := ["行为主体是否为国家机关", "行为人是否为国家机关工作人员", "是否利用职权", "是否干涉农村土地承包或者变更、解除承包合同"] },
    officialInterference⟩
 
 theorem officialInterference_iff (s st u i : FactStatus) :
     officialInterference s st u i = .established ↔
-      s = .established ∧ st = .established ∧ u = .established ∧ i = .established := by
-  simp [officialInterference, FactStatus.and_eq_established_iff]
+      (s = .established ∨ st = .established) ∧ u = .established ∧ i = .established := by
+  simp [officialInterference, FactStatus.and_eq_established_iff, fs_or_established_iff]
 
-/-- 行为主体不是国家机关时，本条的特别禁止不成立。 -/
-theorem no_state_organ_no_prohibition (st u i : FactStatus) :
-    officialInterference .negated st u i = .negated := by
-  cases st <;> cases u <;> cases i <;> rfl
+/-- 仅国家机关实施：即使行为人不是国家机关工作人员，只要利用职权干涉，仍落入禁止。 -/
+theorem state_organ_alone_prohibited (u i : FactStatus)
+    (hu : u = .established) (hi : i = .established) :
+    officialInterference .established .negated u i = .established := by
+  rw [hu, hi]
+  rfl
 
-/-- 缺少国家机关工作人员身份时，本条的特别禁止不成立。 -/
-theorem no_staff_no_prohibition (s u i : FactStatus) :
-    officialInterference s .negated u i = .negated := by
-  cases s <;> cases u <;> cases i <;> rfl
+/-- 仅国家机关工作人员实施：即使其本人并非国家机关，只要利用职权干涉，仍落入禁止。 -/
+theorem staff_alone_prohibited (u i : FactStatus)
+    (hu : u = .established) (hi : i = .established) :
+    officialInterference .negated .established u i = .established := by
+  rw [hu, hi]
+  rfl
+
+/-- 两类主体身份均被否定时，本条的特别禁止不成立。 -/
+theorem no_qualified_subject_no_prohibition (u i : FactStatus) :
+    officialInterference .negated .negated u i = .negated := by
+  cases u <;> cases i <;> rfl
+
+/-- 两类主体身份均待核时，主体要件待定，禁止是否成立同样待定。 -/
+theorem pending_subject_prohibition_pending (u i : FactStatus)
+    (hu : u = .established) (hi : i = .established) :
+    officialInterference .undetermined .undetermined u i = .undetermined := by
+  rw [hu, hi]
+  rfl
+
+/-- 一类主体身份被否定、另一类待核而其余要件成立时，禁止是否成立待定。 -/
+theorem pending_one_subject_prohibition_pending
+    (u i : FactStatus) (hu : u = .established) (hi : i = .established) :
+    officialInterference .negated .undetermined u i = .undetermined := by
+  rw [hu, hi]
+  rfl
+
+/-- 一类主体身份已成立、另一类待核时，主体要件已经成立，禁止成立。 -/
+theorem one_subject_established_prohibited
+    (u i : FactStatus) (hu : u = .established) (hi : i = .established) :
+    officialInterference .established .undetermined u i = .established := by
+  rw [hu, hi]
+  rfl
 
 /-- 缺少干涉或者变更、解除承包合同的行为时，本条的特别禁止不成立。 -/
 theorem no_act_no_prohibition (s st u : FactStatus) :

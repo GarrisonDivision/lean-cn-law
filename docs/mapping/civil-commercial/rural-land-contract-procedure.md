@@ -4,14 +4,14 @@
 
 | 条文 | 核验要点 | 代表定理 |
 |---|---|---|
-| 第 19 条 | 承包方案经村民会议三分之二以上成员或者三分之二以上村民代表同意，二者任一通过；整数交叉比较给出边界。 | `twoThirds_iff`、`twoThirds_exact_three`、`twoThirds_three_one`、`twoThirds_hundred_boundary`、`proposalApproved_iff` |
+| 第 19 条 | 承包方案经村民会议三分之二以上成员或者三分之二以上村民代表同意，二者任一通过；先校验总数非正与同意人数不超过应到人数，再用整数交叉比较给出边界；同意数超过总数属不自洽输入，不通过。 | `twoThirds_iff`、`twoThirds_exact_three`、`twoThirds_three_one`、`twoThirds_hundred_boundary`、`twoThirds_rejects_votes_exceeding_total`、`proposalApproved_iff` |
 | 第 20 条 | 选举工作小组、拟订公布方案、村民会议讨论通过、公开实施、签订合同五步全部完成；任一步被否定则程序不完成，步骤按序号排序。 | `procedureComplete_iff`、`procedure_incomplete_without_contract`、`procedure_incomplete_without_approval`、`stepIndex_approve_before_sign`、`five_steps_nodup` |
 | 第 21 条 | 耕地 30 年，草地 30 至 50 年，林地 30 至 70 年；届满后耕地再延长 30 年，草地、林地按同一区间相应延长；三类上限严格递增。 | `termInRange_iff`、`farmland_term_iff`、`grassland_bounds`、`forestland_bounds`、`termMax_ladder`、`extension_clauses` |
 | 第 22 条 | 应当签订书面承包合同；一般条款六项逐项核对，缺项不满足条款齐备；"一般包括"缺项的效力后果不在本模块判断。 | `clauses_length`、`clausesSatisfied_iff`、`clausesSatisfied_missing`、`written_required` |
 | 第 23 条 | 合同自成立之日起生效，承包方自生效时取得土地承包经营权；登记不进入取得要件。 | `managementRightAcquired_iff`、`acquisition_equals_effectiveness`、`registration_does_not_alter_acquisition` |
 | 第 24 条 | 颁证与登记造册同时成立为登记完成；证书列入具有承包经营权的全部家庭成员，遗漏任一成员不满足；收取工本费以外的其他费用即违法。 | `certListsMembers_iff`、`certListsMembers_missing`、`registrationComplete_iff`、`feeLawful_iff`、`other_fee_unlawful` |
 | 第 25 条 | 合同生效后，因承办人、负责人变动或者集体经济组织分立、合并而变更或解除的，落入禁止；仅有变动事由而无行为不构成。 | `changeGround_iff`、`variationProhibited_iff`、`personnel_change_prohibited`、`division_prohibited`、`ground_alone_not_variation` |
-| 第 26 条 | 国家机关、其工作人员、利用职权、干涉承包或者变更、解除合同四项事实均成立时落入禁止；缺任一要件不成立，职权利用待定时待定。 | `officialInterference_iff`、`no_state_organ_no_prohibition`、`no_staff_no_prohibition`、`no_act_no_prohibition`、`pending_authority_abuse` |
+| 第 26 条 | 主体范围为国家机关或者其工作人员，任一类身份成立即可，两类身份不要求同时具备；在主体合格的前提下，分别判断“利用职权”与“干涉承包或者变更、解除合同”，二者均成立才落入禁止。仅国家机关实施、仅国家机关工作人员实施、两类身份均被否定、主体身份待核及职权利用待定分别有定理刻画。 | `officialInterference_iff`、`state_organ_alone_prohibited`、`staff_alone_prohibited`、`no_qualified_subject_no_prohibition`、`pending_subject_prohibition_pending`、`pending_one_subject_prohibition_pending`、`no_act_no_prohibition`、`pending_authority_abuse` |
 
 **实施口径与解释空白。** 第 21 条的期限阶梯（30、30 至 50、30 至 70）与届满延长属政策性预留（constructiveLeave），不作立法缺陷登记。第 22 条"一般包括"六项条款的表述不当作效力性强制规定，缺项后的补充与效力后果留待其他规范填补（interpretiveGap）。第 24 条"按规定"收取证书工本费的具体标准由其他规定确定（interpretiveGap）；本模块仅判是否存在工本费以外的收费。第 25 条禁止变动的民事效力与损害赔偿不在此判断。全模块未登记 legislativeDefect。
 

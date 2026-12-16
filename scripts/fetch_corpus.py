@@ -2197,9 +2197,8 @@ SPECS.append(CorpusSpec(
     ),
 ))
 
-# 农村土地承包法语料正文取自中国人大网官方页面逐块提取，并做了段落归一化
-# （条号去加粗、章/节标题按层级保留）。因此下列 expected_text_sha256 pin
-# 记录的是归一化后的正文摘要，重新抓取时必须同步重新归一化并重新 pin。
+# 农村土地承包法语料正文取自北京市人民政府网站转载的官方文本（HTTPS），按正文容器
+# 逐块提取并校验正文摘要 pin；在线重抓与离线快照共用同一提取路径。
 SPECS.append(CorpusSpec(
     id="rural_land_contract_law",
     department="CivilCommercial",
@@ -2220,12 +2219,12 @@ SPECS.append(CorpusSpec(
                      "根据2018年12月29日第十三届全国人民代表大会常务委员会第七次会议"
                      "《关于修改〈中华人民共和国农村土地承包法〉的决定》第二次修正）",
     official_source=OfficialSource(
-        url="http://www.npc.gov.cn/npc//c2/c30834/201905/t20190521_296645.html",
-        body_selector="class:content",
+        url="https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/202507/t20250711_4146780.html",
+        body_selector="id:mainText",
         start_marker="第一章 总则",
         start_occurrence=2,
         end_marker="第七十条 本法自2003年3月1日起施行。",
-        expected_text_sha256="b5e9e26696c273e589859e4645639f443b67b10fb51e08cf4f67ad83519a7e9f",
+        expected_text_sha256="e581f7c0b65843b27634ac59c4c3f30fb3765e67341aa335c2f4276d16a42dca",
     ),
 ))
 

@@ -290,9 +290,10 @@ theorem art51_member_equal_conditions_priority :
 
 /-! ## 第 52 条 发包给集体外主体的同意、批准与资信审查 -/
 
-/-- 三分之二以上同意门槛的精确整数比较：同意人数达到应到人数三分之二。 -/
+/-- 三分之二以上同意门槛的精确整数比较：先校验总数非正与同意人数不超过应到人数，
+    再判断同意人数达到应到人数三分之二。 -/
 @[legal_model] def art52TwoThirds (total yes : Nat) : Bool :=
-  decide (0 < total) && decide (2 * total ≤ 3 * yes)
+  decide (0 < total) && decide (yes ≤ total) && decide (2 * total ≤ 3 * yes)
 
 /-- 成员会议三分之二以上成员或者村民代表三分之二以上代表，任一达到即满足同意要件。 -/
 @[legal_model] def art52Consent
@@ -327,8 +328,11 @@ theorem art51_member_equal_conditions_priority :
    art52OutsiderContracting⟩
 
 theorem art52TwoThirds_iff (total yes : Nat) :
-    art52TwoThirds total yes = true ↔ 0 < total ∧ 2 * total ≤ 3 * yes := by
-  simp [art52TwoThirds, decide_eq_true_eq]
+    art52TwoThirds total yes = true ↔ 0 < total ∧ yes ≤ total ∧ 2 * total ≤ 3 * yes := by
+  simp [art52TwoThirds, decide_eq_true_eq, and_assoc]
+
+/-- 同意票数超过应到总数时属不自洽输入，不构成有效表决。 -/
+theorem art52TwoThirds_rejects_votes_exceeding_total : art52TwoThirds 3 4 = false := by decide
 
 /-- 三人会议中两人同意，恰好达到三分之二。 -/
 theorem art52_two_thirds_exact_three : art52TwoThirds 3 2 = true := by decide

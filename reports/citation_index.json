@@ -1087,8 +1087,8 @@
       "89:1": [{"source": {"corpus": "road_traffic_safety_law_impl", "article": "89", "paragraph": 2, "file": "corpus/road_traffic_safety_law_impl.md", "line": 557}, "words": "前款", "status": "resolved", "resolution_note": "", "source_historical": false, "target_historical": false}]
     },
     "rural_land_contract_law": {
-      "13": [{"source": {"corpus": "rural_land_contract_law", "article": "19", "paragraph": 1, "file": "corpus/rural_land_contract_law.md", "line": 77}, "words": "本法第十三条", "status": "resolved", "resolution_note": "", "source_historical": false, "target_historical": false}],
-      "21:1": [{"source": {"corpus": "rural_land_contract_law", "article": "21", "paragraph": 2, "file": "corpus/rural_land_contract_law.md", "line": 93}, "words": "前款", "status": "resolved", "resolution_note": "", "source_historical": false, "target_historical": false}]
+      "13": [{"source": {"corpus": "rural_land_contract_law", "article": "19", "paragraph": 1, "file": "corpus/rural_land_contract_law.md", "line": 101}, "words": "本法第十三条", "status": "resolved", "resolution_note": "", "source_historical": false, "target_historical": false}],
+      "21:1": [{"source": {"corpus": "rural_land_contract_law", "article": "21", "paragraph": 2, "file": "corpus/rural_land_contract_law.md", "line": 127}, "words": "前款", "status": "resolved", "resolution_note": "", "source_historical": false, "target_historical": false}]
     },
     "sale_contract_interp": {
       "23": [{"source": {"corpus": "sale_contract_interp", "article": "22", "paragraph": 1, "file": "corpus/sale_contract_interp.md", "line": 97}, "words": "本解释第二十三条", "status": "resolved", "resolution_note": "", "source_historical": false, "target_historical": false}]
