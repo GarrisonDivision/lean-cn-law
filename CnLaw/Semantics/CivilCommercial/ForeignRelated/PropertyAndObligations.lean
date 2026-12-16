@@ -254,11 +254,12 @@ theorem consumerContractLaw_noBusiness_beatsHabitual (c p : Option Law) :
 /-! ## 第 43 条：劳动合同 -/
 
 /-- 第 43 条：劳动合同适用劳动者工作地法；难以确定工作地的，适用用人单位主营业地法；
-劳务派遣的，可以适用劳务派出地法（由外部选择）。 -/
+劳务派遣的，可以适用劳务派出地法（由外部确认派遣并决定适用派出地法）。已确认派遣且
+决定适用派出地法时，派出地法优先于一般规则，工作地是否可确定不构成该路径的前提。 -/
 @[legal_model] def laborContractLaw (workplace employerPrincipal dispatchPlace : Option Law)
     (workplaceDetermined dispatched chooseDispatchPlace : Bool) : Option Law :=
-  if !workplaceDetermined then employerPrincipal
-  else if dispatched && chooseDispatchPlace then dispatchPlace
+  if dispatched && chooseDispatchPlace then dispatchPlace
+  else if !workplaceDetermined then employerPrincipal
   else workplace
 
 theorem laborContractLaw_workplace (w e d : Option Law) :
@@ -270,20 +271,21 @@ theorem laborContractLaw_hardToDetermine (w e d : Option Law) :
 theorem laborContractLaw_dispatch (w e d : Option Law) :
     laborContractLaw w e d true true true = d := by simp [laborContractLaw]
 
+theorem laborContractLaw_dispatchHardToDetermine (w e d : Option Law) :
+    laborContractLaw w e d false true true = d := by simp [laborContractLaw]
+
+example : laborContractLaw (Law := Nat) none (some 2) (some 3) false true true = some 3 := rfl
+
 theorem laborContractLaw_dispatchNoChoice (w e d : Option Law) :
     laborContractLaw w e d true true false = w := by simp [laborContractLaw]
 
 theorem laborContractLaw_iff (w e d : Option Law) (determined dispatched choose : Bool)
     (l : Law) :
     laborContractLaw w e d determined dispatched choose = some l ↔
-      (!determined = true ∧ e = some l) ∨
-        (!determined = false ∧ (dispatched && choose) = true ∧ d = some l) ∨
-          (!determined = false ∧ (dispatched && choose) = false ∧ w = some l) := by
-  by_cases h : (!determined) = true
-  · have hd : determined = false := by cases determined <;> simp_all
-    simp [laborContractLaw, h]
-  · have hd : determined = true := by cases determined <;> simp_all
-    by_cases k : (dispatched && choose) = true <;> simp [laborContractLaw, h, k]
+      ((dispatched && choose) = true ∧ d = some l) ∨
+        ((dispatched && choose) = false ∧ (!determined) = true ∧ e = some l) ∨
+          ((dispatched && choose) = false ∧ (!determined) = false ∧ w = some l) := by
+  cases dispatched <;> cases choose <;> cases determined <;> simp [laborContractLaw]
 
 /-! ## 第 44 条：侵权责任 -/
 
