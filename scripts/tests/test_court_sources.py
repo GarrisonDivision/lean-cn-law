@@ -36,6 +36,7 @@ BODY = (
     "（一）测试项目。\n\n第二条 本解释自2026年6月30日起施行。\n\n"
     "本解释施行后尚未终审的案件，适用本解释。\n"
 )
+PLAINTEXT_URL = "http://www.npc.gov.cn/c2/c30834/202011/t20201119_308800.html"
 
 
 class CourtSourcesTest(unittest.TestCase):
@@ -59,13 +60,19 @@ class CourtSourcesTest(unittest.TestCase):
                 index.evidence(absent, 20261212, "source")
 
     def test_registered_official_hosts(self):
-        from court_sources import OFFICIAL_HOSTS
+        from court_sources import OFFICIAL_HOSTS, PLAINTEXT_OFFICIAL_SOURCES
         from urllib.parse import urlsplit
 
         for spec in SPECS:
             if spec.official_source:
+                url = spec.official_source.url
                 with self.subTest(corpus=spec.id):
-                    self.assertIn(urlsplit(spec.official_source.url).hostname, OFFICIAL_HOSTS)
+                    if urlsplit(url).scheme == "https":
+                        self.assertIn(urlsplit(url).hostname, OFFICIAL_HOSTS)
+                    else:
+                        # 明文来源只认逐条登记的完整 URL，不进入 OFFICIAL_HOSTS。
+                        self.assertEqual(urlsplit(url).scheme, "http")
+                        self.assertIn(url, PLAINTEXT_OFFICIAL_SOURCES)
 
     def test_pension_transfer_opinions_keep_twelve_points_and_continuations(self):
         from parsers import parse_unnumbered_reply
@@ -326,6 +333,147 @@ class CourtSourcesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "text drift"):
             extract_official_text(pinned, HTML.replace("适用本解释。", "不适用本解释。"))
 
+    def test_plaintext_sources_match_only_the_exact_registered_url(self):
+        from unittest.mock import patch
+        from urllib.parse import urlsplit
+        import court_sources
+
+        default_port = PLAINTEXT_URL.replace("http://www.npc.gov.cn/", "http://www.npc.gov.cn:80/")
+        self.assertIsNone(urlsplit(PLAINTEXT_URL).port)
+        self.assertEqual(urlsplit(default_port).port, 80)
+        with patch.object(court_sources, "PLAINTEXT_OFFICIAL_SOURCES",
+                          frozenset({PLAINTEXT_URL, default_port})):
+            # 精确登记的白名单 URL 通过；未写端口的与显式默认端口 :80 各自按完整字符串登记。
+            court_sources._validate_url(PLAINTEXT_URL)
+            court_sources._validate_url(default_port)
+            rejected = (
+                "http://www.npc.gov.cn/c2/c30834/202604/t20260430_454303.html",  # 同 host 其它路径
+                PLAINTEXT_URL + "?x=1",
+                PLAINTEXT_URL + "/",
+                PLAINTEXT_URL + "#section",
+                PLAINTEXT_URL.replace("www.npc.gov.cn", "www.sz.gov.cn"),
+                PLAINTEXT_URL.replace("www.npc.gov.cn", "www.gov.cn"),
+                PLAINTEXT_URL.replace("www.npc.gov.cn", "npc.gov.cn"),
+                PLAINTEXT_URL.replace("www.npc.gov.cn", "www.court.gov.cn"),
+                PLAINTEXT_URL.replace("www.npc.gov.cn", "evil.example"),
+                PLAINTEXT_URL.replace("http://", "https://"),  # www.npc.gov.cn 不是 https 官方主机
+            )
+            for url in rejected:
+                with self.subTest(url=url):
+                    with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
+                        court_sources._validate_url(url)
+
+    def test_plaintext_registry_rejects_credentials_and_nondefault_ports(self):
+        from unittest.mock import patch
+        import court_sources
+
+        path = "/c2/c30834/202011/t20201119_308800.html"
+        registered = (
+            PLAINTEXT_URL,
+            "http://user@www.npc.gov.cn" + path,
+            "http://user:password@www.npc.gov.cn" + path,
+            "http://www.npc.gov.cn:8080" + path,
+            "http://www.npc.gov.cn:443" + path,
+            "http://www.npc.gov.cn:8443" + path,
+        )
+        # 即使这些 URL 被误登记，凭据与非默认端口也必须拒绝。
+        with patch.object(court_sources, "PLAINTEXT_OFFICIAL_SOURCES", frozenset(registered)):
+            court_sources._validate_url(PLAINTEXT_URL)
+            for url in registered[1:]:
+                with self.subTest(url=url):
+                    with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
+                        court_sources._validate_url(url)
+
+    def test_unregistered_plaintext_is_rejected_even_on_an_official_host(self):
+        import court_sources
+
+        # www.court.gov.cn 是 OFFICIAL_HOSTS 的 HTTPS 主机，但明文 HTTP 不在白名单。
+        self.assertIn("www.court.gov.cn", court_sources.OFFICIAL_HOSTS)
+        for url in ("http://www.court.gov.cn/test",
+                    "http://www.court.gov.cn:80/test",
+                    "http://www.gov.cn/zhengce/index.htm"):
+            with self.subTest(url=url):
+                with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
+                    court_sources._validate_url(url)
+
+    def test_https_official_policy_is_unchanged(self):
+        import court_sources
+
+        for url in ("https://www.court.gov.cn/zixun/xiangqing/1.html",
+                    "https://www.gov.cn/zhengce/zhengceku/202407/content_1.htm",
+                    "https://www.court.gov.cn:443/test"):
+            with self.subTest(url=url):
+                court_sources._validate_url(url)
+        for url in ("https://example.com/notice.html",
+                    "https://www.court.gov.cn.evil.example/test",
+                    "https://www.court.gov.cn:8443/test",
+                    "https://user@www.court.gov.cn/test",
+                    "ftp://www.court.gov.cn/test",
+                    "file:///etc/hosts"):
+            with self.subTest(url=url):
+                with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
+                    court_sources._validate_url(url)
+
+    def test_redirect_targets_are_revalidated_against_the_plaintext_allowlist(self):
+        from unittest.mock import patch
+        import urllib.request
+        import court_sources
+
+        handler = court_sources._OfficialRedirectHandler()
+        origin = "https://www.court.gov.cn/zixun/xiangqing/1.html"
+        other_path = "http://www.npc.gov.cn/c2/c30834/202604/t20260430_454303.html"
+        with patch.object(court_sources, "PLAINTEXT_OFFICIAL_SOURCES", frozenset({PLAINTEXT_URL})):
+            for target in (
+                other_path,                                              # 同 host 不同路径的 http
+                "http://www.court.gov.cn/test",                          # 官方 host 但未登记的 http
+                "http://www.npc.gov.cn:8080/c2/c30834/202011/t20201119_308800.html",
+                "http://evil.example/official.html",
+                "https://evil.example/official.html",
+                "https://www.court.gov.cn:8443/test",
+            ):
+                with self.subTest(rejected=target):
+                    with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
+                        handler.redirect_request(
+                            urllib.request.Request(origin), None, 302, "Found", {}, target)
+            for target in (
+                PLAINTEXT_URL,                                           # 同一条已登记 http URL
+                "https://www.gov.cn/zhengce/zhengceku/202407/content_1.htm",  # https + OFFICIAL_HOSTS
+                origin,
+            ):
+                with self.subTest(allowed=target):
+                    redirected = handler.redirect_request(
+                        urllib.request.Request(origin), None, 302, "Found", {}, target)
+                    self.assertEqual(redirected.full_url, target)
+
+    def test_plaintext_sources_require_a_body_pin(self):
+        from court_sources import _check_pin
+
+        plaintext = replace(SOURCE, url=PLAINTEXT_URL)
+        pin = hashlib.sha256(BODY.encode("utf-8")).hexdigest()
+        pinned = replace(plaintext, expected_text_sha256=pin)
+        self.assertEqual(_check_pin(pinned, BODY), BODY)
+        for missing in (None, ""):
+            with self.subTest(pin=missing):
+                with self.assertRaisesRegex(ValueError, "Plaintext official source requires a body pin"):
+                    _check_pin(replace(plaintext, expected_text_sha256=missing), BODY)
+        # scheme 大小写不影响强制 pin；这样的 URL 本身也无法通过 _validate_url。
+        upper_scheme = replace(plaintext, url=PLAINTEXT_URL.replace("http://", "HTTP://"))
+        with self.assertRaisesRegex(ValueError, "Plaintext official source requires a body pin"):
+            _check_pin(upper_scheme, BODY)
+        with self.assertRaisesRegex(ValueError, "text drift"):
+            _check_pin(replace(plaintext, expected_text_sha256="0" * 64), BODY)
+        # HTTPS 未带 pin 时行为不变：照旧放行。
+        self.assertEqual(_check_pin(SOURCE, BODY), BODY)
+
+    def test_extract_official_text_requires_a_pin_for_plaintext_sources(self):
+        plaintext = replace(SOURCE, url=PLAINTEXT_URL)
+        with self.assertRaisesRegex(ValueError, "Plaintext official source requires a body pin"):
+            extract_official_text(plaintext, HTML)
+        pinned = replace(plaintext, expected_text_sha256=hashlib.sha256(BODY.encode()).hexdigest())
+        self.assertEqual(extract_official_text(pinned, HTML), BODY)
+        with self.assertRaisesRegex(ValueError, "text drift"):
+            extract_official_text(replace(pinned, expected_text_sha256="f" * 64), HTML)
+
     def test_ambiguous_and_missing_markers_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "matches 2"):
             extract_official_text(replace(SOURCE, start_marker="第一条"), HTML)
@@ -404,29 +552,40 @@ class CourtSourcesTest(unittest.TestCase):
                 verify_civil_corpus(tmp_root, entries)
 
     def test_plaintext_source_exception_is_pinned_to_one_url(self):
-        from court_sources import PLAINTEXT_OFFICIAL_SOURCES, _validate_url
+        from court_sources import (OFFICIAL_HOSTS, PLAINTEXT_OFFICIAL_SOURCES,
+                                   _check_pin, _validate_url)
         spec = next(s for s in SPECS if s.id == "social_assistance_law")
+        self.assertIsInstance(PLAINTEXT_OFFICIAL_SOURCES, frozenset)
         self.assertEqual(PLAINTEXT_OFFICIAL_SOURCES, {spec.official_source.url})
         allowed = "http://www.npc.gov.cn/c2/c30834/202604/t20260430_454303.html"
         self.assertEqual(spec.official_source.url, allowed)
+        # 单页例外不把整个域名升格为官方 HTTPS 主机。
+        self.assertNotIn("www.npc.gov.cn", OFFICIAL_HOSTS)
         _validate_url(allowed)
         for url in (
+            "http://www.npc.gov.cn/c2/c30834/202604/t20260430_454305.html",
             "http://www.npc.gov.cn/c2/c30834/202604/t20260430_454304.html",
             "http://www.npc.gov.cn/",
+            allowed + "?x=1",
+            allowed + "#section",
+            allowed.replace("http://", "https://"),
             "http://www.court.gov.cn/zixun/xiangqing/1.html",
             "http://www.mca.gov.cn/n2623/n2687/n2696/n2744/c1662004999980011886/content.html",
             "http://www.npc.gov.cn:8080/c2/c30834/202604/t20260430_454303.html",
             "http://www.npc.gov.cn:443/c2/c30834/202604/t20260430_454303.html",
             "https://www.npc.gov.cn:80/c2/c30834/202604/t20260430_454303.html",
+            "https://www.npc.gov.cn/c2/c30834/202604/t20260430_454303.html",
         ):
             with self.subTest(url=url):
                 with self.assertRaisesRegex(ValueError, "Unsupported official source URL"):
                     _validate_url(url)
-        for url in (
-            "https://www.court.gov.cn/zixun/xiangqing/1.html",
-            "https://www.npc.gov.cn/c2/c30834/202604/t20260430_454303.html",
-        ):
-            _validate_url(url)
+        _validate_url("https://www.court.gov.cn/zixun/xiangqing/1.html")
+        # 正文 pin 仍锁定为实测值；统一机制下明文来源缺 pin 直接拒绝。
+        self.assertEqual(spec.official_source.expected_text_sha256,
+                         "b914fc862d8101f4913f0e3432f7dd71e30ded95a63f0147e3be432371556963")
+        missing_pin = replace(spec.official_source, expected_text_sha256=None)
+        with self.assertRaisesRegex(ValueError, "Plaintext official source requires a body pin"):
+            _check_pin(missing_pin, "")
 
     def test_redirects_cannot_escape_the_pinned_plaintext_policy(self):
         import urllib.request
