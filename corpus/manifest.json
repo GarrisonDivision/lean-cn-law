@@ -2858,7 +2858,6 @@
     },
     {
       "id": "patent_law",
-      "department": "CivilCommercial",
       "local_file": "corpus/patent_law.md",
       "lawrefbook_path": "",
       "china_law_path": "法律/专利法",
@@ -2871,9 +2870,10 @@
       "effective_date": "2021-06-01",
       "expected_start_article": 1,
       "parent_law_id": null,
-      "sha256": "7f91e1802eb2eaa6bf3a0aacb668261fb0b7ff817cfd4f0024fd5f46fc90a694",
-      "bytes": 32514,
-      "lines": 276,
+      "sha256": "9b7b40d79652bc562b26efc89e2ab91398bf0e6b3167747af20571fdecdec48d",
+      "bytes": 32605,
+      "lines": 365,
+      "department": "CivilCommercial",
       "document_number": "中华人民共和国主席令第五十五号（修改决定）"
     }
   ],

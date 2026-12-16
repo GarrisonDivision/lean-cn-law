@@ -60,13 +60,18 @@ class CourtSourcesTest(unittest.TestCase):
                 index.evidence(absent, 20261212, "source")
 
     def test_registered_official_hosts(self):
-        from court_sources import OFFICIAL_HOSTS
+        from court_sources import OFFICIAL_HOSTS, PLAINTEXT_OFFICIAL_SOURCES
         from urllib.parse import urlsplit
 
         for spec in SPECS:
             if spec.official_source:
                 with self.subTest(corpus=spec.id):
-                    self.assertIn(urlsplit(spec.official_source.url).hostname, OFFICIAL_HOSTS)
+                    url = spec.official_source.url
+                    if url in PLAINTEXT_OFFICIAL_SOURCES:
+                        # 统一明文机制按精确 URL 放行，不依赖 OFFICIAL_HOSTS。
+                        self.assertEqual(urlsplit(url).scheme, "http")
+                    else:
+                        self.assertIn(urlsplit(url).hostname, OFFICIAL_HOSTS)
 
     def test_pension_transfer_opinions_keep_twelve_points_and_continuations(self):
         from parsers import parse_unnumbered_reply
