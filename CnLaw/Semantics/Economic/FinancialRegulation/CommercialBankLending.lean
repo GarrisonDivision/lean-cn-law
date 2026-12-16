@@ -25,7 +25,9 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   reviewFieldCount : Nat
   separatedReview : Bool
   approvalAllowed : Nat → Nat → Bool
-  guaranteeRequired : Bool → Bool
+  creditExemptionAllowed : Bool → Bool → Bool → Bool
+  guaranteeRequired : Bool → Bool → Bool → Bool
+  creditExemptionActual : Bool → Bool → Bool → Bool → Bool
   contractTermCount : Nat
   rateBounded : Bool
   loanRateOk : Nat → Nat → Nat → Bool
@@ -49,19 +51,26 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   reviewFieldCount := 3
   separatedReview := true
   approvalAllowed := fun reviewer approver => decide (reviewer ≠ approver)
-  guaranteeRequired := fun creditGood => !creditGood
+  creditExemptionAllowed := fun reviewed creditGood repayableConfirmed =>
+    reviewed && creditGood && repayableConfirmed
+  guaranteeRequired := fun reviewed creditGood repayableConfirmed =>
+    !(reviewed && creditGood && repayableConfirmed)
+  creditExemptionActual := fun reviewed creditGood repayableConfirmed actuallyNoGuarantee =>
+    reviewed && creditGood && repayableConfirmed && actuallyNoGuarantee
   contractTermCount := 8
   rateBounded := true
   loanRateOk := fun lower upper r => decide (lower ≤ r ∧ r ≤ upper)
-  capitalAdequate := fun capital risk => decide (risk * 8 ≤ capital * 100)
-  liquidityOk := fun liquidAssets liquidLiab => decide (liquidLiab * 25 ≤ liquidAssets * 100)
-  singleBorrowerOk := fun loan capital => decide (loan * 100 ≤ capital * 10)
+  capitalAdequate := fun capital risk => decide (0 < risk ∧ risk * 8 ≤ capital * 100)
+  liquidityOk := fun liquidAssets liquidLiab =>
+    decide (0 < liquidLiab ∧ liquidLiab * 25 ≤ liquidAssets * 100)
+  singleBorrowerOk := fun loan capital => decide (0 < capital ∧ loan * 100 ≤ capital * 10)
   ratioItemCount := 4
   relatedCreditLoanAllowed := false
   relatedSecuredNotBetter := fun relatedTerms otherTerms => decide (otherTerms ≤ relatedTerms)
   relatedCategoryCount := 2
   coercionRefusal := true
-  disposalWithin := fun start finish => decide (finish ≤ start + 2)
+  disposalWithin := fun acquiredYear disposalYear =>
+    decide (acquiredYear ≤ disposalYear ∧ disposalYear ≤ acquiredYear + 2)
   disposalYears := 2
   prohibitedInvestmentCount := 4
   interbankFixedAssetLoan := false
@@ -72,8 +81,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def statuteModel : LegalModel LendingJudgments :=
   ⟨{ source := statuteText, methods := [.literal, .systematic]
      conclusion := "贷款须遵守资本充足率不低于百分之八、流动性比例不低于百分之二十五、同一借款人贷款余额不超过资本余额百分之十等比例规定；关联人禁止信用贷款，担保贷款条件不得优于同类借款人。"
-     scopeNote := "仅建模第 35、36、37、38、39、40、41、42、43、46 条的贷款规则结构；具体比率分子分母与事实认定由外部核定。"
-     externalFacts := ["借款人资信与担保物评估、资本余额与风险加权资产口径、流动性资产与负债口径、关系人身份与贷款条件可比性、抵质押物取得日与处分日。"] },
+     scopeNote := "仅建模第 35、36、37、38、39、40、41、42、43、46 条的贷款规则结构；具体比率分子分母与事实认定由外部核定。信用贷款例外要求经审查评估、资信良好且确能偿还三项条件同时成立；允许免保与实际免保分开表达。抵质押物处分期限以取得日为起点、以年为单位，分母为零的比例与早于取得日的处分均不认定为满足。"
+     externalFacts := ["借款人资信、审查评估结果与是否确能偿还、担保物评估、资本余额与风险加权资产口径、流动性资产与负债口径、关系人身份与贷款条件可比性、抵质押物取得日与处分日及其时间单位（年）。"] },
    moduleJudgments⟩
 
 /-! ## 第 35 条：贷前审查与审贷分离 -/
@@ -95,20 +104,67 @@ theorem different_person_may_approve (a b : Nat) (h : a ≠ b) :
 
 /-! ## 第 36 条：担保原则与信用贷款例外 -/
 
-theorem guarantee_required_iff (creditGood : Bool) :
-    moduleJudgments.guaranteeRequired creditGood = true ↔ creditGood = false := by
-  cases creditGood <;> decide
+theorem credit_exemption_allowed_iff (reviewed creditGood repayableConfirmed : Bool) :
+    moduleJudgments.creditExemptionAllowed reviewed creditGood repayableConfirmed = true ↔
+      reviewed = true ∧ creditGood = true ∧ repayableConfirmed = true := by
+  cases reviewed <;> cases creditGood <;> cases repayableConfirmed <;> decide
+
+theorem guarantee_required_iff (reviewed creditGood repayableConfirmed : Bool) :
+    moduleJudgments.guaranteeRequired reviewed creditGood repayableConfirmed = true ↔
+      ¬ (reviewed = true ∧ creditGood = true ∧ repayableConfirmed = true) := by
+  cases reviewed <;> cases creditGood <;> cases repayableConfirmed <;> decide
+
+theorem guarantee_required_when_not_reviewed :
+    moduleJudgments.guaranteeRequired false true true = true := rfl
 
 theorem guarantee_required_when_not_credit_good :
-    moduleJudgments.guaranteeRequired false = true := rfl
+    moduleJudgments.guaranteeRequired true false true = true := rfl
 
-theorem guarantee_not_required_when_credit_good :
-    moduleJudgments.guaranteeRequired true = false := rfl
+theorem guarantee_required_when_repayment_not_confirmed :
+    moduleJudgments.guaranteeRequired true true false = true := rfl
 
-theorem guarantee_requirement_total (creditGood : Bool) :
-    moduleJudgments.guaranteeRequired creditGood = true ∨
-    moduleJudgments.guaranteeRequired creditGood = false := by
-  cases creditGood <;> decide
+theorem guarantee_not_required_when_exemption_conditions_met :
+    moduleJudgments.guaranteeRequired true true true = false := rfl
+
+theorem guarantee_requirement_total (reviewed creditGood repayableConfirmed : Bool) :
+    moduleJudgments.guaranteeRequired reviewed creditGood repayableConfirmed = true ∨
+    moduleJudgments.guaranteeRequired reviewed creditGood repayableConfirmed = false := by
+  cases reviewed <;> cases creditGood <;> cases repayableConfirmed <;> decide
+
+/-- 允许免保而贷款仍实际提供担保时，实际免保并未发生。 -/
+theorem credit_exemption_actual_iff
+    (reviewed creditGood repayableConfirmed actuallyNoGuarantee : Bool) :
+    moduleJudgments.creditExemptionActual reviewed creditGood repayableConfirmed
+        actuallyNoGuarantee = true ↔
+      reviewed = true ∧ creditGood = true ∧ repayableConfirmed = true ∧
+        actuallyNoGuarantee = true := by
+  cases reviewed <;> cases creditGood <;> cases repayableConfirmed <;>
+    cases actuallyNoGuarantee <;> decide
+
+theorem credit_exemption_requires_review_and_repayment
+    (reviewed creditGood repayableConfirmed : Bool)
+    (h : moduleJudgments.creditExemptionAllowed reviewed creditGood repayableConfirmed = true) :
+    reviewed = true ∧ creditGood = true ∧ repayableConfirmed = true :=
+  (credit_exemption_allowed_iff reviewed creditGood repayableConfirmed).1 h
+
+/-- 仅资信良好，即使已经审查，未确认确能偿还也不能推出允许免保。 -/
+theorem credit_good_alone_does_not_imply_exemption :
+    moduleJudgments.creditExemptionAllowed false true false = false ∧
+    moduleJudgments.creditExemptionAllowed true true false = false := by decide
+
+theorem exemption_allowed_not_actual_when_guarantee_taken :
+    moduleJudgments.creditExemptionAllowed true true true = true ∧
+    moduleJudgments.creditExemptionActual true true true false = false := by decide
+
+theorem credit_exemption_actual_implies_allowed
+    (reviewed creditGood repayableConfirmed actuallyNoGuarantee : Bool)
+    (h : moduleJudgments.creditExemptionActual reviewed creditGood repayableConfirmed
+        actuallyNoGuarantee = true) :
+    moduleJudgments.creditExemptionAllowed reviewed creditGood repayableConfirmed = true := by
+  have h' := (credit_exemption_actual_iff reviewed creditGood repayableConfirmed
+    actuallyNoGuarantee).1 h
+  exact (credit_exemption_allowed_iff reviewed creditGood repayableConfirmed).2
+    ⟨h'.1, h'.2.1, h'.2.2.1⟩
 
 /-! ## 第 37 条：书面合同必备事项 -/
 
@@ -133,8 +189,13 @@ theorem loan_rate_witnesses :
 /-! ## 第 39 条：三项资产负债比例 -/
 
 theorem capital_adequate_iff (capital risk : Nat) :
-    moduleJudgments.capitalAdequate capital risk = true ↔ risk * 8 ≤ capital * 100 := by
+    moduleJudgments.capitalAdequate capital risk = true ↔
+      0 < risk ∧ risk * 8 ≤ capital * 100 := by
   simp [moduleJudgments]
+
+theorem capital_denominator_zero_undetermined :
+    moduleJudgments.capitalAdequate 0 0 = false ∧
+    moduleJudgments.capitalAdequate 100 0 = false := by decide
 
 theorem capital_boundary_witnesses :
     moduleJudgments.capitalAdequate 80 1000 = true ∧
@@ -144,18 +205,23 @@ theorem capital_boundary_witnesses :
 theorem capital_monotone_capital (capital risk capital' : Nat) (h : capital ≤ capital')
     (hok : moduleJudgments.capitalAdequate capital risk = true) :
     moduleJudgments.capitalAdequate capital' risk = true := by
-  have h1 : risk * 8 ≤ capital * 100 := (capital_adequate_iff _ _).1 hok
-  exact (capital_adequate_iff _ _).2 (by omega)
+  have h1 := (capital_adequate_iff capital risk).1 hok
+  exact (capital_adequate_iff capital' risk).2 ⟨h1.1, by omega⟩
 
-theorem capital_adverse_risk (capital risk risk' : Nat) (h : risk ≤ risk')
+theorem capital_adverse_risk (capital risk risk' : Nat) (h : risk ≤ risk') (hpos : 0 < risk)
     (hok : moduleJudgments.capitalAdequate capital risk' = true) :
     moduleJudgments.capitalAdequate capital risk = true := by
-  have h1 : risk' * 8 ≤ capital * 100 := (capital_adequate_iff _ _).1 hok
-  exact (capital_adequate_iff _ _).2 (by omega)
+  have h1 := (capital_adequate_iff capital risk').1 hok
+  exact (capital_adequate_iff capital risk).2 ⟨hpos, by omega⟩
 
 theorem liquidity_ok_iff (assets liab : Nat) :
-    moduleJudgments.liquidityOk assets liab = true ↔ liab * 25 ≤ assets * 100 := by
+    moduleJudgments.liquidityOk assets liab = true ↔
+      0 < liab ∧ liab * 25 ≤ assets * 100 := by
   simp [moduleJudgments]
+
+theorem liquidity_denominator_zero_undetermined :
+    moduleJudgments.liquidityOk 0 0 = false ∧
+    moduleJudgments.liquidityOk 100 0 = false := by decide
 
 theorem liquidity_boundary_witnesses :
     moduleJudgments.liquidityOk 25 100 = true ∧
@@ -165,12 +231,17 @@ theorem liquidity_boundary_witnesses :
 theorem liquidity_monotone_assets (assets liab assets' : Nat) (h : assets ≤ assets')
     (hok : moduleJudgments.liquidityOk assets liab = true) :
     moduleJudgments.liquidityOk assets' liab = true := by
-  have h1 : liab * 25 ≤ assets * 100 := (liquidity_ok_iff _ _).1 hok
-  exact (liquidity_ok_iff _ _).2 (by omega)
+  have h1 := (liquidity_ok_iff assets liab).1 hok
+  exact (liquidity_ok_iff assets' liab).2 ⟨h1.1, by omega⟩
 
 theorem single_borrower_ok_iff (loan capital : Nat) :
-    moduleJudgments.singleBorrowerOk loan capital = true ↔ loan * 100 ≤ capital * 10 := by
+    moduleJudgments.singleBorrowerOk loan capital = true ↔
+      0 < capital ∧ loan * 100 ≤ capital * 10 := by
   simp [moduleJudgments]
+
+theorem single_borrower_denominator_zero_undetermined :
+    moduleJudgments.singleBorrowerOk 0 0 = false ∧
+    moduleJudgments.singleBorrowerOk 10 0 = false := by decide
 
 theorem single_borrower_boundary_witnesses :
     moduleJudgments.singleBorrowerOk 10 100 = true ∧
@@ -180,14 +251,15 @@ theorem single_borrower_boundary_witnesses :
 theorem single_borrower_monotone_capital (loan capital capital' : Nat) (h : capital ≤ capital')
     (hok : moduleJudgments.singleBorrowerOk loan capital = true) :
     moduleJudgments.singleBorrowerOk loan capital' = true := by
-  have h1 : loan * 100 ≤ capital * 10 := (single_borrower_ok_iff _ _).1 hok
-  exact (single_borrower_ok_iff _ _).2 (by omega)
+  have h1 := (single_borrower_ok_iff loan capital).1 hok
+  have hpos : 0 < capital' := Nat.lt_of_lt_of_le h1.1 h
+  exact (single_borrower_ok_iff loan capital').2 ⟨hpos, by omega⟩
 
 theorem single_borrower_adverse_loan (capital loan loan' : Nat) (h : loan ≤ loan')
     (hok : moduleJudgments.singleBorrowerOk loan' capital = true) :
     moduleJudgments.singleBorrowerOk loan capital = true := by
-  have h1 : loan' * 100 ≤ capital * 10 := (single_borrower_ok_iff _ _).1 hok
-  exact (single_borrower_ok_iff _ _).2 (by omega)
+  have h1 := (single_borrower_ok_iff loan' capital).1 hok
+  exact (single_borrower_ok_iff loan capital).2 ⟨h1.1, by omega⟩
 
 theorem four_ratio_items : moduleJudgments.ratioItemCount = 4 := rfl
 
@@ -228,23 +300,37 @@ theorem interbank_permitted_uses_three : moduleJudgments.interbankPermittedUseCo
 
 theorem bond_issuance_approval : moduleJudgments.bondApprovalRequired = true := rfl
 
-/-! ## 第 42 条：抵质押物二年内处分 -/
+/-! ## 第 42 条：抵质押物二年内处分
+
+处分期限以取得日为起点、以年为单位。处分时点必须不早于取得时点，且不晚于取得时点加二年。 -/
 
 theorem disposal_years_value : moduleJudgments.disposalYears = 2 := rfl
 
-theorem disposal_within_iff (start finish : Nat) :
-    moduleJudgments.disposalWithin start finish = true ↔ finish ≤ start + 2 := by
+theorem disposal_within_iff (acquiredYear disposalYear : Nat) :
+    moduleJudgments.disposalWithin acquiredYear disposalYear = true ↔
+      acquiredYear ≤ disposalYear ∧
+        disposalYear ≤ acquiredYear + moduleJudgments.disposalYears := by
   simp [moduleJudgments]
 
 theorem disposal_boundary_witnesses :
+    moduleJudgments.disposalWithin 10 10 = true ∧
     moduleJudgments.disposalWithin 10 12 = true ∧
-    moduleJudgments.disposalWithin 10 13 = false := by
+    moduleJudgments.disposalWithin 10 13 = false ∧
+    moduleJudgments.disposalWithin 10 9 = false := by
   decide
 
-theorem disposal_within_monotone (start finish finish' : Nat) (h : finish' ≤ finish)
-    (hok : moduleJudgments.disposalWithin start finish = true) :
-    moduleJudgments.disposalWithin start finish' = true := by
-  have h1 : finish ≤ start + 2 := (disposal_within_iff _ _).1 hok
-  exact (disposal_within_iff _ _).2 (Nat.le_trans h h1)
+theorem disposal_before_acquisition_rejected (acquiredYear disposalYear : Nat)
+    (h : disposalYear < acquiredYear) :
+    moduleJudgments.disposalWithin acquiredYear disposalYear = false := by
+  have hn : ¬ acquiredYear ≤ disposalYear := Nat.not_le.mpr h
+  simp [moduleJudgments, hn]
+
+theorem disposal_within_monotone (acquiredYear disposalYear disposalYear' : Nat)
+    (h : disposalYear' ≤ disposalYear) (hstart : acquiredYear ≤ disposalYear')
+    (hok : moduleJudgments.disposalWithin acquiredYear disposalYear = true) :
+    moduleJudgments.disposalWithin acquiredYear disposalYear' = true := by
+  have h1 := (disposal_within_iff acquiredYear disposalYear).1 hok
+  exact (disposal_within_iff acquiredYear disposalYear').2
+    ⟨hstart, Nat.le_trans h h1.2⟩
 
 end CnLaw.Semantics.CommercialBankLending
