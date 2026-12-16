@@ -623,6 +623,7 @@ import CnLaw.Semantics.CivilCommercial.Succession.TestamentaryObligations
 import CnLaw.Semantics.CivilCommercial.Succession.Transmission
 import CnLaw.Semantics.CivilCommercial.Succession.WillDisposition
 import CnLaw.Semantics.CivilCommercial.Succession.WillFormalityRequirements
+import CnLaw.Semantics.CivilCommercial.Succession.WillPriority
 import CnLaw.Semantics.CivilCommercial.Tort.AnimalLiabilityLadder
 import CnLaw.Semantics.CivilCommercial.Tort.EcologicalPunitiveDamages
 import CnLaw.Semantics.CivilCommercial.Tort.EcologicalTortConcurrent
@@ -727,6 +728,7 @@ import CnLaw.Semantics.Constitutional.Legislation.RecordReview
 import CnLaw.Semantics.Constitutional.Legislation.Rules
 import CnLaw.Semantics.Constitutional.Legislation.StatutoryInterpretation
 import CnLaw.Semantics.Constitutional.Legislation.Supervision
+import CnLaw.Semantics.Constitutional.LocalOrganization.CommitteeTermination
 import CnLaw.Semantics.Constitutional.LocalOrganization.DispatchedOrgans
 import CnLaw.Semantics.Constitutional.MartialLaw.Lifting
 import CnLaw.Semantics.Constitutional.NationalAnthem.Performance
@@ -739,6 +741,7 @@ import CnLaw.Semantics.Constitutional.PublicOffice.Assembly
 import CnLaw.Semantics.Constitutional.PublicOffice.Deliberation
 import CnLaw.Semantics.Constitutional.PublicOffice.Eligibility
 import CnLaw.Semantics.Constitutional.PublicOffice.Restrictions
+import CnLaw.Semantics.Constitutional.PublicOffice.SanctionRestoration
 import CnLaw.Semantics.Constitutional.StateCompensation.Discretion
 import CnLaw.Semantics.Constitutional.StateCompensation.StateCompensationProperty
 import CnLaw.Semantics.Constitutional.StateHonors.Revocation

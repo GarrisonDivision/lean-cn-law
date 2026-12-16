@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Synchronize the equal contributor wall across contributors.json and bilingual READMEs.
 
-Collects ALL forms of open-source contribution equally:
+Collects ALL forms of open-source contribution equally (by interdisciplinary
+community policy in `docs/decisions.md`, never exclude Issues, comments, or
+Discussions—legal scholars and practitioners often contribute exclusively there):
   - Commit authors, committers, and `Co-authored-by:` trailers
   - Pull request authors, reviewers and GitHub-linked commit participants (including unmerged PRs)
   - Commit comment authors, public Project #1 card creators and draft authors
