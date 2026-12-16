@@ -89,6 +89,10 @@ open CnLaw.Organization
   provision := ⟨.registered "securities_law", "2019-12-28", 23, "1"⟩
   quotation := "证券发行申请经注册后，发行人应当依照法律、行政法规的规定，在证券公开发行前公告公开发行募集文件，并将该文件置备于指定场所供公众查阅。"
 
+@[legal_source] def art23p3 : SourceText where
+  provision := ⟨.registered "securities_law", "2019-12-28", 23, "3"⟩
+  quotation := "发行人不得在公告公开发行募集文件前发行证券。"
+
 @[legal_source] def art24p1 : SourceText where
   provision := ⟨.registered "securities_law", "2019-12-28", 24, "1"⟩
   quotation := "国务院证券监督管理机构或者国务院授权的部门对已作出的证券发行注册的决定，发现不符合法定条件或者法定程序，尚未发行证券的，应当予以撤销，停止发行。已经发行尚未上市的，撤销发行注册决定，发行人应当按照发行价并加算银行同期存款利息返还证券持有人；发行人的控股股东、实际控制人以及保荐人，应当与发行人承担连带责任，但是能够证明自己没有过错的除外。"
@@ -357,36 +361,84 @@ theorem issueDisclosureGood_iff (t a c : Bool) :
     issueDisclosureGood t a c = true ↔ t = true ∧ a = true ∧ c = true := by
   simp [issueDisclosureGood, and_assoc]
 
-/-- 第 23 条：发行申请经注册后，发行前须公告募集文件；公告前不得发行。 -/
-@[legal_model] def mayIssueBeforeAnnouncement (registered announced : Bool) : Bool :=
+/-- 第 23 条第 3 款：发行人不得在公告公开发行募集文件前发行证券。
+    该布尔值为 true 表示“已注册而尚未公告，尚缺公告、不得发行”，不是许可。
+    公告完成后本款禁止不再适用，但公告本身不构成发行的充分条件。 -/
+@[legal_model] def missingAnnouncementBarsIssuance (registered announced : Bool) : Bool :=
   registered && !announced
 
-theorem mayIssueBeforeAnnouncement_registered (r : Bool) :
-    mayIssueBeforeAnnouncement r false = r := by
+theorem missingAnnouncementBarsIssuance_iff (r a : Bool) :
+    missingAnnouncementBarsIssuance r a = true ↔ r = true ∧ a = false := by
+  cases r <;> cases a <;> simp [missingAnnouncementBarsIssuance]
+
+theorem missingAnnouncementBarsIssuance_registered (r : Bool) :
+    missingAnnouncementBarsIssuance r false = r := by
   cases r <;> rfl
 
+/-- 公告前对照：已注册而未公告，真实值为 true，即尚缺公告、不得发行。 -/
 theorem preAnnouncement_issuance_prohibited :
-    mayIssueBeforeAnnouncement true false = true := by decide
+    missingAnnouncementBarsIssuance true false = true := by decide
+
+/-- 公告后对照：已注册且已公告，本款“缺公告”禁止不再适用；
+    但该 false 仅表示本款不禁止，不能推出公告是发行的充分条件。 -/
+theorem postAnnouncement_bar_cleared :
+    missingAnnouncementBarsIssuance true true = false := by decide
+
+/-- 已注册的发行须以完成公告为必要条件（本款只给必要禁止，不给许可）。 -/
+theorem registered_issuance_requires_announcement (r a : Bool)
+    (hr : r = true) (h : missingAnnouncementBarsIssuance r a = false) : a = true := by
+  subst hr
+  cases a <;> simp [missingAnnouncementBarsIssuance] at h ⊢
 
 /-! ## 第 22 条 注册决定的三个月期限 -/
 
-/-- 自受理之日起三个月内作出决定；发行人补正申请文件的时间不计入。 -/
+/-- 自受理之日起三个月内作出决定；发行人补正申请文件的时间不计入。
+    以整数月份为粒度：同时要求受理月不晚于决定月（`a ≤ d`）且决定月不晚于
+    受理月加三个月加补正月数（`d ≤ a + 3 + s`）。月粒度不能判断月内具体日期：
+    受理日在月中的哪一天、三个月对应日届满及补正起止日均由外部核定。 -/
 @[legal_model] def registrationDecisionTimely (acceptedMonth decisionMonth supplementMonths : Nat) : Bool :=
-  decide (decisionMonth ≤ acceptedMonth + 3 + supplementMonths)
+  decide (acceptedMonth ≤ decisionMonth ∧ decisionMonth ≤ acceptedMonth + 3 + supplementMonths)
 
 theorem registrationDecisionTimely_iff (a d s : Nat) :
-    registrationDecisionTimely a d s = true ↔ d ≤ a + 3 + s := by
+    registrationDecisionTimely a d s = true ↔
+      a ≤ d ∧ d ≤ a + 3 + s := by
   simp [registrationDecisionTimely, decide_eq_true_eq]
 
 theorem registrationDecision_deadline_boundary (a s : Nat) :
     registrationDecisionTimely a (a + 3 + s) s = true ∧
     registrationDecisionTimely a (a + 3 + s + 1) s = false := by
-  simp [registrationDecisionTimely, decide_eq_true_eq, decide_eq_false_iff_not]
+  constructor
+  · simp [registrationDecisionTimely, decide_eq_true_eq]
+    omega
+  · unfold registrationDecisionTimely
+    have hnot : ¬ (a ≤ a + 3 + s + 1 ∧ a + 3 + s + 1 ≤ a + 3 + s) := by omega
+    simp [hnot]
+
+/-- 决定月早于受理月的，不能认定为及时。 -/
+theorem decision_before_acceptance_not_timely (a d s : Nat) (h : d < a) :
+    registrationDecisionTimely a d s = false := by
+  unfold registrationDecisionTimely
+  have hnot : ¬ (a ≤ d ∧ d ≤ a + 3 + s) := by omega
+  simp [hnot]
+
+/-- 受理不晚于决定，是判定及时的必要条件。 -/
+theorem timely_implies_accepted_before_decision (a d s : Nat)
+    (h : registrationDecisionTimely a d s = true) : a ≤ d :=
+  ((registrationDecisionTimely_iff a d s).mp h).1
+
+/-- 月粒度边界样例：受理月 10 时，决定月 9 不及时，13 及时；
+    14 仅在有 1 个月补正时及时，无补正时不及时。 -/
+theorem decision_month_edges :
+    registrationDecisionTimely 10 9 0 = false ∧
+    registrationDecisionTimely 10 13 0 = true ∧
+    registrationDecisionTimely 10 14 0 = false ∧
+    registrationDecisionTimely 10 14 1 = true := by decide
 
 /-- 补正时间不计入：补正 s 个月，期限相应顺延 s 个月。 -/
 theorem supplement_time_excluded (a s : Nat) :
     registrationDecisionTimely a (a + 3 + s) s = true := by
   simp [registrationDecisionTimely, decide_eq_true_eq]
+  omega
 
 /-! ## 第 24 条 撤销注册与返还、回购 -/
 
@@ -534,7 +586,7 @@ theorem filingDue_iff (w : Bool) : filingDue w = true ↔ w = true := Iff.rfl
    bondFundUseLawful,
    reofferingBarred,
    issueDisclosureGood,
-   mayIssueBeforeAnnouncement,
+   missingAnnouncementBarsIssuance,
    registrationDecisionTimely,
    refundRequired,
    refundAmount,
@@ -555,7 +607,10 @@ theorem filingDue_iff (w : Bool) : filingDue w = true ↔ w = true := Iff.rfl
         [⟨art12p2, .relatedProvision, "第二款：上市公司发行新股适用证监会规定的条件。"⟩,
          ⟨art12p3, .relatedProvision, "第三款：公开发行存托凭证适用首次公开发行新股条件。"⟩,
          ⟨art9p1, .relatedProvision, "第一款：公开发行须依法注册。"⟩,
-         ⟨art15p1, .relatedProvision, "第十五条第一款：公开发行公司债券的三项条件。"⟩]
+         ⟨art15p1, .relatedProvision, "第十五条第一款：公开发行公司债券的三项条件。"⟩,
+         ⟨art22, .relatedProvision, "第二十二条：自受理之日起三个月内作出注册决定，补正时间不计入。"⟩,
+         ⟨art23, .relatedProvision, "第二十三条第一款：注册后发行前须公告公开发行募集文件。"⟩,
+         ⟨art23p3, .relatedProvision, "第二十三条第三款：发行人不得在公告公开发行募集文件前发行证券。"⟩]
       conclusion := "首次公开发行新股须同时满足五项条件：健全且运行良好的组织机构、持续经营能力、最近三年无保留意见审计报告、发行人及控股股东实际控制人最近三年无特定刑事犯罪、经国务院批准的证监会规定的其他条件。"
       scopeNote := "只判定第 12 条第一款五项条件的形式合取与存托凭证的附加条件，不判断各项事实是否成立。"
       assumptions := ["五项条件作为已查明的外部事实输入。"]
