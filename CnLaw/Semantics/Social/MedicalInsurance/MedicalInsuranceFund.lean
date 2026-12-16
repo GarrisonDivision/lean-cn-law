@@ -388,7 +388,7 @@ theorem emergencyAdjustment27_iff (e : FactStatus) (o : EmergencyDept27 → Fact
   ⟨{ source := art28
      methods := [.literal]
      conclusion := "七项定点医药机构基金使用相关义务全部履行，方满足本条义务要求。"
-     scopeNote := "否定只排除已核实的全部义务均已履行；任一项事实未定则整体未定。"
+     scopeNote := "七项全部成立方为成立；任一项已核实未履行即为否定，其余项即使未定也不影响否定；无否定项而存在未定项时整体未定。"
      externalFacts := ["各义务是否履行的事实"] },
    fun f => allStatus (duties28.expected.map f)⟩
 
@@ -396,6 +396,20 @@ theorem dutyCompliance28_iff (f : FundDuty28 → FactStatus) :
     dutyCompliance28.expected f = .established ↔
       ∀ d, d ∈ duties28.expected → f d = .established := by
   simp only [dutyCompliance28, allStatus_map_iff]
+
+/-- 强三值合取：内控已核实未履行、培训待核、其余履行时，整体已是否定。 -/
+theorem dutyCompliance28_negated_with_pending :
+    dutyCompliance28.expected (fun d =>
+      if d = .internalControl then .negated
+      else if d = .training then .undetermined
+      else .established) = .negated := by
+  decide
+
+/-- 无否定项而培训一项待核、其余已履行时，整体待核。 -/
+theorem dutyCompliance28_pending :
+    dutyCompliance28.expected (fun d =>
+      if d = .training then .undetermined else .established) = .undetermined := by
+  decide
 
 /-! ## 辅助引文（不建模型）：第20、21、22、26条 -/
 

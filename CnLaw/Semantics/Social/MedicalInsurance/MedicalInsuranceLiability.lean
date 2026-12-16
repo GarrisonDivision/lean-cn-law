@@ -6,7 +6,7 @@ import CnLaw.Kernel.Organization
 2026-08-28 第十四届全国人民代表大会常务委员会第二十四次会议通过（中华人民共和国主席令第八十号），2027-01-01 施行。
 
 主建第46、47、48、49、51、52条；第45、50条按外部裁量谓词登记，不设数值门槛；第43、53条为辅助引文。
-金额单位为元（整元），期限单位为月；只计算原文法定区间与后果分支，不处理数行为并罚、减免与具体裁量。
+金额单位为分，期限单位为月；只计算原文法定区间与后果分支，不处理数行为并罚、减免与具体裁量。
 -/
 
 namespace CnLaw.Semantics.Social.MedicalInsurance.Liability
@@ -130,7 +130,8 @@ theorem trigger46_iff (f : AgencyViolation46 → FactStatus) :
      methods := [.literal]
      conclusion := "触发第46条的，责令改正；给基金造成损失的，赔偿损失；对负有责任的领导人员和直接责任人员依法给予处分。"
      scopeNote := "责令改正为必然后果；赔偿以基金损失已核定且成立为限；处分由有权机关依法作出，本模型只登记应予处分。"
-     externalFacts := ["医疗保障基金损失金额（元）", "负有责任的领导人员和直接责任人员身份"] },
+     assumptions := ["金额以分计；赔偿金额等于已核定的基金损失。"]
+     externalFacts := ["医疗保障基金损失金额（分）", "负有责任的领导人员和直接责任人员身份"] },
    fun status loss =>
      if status = .established then some ⟨true, loss, true⟩ else none⟩
 
@@ -219,14 +220,14 @@ theorem remedy47_applies :
   ⟨{ source := art47
      methods := [.literal]
      conclusion := "触发第47条且拒不改正的，处一万元以上五万元以下罚款。"
-     scopeNote := "拒不改正以先有责令改正而拒不履行为前提；罚款区间含端点。"
-     assumptions := ["罚款以元计；仅计算法定区间，不决定具体金额。"]
+     scopeNote := "拒不改正以先有责令改正而拒不履行为前提；罚款区间含端点；金额以分计，一万元为 1000000 分，五万元为 5000000 分。"
+     assumptions := ["罚款以分计；仅计算法定区间，不决定具体金额。"]
      externalFacts := ["触发情形成立", "拒不改正的事实"] },
    fun triggered refusesToCorrect =>
-     if triggered = .established ∧ refusesToCorrect = .established then some (10000, 50000) else none⟩
+     if triggered = .established ∧ refusesToCorrect = .established then some (1000000, 5000000) else none⟩
 
 theorem fine47_iff (t r : FactStatus) :
-    fine47.expected t r = some (10000, 50000) ↔
+    fine47.expected t r = some (1000000, 5000000) ↔
       t = .established ∧ r = .established := by
   by_cases h : t = .established ∧ r = .established <;> simp [fine47, h]
 
@@ -235,9 +236,15 @@ theorem fine47_none_iff (t r : FactStatus) :
   by_cases h : t = .established ∧ r = .established <;> simp [fine47, h]
 
 theorem fine47_bounds :
-    fine47.expected .established .established = some (10000, 50000) ∧
+    fine47.expected .established .established = some (1000000, 5000000) ∧
     fine47.expected .established .negated = none ∧
     fine47.expected .negated .established = none := by decide
+
+/-- 第47条罚款区间以分计：跨整元样例仍为 1000000 至 5000000 分，与 1 万元至 5 万元一致。 -/
+theorem fine47_fen_interval :
+    (fine47.expected .established .established).map (fun p => p.1 / 100) = some 10000 ∧
+    (fine47.expected .established .established).map (fun p => p.2 / 100) = some 50000 := by
+  decide
 
 /-! ## 第48条：违法使用医疗保障基金 -/
 
@@ -286,7 +293,7 @@ private def lossFine (loss : FactStatus) (n : Nat) : Option (Nat × Nat) :=
      methods := [.literal]
      conclusion := "定点医药机构违法使用基金：责令改正并可约谈；损失成立则退回并按损失一倍至二倍罚款；拒不改正或严重后果的暂停相关责任部门或人员涉基金医药服务六个月至十二个月。个人违法使用：责令改正，损失成立则退回；属于参保人员的暂停联网结算三个月至十二个月。"
      scopeNote := "罚款以已核定的损失金额为基数；暂停期限含端点；是否约谈与严重后果认定留待裁量。"
-     assumptions := ["金额以元计，期限以月计；罚款区间按损失金额的一倍至二倍计算。"]
+     assumptions := ["金额以分计，期限以月计；罚款区间按损失金额的一倍至二倍计算。"]
      externalFacts := ["违法使用基金的事实", "基金损失及金额", "拒不改正或者严重后果的认定", "参保人员身份"] },
    fun user illegal loss refusesOrSerious insured n =>
      if illegal = .established then
@@ -321,6 +328,15 @@ theorem fundUse48_bounds :
       some ⟨100, some (100, 200), some (6, 12), none⟩ ∧
     fundUse48.expected .individual .established .established .negated .established 100 =
       some ⟨100, none, none, some (3, 12)⟩ := by decide
+
+/-- 第48条以分计：损失 1 分时退回 1 分、罚款区间 1 至 2 分；
+损失 100001 分（跨整元）时退回 100001 分、罚款区间 100001 至 200002 分。 -/
+theorem fundUse48_fen_samples :
+    (fundUse48.expected .designatedAgency .established .established .negated .negated 1).map
+      (fun o => (o.returnAmount, o.fine)) = some (1, some (1, 2)) ∧
+    (fundUse48.expected .designatedAgency .established .established .negated .negated 100001).map
+      (fun o => (o.returnAmount, o.fine)) = some (100001, some (100001, 200002)) := by
+  decide
 
 /-! ## 第49条：骗取医疗保障基金支出 -/
 
@@ -367,7 +383,7 @@ theorem fundUse48_bounds :
      methods := [.literal]
      conclusion := "骗取基金支出成立时，一律责令退回并按骗取金额二倍至五倍罚款；经办机构另生领导人员与直接责任人员处分；定点医药机构另生六个月至十二个月暂停涉基金医药服务并可解除服务协议；参保人员另生三个月至十二个月暂停联网结算并限制定点机构范围；责任人员为医师的转致医师法处罚。"
      scopeNote := "罚款以已核定的骗取金额为基数，区间含端点；暂停期限含端点；是否解除协议属经办机构裁量。"
-     assumptions := ["金额以元计，期限以月计；骗取行为以有权机关认定为前提。"]
+     assumptions := ["金额以分计，期限以月计；骗取行为以有权机关认定为前提。"]
      externalFacts := ["欺诈、伪造证明材料或者其他手段骗取基金支出的认定", "骗取金额", "主体身份", "负有责任的人员是否为医师"] },
    fun actor fraudEstablished amount physician =>
      if fraudEstablished = .established then
@@ -404,6 +420,15 @@ theorem fraud49_handling (n : Nat) (p : Bool) :
     fraud49.expected .handlingAgency .established n p =
       some ⟨n, 2 * n, 5 * n, true, none, false, none, false, p⟩ := by
   simp [fraud49]
+
+/-- 第49条以分计：骗取 1 分时罚款 2 至 5 分；
+骗取 100001 分（跨整元）时罚款 200002 至 500005 分。 -/
+theorem fraud49_fen_samples :
+    (fraud49.expected .designatedAgency .established 1 false).map
+      (fun o => (o.fineLow, o.fineHigh)) = some (2, 5) ∧
+    (fraud49.expected .designatedAgency .established 100001 false).map
+      (fun o => (o.fineLow, o.fineHigh)) = some (200002, 500005) := by
+  decide
 
 /-! ## 第50条：重大损失或严重不良社会影响——外部裁量 + 五年禁业 -/
 
@@ -486,7 +511,7 @@ theorem trigger51_iff (f : Encroachment51 → FactStatus) :
      methods := [.literal]
      conclusion := "触发第51条的，责令追回基金；有违法所得的，没收违法所得。"
      scopeNote := "追回金额为涉案基金金额；违法所得另计；处分由有权机关依法作出，本模型只登记应予处分。"
-     assumptions := ["追回金额与违法所得均以元计且已由有权机关核定。"]
+     assumptions := ["追回金额与违法所得均以分计且已由有权机关核定。"]
      externalFacts := ["涉案基金金额", "违法所得金额", "负责任的领导人员和直接责任人员"] },
    fun status fundAmount illegalGains =>
      if status = .established then ⟨fundAmount, illegalGains⟩ else ⟨0, 0⟩⟩

@@ -256,18 +256,44 @@ theorem acceptedCredential35_iff (c : Credential35) :
       c = .socialSecurityCard ∨ c = .electronicCredential := by
   cases c <;> simp [acceptedCredential35]
 
-@[legal_model] def selfCredential35 : LegalModel (FactStatus → FactStatus → FactStatus) :=
+/-- 第35条第1款前半句：义务触发只取决于参保人员本人在定点医药机构就医、购药，
+不以是否已持证为要件。 -/
+@[legal_model] def selfCredential35Duty : LegalModel (FactStatus → FactStatus) :=
   ⟨{ source := art35
      methods := [.literal]
-     conclusion := "参保人员在定点医药机构就医、购药，应当持本人社会保障卡或者医保电子凭证。"
-     scopeNote := "只判断持本人法定凭证义务是否成立；冒名使用与保管义务另列。"
-     externalFacts := ["就医、购药行为", "是否持本人社会保障卡或医保电子凭证"] },
-   fun atDesignated ownsCredential => atDesignated.and ownsCredential⟩
+     conclusion := "参保人员在定点医药机构就医、购药，应当持本人社会保障卡或者医保电子凭证；就医、购药行为成立即触发该义务。"
+     scopeNote := "只判断持本人法定凭证义务的触发；是否已持证属于履行环节，不影响义务成立；冒名使用与保管义务另列。"
+     assumptions := ["参保人员本人在定点医药机构就医、购药的事实由外部认定。"]
+     externalFacts := ["参保人员在定点医药机构就医、购药的行为"] },
+   fun atDesignated => atDesignated⟩
 
-theorem selfCredential35_iff (a c : FactStatus) :
-    selfCredential35.expected a c = .established ↔
-      a = .established ∧ c = .established := by
-  simp [selfCredential35, FactStatus.and_eq_established_iff]
+/-- 第35条第1款前半句的履行：义务触发后，持本人法定凭证为已履行，
+未持证为未履行，持证与否待核则履行结果待核。 -/
+@[legal_model] def selfCredential35Performance : LegalModel (FactStatus → FactStatus → FactStatus) :=
+  ⟨{ source := art35
+     methods := [.literal]
+     conclusion := "义务触发后，持本人社会保障卡或者医保电子凭证即已履行；未持本人法定凭证即未履行；持证与否待核则履行结果待核。"
+     scopeNote := "只判断履行结果（义务触发且持有人凭证成立）；义务未触发时整体为否定，不单独评价履行。冒名使用与保管义务另列。"
+     externalFacts := ["义务是否触发", "是否持本人社会保障卡或医保电子凭证"] },
+   fun triggered ownsCredential => triggered.and ownsCredential⟩
+
+theorem selfCredential35Duty_iff (a : FactStatus) :
+    selfCredential35Duty.expected a = .established ↔ a = .established := by
+  cases a <;> simp [selfCredential35Duty]
+
+theorem selfCredential35Performance_iff (d c : FactStatus) :
+    selfCredential35Performance.expected d c = .established ↔
+      d = .established ∧ c = .established := by
+  simp [selfCredential35Performance, FactStatus.and_eq_established_iff]
+
+/-- 义务触发与履行分列：就医、购药行为固定成立时，无证不改变义务成立但履行不成立；
+持证与否待核时义务成立、履行待核；已持证时履行成立。 -/
+theorem selfCredential35_trigger_vs_performance :
+    selfCredential35Duty.expected .established = .established ∧
+    selfCredential35Performance.expected .established .negated = .negated ∧
+    selfCredential35Performance.expected .established .undetermined = .undetermined ∧
+    selfCredential35Performance.expected .established .established = .established := by
+  decide
 
 @[legal_model] def proxyPurchase35 :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=

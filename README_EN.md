@@ -28,7 +28,7 @@ Current progress at a glance (full breakdowns on the [Progress Dashboard](https:
 | Dimension | Progress | Overview |
 |---|---|---|
 | **300 National Laws: Baseline Formalization** | `██████████` **100%** | All **300 / 300** active national laws structured and screened (**23,256** articles, **48,546** rules), plus **584** State Council administrative regulations |
-| **Topic-Level Modeling (Lean 4)** | `████████░░` **82.0%** | **246 / 300** national laws have a rule model and proof for at least one topic (each law counts once), plus 36 judicial interpretations, 17 administrative regulations, and 38 departmental and local rules (14,369 public Lean proofs in total). |
+| **Topic-Level Modeling (Lean 4)** | `████████░░` **82.3%** | **247 / 300** national laws have a rule model and proof for at least one topic (each law counts once), plus 36 judicial interpretations, 17 administrative regulations, and 38 departmental and local rules (14,674 public Lean proofs in total). |
 | **Article-Level Machine Verification** | `█░░░░░░░░░` **0.35%** | **82 / 23,249** active numbered articles passed full verbatim text-to-rule machine verification (96 article groups checked; partial or uncertain items excluded). |
 | **Defect Discovery & Human Legal Review** | `█░░░░░░░░░` **2.2%** | **16** confirmed by legal review · **711** machine-screened candidates awaiting review (**501** backed by Lean 4 proofs) |
 <!-- status-summary:end -->
@@ -108,7 +108,7 @@ Check the roadmap and community work for overlap, then complete and verify one s
 Ask when you need my judgment and confirm before publishing on my behalf.
 ```
 
-The repository's [six official skills](.agents/skills/README.md) adapt automatically to your setup: coding agents check for overlap, implement, and verify, while browser-only readers can review legal questions directly.
+The repository's [official Agent Skills suite](.agents/skills/README.md) adapts automatically to your setup: coding agents check for overlap, implement, and verify, while browser-only readers can review legal questions directly.
 
 ### Option 3: Join the Community WeChat Group & Discussions
 
@@ -150,7 +150,7 @@ If you have contributed to the community or find this project valuable and haven
 
 - **Methodology Adoption**: U.S. immigration-law project [lean-us-immigration](https://github.com/TingRubato/lean-us-immigration) formally credits our proof discipline and corpus review workflow in its `NOTICE`.
 - **Academic Citations**: The [StatuteCert-CN](https://github.com/ctf714/lean-china-law) research paper formally cites LEAN-CHINA-LAW as having **pioneered** Lean 4 formalization of Chinese statutory law; [LawDiff](https://github.com/hhr2449/LawDiff) and [Policy-Comparison](https://github.com/sgly2004/Policy-Comparison) also cite our methods and cases directly.
-- **Benchmarks & Corpora**: Included in [vjeux/slean](https://github.com/vjeux/slean)'s Lean 4.36 legal test suite and MIT's [GigaLean Corpus](https://github.com/ricfulop/mit-cba-gigalean-corpus) (1,939 formalization files); all six official Agent Skills are indexed by [AI SOTA Feed](https://github.com/FutureGadget/ai-sota-feed-bot).
+- **Benchmarks & Corpora**: Included in [vjeux/slean](https://github.com/vjeux/slean)'s Lean 4.36 legal test suite and MIT's [GigaLean Corpus](https://github.com/ricfulop/mit-cba-gigalean-corpus) (1,939 formalization files); our official Agent Skills suite is indexed by [AI SOTA Feed](https://github.com/FutureGadget/ai-sota-feed-bot).
 
 ### Direct Comparison with `lexifina/lean-us-law`
 

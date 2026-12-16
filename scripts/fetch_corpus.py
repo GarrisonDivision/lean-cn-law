@@ -2212,12 +2212,12 @@ SPECS.append(CorpusSpec(
     expected_start_article=1,
     document_number="中华人民共和国主席令第八十号",
     official_source=OfficialSource(
-        url="http://www.npc.gov.cn/npc/c2/c30834/202608/t20260828_457228.html",
-        body_selector="id:Zoom",
+        url="https://ybj.hunan.gov.cn/ybj/first113541/f4113601/202608/t20260831_34053450.html",
+        body_selector="id:zw",
         start_marker="第一章 总则",
         start_occurrence=2,
-        end_marker="第五十六条 本法自2027年1月1日起施行。",
-        expected_text_sha256="59b01a60f00ae76e293a37f7ed087549dbb73dde9ed4b2c3acbdee7a99a3603e",
+        end_marker="第五十六条",
+        expected_text_sha256="fb269e43a97b8ba8b46566f7710ece96c7d331cfe0e9b3c8e233993a84be632b",
     ),
 ))
 

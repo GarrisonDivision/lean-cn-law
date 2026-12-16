@@ -15,7 +15,7 @@ OFFICIAL_HOSTS = {"jdjc.mof.gov.cn", "rsj.beijing.gov.cn", "www.bjdch.gov.cn",
                    "hrss.jl.gov.cn", "jtyst.jl.gov.cn",
                    "fgk.chinatax.gov.cn", "www.gov.cn", "www.hengqin.gov.cn", "www.sdcourt.gov.cn", "xzfg.moj.gov.cn",
                    "www.ssf.gov.cn", "nync.ln.gov.cn", "www.mee.gov.cn", "chinajob.mohrss.gov.cn",
-                   "www.beijing.gov.cn", "www.guide.gov.cn", "jiangsu.chinatax.gov.cn", "rsj.liaoyuan.gov.cn", "www.mof.gov.cn", "rsj.sh.gov.cn", "app.www.gov.cn", "www.shanghai.gov.cn", "www.mohrss.gov.cn", "www.mct.gov.cn", "hrss.zs.gov.cn", "www.sz.gov.cn", "www.npc.gov.cn"}
+                   "www.beijing.gov.cn", "www.guide.gov.cn", "jiangsu.chinatax.gov.cn", "rsj.liaoyuan.gov.cn", "www.mof.gov.cn", "rsj.sh.gov.cn", "app.www.gov.cn", "www.shanghai.gov.cn", "www.mohrss.gov.cn", "www.mct.gov.cn", "hrss.zs.gov.cn", "www.sz.gov.cn", "ybj.hunan.gov.cn"}
 DEFAULT_BODY_SELECTORS = ("class:txt_txt", "id:zoom", "class:TRS_Editor")
 BLOCKS = {"article", "blockquote", "br", "div", "h1", "h2", "h3", "h4", "h5",
           "h6", "li", "p", "section", "td", "th"}
@@ -185,10 +185,8 @@ def extract_official_pdf_text(source: OfficialSource, raw: str) -> str:
 
 def _validate_url(url: str) -> None:
     parts = urllib.parse.urlsplit(url)
-    # www.npc.gov.cn 的 TLS 握手在本机不可用，按官方页面原样走 http。
-    npc_http = parts.scheme == "http" and parts.hostname == "www.npc.gov.cn"
-    if (parts.scheme != "https" and not npc_http) or parts.hostname not in OFFICIAL_HOSTS or (
-        parts.username or parts.password or parts.port not in (None, 443, 80 if npc_http else None)
+    if parts.scheme != "https" or parts.hostname not in OFFICIAL_HOSTS or (
+        parts.username or parts.password or parts.port not in (None, 443)
     ):
         raise ValueError(f"Unsupported official source URL: {url}")
 
@@ -203,8 +201,9 @@ def fetch_official_html(url: str) -> str:
     _validate_url(url)
     req = urllib.request.Request(url, headers={"User-Agent": "lean-cn-law corpus fetch"})
     handlers = [_OfficialRedirectHandler]
-    if urllib.parse.urlsplit(url).hostname == "www.sz.gov.cn":
-        # The gazette server fails to negotiate the default X25519 group.
+    if urllib.parse.urlsplit(url).hostname in ("www.sz.gov.cn", "ybj.hunan.gov.cn"):
+        # 个别政府站点（深圳公报站、湖南医保局法条页）与默认 X25519 组的握手不兼容，仅改用另一曲线，
+        # 证书校验与 HTTPS 要求保持不变。
         context = ssl.create_default_context()
         context.set_ecdh_curve("prime256v1")
         handlers.append(urllib.request.HTTPSHandler(context=context))
