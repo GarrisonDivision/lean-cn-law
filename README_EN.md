@@ -18,7 +18,7 @@
 
 LEAN-CHINA-LAW is **China's first open-source initiative to formalize statutory law in Lean 4**, turning the rigid rules of PRC statutes, administrative regulations, and judicial interpretations into machine-checkable mathematical models to expose hidden arithmetic cliffs, textual blind spots, and logical contradictions, and to test draft amendments before they take effect.
 
-> Passed **100 stars in under 61 hours**, **1,200+ merged PRs**, and **14,000+ public Lean theorems** in its launch week, with 100% of China's 300 national laws baseline-formalized and **over 80%** under deep modeling.
+> Passed **100 stars in under 61 hours**, **1,247 merged PRs**, and **14,000+ public Lean theorems** in its launch week, with 100% of China's 300 national laws baseline-formalized and **over 80%** under deep modeling.
 >
 > Ranked **#2 in 24-hour growth** and **#3 overall** on [MIT's global Lean leaderboard (GigaLean)](https://www.gigalean.org) (behind only Google and Google DeepMind, ahead of Lean 4 itself), entering the Global Top 10 across all three boards—Overall, Star Growth, and Proof Activity—and ranking **#1 in Law & Policy on all three**. Among single-jurisdiction Lean formal-law communities worldwide, ranked **#1 in contributors**, **#1 in forks**, and **#1 in merged PRs**. [See rankings & citations →](#rankings-research-citations-and-international-listings)
 
@@ -29,7 +29,7 @@ Current progress at a glance (full breakdowns on the [Progress Dashboard](https:
 |---|---|---|
 | **300 National Laws: Baseline Formalization** | `██████████` **100%** | All **300 / 300** active national laws structured and screened (**23,256** articles, **48,546** rules), plus **584** State Council administrative regulations |
 | **Topic-Level Modeling (Lean 4)** | `████████░░` **82.3%** | **247 / 300** national laws have a rule model and proof for at least one topic (each law counts once), plus 36 judicial interpretations, 17 administrative regulations, and 38 departmental and local rules (14,674 public Lean proofs in total). |
-| **Article-Level Machine Verification** | `█░░░░░░░░░` **0.35%** | **82 / 23,249** active numbered articles passed full verbatim text-to-rule machine verification (96 article groups checked; partial or uncertain items excluded). |
+| **Article-Level Machine Verification** | `█░░░░░░░░░` **0.35%** | **82 / 23,249** active numbered articles passed full verbatim text-to-rule machine verification (104 article groups checked; partial or uncertain items excluded). |
 | **Defect Discovery & Human Legal Review** | `█░░░░░░░░░` **2.2%** | **16** confirmed by legal review · **711** machine-screened candidates awaiting review (**501** backed by Lean 4 proofs) |
 <!-- status-summary:end -->
 
@@ -128,7 +128,7 @@ If you have contributed to the community or find this project valuable and haven
 
 **MIT Global Lean Leaderboard ([GigaLean](https://www.gigalean.org))**
 
-- **#3 Overall & #2 in 24-Hour Growth**: Behind only Google and Google DeepMind, ahead of Lean 4 itself; held Top 4 for 10 consecutive updates alongside OpenAI, Google DeepMind, and Google.
+- **#3 Overall & #2 in 24-Hour Growth**: Behind only Google and Google DeepMind, ahead of Lean 4 itself; held Top 4 for 10 consecutive updates and repeatedly stood alongside OpenAI, Anthropic, Google DeepMind, and Google.
 - **Global Top 10 Across All Three Boards**: Simultaneously in the Global Top 10 out of 1,800+ Lean repositories on Overall Trending, Star Growth, and Proof Activity.
 - **#1 in Law & Policy Across All Three Boards**: Ranked #1 in the Law & Policy category on Overall Trending, Star Growth, and Proof Activity (the only legal project in the Global Top 25 for both Overall and Proof Activity).
 
@@ -137,9 +137,9 @@ If you have contributed to the community or find this project valuable and haven
 - **Single-Jurisdiction Lean Legal Repositories ([Lean Law Map](https://lszoszk.github.io/lean-law-map/#china-lean-cn-law))**:
   - **#1 worldwide in contributors**
   - **#1 worldwide in forks**
-  - **#1 worldwide in merged PRs** (1,000+ merged in under 5 days, 1,200+ in launch week)
+  - **#1 worldwide in merged PRs** (1,000+ merged in under 5 days, 1,247 in launch week)
 - **GitHub Global & Topic Fork Rankings**:
-  - **#2 worldwide by forks among Lean repositories created in December 2026** (out of 8,700+ repositories, behind only Google DeepMind)
+  - **#2 worldwide by forks among Lean repositories created in December 2026** (out of 9,200+ repositories, behind only Google DeepMind)
   - **#1 worldwide by forks among Lean repositories created in its launch week**
   - **#1 worldwide by forks in the `computational-law` topic**
   - **#1 worldwide by forks in the `china-law` topic**
@@ -148,7 +148,7 @@ If you have contributed to the community or find this project valuable and haven
 
 **Cross-Jurisdiction Adoption, Academic Citations & Benchmarks**
 
-- **Methodology Adoption**: U.S. immigration-law project [lean-us-immigration](https://github.com/TingRubato/lean-us-immigration) formally credits our proof discipline and corpus review workflow in its `NOTICE`.
+- **Cross-Jurisdiction Adoption & Reference**: U.S. immigration-law project [lean-us-immigration](https://github.com/TingRubato/lean-us-immigration) formally credits our proof discipline and corpus review workflow in its `NOTICE`, and Philippine legal-compliance project [ph-compliance-lean](https://github.com/raphaelmans/ph-compliance-lean) (used experimentally in `balaod.ph`) lists LEAN-CHINA-LAW as China's representative reference project.
 - **Academic Citations**: The [StatuteCert-CN](https://github.com/ctf714/lean-china-law) research paper formally cites LEAN-CHINA-LAW as having **pioneered** Lean 4 formalization of Chinese statutory law; [LawDiff](https://github.com/hhr2449/LawDiff) and [Policy-Comparison](https://github.com/sgly2004/Policy-Comparison) also cite our methods and cases directly.
 - **Benchmarks & Corpora**: Included in [vjeux/slean](https://github.com/vjeux/slean)'s Lean 4.36 legal test suite and MIT's [GigaLean Corpus](https://github.com/ricfulop/mit-cba-gigalean-corpus) (1,939 formalization files); our official Agent Skills suite is indexed by [AI SOTA Feed](https://github.com/FutureGadget/ai-sota-feed-bot).
 
@@ -266,6 +266,12 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
       </a>
     </td>
     <td align="center" width="145">
+      <a href="https://github.com/baiyu-bit">
+        <img src="https://avatars.githubusercontent.com/u/369393859?v=4&amp;s=96" width="64" height="64" alt="baiyu-bit" /><br />
+        <sub><b>@baiyu-bit</b></sub>
+      </a>
+    </td>
+    <td align="center" width="145">
       <a href="https://github.com/Charlie-Wang-03">
         <img src="https://avatars.githubusercontent.com/u/133667618?v=4&amp;s=96" width="64" height="64" alt="Charlie-Wang-03" /><br />
         <sub><b>@Charlie-Wang-03</b></sub>
@@ -283,14 +289,20 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@congwen-dotcom</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/crazywoola">
         <img src="https://avatars.githubusercontent.com/u/100913391?v=4&amp;s=96" width="64" height="64" alt="crazywoola" /><br />
         <sub><b>@crazywoola</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
+    <td align="center" width="145">
+      <a href="https://github.com/FDU-MATH-admin">
+        <img src="https://avatars.githubusercontent.com/u/110413956?u=aec092bf08400ec58d21072d8e90808f9de4c39a&amp;v=4&amp;s=96" width="64" height="64" alt="FDU-MATH-admin" /><br />
+        <sub><b>@FDU-MATH-admin</b></sub>
+      </a>
+    </td>
     <td align="center" width="145">
       <a href="https://github.com/GarrisonDivision">
         <img src="https://avatars.githubusercontent.com/u/143795476?v=4&amp;s=96" width="64" height="64" alt="GarrisonDivision" /><br />
@@ -309,6 +321,8 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@jiashenggu</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/King-ty">
         <img src="https://avatars.githubusercontent.com/u/56447783?v=4&amp;s=96" width="64" height="64" alt="King-ty" /><br />
@@ -321,8 +335,6 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@laazy</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/LaugHan">
         <img src="https://avatars.githubusercontent.com/u/41116918?v=4&amp;s=96" width="64" height="64" alt="LaugHan" /><br />
@@ -341,6 +353,8 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@linbing110</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Luminous50">
         <img src="https://avatars.githubusercontent.com/u/367756206?v=4&amp;s=96" width="64" height="64" alt="Luminous50" /><br />
@@ -353,8 +367,6 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@maix00</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/mengmengjiang1999">
         <img src="https://avatars.githubusercontent.com/u/37472162?v=4&amp;s=96" width="64" height="64" alt="mengmengjiang1999" /><br />
@@ -373,6 +385,8 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@Nimm0ny</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Penryn-wu">
         <img src="https://avatars.githubusercontent.com/u/317384188?v=4&amp;s=96" width="64" height="64" alt="Penryn-wu" /><br />
@@ -385,8 +399,6 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@picasso250</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/RichardHuang0001">
         <img src="https://avatars.githubusercontent.com/u/92980576?v=4&amp;s=96" width="64" height="64" alt="RichardHuang0001" /><br />
@@ -405,6 +417,8 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@SamirXueFCIPS</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/scruple2026">
         <img src="https://avatars.githubusercontent.com/u/281195729?v=4&amp;s=96" width="64" height="64" alt="scruple2026" /><br />
@@ -417,8 +431,6 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@Sierror0908</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/sunyufeilaw">
         <img src="https://avatars.githubusercontent.com/u/135318101?v=4&amp;s=96" width="64" height="64" alt="sunyufeilaw" /><br />
@@ -437,6 +449,8 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@taohuang1998th-droid</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/TingRubato">
         <img src="https://avatars.githubusercontent.com/u/29974463?u=90e21a077d5b1efdfafeeaac39060291cc8ec705&amp;v=4&amp;s=96" width="64" height="64" alt="TingRubato" /><br />
@@ -449,8 +463,6 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@tongkeliu</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Trut2110">
         <img src="https://avatars.githubusercontent.com/u/178450668?v=4&amp;s=96" width="64" height="64" alt="Trut2110" /><br />
@@ -469,6 +481,8 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@w1ndz321</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/weartem13">
         <img src="https://avatars.githubusercontent.com/u/146886523?v=4&amp;s=96" width="64" height="64" alt="weartem13" /><br />
@@ -481,8 +495,6 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@WenjieChenfromChina</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/xueli142">
         <img src="https://avatars.githubusercontent.com/u/186011366?v=4&amp;s=96" width="64" height="64" alt="xueli142" /><br />
@@ -501,6 +513,8 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@youwei16</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center" width="145">
       <a href="https://github.com/yuhaodi11-maker">
         <img src="https://avatars.githubusercontent.com/u/297318140?v=4&amp;s=96" width="64" height="64" alt="yuhaodi11-maker" /><br />
@@ -513,8 +527,6 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
         <sub><b>@zaenzhang</b></sub>
       </a>
     </td>
-  </tr>
-  <tr>
     <td align="center" width="145">
       <a href="https://github.com/Zhen1999">
         <img src="https://avatars.githubusercontent.com/u/64884652?v=4&amp;s=96" width="64" height="64" alt="Zhen1999" /><br />
@@ -536,6 +548,6 @@ One commit, a single comment, a discussion reply, or a legal review counts—lis
 
 ## 8. Star History
 
-Passed 100 stars in under 61 hours and 1,200+ merged PRs in its launch week; ranked #2 worldwide by forks among Lean repositories created in December 2026 (behind only Google DeepMind), held Top 4 for 10 consecutive updates on MIT's global Lean leaderboard, and entered the Global Top 10 across all three boards (Overall, Star Growth, and Proof Activity) as #1 in Law & Policy on all three.
+Passed 100 stars in under 61 hours and 1,247 merged PRs in its launch week; ranked #2 worldwide by forks among Lean repositories created in December 2026 (behind only Google DeepMind), held Top 4 for 10 consecutive updates on MIT's global Lean leaderboard, and entered the Global Top 10 across all three boards (Overall, Star Growth, and Proof Activity) as #1 in Law & Policy on all three.
 
 [![GitHub stars over time](https://api.star-history.com/svg?repos=lean-cn-law/lean-cn-law&type=Date)](https://www.star-history.com/#lean-cn-law/lean-cn-law&Date)
