@@ -2048,18 +2048,36 @@
         "severityThreshold": 2
       },
       "parenthesis_issues": 0
+    },
+    {
+      "id": "maritime_law",
+      "title_zh": "中华人民共和国海商法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "法律/海商法",
+      "articles": 310,
+      "paragraphs": 511,
+      "items": 169,
+      "open_texture_articles": 99,
+      "open_texture_breakdown": {
+        "discretionaryMay": 70,
+        "reasonableScope": 38,
+        "indeterminateStandard": 3,
+        "fairnessOrGoodFaith": 1,
+        "publicOrderGoodMorals": 2
+      },
+      "parenthesis_issues": 0
     }
   ],
   "totals": {
-    "corpora_count": 133,
-    "articles": 5037,
+    "corpora_count": 134,
+    "articles": 5347,
     "unnumbered_sections": 10,
-    "paragraphs": 7618,
-    "items": 2711,
-    "open_texture_articles": 1725,
+    "paragraphs": 8129,
+    "items": 2880,
+    "open_texture_articles": 1824,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1241,
-    "in_scope_resolved_refs": 1241,
+    "resolved_refs": 1369,
+    "in_scope_resolved_refs": 1369,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 0,
