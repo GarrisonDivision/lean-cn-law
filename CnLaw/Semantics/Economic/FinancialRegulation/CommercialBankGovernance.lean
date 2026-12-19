@@ -57,7 +57,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   disqualificationCount := 4
   directorQualified := fun disqualified => !disqualified
   annualReportDueMonths := 3
-  accountingYearDays := fun leap => if leap then 366 else 365
+  accountingYearDays := fun leap => if leap then 366 else 365  -- time-period-approx-ok: 会计年度的日历日数按闰年标志精确建模（平年 365 日、闰年 366 日），并非将法定期限折算为固定日数；年度实际闰年属外部事实。
   offBookLedgerAllowed := false
   annualReportItems := 2
   inspectionCredentialRequired := true
