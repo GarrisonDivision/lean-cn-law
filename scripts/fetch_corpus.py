@@ -80,6 +80,58 @@ class CorpusSpec:
     historical_edition_of: str | None = None
     pinned_source: PinnedSource | None = None
     department: str | None = None
+    header_note: str | None = None
+
+
+# 人社部公布的 2021 修正文本第 20 条第 2 款作「企业、事业单位应当依法办理」，
+# 公报标准文本作「企业、事业单位、社会组织应当依法办理」。两处均须替换。
+TRADE_UNION_CORRECTIONS = (
+    ("企业、事业单位应当依法办理。", "企业、事业单位、社会组织应当依法办理。"),
+)
+
+# 语料文件头的勘误依据。刊号、期号与页码逐项核对自全国人大常委会公报电子版
+# http://www.npc.gov.cn/wxzlhgb/c27214/gb2022/202202/P020230313536673282085.pdf
+# 2022 年第 1 号（总号第 355 号，2022-01-15 出版），第 139 页为 2021 年修正本
+# 第二十条第二款所在页。此处只记录来源并标明待法学复核，不改变来源 pin。
+TRADE_UNION_HEADER_NOTE = (
+    "勘误依据：《中华人民共和国全国人民代表大会常务委员会公报》2022 年第 1 号"
+    "（总号第 355 号，2022-01-15 出版）第 139 页所载 2021 年修正本第二十条第二款。"
+    "公报标准文本作「企业、事业单位、社会组织应当依法办理」，人社部公布页面同款作"
+    "「企业、事业单位应当依法办理」。本语料依公报勘误，正文与登记来源页面不同，"
+    "法学复核状态：needs-legal-review。"
+)
+
+
+def apply_trade_union_corrections(text: str) -> str:
+    """把源页面原文改成公报勘误后的正文。
+
+    目标句必须恰好出现一次，且勘误后文本尚不存在：重复应用或原文已含勘误文本时
+    直接报错，避免同一句被改两次或被悄悄跳过。
+    """
+    for old, new in TRADE_UNION_CORRECTIONS:
+        if text.count(old) != 1:
+            raise ValueError(f"Trade union correction target not unique: {old!r}")
+        if new in text:
+            raise ValueError(f"Trade union correction already applied: {new!r}")
+        text = text.replace(old, new)
+    return text
+
+
+def revert_trade_union_corrections(text: str) -> str:
+    """把已勘误的语料还原成源页面文本，供 pin 校验使用。
+
+    与 :func:`apply_trade_union_corrections` 对称：勘误后文本必须恰好出现一次。
+    漏改（未出现）与重复（出现多次）都说明语料与勘误表不一致，直接报错——否则原版
+    与勘误版都能通过同一个 pin 校验，"勘误是否真的应用过"就无法判断。
+    """
+    for old, new in TRADE_UNION_CORRECTIONS:
+        count = text.count(new)
+        if count != 1:
+            raise ValueError(
+                f"Trade union correction not applied exactly once: {new!r} (found {count})"
+            )
+        text = text.replace(new, old)
+    return text
 
 
 SPECS: List[CorpusSpec] = [
@@ -1233,6 +1285,29 @@ SPECS: List[CorpusSpec] = [
         ),
     ),
     CorpusSpec(
+        id="trade_union_law",
+        local_file="trade_union_law.md",
+        lawrefbook_path="",
+        china_law_path="法律/工会法",
+        title_zh="中华人民共和国工会法",
+        title_en="Trade Union Law of the People's Republic of China",
+        norm_level="nationalLaw",
+        enacted_date="1992-04-03",
+        amended_date="2021-12-24",
+        effective_date="2022-01-01",
+        expected_start_article=1,
+        department="Social",
+        document_number="中华人民共和国主席令第107号（2021年修正决定）",
+        header_note=TRADE_UNION_HEADER_NOTE,
+        official_source=OfficialSource(
+            url="https://www.mohrss.gov.cn/xxgk2020/fdzdgknr/zcfg/fl/202011/t20201102_394624.html",
+            body_selector="class:art_det",
+            start_marker="（1992年4月3日第七届全国人民代表大会第五次会议通过",
+            end_marker="第五十八条",
+            expected_text_sha256="763141d9cbfdf25500556d41a57fae3ecd16171cd6b8d2701e8d36fb7f3f439b",
+        ),
+    ),
+    CorpusSpec(
         id="work_time_wage_conversion_2025",
         local_file="work_time_wage_conversion_2025.md",
         lawrefbook_path="",
@@ -2232,12 +2307,15 @@ def official_markdown_header(spec: CorpusSpec) -> str:
     """Canonical text before the body separator for a registered official edition."""
     if spec.official_source is None:
         raise ValueError(f"{spec.id}: no registered official source")
-    return (
+    header = (
         f"# {spec.title_zh}\n\n"
         f"来源：{spec.official_source.url}\n\n"
         f"文号：{spec.document_number or '见官方原文'}；版本日期：{spec.amended_date}；"
         f"生效日期：{spec.effective_date}。\n\n"
     )
+    if spec.header_note:
+        header += f"{spec.header_note}\n\n"
+    return header
 
 
 def entry_metadata(spec: CorpusSpec, source_url: str, **checksums) -> dict:
@@ -2411,6 +2489,9 @@ def fetch_markdown(spec: CorpusSpec, html_dir: pathlib.Path | None,
         else:
             body = fetch_official_text(spec.official_source)
         source_url = spec.official_source.url
+        if spec.id == "trade_union_law":
+            # 只对正文勘误；文件头的勘误说明本身引用了原文，不能参与替换。
+            body = apply_trade_union_corrections(body)
         text = official_markdown_header(spec) + f"<!-- INFO END -->\n\n{body}"
     else:
         text, source_url = fetch_raw_text(spec.lawrefbook_path)

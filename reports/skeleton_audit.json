@@ -1309,6 +1309,23 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "trade_union_law",
+      "title_zh": "中华人民共和国工会法",
+      "norm_level": "nationalLaw",
+      "china_law_path": "法律/工会法",
+      "articles": 58,
+      "paragraphs": 97,
+      "items": 16,
+      "open_texture_articles": 17,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 1,
+        "discretionaryMay": 10,
+        "reasonableScope": 6,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "work_time_wage_conversion_2025",
       "title_zh": "人力资源社会保障部关于职工全年月平均工作时间和工资折算问题的通知",
       "norm_level": "normativeDocument",
@@ -2089,15 +2106,15 @@
     }
   ],
   "totals": {
-    "corpora_count": 135,
-    "articles": 5158,
+    "corpora_count": 136,
+    "articles": 5216,
     "unnumbered_sections": 10,
-    "paragraphs": 7800,
-    "items": 2840,
-    "open_texture_articles": 1762,
+    "paragraphs": 7897,
+    "items": 2856,
+    "open_texture_articles": 1779,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1295,
-    "in_scope_resolved_refs": 1295,
+    "resolved_refs": 1302,
+    "in_scope_resolved_refs": 1302,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 0,

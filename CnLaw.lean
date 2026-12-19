@@ -155,6 +155,7 @@ import CnLaw.Generated.Social.SocialInsuranceHandlingArticle26
 import CnLaw.Generated.Social.SocialInsuranceHandlingArticle55
 import CnLaw.Generated.Social.SocialInsuranceLaw
 import CnLaw.Generated.Social.SocialInsuranceLawImplementation
+import CnLaw.Generated.Social.TradeUnionLaw
 import CnLaw.Generated.Social.TradeUnionLawInterp
 import CnLaw.Generated.Social.UnemploymentBenefitMeasures
 import CnLaw.Generated.Social.UnemploymentInsuranceRegulation
@@ -1695,7 +1696,10 @@ import CnLaw.Semantics.Social.TradeUnions.Committee
 import CnLaw.Semantics.Social.TradeUnions.Funds
 import CnLaw.Semantics.Social.TradeUnions.PaymentOrder
 import CnLaw.Semantics.Social.TradeUnions.Remedies
+import CnLaw.Semantics.Social.TradeUnions.TradeUnionLawFull
 import CnLaw.Semantics.Social.TradeUnions.Transfer
+import CnLaw.Semantics.Social.TradeUnions.UnionLaborLawCross
+import CnLaw.Semantics.Social.TradeUnions.UnionSupervisionFinance
 import CnLaw.Semantics.Social.UnemploymentInsurance.BenefitDuration
 import CnLaw.Semantics.Social.UnemploymentInsurance.ContributionRetention
 import CnLaw.Semantics.Social.UnemploymentInsurance.MedicalInsurance
