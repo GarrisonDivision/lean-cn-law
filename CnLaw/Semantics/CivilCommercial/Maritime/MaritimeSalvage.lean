@@ -1021,7 +1021,7 @@ theorem no_shortfall_when_proceeds_sufficient (proceeds costs reward : Nat)
 
 /-- 第一百九十九条第二款：自拍卖之日起满一年又无人认领的，归国家所有。 -/
 @[legal_model]
-def unclaimedYearElapsed (startDay day : Nat) : Bool := periodElapsed startDay 365 day
+def unclaimedYearElapsed (startDay day : Nat) : Bool := periodElapsed startDay 365 day  -- time-period-approx-ok: 第199条一年期间按 365 日近似的建模口径，不处理闰年，仅用于期内与期后的二值判断；已在模块说明、scopeNote 与 assumptions 中披露。
 
 /-- 满一年后，无人认领即归国家所有。 -/
 @[legal_model]

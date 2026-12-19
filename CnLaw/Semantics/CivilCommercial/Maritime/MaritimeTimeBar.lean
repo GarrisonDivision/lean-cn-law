@@ -187,7 +187,7 @@ structure TimeBar where
 
 /-- 「年」按 365 日换算的建模口径；不处理闰年。 -/
 @[legal_auxiliary "公历年的日数约定（365 日），用于把法条的「年」换算为日数，属建模口径"]
-def daysPerYear : Nat := 365
+def daysPerYear : Nat := 365  -- time-period-approx-ok: 法条的「年」按 365 日换算的建模口径，不处理闰年；已在模块说明、scopeNote 与 assumptions 中披露，属有意简化而非精确日历算法。
 
 /-- 各类请求权的时效期间与起算点：按第十四章逐条对应。 -/
 @[legal_model]
@@ -436,7 +436,7 @@ theorem oil_pollution_ordinary_prevails (damage accident : Nat)
 
 /-- 六个月按 180 日计的建模口径。 -/
 @[legal_auxiliary "六个月按 180 日计的建模约定，用于第293条中止后的六个月期间，属建模口径"]
-def sixMonthsInDays : Nat := 180
+def sixMonthsInDays : Nat := 180  -- time-period-approx-ok: 第293条「六个月」按 180 日换算的建模口径，不处理大小月；已在模块说明、scopeNote 与 assumptions 中披露，属有意简化而非精确日历算法。
 
 /-- 第二百九十三条：在时效期间的最后六个月内（届满日尚未到来且距届满不超过六个月）。
     届满日当日 `periodElapsed` 已判为届满（见 `barredOn`），故这里用严格 `today < expiry`；
