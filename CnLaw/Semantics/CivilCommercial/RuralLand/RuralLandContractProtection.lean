@@ -17,6 +17,7 @@ import CnLaw.Kernel.Organization
 - 第 27 条：承包期内发包方不得收回承包地；不得以退出土地承包经营权作为农户进城落户的
   条件；进城落户农户按自愿有偿原则在本集体经济组织内转让经营权或者交回承包地，也可
   流转土地经营权；交回或者依法收回时对提高土地生产能力的投入有权获得补偿。
+  其中第二款只以「是否设置退地条件」为判断，落户结果独立记录，不随其结果改变本款判断。
 - 第 28 条：承包期内不得调整承包地；自然灾害严重毁损等特殊情形下对个别农户之间承包的
   耕地、草地作适当调整，须经村民会议三分之二以上成员或者三分之二以上村民代表同意，
   并报乡（镇）人民政府与县级人民政府农业农村、林业和草原等主管部门批准；承包合同
@@ -150,16 +151,19 @@ private theorem fs_not_established : FactStatus.not .established = .negated := r
      externalFacts := ["是否处于承包期内", "发包方是否作出收回承包地的行为"] },
    takeBackProhibited⟩
 
-/-- 第二十七条第二款：以退出土地承包经营权作为农户进城落户条件的，落入禁止。 -/
+/-- 第二十七条第二款：以退出土地承包经营权作为农户进城落户条件的，落入禁止。
+    本款只以「是否设置退地条件」为判断；落户结果（已落户、落户被拒或未落户、待定）
+    作为独立记录的事实传入，不参与也不改变判断：设置该条件即落入禁止，未设置即不落入
+    禁止，设置与否待定则结论待定，对一切落户结果均如此。 -/
 @[legal_model] def exitAsSettlementConditionProhibited
-    (settledIntoCity usingExitAsCondition : FactStatus) : FactStatus :=
-  settledIntoCity.and usingExitAsCondition
+    (_settledIntoCity usingExitAsCondition : FactStatus) : FactStatus :=
+  usingExitAsCondition
 
 @[legal_model] def art27p2Binding : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art27p2Text, methods := [.literal]
-     conclusion := "国家保护进城农户的土地承包经营权；农户进城落户不得以退出土地承包经营权为条件，落户事实与以退出为条件的做法同时成立时，落入禁止。"
-     scopeNote := "只判是否把退出承包经营权作为进城落户的条件；落户是否已经完成、承包经营权是否实际退出由外部事实核定。保护本身不另设判定谓词。"
-     externalFacts := ["农户是否已进城落户", "是否以退出土地承包经营权作为进城落户的条件"] },
+     conclusion := "国家保护进城农户的土地承包经营权；不得以退出土地承包经营权作为农户进城落户的条件。本款禁止的是把退出土地承包经营权设为进城落户条件的做法：只要设置了该条件即落入禁止，不以农户已经落户为前提，也不因落户被拒或尚未落户而排除；未设置该条件即不落入禁止；设置与否待定则结论待定。"
+     scopeNote := "只评本款，不推定具体责任。判断只取决于发包方是否设置「以退出土地承包经营权作为农户进城落户的条件」，落户结果（已落户、落户被拒或未落户、待定）单独记录，对全部落户结果判断不变；承包经营权是否实际退出、落户是否已经完成均非要件。国家保护进城农户土地承包经营权的宣示本身不另设判定谓词。"
+     externalFacts := ["农户进城落户的结果（已落户、落户被拒或未落户、待定），仅独立记录，不影响本款判断", "发包方是否设置以退出土地承包经营权作为农户进城落户的条件"] },
    exitAsSettlementConditionProhibited⟩
 
 /-- 第二十七条第三款：进城落户农户自愿有偿、依法、在本集体经济组织内转让或交回的
@@ -204,19 +208,61 @@ theorem no_takeback_outside_term (takeBack : FactStatus) :
 theorem takeback_during_term_forbidden :
     takeBackProhibited .established .established = .established := by decide
 
+/-- 本款判断值就是「是否设置退地条件」的事实状态，落户结果不入判断式。 -/
+theorem exitAsSettlementConditionProhibited_eq
+    (settledIntoCity usingExitAsCondition : FactStatus) :
+    exitAsSettlementConditionProhibited settledIntoCity usingExitAsCondition =
+      usingExitAsCondition := rfl
+
+/-- 不变性：固定是否设置退地条件，任取两个落户结果，本款判断值相同。 -/
+theorem exitAsSettlementConditionProhibited_invariant_settlement
+    (usingExitAsCondition settled₁ settled₂ : FactStatus) :
+    exitAsSettlementConditionProhibited settled₁ usingExitAsCondition =
+      exitAsSettlementConditionProhibited settled₂ usingExitAsCondition := rfl
+
 theorem exitAsSettlementConditionProhibited_iff
     (settledIntoCity usingExitAsCondition : FactStatus) :
     exitAsSettlementConditionProhibited settledIntoCity usingExitAsCondition = .established ↔
-      settledIntoCity = .established ∧ usingExitAsCondition = .established := by
-  simp [exitAsSettlementConditionProhibited, FactStatus.and_eq_established_iff]
+      usingExitAsCondition = .established :=
+  Iff.rfl
 
-/-- 以退出承包经营权作为进城落户条件，落入第二十七条第二款禁止。 -/
-theorem exit_condition_forbidden :
-    exitAsSettlementConditionProhibited .established .established = .established := by decide
+/-- 设置与否为否时，无论落户结果如何，结论保留为否。 -/
+theorem exitAsSettlementConditionProhibited_negated_iff
+    (settledIntoCity usingExitAsCondition : FactStatus) :
+    exitAsSettlementConditionProhibited settledIntoCity usingExitAsCondition = .negated ↔
+      usingExitAsCondition = .negated :=
+  Iff.rfl
 
-/-- 未以退出作为落户条件时，不落入本款禁止。 -/
-theorem no_exit_condition_no_prohibition :
-    exitAsSettlementConditionProhibited .established .negated = .negated := by decide
+/-- 设置与否待定时，无论落户结果如何，结论保留为待定。 -/
+theorem exitAsSettlementConditionProhibited_undetermined_iff
+    (settledIntoCity usingExitAsCondition : FactStatus) :
+    exitAsSettlementConditionProhibited settledIntoCity usingExitAsCondition = .undetermined ↔
+      usingExitAsCondition = .undetermined :=
+  Iff.rfl
+
+/-- 以退出承包经营权作为进城落户条件，落入第二十七条第二款禁止；对落户结果全称成立。 -/
+theorem exit_condition_forbidden (settledIntoCity : FactStatus) :
+    exitAsSettlementConditionProhibited settledIntoCity .established = .established := rfl
+
+/-- 未以退出作为落户条件时，不落入本款禁止；对落户结果全称成立。 -/
+theorem no_exit_condition_no_prohibition (settledIntoCity : FactStatus) :
+    exitAsSettlementConditionProhibited settledIntoCity .negated = .negated := rfl
+
+/-- 是否设置退地条件待定时，结论待定；对落户结果全称成立。 -/
+theorem exit_condition_undetermined (settledIntoCity : FactStatus) :
+    exitAsSettlementConditionProhibited settledIntoCity .undetermined = .undetermined := rfl
+
+/-- 场景一：拒绝退地而落户被拒（未落户），只要设置了退地条件，仍落入本款禁止。 -/
+theorem exit_condition_settlement_refused_forbidden :
+    exitAsSettlementConditionProhibited .negated .established = .established := rfl
+
+/-- 场景二：先退地再落户（已落户），设置了退地条件的同样落入本款禁止。 -/
+theorem exit_before_settlement_forbidden :
+    exitAsSettlementConditionProhibited .established .established = .established := rfl
+
+/-- 落户结果待定时，只要设置了退地条件，仍落入本款禁止。 -/
+theorem exit_condition_settlement_undetermined_forbidden :
+    exitAsSettlementConditionProhibited .undetermined .established = .established := rfl
 
 theorem voluntaryExitPath_iff
     (inTerm settled voluntary compensated withinCollective legal : FactStatus) :
@@ -932,8 +978,9 @@ theorem pending_registration_good_faith :
          ⟨art34Text, .relatedProvision, "第三十四条规定经发包方同意的转让与新承包关系的设立。"⟩,
          ⟨art35Text, .relatedProvision, "第三十五条规定互换、转让的登记与对善意第三人的对抗规则。"⟩]
       conclusion := "本模块核验农村土地承包法第二章第四节第 27 至 35 条：承包期内发包方不得收回承包地，亦不得以退出土地承包经营权作为农户进城落户条件；进城落户农户可按自愿有偿原则依法在本集体经济组织内转让或交回，交回或依法收回时对提高土地生产能力的投入有权获得补偿。承包期内不得调整承包地；自然灾害严重毁损等特殊情形下对个别农户之间承包的耕地、草地作适当调整，须经村民会议三分之二以上成员或者三分之二以上村民代表同意，并报乡（镇）人民政府与县级人民政府主管部门批准，合同约定不得调整的依其约定；林地不在可调整之列。依法预留的机动地、依法开垦等方式增加的、依法收回和自愿交回的三类土地应当用于调整承包土地或者承包给新增人口。承包方可以自愿交回承包地，可以获得合理补偿，但应提前半年以书面形式通知发包方，承包期内交回后承包期内不得再要求承包土地。妇女结婚在新居住地未取得承包地的、离婚或丧偶仍在原居住地生活或者在新居住地未取得承包地的，发包方不得收回其原承包地。承包人应得的承包收益依照继承法继承；林地承包的承包人死亡，其继承人可以在承包期内继续承包。承包方之间为方便耕种或者各自需要对同一集体经济组织的土地承包经营权可以互换并备案；经发包方同意可以将全部或部分土地承包经营权转让给本集体经济组织其他农户，受让农户同发包方确立新承包关系、原承包关系即行终止。互换、转让可申请登记，未经登记不得对抗善意第三人。"
-      scopeNote := "覆盖第 27 至 35 条共 9 条，全部建模。第 27 条第三款的引导支持、鼓励属政策性表述（constructiveLeave），不作缺陷登记。规范空白（interpretiveGap）包括：'依法收回'的合法性基准、'合理补偿'的计算标准、林地继承人继续承包的行权程序、互换备案的效力后果；均以外部事实或解释填补，不据此登记立法缺陷。第 33 条互换与第 34 条转让依其各自要件分别判断，互换不要求发包方同意，转让以同意为要件；与 TransferRemedies 模块的第 42、46、64 条土地经营权流转解除、再流转规则分属不同条文，不重复建模。"
+      scopeNote := "覆盖第 27 至 35 条共 9 条，全部建模。第 27 条第二款只以是否设置「以退出土地承包经营权作为进城落户的条件」为判断，落户结果独立记录、不随其结果改变本款判断。第 27 条第三款的引导支持、鼓励属政策性表述（constructiveLeave），不作缺陷登记。规范空白（interpretiveGap）包括：'依法收回'的合法性基准、'合理补偿'的计算标准、林地继承人继续承包的行权程序、互换备案的效力后果；均以外部事实或解释填补，不据此登记立法缺陷。第 33 条互换与第 34 条转让依其各自要件分别判断，互换不要求发包方同意，转让以同意为要件；与 TransferRemedies 模块的第 42、46、64 条土地经营权流转解除、再流转规则分属不同条文，不重复建模。"
       assumptions := ["事实状态采用三值逻辑：成立、否定、待定，待定绝不推定为成立或否定",
+        "第 27 条第二款以是否设置退地条件为本款判断，落户结果独立记录、对全部落户结果判断不变；条件为否或待定时结论相应保留为否或待定",
         "第 28 条同意门槛以精确整数交叉比较 2 × 应到人数 ≤ 3 × 同意人数，恰好三分之二为通过",
         "第 30 条'提前半年'以月为单位按六个月计，起算点与月历由外部核定",
         "第 33 条备案事实与互换允许分开判断，不因未备案直接否定互换效力",
