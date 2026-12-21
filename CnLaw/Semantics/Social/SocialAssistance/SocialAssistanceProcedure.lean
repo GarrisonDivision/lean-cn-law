@@ -240,33 +240,166 @@ theorem housingAlternativeEligible_iff (f : HousingApplicationFacts) :
   distinctValues := by decide
   complete := by decide
 
-@[legal_model] structure ConfirmationFacts where
-  townshipReviewSubmitted : FactStatus
-  provinceAssignsTownship : FactStatus
+/-! ### 第44条输入语义
 
+第1款包含两个环节：乡镇人民政府、街道办事处根据调查核实结果**形成审核意见**，
+并报请县级人民政府社会救助管理部门作出确认决定。第2款规定省级人民政府可以规定
+由乡镇人民政府、街道办事处作出确认决定。为免把两个环节混为一个“提交”输入，
+本模块分别记录：
+
+- `townshipReviewCompleted`：乡镇、街道已根据调查核实结果形成审核意见（两款共同的前提）；
+- `reportedToCounty`：已依第1款报请县级部门作出确认决定（仅普通报县流程需要）；
+- `provinceAssignsTownship`：省级人民政府已依第2款规定由乡镇、街道作出确认决定；
+- `countyAuthorityRetained`：省级授权后县级部门是否仍保留确认决定权限。法律未明定，
+  由省级规定的具体范围核定，作为外部事实输入；不推定授权必然排斥县级。
+
+“一般流程可用”与“当前有决定权”分开定义：普通报县流程以审核完成并报县为可用，
+乡镇直接决定流程以审核完成并获得授权为可用；而当前决定权还要看县级权限是否保留、
+是否已经报县。 -/
+
+@[legal_model] structure ConfirmationFacts where
+  townshipReviewCompleted : FactStatus
+  reportedToCounty : FactStatus
+  provinceAssignsTownship : FactStatus
+  countyAuthorityRetained : FactStatus
+
+/-- 普通报县流程可用：乡镇、街道已形成审核意见，并已报请县级部门作出确认决定。 -/
+@[legal_model] def generalCountyRouteAvailable (f : ConfirmationFacts) : FactStatus :=
+  f.townshipReviewCompleted.and f.reportedToCounty
+
+/-- 授权乡镇直接决定流程可用：乡镇、街道已形成审核意见，且省级人民政府已规定由其作出确认决定；
+不以未报县为前提（第2款未要求先报县，也不推定授权排斥县级）。 -/
+@[legal_model] def townshipDirectRouteAvailable (f : ConfirmationFacts) : FactStatus :=
+  f.townshipReviewCompleted.and f.provinceAssignsTownship
+
+/-- 县级部门当前有决定权：普通报县流程可用，且不存在“已授权乡镇而县级权限未获保留”的情形。
+未授权时（`provinceAssignsTownship = .negated`）仅需审核完成并报县；已授权或授权与否待核时，
+还须县级权限未被否定地保留。`countyAuthorityRetained` 待核而流程可用时，县级为待核。 -/
+@[legal_model] def countyDecisionAuthority (f : ConfirmationFacts) : FactStatus :=
+  (generalCountyRouteAvailable f).and
+    (f.provinceAssignsTownship.not.or f.countyAuthorityRetained)
+
+/-- 乡镇、街道当前有决定权：已形成审核意见且省级授权其作出确认决定；
+未获授权时无权，授权与否待核时为待核。 -/
+@[legal_model] def townshipDecisionAuthority (f : ConfirmationFacts) : FactStatus :=
+  townshipDirectRouteAvailable f
+
+/-- 按机关输出当前确认决定权（不是“一般流程是否可用”的同义词）。 -/
 @[legal_model] def confirmationAuthority (f : ConfirmationFacts)
     (authority : ConfirmationAuthority) : FactStatus :=
   match authority with
-  | .countyAssistanceDepartment => f.townshipReviewSubmitted
-  | .townshipOrSubdistrict =>
-      f.townshipReviewSubmitted.and f.provinceAssignsTownship
+  | .countyAssistanceDepartment => countyDecisionAuthority f
+  | .townshipOrSubdistrict => townshipDecisionAuthority f
 
 @[legal_model] def confirmationRoute :
     LegalModel (ConfirmationFacts → ConfirmationAuthority → FactStatus) :=
   ⟨{ source := art44p1
      supporting := [⟨art44p2, .relatedProvision, "第2款授权省级人民政府规定乡镇、街道作出确认决定。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "乡镇、街道办事处提出审核意见后报请县级社会救助管理部门确认；省级人民政府另有规定的，乡镇、街道办事处可以作出确认决定。"
-     scopeNote := "不判断省级规定作出后县级部门权限是否保留；调查核实结果依第43条由外部认定。" },
+     conclusion := "乡镇、街道办事处根据调查核实结果提出审核意见，报请县级人民政府社会救助管理部门作出确认决定；省级人民政府规定由乡镇、街道办事处作出确认决定的，由其直接作出。输出为各机关当前是否有确认决定权：普通报县须审核完成并已报县；授权乡镇直接决定须审核完成并获得授权，不以报县为前提；授权后县级是否仍有权以省级规定保留情况为准，未核时为待核。"
+     scopeNote := "输出不是“一般流程可用”：普通报县流程可用、乡镇直接决定流程可用分别由 generalCountyRouteAvailable、townshipDirectRouteAvailable 表达，当前决定权由 countyDecisionAuthority、townshipDecisionAuthority 表达。不推定授权必然排斥县级：授权后县级权限是否保留由外部输入 countyAuthorityRetained 表示，待核时县级为待核而非肯定或否定。调查核实结果依第43条由外部认定。"
+     assumptions := ["审核意见须已根据调查核实结果形成；调查核实结果本身依第43条由外部认定。"]
+     externalFacts := ["乡镇、街道是否已形成审核意见、是否已报请县级部门；省级人民政府是否已规定由乡镇、街道作出确认决定；授权后县级部门是否仍保留确认决定权限。"] },
    confirmationAuthority⟩
+
+theorem generalCountyRouteAvailable_iff (f : ConfirmationFacts) :
+    generalCountyRouteAvailable f = .established ↔
+      f.townshipReviewCompleted = .established ∧
+        f.reportedToCounty = .established := by
+  simp [generalCountyRouteAvailable, FactStatus.and_eq_established_iff]
+
+theorem townshipDirectRouteAvailable_iff (f : ConfirmationFacts) :
+    townshipDirectRouteAvailable f = .established ↔
+      f.townshipReviewCompleted = .established ∧
+        f.provinceAssignsTownship = .established := by
+  simp [townshipDirectRouteAvailable, FactStatus.and_eq_established_iff]
+
+theorem countyDecisionAuthority_iff (f : ConfirmationFacts) :
+    countyDecisionAuthority f = .established ↔
+      f.townshipReviewCompleted = .established ∧
+        f.reportedToCounty = .established ∧
+          (f.provinceAssignsTownship = .negated ∨
+            f.countyAuthorityRetained = .established) := by
+  simp [countyDecisionAuthority, generalCountyRouteAvailable,
+    FactStatus.and_eq_established_iff, or_established_iff,
+    FactStatus.not_eq_established_iff]
+  constructor
+  · rintro ⟨⟨h1, h2⟩, h3⟩
+    exact ⟨h1, h2, h3⟩
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨⟨h1, h2⟩, h3⟩
+
+theorem townshipDecisionAuthority_iff (f : ConfirmationFacts) :
+    townshipDecisionAuthority f = .established ↔
+      f.townshipReviewCompleted = .established ∧
+        f.provinceAssignsTownship = .established := by
+  simp [townshipDecisionAuthority, townshipDirectRouteAvailable,
+    FactStatus.and_eq_established_iff]
 
 theorem confirmationRoute_iff (f : ConfirmationFacts) (a : ConfirmationAuthority) :
     confirmationRoute.expected f a = .established ↔
-      f.townshipReviewSubmitted = .established ∧
-        (a = .countyAssistanceDepartment ∨
-          f.provinceAssignsTownship = .established) := by
-  cases a <;> simp [confirmationRoute, confirmationAuthority,
-    FactStatus.and_eq_established_iff]
+      (a = .countyAssistanceDepartment ∧ countyDecisionAuthority f = .established) ∨
+        (a = .townshipOrSubdistrict ∧ townshipDecisionAuthority f = .established) := by
+  cases a <;> simp [confirmationRoute, confirmationAuthority]
+
+/-- 普通报县：审核完成并已报县，未授权乡镇时，县级有决定权而乡镇无决定权。 -/
+theorem confirmation_ordinary_county_report (r : FactStatus) :
+    confirmationRoute.expected ⟨.established, .established, .negated, r⟩
+        .countyAssistanceDepartment = .established ∧
+      confirmationRoute.expected ⟨.established, .established, .negated, r⟩
+        .townshipOrSubdistrict = .negated := by
+  cases r <;> decide
+
+/-- 省级授权乡镇直接决定且未报县：乡镇有决定权，不因未报县而被否定；
+县级此时无决定权仅因未报县（普通报县流程未启动），并非推定授权排斥县级。 -/
+theorem confirmation_authorized_township_direct (r : FactStatus) :
+    confirmationRoute.expected ⟨.established, .negated, .established, r⟩
+        .townshipOrSubdistrict = .established ∧
+      confirmationRoute.expected ⟨.established, .negated, .established, r⟩
+        .countyAssistanceDepartment = .negated := by
+  cases r <;> decide
+
+/-- 授权后县级权限未核：审核已完成、已报县且省级已授权乡镇，但县级是否保留决定权限待核时，
+乡镇有决定权，县级为待核而非肯定或否定。 -/
+theorem confirmation_authorized_county_retention_pending :
+    confirmationRoute.expected ⟨.established, .established, .established, .undetermined⟩
+        .townshipOrSubdistrict = .established ∧
+      confirmationRoute.expected ⟨.established, .established, .established, .undetermined⟩
+        .countyAssistanceDepartment = .undetermined := by
+  decide
+
+/-- 授权后县级权限经核明确保留且已报县：两机关均得成立（不推定授权排斥县级）。 -/
+theorem confirmation_authorized_county_retained :
+    confirmationRoute.expected ⟨.established, .established, .established, .established⟩
+        .countyAssistanceDepartment = .established ∧
+      confirmationRoute.expected ⟨.established, .established, .established, .established⟩
+        .townshipOrSubdistrict = .established := by
+  decide
+
+/-- 授权后县级权限经核明确不保留：乡镇有决定权，县级为否定。 -/
+theorem confirmation_authorized_county_not_retained :
+    confirmationRoute.expected ⟨.established, .established, .established, .negated⟩
+        .countyAssistanceDepartment = .negated ∧
+      confirmationRoute.expected ⟨.established, .established, .established, .negated⟩
+        .townshipOrSubdistrict = .established := by
+  decide
+
+/-- 一般流程可用不等于当前有决定权：普通报县流程可用（审核完成并已报县）时，
+若省级已授权乡镇且县级权限经核不保留，县级当前并无决定权。 -/
+theorem general_route_available_not_county_authority :
+    generalCountyRouteAvailable ⟨.established, .established, .established, .negated⟩ =
+        .established ∧
+      countyDecisionAuthority ⟨.established, .established, .established, .negated⟩ =
+        .negated := by
+  decide
+
+/-- 授权与否本身待核且已报县、县级保留情况也待核时：县级与乡镇当前决定权均为待核。 -/
+theorem confirmation_authorization_pending :
+    countyDecisionAuthority ⟨.established, .established, .undetermined, .undetermined⟩ =
+        .undetermined ∧
+      townshipDecisionAuthority ⟨.established, .established, .undetermined, .undetermined⟩ =
+        .undetermined := by
+  decide
 
 /-! ## 第四十五条：确认决定的公开与书面告知 -/
 
@@ -480,6 +613,67 @@ theorem reductionProcedure_heard_negated (k : ReductionKind) :
 /-- 核对：听取记录待查，但确定未书面告知，整体为否定。 -/
 theorem reductionProcedure_pending_hearing_no_notice (k : ReductionKind) :
     reductionProcedureDuty ⟨k, .undetermined, .negated, .established⟩ = .negated := by
+  cases k <;> decide
+
+/-! ### 登记出口三态
+
+以下定理直接以 `reductionProcedure.expected`（`LegalModel` 的登记出口）为对象，
+不只在辅助判定 `reductionProcedureDuty` 上成立。出口的成立、否定、待核分别由
+全称等式刻画，接线本身由定义等式固定。 -/
+
+/-- 登记出口等式：出口 `reductionProcedure.expected` 就是 `reductionProcedureDuty` 本身，
+不存在助手与出口两份不同实现。 -/
+theorem reductionProcedure_expected_eq_duty (p : ReductionProcedure) :
+    reductionProcedure.expected p = reductionProcedureDuty p := rfl
+
+/-- 登记出口三态（成立）：出口成立恰当且仅当事前听取、事后书面告知、说明理由三项均成立。 -/
+theorem reductionProcedure_expected_established_iff (p : ReductionProcedure) :
+    reductionProcedure.expected p = .established ↔
+      p.heardBeforeDecision = .established ∧
+        p.writtenNoticeAfterDecision = .established ∧ p.reasonsGiven = .established := by
+  exact reductionProcedureDuty_iff p
+
+/-- 登记出口三态（否定）：出口为否定恰当且仅当三项中至少一项明确未履行（任一否优先）。 -/
+theorem reductionProcedure_expected_negated_iff (p : ReductionProcedure) :
+    reductionProcedure.expected p = .negated ↔
+      p.heardBeforeDecision = .negated ∨
+        p.writtenNoticeAfterDecision = .negated ∨ p.reasonsGiven = .negated := by
+  exact reductionProcedureDuty_negated_iff p
+
+/-- 登记出口三态（待核）：出口为待核恰当且仅当三项均无明确否定且至少一项待核。 -/
+theorem reductionProcedure_expected_undetermined_iff (p : ReductionProcedure) :
+    reductionProcedure.expected p = .undetermined ↔
+      p.heardBeforeDecision ≠ .negated ∧
+        p.writtenNoticeAfterDecision ≠ .negated ∧ p.reasonsGiven ≠ .negated ∧
+          (p.heardBeforeDecision = .undetermined ∨
+            p.writtenNoticeAfterDecision = .undetermined ∨
+              p.reasonsGiven = .undetermined) := by
+  exact reductionProcedureDuty_undetermined_iff p
+
+/-- 登记出口三态穷尽且互斥：对两种决定与三项事实的任一组合，出口恰为否定、待核、成立之一，
+不会出现第四态，也不会同时落入两态。 -/
+theorem reductionProcedure_expected_trichotomy (p : ReductionProcedure) :
+    (reductionProcedure.expected p = .negated ∧
+        reductionProcedure.expected p ≠ .undetermined ∧
+          reductionProcedure.expected p ≠ .established) ∨
+      (reductionProcedure.expected p = .undetermined ∧
+        reductionProcedure.expected p ≠ .negated ∧
+          reductionProcedure.expected p ≠ .established) ∨
+      (reductionProcedure.expected p = .established ∧
+        reductionProcedure.expected p ≠ .negated ∧
+          reductionProcedure.expected p ≠ .undetermined) := by
+  rcases p with ⟨k, h, w, r⟩
+  cases k <;> cases h <;> cases w <;> cases r <;> decide
+
+/-- 出口反例核对：仅听取记录待查而告知与理由均成立时，登记出口为待核，不是否定。 -/
+theorem reductionProcedure_expected_pending_hearing_only (k : ReductionKind) :
+    reductionProcedure.expected ⟨k, .undetermined, .established, .established⟩ =
+      .undetermined := by
+  cases k <;> decide
+
+/-- 出口反例核对：听取记录待查但确定未书面告知时，登记出口为否定。 -/
+theorem reductionProcedure_expected_pending_hearing_no_notice (k : ReductionKind) :
+    reductionProcedure.expected ⟨k, .undetermined, .negated, .established⟩ = .negated := by
   cases k <;> decide
 
 /-! ## 第五十条：先行救助与紧急情况解除后的补正 -/

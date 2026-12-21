@@ -401,8 +401,8 @@ theorem incomeBelowUplifted_iff_ratio (income basic percent : Nat) :
   ⟨{ source := art21p3
      supporting := [⟨art21p1, .relatedProvision, "第1款以家庭人均收入低于当地最低生活保障边缘家庭标准且财产状况符合规定为要件。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "省级政府在最低生活保障标准或者指导标准基础上，按一定比例上浮确定最低生活保障边缘家庭标准或者指导标准；家庭人均收入按正分母交叉相乘严格低于该上浮标准的，属于最低生活保障边缘家庭。"
-     scopeNote := "低保标准或者指导标准与上浮百分比均为地方参数；标准按精确比值计算，收入与标准的比较用交叉相乘，保留余数，不作整数截断。"
+     conclusion := "省级政府在最低生活保障标准或者指导标准基础上，按一定比例上浮确定最低生活保障边缘家庭标准或者指导标准；家庭人均收入按正分母交叉相乘严格低于该上浮标准，且财产状况符合规定的，属于最低生活保障边缘家庭；财产状况明确不合规的，即使收入低于上浮后标准也不属于。"
+     scopeNote := "低保标准或者指导标准与上浮百分比均为地方参数；标准按精确比值计算，收入与标准的比较用交叉相乘，保留余数，不作整数截断。结论以收入低于上浮后标准与财产状况符合规定为并列要件：财产明确不合规的整体为否定，财产待核的整体为待核，不单凭收入低于门槛认定成立。"
      assumptions := ["低保标准或者指导标准、上浮百分比均为地方公布的非负整数，上浮百分比按百分数计；收入与标准以同一分币口径计量。"]
      externalFacts := ["当地最低生活保障标准或者指导标准、省级人民政府确定的上浮比例、家庭人均收入、财产状况。"] },
    marginalUpliftEligible⟩
@@ -424,6 +424,27 @@ theorem marginal_uplift_joint_cases :
     marginalUpliftEligible ⟨30000, 20000, 50, .established⟩ = .negated ∧
     marginalUpliftEligible ⟨15001, 10001, 50, .undetermined⟩ = .undetermined := by
   decide
+
+/-- 财产合规是上浮标准的并列要件（反控）：标准 10000、上浮 50% 得上浮后门槛 15000，
+收入 14999 虽低于门槛，财产明确不合规时整体为否定；财产待核时为待核，不成立。 -/
+theorem marginal_uplift_property_control :
+    marginalUpliftEligible ⟨14999, 10000, 50, .negated⟩ = .negated ∧
+    marginalUpliftEligible ⟨14999, 10000, 50, .undetermined⟩ = .undetermined := by
+  decide
+
+/-- 全称性质：财产状况明确不合规时，不论收入、标准与上浮百分比如何，上浮标准资格整体为否定。 -/
+theorem marginal_uplift_property_negated (income basicStandard upliftPercent : Nat) :
+    marginalUpliftEligible ⟨income, basicStandard, upliftPercent, .negated⟩ = .negated := by
+  unfold marginalUpliftEligible
+  exact FactStatus.and_negated _
+
+/-- 全称性质：财产状况待核时，上浮标准资格不可能为成立；收入已不低于门槛时为否定，
+否则为待核。 -/
+theorem marginal_uplift_property_undetermined (income basicStandard upliftPercent : Nat) :
+    marginalUpliftEligible ⟨income, basicStandard, upliftPercent, .undetermined⟩ =
+      (FactStatus.ofBool
+        (incomeBelowUplifted income basicStandard upliftPercent)).and .undetermined := by
+  rfl
 
 /-! ## 第二十二条：刚性支出困难家庭的双阈值与比例 -/
 
