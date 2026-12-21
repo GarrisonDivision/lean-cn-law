@@ -8082,6 +8082,27 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396642
 
 ---
 
+## 《民法典》第一百五十八、一百六十条：附条件与附期限民事法律行为的生效、失效
+
+[《中华人民共和国民法典》](https://www.npc.gov.cn/npc/c30834/202006/75ba6483b8344591abd07917e1d25cc8.shtml)（2020-05-28 通过，2021-01-01 施行，`cn_03_001`）第一百五十八条、第一百六十条：附条件、附期限民事法律行为的类型与生效/失效时点。第159条附条件不正当促成/阻止拟制另见既有 `ConditionsFabricated`，本专题不重复。
+
+模块 `CnLaw.Semantics.CivilCommercial.GeneralProvisions.ConditionsAndTerms` · 命名空间 `CnLaw.Semantics.CivilCommercial.ConditionsAndTerms`。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第一百五十八条 | 依其性质可以附条件的：附生效条件自条件成就时生效，条件未成就不生效；附解除条件自条件成就时失效，条件未成时仍有效。 | `condition_kinds_exact`, `art158_conditional_effect_iff`, `art158_conditional_effect_exact`, `art158_conditional_effect_negated_iff`, `art158_conditional_edges` |
+| 第一百六十条 | 依其性质可以附期限的：附生效期限自期限届至时生效，未届至时不生效；附终止期限自期限届满时失效，未届满时仍有效。 | `term_kinds_exact`, `art160_term_effect_iff`, `art160_term_effect_exact`, `art160_term_effect_negated_iff`, `art160_term_edges` |
+
+**未纳入本模块。** “根据其性质不得附条件/期限”的具体认定、条件成就与期限届至/届满的时点判断、条件与期限的区别、第159条不正当促成/阻止条件成就的拟制、行为其他效力要件（行为能力、意思表示、批准等）及个案裁量。
+
+**适用说明。** 本模块把生效条件/解除条件与生效期限/终止期限分别枚举并映射，按“条件成就/期限届至或届满”刻画效力状态；条件成就或期限届至/届满待查时输出保持未定，不折为否定。性质不允许附加与确定失效须区分：性质不允许附加时输出否定只表示不能依第158、160条按该条件/期限产生相应效力，不等于基础民事法律行为确定无效或确定失效；只有解除条件成就、终止期限届满且性质允许时，才输出确定失效。不将附解除条件与合同解除权混同，也不把附期限等同于条件；以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.CivilCommercial.GeneralProvisions.ConditionsAndTerms`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/CivilCommercial/GeneralProvisions/ConditionsAndTerms.lean --check-downstream`（全量 8/8 变异拦截，0 存活）；公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/civil_code_general.md`；全国覆盖登记见 [`data/semantic_coverage/civil-conditions-and-terms.json`](../data/semantic_coverage/civil-conditions-and-terms.json)。
+
+---
+
 ## 《民法典》第一百五十四至一百五十七条：恶意串通无效、自始无约束力、部分无效与返还补偿
 
 [《中华人民共和国民法典》](https://www.npc.gov.cn/npc/c30834/202006/75ba6483b8344591abd07917e1d25cc8.shtml)（2020-05-28 通过，2021-01-01 施行，`cn_03_001`）第一百五十四至一百五十七条：恶意串通损害他人合法权益无效；无效或被撤销自始没有法律约束力；部分无效不影响其他部分效力时其他部分仍有效；无效、被撤销或者确定不发生效力后的返还、折价补偿、过错赔偿及法律另有规定优先。
@@ -36061,6 +36082,32 @@ Lean · `CnLaw.Semantics.Economic.Construction.JointContracting`
 [CriminalPrincipalScope.lean](../CnLaw/Semantics/Criminal/GeneralProvisions/CriminalPrincipalScope.lean) 处理同一案件中已认定的事实。人数按人去重。第25条要求二人以上共同故意犯罪。共同过失排除在外，应负刑事责任的各按所犯罪行分别处罚。第26条第2款的集团认定另查三人以上、为共同实施犯罪而组成、组织较为固定三个条件。
 
 第26条第1、3、4款由 `classify` 和 `scope` 实现。组织、领导该犯罪集团进行犯罪活动的首要分子按集团所犯全部罪行处罚。该身份由外部认定，不能仅凭第97条所涉聚众犯罪中的首要分子身份或指挥某一罪行推定。其余在共同犯罪中起主要作用者按参与、组织、指挥的罪行并集处罚。各表均以犯罪事实编号，成员个人另犯之罪不自动进入集团表。`scope_iff` 按成员关系刻画去重结果，`empty_iff` 覆盖空输入及不适用分支。空表只表示本条未列出罪行，不推断无罪或免罚。
+
+---
+
+## 《刑法》第六至十一条：空间效力与刑事管辖权边界
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第六条至第十一条，逐条核对属地管辖、船舶航空器、行为或结果一项在境内、我国公民在境外犯罪、外国人在境外对我国国家或公民犯罪、国际条约罪行、经外国审判后追究及外交特权与豁免人员的处理路径。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.SpatialJurisdiction` · 命名空间 `CnLaw.Semantics.CriminalSpatialJurisdiction`。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第六条第三款 | 犯罪行为或结果有一项发生在领域内，即认为在领域内犯罪；两项皆否定时不成立，任一未定且无其他肯定项时保留未定。 | `art6_territorial_nexus_iff` |
+| 第六条第一、二款 | 领域内犯罪（行为或结果一项在境内）或在我国船舶、航空器内犯罪的，除法有特别规定外适用本法；特别规定成立时排除本条的适用。 | `art6_applicability_iff`, `art6_special_exception_blocks`, `art6_edges` |
+| 第七条 | 我国公民在领域外犯本法规定之罪的适用本法；法定最高刑为三年以下有期徒刑（含 36 个月）的可以不予追究，但国家工作人员、军人不适用该但书，仍适用本法。 | `art7_applicability_iff`, `art7_may_decline_iff`, `art7_state_official_blocks_decline`, `art7_penalty_boundaries` |
+| 第八条 | 外国人在领域外对我国国家或公民犯罪，按本法规定最低刑为三年以上有期徒刑（含 36 个月）且按犯罪地法律应受处罚的，可以适用本法；犯罪地法律不受处罚的除外。 | `art8_may_apply_iff`, `art8_local_law_exception`, `art8_penalty_boundaries` |
+| 第九条 | 对于我国缔结或参加的国际条约所规定的罪行，在所承担条约义务范围内行使刑事管辖权的，适用本法；缔约/参加、条约罪行、义务范围三项须同时成立。 | `art9_may_exercise_iff`, `art9_edges` |
+| 第十条 | 领域外犯罪依照本法应当负刑事责任的，虽经外国审判仍可依照本法追究；在外国已受刑罚处罚的，可以免除或者减轻处罚。外国审判本身不改变追究与从宽的结论。第十条所涉境外事实（外国审判、在外国已受刑罚）由调用方作为外部事实输入，不在 `ForeignTrialFacts` 内再次校验。 | `art10_pursuit_iff`, `art10_components_exact`, `art10_leniency_exact_and_negated`, `art10_leniency_undetermined_iff`, `art10_foreign_trial_does_not_bar`, `art10_edges` |
+| 第十一条 | 享有外交特权和豁免权的外国人刑事责任通过外交途径解决；须外国人身份与外交特权豁免同时成立。 | `art11_diplomatic_route_iff`, `art11_edges` |
+
+**未纳入本模块。** 领域范围（领陆、领水、领空及拟制领土等）、船舶与航空器的国籍和管辖细则、国家工作人员与军人的具体范围、外国国籍与犯罪地法律的具体查明、条约保留与罪行范围、外国判决承认执行与一事不再理、已受外国刑罚的折抵、外交特权豁免的人员范围及具体豁免程度，以及第十条“可以免除或者减轻”的个案裁量，均由外部规范或事实核定。
+
+**适用说明。** 模型分别记录“适用本法”与“可以不予追究/可以适用/可以免除或减轻”的裁量许可，不把“可以”写成“应当”。第六条“法律有特别规定的除外”作为统一排除要件保留为外部事实，不与第十一条外交途径自动合并；第七、八条刑期门槛按刑法第九十九条“以上、以下”含本数处理为 36 个月端点，非自由刑或无法折算为刑期的情形不在该门槛模型中。以上均不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.SpatialJurisdiction`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/SpatialJurisdiction.lean --check-downstream`（抽样 24/24 与全量 32/32 变异均被本模块定理或法源条号自检拦截，0 存活）；公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/criminal_law_general.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-spatial-jurisdiction.json`](../data/semantic_coverage/criminal-spatial-jurisdiction.json)。
 
 ---
 
