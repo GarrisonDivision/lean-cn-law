@@ -351,6 +351,10 @@ theorem member_base_is_not_staff_base :
 @[legal_model]
 def grassrootsTermYears : List Nat := [3, 5]
 
+/-- 基层任期枚举的逐值判定：任期年数属于法定列举 [3, 5]。 -/
+@[legal_model]
+def grassrootsTermListed (t : Nat) : Prop := t ∈ grassrootsTermYears
+
 /-- 第十六条：各级地方总工会委员会和产业工会委员会每届任期五年。 -/
 @[legal_model]
 def higherTermYears : Nat := 5
@@ -656,13 +660,25 @@ theorem leave_cap_is_three : committeeLeaveDaysPerMonth = 3 := rfl
 @[legal_model]
 def art51Cited : List Nat := [3, 12]
 
+/-- 第五十一条的援引关系判定：援引第三、十二条。 -/
+@[legal_model]
+def art51Cites (n : Nat) : Prop := n ∈ art51Cited
+
 /-- 第三十八条援引第三十六条、第三十七条，三者同处第四章。 -/
 @[legal_model]
 def art38Cited : List Nat := [36, 37]
 
+/-- 第三十八条的援引关系判定：援引第三十六、三十七条。 -/
+@[legal_model]
+def art38Cites (n : Nat) : Prop := n ∈ art38Cited
+
 /-- 第五十五条援引第四十七条（经费和财产不得侵占、挪用、任意调拨）。 -/
 @[legal_model]
 def art55Cited : List Nat := [47]
+
+/-- 第五十五条的援引关系判定：援引第四十七条。 -/
+@[legal_model]
+def art55Cites (n : Nat) : Prop := n ∈ art55Cited
 
 /-! ### 援引的真实核验
 
@@ -860,12 +876,12 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-! ### 第 16 条：任期枚举 -/
 
-@[legal_model] def grassrootsTermYearsModel : LegalModel (List Nat) :=
+@[legal_model] def grassrootsTermListedModel : LegalModel (Nat → Prop) :=
   ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 16, "1"⟩,
           "基层工会委员会每届任期三年或者五年。各级地方总工会委员会和产业工会委员会每届任期五年。"⟩
      methods := [.literal]
      conclusion := "基层工会委员会任期是三年或者五年的枚举，不是三年至五年的连续区间。"
-     scopeNote := "只建模第十六条第一句的基层任期，不含其他任期安排。" }, grassrootsTermYears⟩
+     scopeNote := "只建模第十六条第一句的基层任期，不含其他任期安排。" }, grassrootsTermListed⟩
 
 @[legal_model] def higherTermYearsModel : LegalModel Nat :=
   ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 16, "1"⟩,
@@ -954,26 +970,26 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-! ### 第 51、38、55 条：跨条援引的援引清单 -/
 
-@[legal_model] def art51CitedModel : LegalModel (List Nat) :=
+@[legal_model] def art51CitedModel : LegalModel (Nat → Prop) :=
   ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 51, "1"⟩,
           "违反本法第三条、第十二条规定，阻挠职工依法参加和组织工会或者阻挠上级工会帮助、指导职工筹建工会的，由劳动行政部门责令其改正；拒不改正的，由劳动行政部门提请县级以上人民政府处理；以暴力、威胁等手段阻挠造成严重后果，构成犯罪的，依法追究刑事责任。"⟩
      methods := [.literal]
      conclusion := "第五十一条援引第三条与第十二条。"
-     scopeNote := "只登记援引条号；被援引条文的存在、章属与文字标记由 art51_citation_verified 核验。" }, art51Cited⟩
+     scopeNote := "只登记援引条号；被援引条文的存在、章属与文字标记由 art51_citation_verified 核验。" }, art51Cites⟩
 
-@[legal_model] def art38CitedModel : LegalModel (List Nat) :=
+@[legal_model] def art38CitedModel : LegalModel (Nat → Prop) :=
   ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 38, "1"⟩,
           "本法第三十六条、第三十七条规定以外的其他企业、事业单位的工会委员会，依照法律规定组织职工采取与企业、事业单位相适应的形式，参与企业、事业单位民主管理。"⟩
      methods := [.literal]
      conclusion := "第三十八条援引第三十六条、第三十七条。"
-     scopeNote := "只登记援引条号；核验见 art38_citation_verified。" }, art38Cited⟩
+     scopeNote := "只登记援引条号；核验见 art38_citation_verified。" }, art38Cites⟩
 
-@[legal_model] def art55CitedModel : LegalModel (List Nat) :=
+@[legal_model] def art55CitedModel : LegalModel (Nat → Prop) :=
   ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 55, "1"⟩,
           "违反本法第四十七条规定，侵占工会经费和财产拒不返还的，工会可以向人民法院提起诉讼，要求返还，并赔偿损失。"⟩
      methods := [.literal]
      conclusion := "第五十五条援引第四十七条。"
-     scopeNote := "只登记援引条号；核验见 art55_citation_verified。" }, art55Cited⟩
+     scopeNote := "只登记援引条号；核验见 art55_citation_verified。" }, art55Cites⟩
 
 /-! ### 第 58 条：施行与被废止旧法 -/
 
