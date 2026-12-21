@@ -8,7 +8,8 @@ import CnLaw.Kernel.Organization
 
 2020 年第四次修正，2021 年 6 月 1 日施行。
 仅核验职务发明认定、申请权归属、重复授权、转让生效、共有行使与署名标识的条件组合；
-是否执行本单位任务、是否主要利用本单位物质技术条件、是否另有协议、是否登记公告等均为外部核定的事实。
+是否执行本单位任务、是否主要利用本单位物质技术条件、是否另有协议、是否订立书面合同、
+是否登记、是否公告等均为外部核定的事实；公告履行另列，不参与转让生效判断。
 
 -/
 
@@ -198,27 +199,88 @@ theorem first_applicant_entitled_iff (f : FirstToFileFacts) :
   unfold firstApplicantEntitled
   rw [FactStatus.and_eq_established_iff]
 
-/-- 第 10 条：转让须订立书面合同、登记并公告，自登记之日起生效；涉外转让另办手续。 -/
+/-- 第 10 条：转让的生效、登记后的公告履行与涉外转让手续分别记录。
+`writtenContract`、`registration` 决定转让是否生效；`announcement` 只记录国务院专利
+行政部门是否已经公告这一独立手续的履行状态，不进入生效判断；涉外转让另办手续。 -/
 @[legal_model] structure TransferFacts where
   writtenContract : FactStatus
   registration : FactStatus
   announcement : FactStatus
 
+/-- 第 10 条第 3 款：转让专利申请权或者专利权的，当事人应当订立书面合同并向国务院专利
+行政部门登记，转让自登记之日起生效。生效以书面合同与登记均成立为充要条件；公告由国务院
+专利行政部门在登记后作出，属于独立的履行事项（见 `transferAnnouncementPerformed`），
+不是生效要件。合同与登记齐备只解决生效，不等同于公告已经履行。 -/
 @[legal_model] def transferEffective (f : TransferFacts) : FactStatus :=
-  f.writtenContract.and (f.registration.and f.announcement)
+  f.writtenContract.and f.registration
 
 theorem transfer_effective_iff (f : TransferFacts) :
     transferEffective f = .established ↔
-      f.writtenContract = .established ∧ f.registration = .established ∧
-        f.announcement = .established := by
+      f.writtenContract = .established ∧ f.registration = .established := by
   unfold transferEffective
-  simp [FactStatus.and_eq_established_iff]
+  rw [FactStatus.and_eq_established_iff]
 
+theorem transfer_effective_negated_iff (f : TransferFacts) :
+    transferEffective f = .negated ↔
+      f.writtenContract = .negated ∨ f.registration = .negated := by
+  unfold transferEffective
+  rw [FactStatus.and_eq_negated_iff]
+
+/-- 书面合同与登记均已确证时，转让已生效。 -/
+theorem transfer_effective_of_contract_and_registration (f : TransferFacts)
+    (hc : f.writtenContract = .established) (hr : f.registration = .established) :
+    transferEffective f = .established := by
+  unfold transferEffective
+  rw [hc, hr]
+  rfl
+
+/-- 登记被否定时，无论书面合同与公告为何，转让均不得认定为已生效。 -/
 theorem transfer_effective_requires_registration (f : TransferFacts)
     (h : f.registration = .negated) : transferEffective f = .negated := by
   unfold transferEffective
   rw [h]
   cases f.writtenContract <;> rfl
+
+/-- 公告履行：记录国务院专利行政部门在登记后予以公告这一手续的履行状态，与转让是否生效
+分开评价。登记未成立时公告无从完成；登记成立后，公告履行状态原样取 `announcement`
+的三值（已公告为成立、未公告为否定、待核为未定）。 -/
+@[legal_model] def transferAnnouncementPerformed (f : TransferFacts) : FactStatus :=
+  f.registration.and f.announcement
+
+theorem transfer_announcement_performed_iff (f : TransferFacts) :
+    transferAnnouncementPerformed f = .established ↔
+      f.registration = .established ∧ f.announcement = .established := by
+  unfold transferAnnouncementPerformed
+  rw [FactStatus.and_eq_established_iff]
+
+theorem transfer_announcement_negated_iff (f : TransferFacts) :
+    transferAnnouncementPerformed f = .negated ↔
+      f.registration = .negated ∨ f.announcement = .negated := by
+  unfold transferAnnouncementPerformed
+  rw [FactStatus.and_eq_negated_iff]
+
+/-- 公告履行对转让生效没有影响：固定其余事实，仅改写 `announcement` 字段，
+`transferEffective` 的取值保持不变。 -/
+theorem transfer_effective_independent_of_announcement (f : TransferFacts) (a : FactStatus) :
+    transferEffective { f with announcement := a } = transferEffective f := rfl
+
+/-- 书面合同与登记均成立时，公告已发、明确未发、待核三种状态下转让均为已生效。 -/
+theorem transfer_effective_announcement_three_states :
+    transferEffective ⟨.established, .established, .established⟩ = .established ∧
+      transferEffective ⟨.established, .established, .negated⟩ = .established ∧
+      transferEffective ⟨.established, .established, .undetermined⟩ = .established := by
+  decide
+
+/-- 公告履行与转让生效可分离：合同、登记成立且公告尚未发出时，转让已生效而公告尚未履行。 -/
+theorem transfer_effective_while_announcement_pending :
+    transferEffective ⟨.established, .established, .negated⟩ = .established ∧
+      transferAnnouncementPerformed ⟨.established, .established, .negated⟩ = .negated := by
+  decide
+
+/-- 登记被否定时，即便书面合同与公告均成立，转让仍不生效。 -/
+theorem transfer_ineffective_without_registration :
+    transferEffective ⟨.established, .negated, .established⟩ = .negated := by
+  decide
 
 @[legal_model] structure ForeignTransferFacts where
   chineseTransferor : FactStatus
@@ -305,6 +367,7 @@ theorem marking_claim_iff (f : MarkingFacts) :
   duplicatePatentBarred : DoublePatentFacts → FactStatus
   firstApplicantEntitled : FirstToFileFacts → FactStatus
   transferEffective : TransferFacts → FactStatus
+  transferAnnouncementPerformed : TransferFacts → FactStatus
   foreignTransferFormalitiesDue : ForeignTransferFacts → FactStatus
   defaultCoOwnerExploitation : CoOwnerFacts → FactStatus
   otherCoOwnerExploitation : CoOwnerFacts → FactStatus
@@ -315,8 +378,8 @@ theorem marking_claim_iff (f : MarkingFacts) :
   ⟨serviceInvention, applicationRightToInventor, applicationRightToUnit,
     unlawfulSuppression, defaultVesting, agreementControls, dualFilingException,
     duplicatePatentBarred, firstApplicantEntitled, transferEffective,
-    foreignTransferFormalitiesDue, defaultCoOwnerExploitation, otherCoOwnerExploitation,
-    namingClaim, markingClaim⟩
+    transferAnnouncementPerformed, foreignTransferFormalitiesDue,
+    defaultCoOwnerExploitation, otherCoOwnerExploitation, namingClaim, markingClaim⟩
 
 @[legal_model] def statuteModel : LegalModel ModuleJudgments :=
   LegalModel.mk {
@@ -366,13 +429,13 @@ theorem marking_claim_iff (f : MarkingFacts) :
     conclusion :=
       "第 6 条区分职务发明与非职务发明，归属约定优先于法定归属；第 7 条禁止压制非职务发明创造专利申请；" ++
       "第 8 条合作、委托完成的发明创造除另有协议外归完成方；第 9 条同等发明创造只授一项专利权，同人同日双申请附条件例外，并采先申请原则；" ++
-      "第 10 条转让须书面合同、登记并公告，自登记生效；第 14 条规定共有行使的约定优先、单方实施或者普通许可与全体同意三类路径；第 16 条规定署名权与专利标识权。"
+      "第 10 条转让须书面合同并登记、自登记之日起生效，公告履行另列且不是生效要件；第 14 条规定共有行使的约定优先、单方实施或者普通许可与全体同意三类路径；第 16 条规定署名权与专利标识权。"
     scopeNote :=
-      "仅核验法定条件的逻辑组合；不判断是否执行本单位任务、是否主要利用本单位物质技术条件、协议内容与效力、同一发明创造的同一性、主体资格或者手续的具体办理。"
+      "仅核验法定条件的逻辑组合；不判断是否执行本单位任务、是否主要利用本单位物质技术条件、协议内容与效力、同一发明创造的同一性、主体资格或者手续的具体办理；转让生效与公告履行分别评价，不把手续齐备等同为已生效。"
     assumptions :=
       ["各项事实均针对同一发明创造、同一申请日核定；FactStatus 采用强 Kleene 三值逻辑，未定不视为否定；约定只区分归发明人或者归单位两种归属结论。"]
     externalFacts :=
-      ["是否执行本单位任务、是否主要利用本单位物质技术条件、是否存在归属约定及约定归属方、是否为非职务发明创造及是否被压制、是否合作或者委托完成及是否另有协议、是否属于同样的发明创造、是否同日申请及先获得的实用新型是否终止、是否声明放弃、是否最先申请、是否订立书面合同并登记公告、是否为涉外转让及是否办理手续、共有人是否有约定及是否同意、署名与标识的事实状态。"]
+      ["是否执行本单位任务、是否主要利用本单位物质技术条件、是否存在归属约定及约定归属方、是否为非职务发明创造及是否被压制、是否合作或者委托完成及是否另有协议、是否属于同样的发明创造、是否同日申请及先获得的实用新型是否终止、是否声明放弃、是否最先申请、是否订立书面合同、是否登记（二者决定转让是否生效）、是否已由国务院专利行政部门公告（独立的公告履行事实，不参与生效判断）、是否为涉外转让及是否办理手续、共有人是否有约定及是否同意、署名与标识的事实状态。"]
   } moduleJudgments
 
 end CnLaw.Semantics.PatentOwnership
