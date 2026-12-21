@@ -27,11 +27,42 @@ import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeLiabilityLimitation
    自然灾害；第三人故意；负责灯塔或者其他助航设备管理部门执行职责时的疏忽或者其他过错。
    清单恰为三项（`exemption_ground_list_has_three`），且穷尽所有事由
    （`every_exemption_ground_listed`），**封闭列举、无兜底条款**。
-3. **免责要件**：法条以「完全由于」「对生态环境造成损害」「经过及时采取合理措施仍然不能
-   避免」限定。`ownerExemptFromOilLiability` 把三项要件合取；三个定理分别证明缺任一要件
-   即无免责（`exemption_requires_ecological_damage`、
-   `exemption_requires_timely_reasonable_measures`、`exemption_requires_unavoidable`）。
-   即三项事由只在生态环境损害的范围内、且以已采取及时合理措施为前提才成立。
+3. **免责要件与「完全由于」的归因认定**：法条以「完全由于下列情形之一造成」「对生态环境
+   造成损害」「经过及时采取合理措施仍然不能避免」限定，且由船舶所有人负证明责任。
+   `OilCausationProof` 以 proved / refuted / unknown 三值记录每一因果命题的证明状态；
+   `OilCausationEvidence` 分别记录三项列举事由的因果贡献与列举之外其他原因（如船方维护
+   过失）的因果贡献。`oilDamageFullyAttributedTo ev g` 要求 `g` 的贡献已证明、另外两项
+   列举事由与列举外其他原因**均已证明不成立**（「成立 + 排斥其余一切原因」）；
+   `oilDamageFullyAttributed` 对封闭列举清单逐项核查。归因审查结论
+   `oilAttributionFinding` 分为四类：`fullyAttributed g`（完全归因）、`concurrentCauses`
+   （共同致因：两个以上原因已证明成立）、`nonListedCauseOnly`（仅列举外原因）、
+   `insufficientEvidence`（证据不足）。局部三要件仍保留为独立合取
+   `ownerOilExemptionLocalConditions`；最终免责判断 `ownerExemptFromOilLiability` 同时
+   消费归因认定与局部三要件。
+   - 充分且必要：`owner_exempt_iff_full_attribution_and_local_conditions` 证明免责当且
+     仅当「完全归因于某一列举事由」且局部三要件全真；
+     `owner_exempt_iff_finding_fully_attributed_and_local` 证明免责当且仅当归因审查结论
+     为某一列举事由的完全归因且局部三要件全真。`exemption_implies_full_attribution`
+     （必要性）与 `full_attribution_and_local_conditions_imply_exemption`（充分性）分别
+     给出两个方向；`fully_attributed_requires_listed_cause_proved`、
+     `fully_attributed_requires_other_cause_refuted`、
+     `fully_attributed_requires_other_listed_causes_refuted` 给出完全归因的构成要件。
+   - 否定面：`concurrent_causes_not_exempt`、`insufficient_evidence_not_exempt`、
+     `non_listed_cause_only_not_exempt` 证明共同致因、证据不足、仅列举外原因不论局部
+     三要件如何均不得免责；`exemption_implies_finding_fully_attributed` 证明免责为真
+     时归因审查结论必为完全归因。
+   - 对照与反例：`third_party_intent_sole_cause_exempt_but_concurrent_owner_fault_not_exempt`
+     固定两组局部三要件输入同为真，仅有第三人故意单独致害且其余原因均排除时可免责，
+     第三人故意叠加船方维护过失（`otherCause := .proved`）属共同致因、不得免责；
+     `third_party_intent_unknown_not_exempt` 与
+     `third_party_intent_with_unknown_other_cause_not_exempt` 证明所主张事由真伪不明或
+     未能排除其他原因（证据不足）时不得免责；`war_and_third_party_intent_concurrent_not_exempt`
+     覆盖两项列举事由并存；`sole_non_listed_cause_not_exempt` 覆盖仅列举外原因；
+     `every_listed_ground_can_ground_exemption` 证明三项列举事由各自单独致害均可支持免责。
+   局部三要件仍分别为必要条件：`exemption_requires_ecological_damage`、
+   `exemption_requires_timely_reasonable_measures`、`exemption_requires_unavoidable`。
+   即三项事由只在「完全归因于该列举事由」且针对生态环境损害、已采取及时合理措施的范围内
+   才成立；上述定理均为对判断函数的命题，未对任何个案作责任认定。
 4. **受害人过错**：损害全部或者部分因受害人过错造成的，可以全部或者部分免除对该受害人的
    赔偿责任；`VictimFaultDegree` 三档与 `victimFaultReducesLiability` 承载。
 
@@ -135,9 +166,14 @@ import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeLiabilityLimitation
 1. 金额以计算单位（SDR）整数记录；吨位以总吨整数记录。油污限额累加式对任意自然数吨位
    定义，5000 总吨以下沿用基数只作函数完备化；条文「5000 总吨以下」「5001 总吨以上」在
    5000 与 5001 之间的整数吨位没有缺口，累加式从 5001 起每吨增加 631。
-2. 第二百二十六条第二款「完全由于」「第三人故意」「管理部门疏忽或者其他过错」、
-   第二百二十八条「无法合理分开」、第二百二十九条「国家有关规定」、第二百三十六条
-   「已经赔付」「第三人赔付」等属外部事实或者授权立法，只以布尔项或者外部输入记录。
+2. 第二百二十六条第二款「完全由于」的归因事实（三项列举事由各自的因果贡献、列举之外
+    其他原因如船方维护过失的因果贡献，以及各命题是已证明、已排除还是真伪不明）、
+    「第三人故意」「管理部门疏忽或者其他过错」、第二百二十八条「无法合理分开」、
+    第二百二十九条「国家有关规定」、第二百三十六条「已经赔付」「第三人赔付」等属外部
+    事实或者授权立法，以 `OilCausationEvidence` 三值证明状态、布尔项或者外部输入记录。
+    归因事实一旦输入，`oilDamageFullyAttributed`／`oilAttributionFinding` 与
+    `ownerExemptFromOilLiability` 在模型内确定地消费它们；真伪不明（`unknown`）不按已证明
+    处理，不能得出免责。
 3. 第二百三十二条、第二百三十八条所列人员的身份、是否「经船舶所有人同意或者按照政府
    主管部门的指令」进行救助、是否「为船舶提供服务」等属外部事实。
 4. 第二百三十三条的 4,510,000 与 89,770,000 分别对应第（一）项的**基数**与第（二）项的
@@ -249,27 +285,347 @@ theorem every_exemption_ground_listed (g : OilExemptionGround) :
     g ∈ oilExemptionGroundList := by
   cases g <;> decide
 
-/-- 第二百二十六条第二款：免责以针对生态环境损害、已经及时采取合理措施、仍不能避免
-    三项要件同时具备为条件。法条对事由采用封闭列举，本判断只承载要件合取。 -/
+/-- 对某一因果命题的证明状态。船舶所有人依第二百二十六条第二款负证明责任：
+    `proved` 已证明成立；`refuted` 已证明不成立；`unknown` 证据不足、真伪不明。
+    真伪不明不得按已证明处理。 -/
+@[legal_auxiliary "第二百二十六条第二款「完全由于」归因证据的三值证明状态载体"]
+inductive OilCausationProof where
+  /-- 已证明成立。 -/
+  | proved
+  /-- 已证明不成立。 -/
+  | refuted
+  /-- 证据不足，真伪不明。 -/
+  | unknown
+  deriving DecidableEq, Repr
+
+/-- 第二百二十六条第二款「完全由于下列情形之一造成」的归因证据：
+    对三项列举事由各自的因果贡献以及列举事由之外的其他原因（如船舶所有人维护过失）
+    的因果贡献，分别记录证明状态。归因事实由外部认定，本结构只承载其证明状态。 -/
+@[legal_auxiliary "第二百二十六条第二款三项列举事由与列举外其他原因的因果贡献证明状态载体"]
+structure OilCausationEvidence where
+  /-- 战争、武装冲突、恐怖活动或者不可抗拒的自然灾害的因果贡献。 -/
+  warCause : OilCausationProof
+  /-- 第三人故意的因果贡献。 -/
+  thirdPartyCause : OilCausationProof
+  /-- 灯塔或者其他助航设备管理部门过错的因果贡献。 -/
+  lighthouseCause : OilCausationProof
+  /-- 三项列举事由之外的其他原因（如船舶所有人维护过失）的因果贡献。 -/
+  otherCause : OilCausationProof
+  deriving DecidableEq, Repr
+
+/-- 某一列举事由自身的因果贡献证明状态（固定对应三项封闭列举）。 -/
 @[legal_model]
-def ownerExemptFromOilLiability (ecologicalDamage : Bool)
+def oilCausationOfGround (ev : OilCausationEvidence) : OilExemptionGround → OilCausationProof
+  | .warArmedConflictTerrorOrForceMajeure => ev.warCause
+  | .thirdPartyIntent => ev.thirdPartyCause
+  | .lighthouseAuthorityFault => ev.lighthouseCause
+
+/-- 第二百二十六条第二款「完全由于」某一列举事由造成：该事由的因果贡献已证明，
+    其余两项列举事由以及列举之外的其他原因均已证明不成立。
+    「完全」同时要求所主张事由成立与排斥其余一切原因，二者缺一不可。 -/
+@[legal_model]
+def oilDamageFullyAttributedTo (ev : OilCausationEvidence) : OilExemptionGround → Bool
+  | .warArmedConflictTerrorOrForceMajeure =>
+      decide (ev.warCause = .proved ∧ ev.thirdPartyCause = .refuted ∧
+        ev.lighthouseCause = .refuted ∧ ev.otherCause = .refuted)
+  | .thirdPartyIntent =>
+      decide (ev.thirdPartyCause = .proved ∧ ev.warCause = .refuted ∧
+        ev.lighthouseCause = .refuted ∧ ev.otherCause = .refuted)
+  | .lighthouseAuthorityFault =>
+      decide (ev.lighthouseCause = .proved ∧ ev.warCause = .refuted ∧
+        ev.thirdPartyCause = .refuted ∧ ev.otherCause = .refuted)
+
+/-- 是否存在某一列举事由，使损害被认定为「完全由于」该事由造成。
+    对 `oilExemptionGroundList` 的三项封闭列举逐项核查，穷尽性进入归因判断。 -/
+@[legal_model]
+def oilDamageFullyAttributed (ev : OilCausationEvidence) : Bool :=
+  oilExemptionGroundList.any (fun g => oilDamageFullyAttributedTo ev g)
+
+/-- 已证明成立因果贡献的列举事由数目。 -/
+@[legal_model]
+def provedListedCauseCount (ev : OilCausationEvidence) : Nat :=
+  (if ev.warCause = .proved then 1 else 0) +
+    (if ev.thirdPartyCause = .proved then 1 else 0) +
+      (if ev.lighthouseCause = .proved then 1 else 0)
+
+/-- 第二百二十六条第二款因果归因审查的结论。 -/
+@[legal_auxiliary "第二百二十六条第二款完全归因、共同致因、仅列举外原因与证据不足四类归因审查结论枚举"]
+inductive OilAttributionFinding where
+  /-- 已证明损害完全由列举事由 `g` 造成。 -/
+  | fullyAttributed (g : OilExemptionGround)
+  /-- 共同致因：两个以上原因（两个以上列举事由，或一列举事由加列举外原因）已证明有因果贡献。 -/
+  | concurrentCauses
+  /-- 三项列举事由均已排除，损害已证明仅由列举之外的原因造成。 -/
+  | nonListedCauseOnly
+  /-- 证据不足：不能认定完全归因，也不能认定共同致因或仅列举外原因。 -/
+  | insufficientEvidence
+  deriving DecidableEq, Repr
+
+/-- 第二百二十六条第二款因果归因的分类核查，逐项区分完全归因、共同致因、仅列举外原因与证据不足：
+    - 某一列举事由被完全归因 → `fullyAttributed g`；
+    - 至少两个原因已证明有因果贡献 → `concurrentCauses`；
+    - 列举事由均未证明成立、仅列举外原因已证明成立 → `nonListedCauseOnly`；
+    - 其余（含所主张事由真伪不明、其他原因真伪不明）→ `insufficientEvidence`。 -/
+@[legal_model]
+def oilAttributionFinding (ev : OilCausationEvidence) : OilAttributionFinding :=
+  if oilDamageFullyAttributedTo ev .warArmedConflictTerrorOrForceMajeure then
+    .fullyAttributed .warArmedConflictTerrorOrForceMajeure
+  else if oilDamageFullyAttributedTo ev .thirdPartyIntent then
+    .fullyAttributed .thirdPartyIntent
+  else if oilDamageFullyAttributedTo ev .lighthouseAuthorityFault then
+    .fullyAttributed .lighthouseAuthorityFault
+  else if 2 ≤ provedListedCauseCount ev ||
+      (1 ≤ provedListedCauseCount ev && ev.otherCause = .proved) then
+    .concurrentCauses
+  else if provedListedCauseCount ev = 0 && ev.otherCause = .proved then
+    .nonListedCauseOnly
+  else
+    .insufficientEvidence
+
+/-- 「完全归因」的封闭列举展开：完全归因于三项列举事由之一，当且仅当清单中存在
+    一项被认定为完全归因。 -/
+theorem oil_damage_fully_attributed_iff_exists_listed (ev : OilCausationEvidence) :
+    oilDamageFullyAttributed ev = true ↔
+      ∃ g ∈ oilExemptionGroundList, oilDamageFullyAttributedTo ev g = true := by
+  unfold oilDamageFullyAttributed
+  rw [List.any_eq_true]
+
+/-- 第二百二十六条第二款的局部免责要件合取（不含「完全由于」归因认定）：
+    针对生态环境损害、已经及时采取合理措施、仍不能避免。
+    本定义只承载三要件合取，不单独作出免责判断。 -/
+@[legal_model]
+def ownerOilExemptionLocalConditions (ecologicalDamage : Bool)
     (timelyReasonableMeasures : Bool) (stillUnavoidable : Bool) : Bool :=
   ecologicalDamage && timelyReasonableMeasures && stillUnavoidable
 
+/-- 第二百二十六条第二款：免责以「完全由于」某一列举事由造成（`oilDamageFullyAttributed`）
+    与三项局部要件（针对生态环境损害、已及时采取合理措施、仍不能避免，
+    `ownerOilExemptionLocalConditions`）同时具备为条件。完全归因认定已接入最终判断：
+    共同致因、仅列举外原因或者证据不足均不得认定为免责。 -/
+@[legal_model]
+def ownerExemptFromOilLiability (ev : OilCausationEvidence)
+    (ecologicalDamage : Bool) (timelyReasonableMeasures : Bool)
+    (stillUnavoidable : Bool) : Bool :=
+  oilDamageFullyAttributed ev &&
+    ownerOilExemptionLocalConditions ecologicalDamage timelyReasonableMeasures stillUnavoidable
+
+/-- **免责的充分必要条件**：船舶所有人依第二百二十六条第二款免责，当且仅当损害被认定为
+    完全由于三项封闭列举事由之一造成，且局部三要件（生态环境损害、及时合理措施、
+    仍不能避免）同时具备。 -/
+theorem owner_exempt_iff_full_attribution_and_local_conditions (ev : OilCausationEvidence)
+    (e m u : Bool) :
+    ownerExemptFromOilLiability ev e m u = true ↔
+      oilDamageFullyAttributed ev = true ∧
+        ownerOilExemptionLocalConditions e m u = true := by
+  unfold ownerExemptFromOilLiability
+  cases oilDamageFullyAttributed ev <;> cases ownerOilExemptionLocalConditions e m u <;>
+    decide
+
+/-- **必要性（免责 ⇒ 完全归因）**：免责判断为真，则清单中必有某一列举事由被认定为
+    损害完全由其造成。 -/
+theorem exemption_implies_full_attribution (ev : OilCausationEvidence) (e m u : Bool)
+    (h : ownerExemptFromOilLiability ev e m u = true) :
+    ∃ g ∈ oilExemptionGroundList, oilDamageFullyAttributedTo ev g = true := by
+  rw [owner_exempt_iff_full_attribution_and_local_conditions] at h
+  exact (oil_damage_fully_attributed_iff_exists_listed ev).mp h.1
+
+/-- **充分性（完全归因 + 局部三要件 ⇒ 免责）**：损害完全归因于某一列举事由，且局部
+    三要件同时具备，则所有人依本款免责。 -/
+theorem full_attribution_and_local_conditions_imply_exemption (ev : OilCausationEvidence)
+    (e m u : Bool)
+    (hg : ∃ g ∈ oilExemptionGroundList, oilDamageFullyAttributedTo ev g = true)
+    (hl : ownerOilExemptionLocalConditions e m u = true) :
+    ownerExemptFromOilLiability ev e m u = true := by
+  rw [owner_exempt_iff_full_attribution_and_local_conditions]
+  exact ⟨(oil_damage_fully_attributed_iff_exists_listed ev).mpr hg, hl⟩
+
+/-- 完全归因于某一列举事由，必以该事由自身的因果贡献已证明为必要条件。 -/
+theorem fully_attributed_requires_listed_cause_proved (ev : OilCausationEvidence)
+    (g : OilExemptionGround) (h : oilDamageFullyAttributedTo ev g = true) :
+    oilCausationOfGround ev g = .proved := by
+  cases g <;> simp [oilDamageFullyAttributedTo, oilCausationOfGround] at h ⊢ <;> exact h.1
+
+/-- 完全归因要求排斥其余一切原因：列举之外的其他原因必须已被证明不成立。 -/
+theorem fully_attributed_requires_other_cause_refuted (ev : OilCausationEvidence)
+    (g : OilExemptionGround) (h : oilDamageFullyAttributedTo ev g = true) :
+    ev.otherCause = .refuted := by
+  cases g <;> simp [oilDamageFullyAttributedTo] at h <;> exact h.2.2.2
+
+/-- 完全归因要求其余列举事由均已被证明不成立。 -/
+theorem fully_attributed_requires_other_listed_causes_refuted (ev : OilCausationEvidence)
+    (g : OilExemptionGround) (h : oilDamageFullyAttributedTo ev g = true) :
+    ∀ h' : OilExemptionGround, h' ≠ g → oilCausationOfGround ev h' = .refuted := by
+  cases g <;> simp [oilDamageFullyAttributedTo, oilCausationOfGround] at h ⊢ <;>
+    intro h' hne <;> cases h' <;> simp_all
+
+/-- 归因审查结论为「完全归因于 `g`」，则确实存在 `g` 的完全归因认定（结论可靠性）。 -/
+theorem finding_fully_attributed_sound (ev : OilCausationEvidence)
+    (g : OilExemptionGround) (h : oilAttributionFinding ev = .fullyAttributed g) :
+    oilDamageFullyAttributedTo ev g = true := by
+  obtain ⟨w, t, l, o⟩ := ev
+  cases w <;> cases t <;> cases l <;> cases o <;>
+    cases g <;> simp_all [oilAttributionFinding, oilDamageFullyAttributedTo, provedListedCauseCount]
+
+/-- 若 `g` 的完全归因认定成立，则归因审查结论必为「完全归因于 `g`」（结论完备性）。 -/
+theorem fully_attributed_implies_finding (ev : OilCausationEvidence)
+    (g : OilExemptionGround) (h : oilDamageFullyAttributedTo ev g = true) :
+    oilAttributionFinding ev = .fullyAttributed g := by
+  obtain ⟨w, t, l, o⟩ := ev
+  cases w <;> cases t <;> cases l <;> cases o <;>
+    cases g <;> simp_all [oilAttributionFinding, oilDamageFullyAttributedTo]
+
+/-- 归因审查结论为「共同致因」时，不论局部三要件如何，均不得认定为免责。 -/
+theorem concurrent_causes_not_exempt (ev : OilCausationEvidence) (e m u : Bool)
+    (h : oilAttributionFinding ev = .concurrentCauses) :
+    ownerExemptFromOilLiability ev e m u = false := by
+  obtain ⟨w, t, l, o⟩ := ev
+  cases w <;> cases t <;> cases l <;> cases o <;>
+    simp_all [oilAttributionFinding, provedListedCauseCount, oilDamageFullyAttributed,
+      oilDamageFullyAttributedTo, oilExemptionGroundList, ownerExemptFromOilLiability,
+      ownerOilExemptionLocalConditions]
+
+/-- 归因审查结论为「证据不足」时，不论局部三要件如何，均不得认定为免责。 -/
+theorem insufficient_evidence_not_exempt (ev : OilCausationEvidence) (e m u : Bool)
+    (h : oilAttributionFinding ev = .insufficientEvidence) :
+    ownerExemptFromOilLiability ev e m u = false := by
+  obtain ⟨w, t, l, o⟩ := ev
+  cases w <;> cases t <;> cases l <;> cases o <;>
+    simp_all [oilAttributionFinding, provedListedCauseCount, oilDamageFullyAttributed,
+      oilDamageFullyAttributedTo, oilExemptionGroundList, ownerExemptFromOilLiability,
+      ownerOilExemptionLocalConditions]
+
+/-- 归因审查结论为「仅列举外原因」时，不论局部三要件如何，均不得依本款免责。 -/
+theorem non_listed_cause_only_not_exempt (ev : OilCausationEvidence) (e m u : Bool)
+    (h : oilAttributionFinding ev = .nonListedCauseOnly) :
+    ownerExemptFromOilLiability ev e m u = false := by
+  obtain ⟨w, t, l, o⟩ := ev
+  cases w <;> cases t <;> cases l <;> cases o <;>
+    simp_all [oilAttributionFinding, provedListedCauseCount, oilDamageFullyAttributed,
+      oilDamageFullyAttributedTo, oilExemptionGroundList, ownerExemptFromOilLiability,
+      ownerOilExemptionLocalConditions]
+
+/-- 免责判断为真，则归因审查结论必为某一列举事由的「完全归因」。 -/
+theorem exemption_implies_finding_fully_attributed (ev : OilCausationEvidence) (e m u : Bool)
+    (h : ownerExemptFromOilLiability ev e m u = true) :
+    ∃ g : OilExemptionGround, oilAttributionFinding ev = .fullyAttributed g := by
+  have hfull := (owner_exempt_iff_full_attribution_and_local_conditions ev e m u).mp h |>.1
+  obtain ⟨g, _, hg⟩ := (oil_damage_fully_attributed_iff_exists_listed ev).mp hfull
+  exact ⟨g, fully_attributed_implies_finding ev g hg⟩
+
+/-- **接入归因审查结论后的免责充要条件**：免责为真，当且仅当归因审查结论为某一列举
+    事由的完全归因，且局部三要件同时具备。 -/
+theorem owner_exempt_iff_finding_fully_attributed_and_local (ev : OilCausationEvidence)
+    (e m u : Bool) :
+    ownerExemptFromOilLiability ev e m u = true ↔
+      (∃ g : OilExemptionGround, oilAttributionFinding ev = .fullyAttributed g) ∧
+        ownerOilExemptionLocalConditions e m u = true := by
+  constructor
+  · intro h
+    exact ⟨exemption_implies_finding_fully_attributed ev e m u h,
+      ((owner_exempt_iff_full_attribution_and_local_conditions ev e m u).mp h).2⟩
+  · rintro ⟨⟨g, hg⟩, hl⟩
+    rw [owner_exempt_iff_full_attribution_and_local_conditions]
+    exact ⟨(oil_damage_fully_attributed_iff_exists_listed ev).mpr
+      ⟨g, every_exemption_ground_listed g, finding_fully_attributed_sound ev g hg⟩, hl⟩
+
 /-- 免责仅在生态环境损害的范围内成立：非生态环境损害不得引用三项事由免责。 -/
-theorem exemption_requires_ecological_damage (m u : Bool) :
-    ownerExemptFromOilLiability false m u = false := by
-  cases m <;> cases u <;> rfl
+theorem exemption_requires_ecological_damage (ev : OilCausationEvidence) (m u : Bool) :
+    ownerExemptFromOilLiability ev false m u = false := by
+  simp [ownerExemptFromOilLiability, ownerOilExemptionLocalConditions]
 
 /-- 免责以已及时采取合理措施为前提。 -/
-theorem exemption_requires_timely_reasonable_measures (e u : Bool) :
-    ownerExemptFromOilLiability e false u = false := by
-  cases e <;> cases u <;> rfl
+theorem exemption_requires_timely_reasonable_measures (ev : OilCausationEvidence)
+    (e u : Bool) :
+    ownerExemptFromOilLiability ev e false u = false := by
+  simp [ownerExemptFromOilLiability, ownerOilExemptionLocalConditions]
 
 /-- 免责以采取合理措施后仍不能避免损害为前提。 -/
-theorem exemption_requires_unavoidable (e m : Bool) :
-    ownerExemptFromOilLiability e m false = false := by
-  cases e <;> cases m <;> rfl
+theorem exemption_requires_unavoidable (ev : OilCausationEvidence) (e m : Bool) :
+    ownerExemptFromOilLiability ev e m false = false := by
+  simp [ownerExemptFromOilLiability, ownerOilExemptionLocalConditions]
+
+/-- 单独由某一列举事由造成（其余原因均已排除）的归因证据。 -/
+@[legal_auxiliary "三项列举事由分别单独致害的归因证据样例载体"]
+def soleListedCauseEvidence : OilExemptionGround → OilCausationEvidence
+  | .warArmedConflictTerrorOrForceMajeure =>
+      { warCause := .proved, thirdPartyCause := .refuted, lighthouseCause := .refuted,
+        otherCause := .refuted }
+  | .thirdPartyIntent =>
+      { warCause := .refuted, thirdPartyCause := .proved, lighthouseCause := .refuted,
+        otherCause := .refuted }
+  | .lighthouseAuthorityFault =>
+      { warCause := .refuted, thirdPartyCause := .refuted, lighthouseCause := .proved,
+        otherCause := .refuted }
+
+/-- 三项列举事由中的任一项，在单独致害且其余原因均已排除、局部三要件全为真时，
+    均可支持免责。 -/
+theorem every_listed_ground_can_ground_exemption (g : OilExemptionGround) :
+    oilDamageFullyAttributed (soleListedCauseEvidence g) = true ∧
+      ownerExemptFromOilLiability (soleListedCauseEvidence g) true true true = true := by
+  cases g <;> decide
+
+/-- **反例对照（第三人故意单独致害 对 第三人故意叠加船方维护过失）**：
+    两者局部三要件输入同为真（针对生态环境损害、已经及时采取合理措施、仍不能避免），
+    仅有第三人故意已证明且其余原因均排除的，可依本款免责；第三人故意已证明但船方
+    维护过失（列举之外的其他原因）也已证明的，属共同致因，不得免责。 -/
+theorem third_party_intent_sole_cause_exempt_but_concurrent_owner_fault_not_exempt :
+    ownerExemptFromOilLiability
+        { warCause := .refuted, thirdPartyCause := .proved, lighthouseCause := .refuted,
+          otherCause := .refuted } true true true = true ∧
+      ownerExemptFromOilLiability
+        { warCause := .refuted, thirdPartyCause := .proved, lighthouseCause := .refuted,
+          otherCause := .proved } true true true = false ∧
+      oilAttributionFinding
+        { warCause := .refuted, thirdPartyCause := .proved, lighthouseCause := .refuted,
+          otherCause := .refuted } = .fullyAttributed .thirdPartyIntent ∧
+      oilAttributionFinding
+        { warCause := .refuted, thirdPartyCause := .proved, lighthouseCause := .refuted,
+          otherCause := .proved } = .concurrentCauses := by
+  decide
+
+/-- **缺证不得免责（所主张事由真伪不明）**：第三人故意的因果贡献真伪不明，即使其余
+    原因均已排除、局部三要件全为真，也不得认定为免责。 -/
+theorem third_party_intent_unknown_not_exempt :
+    ownerExemptFromOilLiability
+        { warCause := .refuted, thirdPartyCause := .unknown, lighthouseCause := .refuted,
+          otherCause := .refuted } true true true = false ∧
+      oilAttributionFinding
+        { warCause := .refuted, thirdPartyCause := .unknown, lighthouseCause := .refuted,
+          otherCause := .refuted } = .insufficientEvidence := by
+  decide
+
+/-- **缺证不得免责（未能排除其他原因）**：第三人故意已证明，但列举之外的其他原因
+    真伪不明（不能排除共同致因），同样不得认定为免责。 -/
+theorem third_party_intent_with_unknown_other_cause_not_exempt :
+    ownerExemptFromOilLiability
+        { warCause := .refuted, thirdPartyCause := .proved, lighthouseCause := .refuted,
+          otherCause := .unknown } true true true = false ∧
+      oilAttributionFinding
+        { warCause := .refuted, thirdPartyCause := .proved, lighthouseCause := .refuted,
+          otherCause := .unknown } = .insufficientEvidence := by
+  decide
+
+/-- **共同致因（两项列举事由并存）**：战争与第三人故意同时被证明有因果贡献的，
+    不得依本款免责。 -/
+theorem war_and_third_party_intent_concurrent_not_exempt :
+    ownerExemptFromOilLiability
+        { warCause := .proved, thirdPartyCause := .proved, lighthouseCause := .refuted,
+          otherCause := .refuted } true true true = false ∧
+      oilAttributionFinding
+        { warCause := .proved, thirdPartyCause := .proved, lighthouseCause := .refuted,
+          otherCause := .refuted } = .concurrentCauses := by
+  decide
+
+/-- **仅列举外原因**：三项列举事由均已排除，损害已被证明仅由列举之外的原因造成的，
+    不属于本款免责范围。 -/
+theorem sole_non_listed_cause_not_exempt :
+    ownerExemptFromOilLiability
+        { warCause := .refuted, thirdPartyCause := .refuted, lighthouseCause := .refuted,
+          otherCause := .proved } true true true = false ∧
+      oilAttributionFinding
+        { warCause := .refuted, thirdPartyCause := .refuted, lighthouseCause := .refuted,
+          otherCause := .proved } = .nonListedCauseOnly := by
+  decide
 
 /-- 第二百二十六条第三款：油污损害全部或者部分因受害人过错造成的，可以全部或者部分
     免除对该受害人的赔偿责任。 -/
@@ -929,7 +1285,9 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments :=
   (chapterArticleCount, coveredArticle, withinChapterScope, oilDamageHeadList,
-   ownerLiableForOilDamage, oilExemptionGroundList, ownerExemptFromOilLiability,
+   ownerLiableForOilDamage, oilExemptionGroundList, oilCausationOfGround,
+   oilDamageFullyAttributedTo, oilDamageFullyAttributed, provedListedCauseCount,
+   oilAttributionFinding, ownerOilExemptionLocalConditions, ownerExemptFromOilLiability,
    victimFaultReducesLiability, oilLimitBase, oilLimitPerTon, oilLimitCap,
    oilLimitThresholdTonnage, oilTonnageLimit, oilLimitRmbFen,
    generalLimitationCoversOilPollution, ownerOilLimitationAvailable,
@@ -948,8 +1306,8 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 @[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
-      conclusion := "本模块核验海商法第十二章船舶油污损害责任（第二百二十五至二百三十九条）：第二百二十五条管辖海域和可航水域适用与四项赔偿范围封闭列举；第二百二十六条漏油船舶所有人严格责任，三项免责事由（战争、武装冲突、恐怖活动或者不可抗拒的自然灾害，第三人故意，灯塔或者助航设备管理部门执行职责的疏忽或者其他过错）封闭列举无兜底，且仅在生态环境损害、已及时采取合理措施仍不能避免时成立，受害人过错可全部或者部分减免；第二百二十七条故意或者轻率失权；第二百二十八条两船以上对无法合理分开损害的连带责任不影响限额；第二百三十三条独立油污限额 5000 总吨以下 4,510,000 计算单位，超过 5000 总吨每吨增加 631，封顶 89,770,000，封顶首个吨位为 140,119 总吨，限额单调不减且未封顶段斜率为 631，与第二百一十九条一般限额为两套独立体系且数值不同；第二百二十九条强制保险、对责任保险人与财务保证人的直接诉权、保险人责任不超过第二百三十三条与第二百三十九条限额、所有人失权不影响保险人援用限额、保险人可主张所有人故意抗辩并可援用除破产清算之外的所有人理由；第二百三十二条与第二百三十八条各六类免责人员封闭列举，本人故意或者轻率除外；第二百三十七至二百三十九条燃油污染适用第十一章限额并与第二百一十六条其他可限制损害在同一赔偿责任限额内合流；第二百三十四至二百三十六条基金设立、任一责任人设立视为全体设立、基金设立禁止保全、按比例分配并代位、预防措施请求同等顺位；第二百三十条追偿权不受影响"
-      scopeNote := "覆盖第二百二十五至二百三十九条共 15 条。油污限额按计算单位整数记录；第二百二十六条免责事由完全性、第三人故意、受害人过错等属外部事实；第二百二十九条保险关系、第二百三十五条担保退还程序与第二百三十六条代位权行使程序不展开。第239条合流以第二百一十九条非人身伤亡限额承载燃油污染财产性损害，人身伤亡请求另受第二百一十九条第一项限额约束，此口径登记为解释空白"
+      conclusion := "本模块核验海商法第十二章船舶油污损害责任（第二百二十五至二百三十九条）：第二百二十五条管辖海域和可航水域适用与四项赔偿范围封闭列举；第二百二十六条漏油船舶所有人严格责任，三项免责事由（战争、武装冲突、恐怖活动或者不可抗拒的自然灾害，第三人故意，灯塔或者助航设备管理部门执行职责的疏忽或者其他过错）封闭列举无兜底；免责判断同时消费「完全由于」的归因认定与局部三要件：以三值证明状态记录各列举事由及列举外其他原因的因果贡献，完全归因要求所主张事由已证明且其余列举事由与列举外其他原因均已被证明排除，归因审查结论区分完全归因、共同致因、仅列举外原因与证据不足，免责当且仅当完全归因于某一列举事由且针对生态环境损害、已及时采取合理措施仍不能避免，共同致因、证据不足、仅列举外原因均不免责，受害人过错可全部或者部分减免；第二百二十七条故意或者轻率失权；第二百二十八条两船以上对无法合理分开损害的连带责任不影响限额；第二百三十三条独立油污限额 5000 总吨以下 4,510,000 计算单位，超过 5000 总吨每吨增加 631，封顶 89,770,000，封顶首个吨位为 140,119 总吨，限额单调不减且未封顶段斜率为 631，与第二百一十九条一般限额为两套独立体系且数值不同；第二百二十九条强制保险、对责任保险人与财务保证人的直接诉权、保险人责任不超过第二百三十三条与第二百三十九条限额、所有人失权不影响保险人援用限额、保险人可主张所有人故意抗辩并可援用除破产清算之外的所有人理由；第二百三十二条与第二百三十八条各六类免责人员封闭列举，本人故意或者轻率除外；第二百三十七至二百三十九条燃油污染适用第十一章限额并与第二百一十六条其他可限制损害在同一赔偿责任限额内合流；第二百三十四至二百三十六条基金设立、任一责任人设立视为全体设立、基金设立禁止保全、按比例分配并代位、预防措施请求同等顺位；第二百三十条追偿权不受影响"
+      scopeNote := "覆盖第二百二十五至二百三十九条共 15 条。油污限额按计算单位整数记录；第二百二十六条「完全由于」的归因事实（三项列举事由各自的因果贡献、列举之外其他原因如船方维护过失的因果贡献及其证明状态）、第三人故意、受害人过错等属外部事实，由 OilCausationEvidence 与相应布尔项输入，模型确定地消费归因认定与局部三要件；真伪不明按证据不足处理、不得免责。第二百二十九条保险关系、第二百三十五条担保退还程序与第二百三十六条代位权行使程序不展开。第239条合流以第二百一十九条非人身伤亡限额承载燃油污染财产性损害，人身伤亡请求另受第二百一十九条第一项限额约束，此口径登记为解释空白"
       supporting :=
         [⟨statuteText225, .relatedProvision, "第二百二十五条提供管辖海域与可航水域适用范围及四项赔偿范围"⟩,
          ⟨statuteText226, .relatedProvision, "第二百二十六条提供严格责任、三项免责与受害人过错"⟩,
@@ -965,8 +1323,8 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
          ⟨statuteText237, .relatedProvision, "第二百三十七条提供第三节适用范围、燃油定义与所有人的外延"⟩,
          ⟨statuteText238, .relatedProvision, "第二百三十八条提供六类燃油污染免责人员"⟩,
          ⟨statuteText239, .relatedProvision, "第二百三十九条提供燃油污染适用第十一章限额与同一事故合流"⟩]
-      assumptions := ["金额以计算单位（SDR）整数记录，吨位以总吨整数记录；油污限额按截断减法对任意自然数吨位定义，5000 总吨以下沿用基数只作函数完备化", "第二百三十二条、第二百三十八条所列人员身份与本人故意、轻率要件，以及第二百二十六条「完全由于」、管理人部门过错、第二百二十八条「无法合理分开」属外部事实", "第二百二十九条「国家有关规定」、第二百三十五条担保退还程序与第二百三十六条代位权行使程序不在模块中展开", "第二百三十九条燃油污染以第二百一十九条非人身伤亡限额承载财产性损害，人身伤亡请求另受第二百一十九条第一项限额约束", "第二百三十三条的 4,510,000 与 89,770,000 分别为起算基数与封顶值，封顶阈值为 140,119 总吨"]
-      externalFacts := ["是否在中华人民共和国管辖海域和与海相通的可航水域", "损害是否属于第二百二十五条第二款四项赔偿范围之一", "漏油船舶的船舶所有人身份及其是否有过错", "油污损害是否完全由三项免责事由之一造成、是否针对生态环境、是否及时采取合理措施仍不能避免", "受害人的过错程度（无、部分、全部）", "船舶总吨位以及是否在 5000 总吨以下或者 5001 总吨以上", "损害是否由船舶所有人故意或者明知可能造成损害而轻率地作为或者不作为造成", "造成油污损害的船舶数量以及损害能否合理分开", "船舶是否载运散装油类，油类是否为持久性烃类矿物油（含润滑油）", "油污损害是否属于第二百三十二条、第二百三十八条所列六类人员之一、是否有本人故意或者轻率", "是否投保船舶油污损害民事责任保险或者取得相应财务保证", "船舶所有人是否丧失限制赔偿责任权利", "损害是否因船舶所有人故意造成，以及所有人抗辩理由是否属于破产或者清算", "责任限制基金是否设立、船舶所有人是否有权限制、请求人的损害赔偿额与已赔付数额", "事故是否同时造成燃油污染损害与第二百一十六条规定的其他可限制损害赔偿及其金额"]
+      assumptions := ["金额以计算单位（SDR）整数记录，吨位以总吨整数记录；油污限额按截断减法对任意自然数吨位定义，5000 总吨以下沿用基数只作函数完备化", "第二百三十二条、第二百三十八条所列人员身份与本人故意、轻率要件，管理人部门过错、第二百二十八条「无法合理分开」属外部事实", "第二百二十六条「完全由于」的归因事实由外部认定并输入：三项列举事由各自的因果贡献与列举之外其他原因（如船方维护过失）的因果贡献分别记为已证明、已排除或真伪不明；模型不自行取证，但由 oilDamageFullyAttributedTo、oilDamageFullyAttributed、oilAttributionFinding 与 ownerExemptFromOilLiability 确定地消费这些证明状态，真伪不明按证据不足处理、不得免责", "第二百二十九条「国家有关规定」、第二百三十五条担保退还程序与第二百三十六条代位权行使程序不在模块中展开", "第二百三十九条燃油污染以第二百一十九条非人身伤亡限额承载财产性损害，人身伤亡请求另受第二百一十九条第一项限额约束", "第二百三十三条的 4,510,000 与 89,770,000 分别为起算基数与封顶值，封顶阈值为 140,119 总吨"]
+      externalFacts := ["是否在中华人民共和国管辖海域和与海相通的可航水域", "损害是否属于第二百二十五条第二款四项赔偿范围之一", "漏油船舶的船舶所有人身份及其是否有过错", "对每一项列举事由（战争等、第三人故意、灯塔等管理部门过错）以及列举之外其他原因（如船方维护过失），其与油污损害的因果贡献是已证明、已排除还是真伪不明；是否针对生态环境、是否及时采取合理措施仍不能避免", "受害人的过错程度（无、部分、全部）", "船舶总吨位以及是否在 5000 总吨以下或者 5001 总吨以上", "损害是否由船舶所有人故意或者明知可能造成损害而轻率地作为或者不作为造成", "造成油污损害的船舶数量以及损害能否合理分开", "船舶是否载运散装油类，油类是否为持久性烃类矿物油（含润滑油）", "油污损害是否属于第二百三十二条、第二百三十八条所列六类人员之一、是否有本人故意或者轻率", "是否投保船舶油污损害民事责任保险或者取得相应财务保证", "船舶所有人是否丧失限制赔偿责任权利", "损害是否因船舶所有人故意造成，以及所有人抗辩理由是否属于破产或者清算", "责任限制基金是否设立、船舶所有人是否有权限制、请求人的损害赔偿额与已赔付数额", "事故是否同时造成燃油污染损害与第二百一十六条规定的其他可限制损害赔偿及其金额"]
       }
     MaritimeOilPollution.moduleJudgments
 

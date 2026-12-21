@@ -1,6 +1,6 @@
 ## 《海商法》第十二章船舶油污损害责任：严格责任、封闭免责、独立吨位限额与第 239 条合流
 
-第十二章（第二百二十五至二百三十九条，15 条，2025 年修订新增整章）落地 `MaritimeOilPollution.lean`（61 条定理），覆盖全部 15 条。本章分三节：第一节一般规定（第 225 至 230 条）、第二节船舶油类污染损害责任（第 231 至 236 条）、第三节船舶燃油污染损害责任（第 237 至 239 条）。
+第十二章（第二百二十五至二百三十九条，15 条，2025 年修订新增整章）落地 `MaritimeOilPollution.lean`（81 条定理），覆盖全部 15 条。本章分三节：第一节一般规定（第 225 至 230 条）、第二节船舶油类污染损害责任（第 231 至 236 条）、第三节船舶燃油污染损害责任（第 237 至 239 条）。
 
 ### 适用范围与赔偿范围（第 225 条）
 
@@ -10,7 +10,12 @@
 
 `ownerLiableForOilDamage` 对所有人有无过错均返回真，`owner_liable_regardless_of_fault` 证明这是**无过错严格责任**。
 
-`OilExemptionGround` 枚举三项免责事由：「战争、武装冲突、恐怖活动或者不可抗拒的自然灾害」「第三人故意」「负责灯塔或者其他助航设备的管理部门，在执行职责时的疏忽，或者其他过错行为」。`exemption_ground_list_has_three` 证明清单恰为三项，`every_exemption_ground_listed` 证明穷尽所有事由——**封闭列举、无兜底条款**。`ownerExemptFromOilLiability` 把法条的三项限定合取：针对生态环境损害、已经及时采取合理措施、仍不能避免；`exemption_requires_ecological_damage`、`exemption_requires_timely_reasonable_measures`、`exemption_requires_unavoidable` 分别证明缺任一要件即无免责，即三项事由只在生态环境损害的范围内成立。
+`OilExemptionGround` 枚举三项免责事由：「战争、武装冲突、恐怖活动或者不可抗拒的自然灾害」「第三人故意」「负责灯塔或者其他助航设备的管理部门，在执行职责时的疏忽，或者其他过错行为」。`exemption_ground_list_has_three` 证明清单恰为三项，`every_exemption_ground_listed` 证明穷尽所有事由——**封闭列举、无兜底条款**。`OilCausationProof`（已证明 `proved`／已排除 `refuted`／真伪不明 `unknown`）与 `OilCausationEvidence` 分别记录三项列举事由各自以及列举之外其他原因（如船方维护过失）的因果贡献证明状态。`oilDamageFullyAttributedTo ev g` 要求 `g` 的因果贡献已证明、另外两项列举事由与列举外其他原因**均已证明不成立**；`oilDamageFullyAttributed` 对封闭列举清单逐项核查；`oilAttributionFinding` 区分完全归因（`fullyAttributed g`）、共同致因（`concurrentCauses`）、仅列举外原因（`nonListedCauseOnly`）与证据不足（`insufficientEvidence`）。`ownerOilExemptionLocalConditions` 保留局部三要件合取（针对生态环境损害、已经及时采取合理措施、仍不能避免），最终免责判断 `ownerExemptFromOilLiability` 同时消费完全归因认定与局部三要件，缺证（`unknown`）不得报已免责：
+
+- **充分且必要**：`owner_exempt_iff_full_attribution_and_local_conditions` 证明免责当且仅当损害被认定为完全由于某一列举事由造成且局部三要件全真；`owner_exempt_iff_finding_fully_attributed_and_local` 证明免责当且仅当归因审查结论为某一列举事由的完全归因且局部三要件全真；`exemption_implies_full_attribution`（必要）与 `full_attribution_and_local_conditions_imply_exemption`（充分）分列两个方向；`fully_attributed_requires_listed_cause_proved`、`fully_attributed_requires_other_cause_refuted`、`fully_attributed_requires_other_listed_causes_refuted` 证明完全归因的构成要求。
+- **否定面**：`concurrent_causes_not_exempt`、`insufficient_evidence_not_exempt`、`non_listed_cause_only_not_exempt` 证明共同致因、证据不足、仅列举外原因不论局部三要件如何均不得免责；`exemption_implies_finding_fully_attributed` 证明免责为真时归因审查结论必为完全归因。
+- **对照与反例**：`third_party_intent_sole_cause_exempt_but_concurrent_owner_fault_not_exempt` 固定评审对照——局部三要件输入同为真时，仅有第三人故意单独致害且其余原因均排除可依本款免责，第三人故意叠加船方维护过失（列举外其他原因已证明）属共同致因、不得免责；`third_party_intent_unknown_not_exempt` 与 `third_party_intent_with_unknown_other_cause_not_exempt` 证明所主张事由真伪不明或未能排除其他原因（证据不足）时不得免责；`war_and_third_party_intent_concurrent_not_exempt` 覆盖两项列举事由并存；`sole_non_listed_cause_not_exempt` 覆盖仅列举外原因；`every_listed_ground_can_ground_exemption` 证明三项列举事由各自单独致害且其余原因均排除时均可支持免责。
+- 局部三要件仍分别为必要条件：`exemption_requires_ecological_damage`、`exemption_requires_timely_reasonable_measures`、`exemption_requires_unavoidable`。以上均为对判断函数的命题，未对任何个案作责任认定。
 
 `VictimFaultDegree`（无过错、部分过错、全部过错）与 `victimFaultReducesLiability` 承载第 226 条第三款：损害全部或者部分因受害人过错造成的，可以全部或者部分免除对该受害人的责任（`victim_fault_full_or_partial_reduces`、`no_victim_fault_no_reduction`）。
 
@@ -47,7 +52,7 @@
 ### 解释空白与建模边界
 
 1. **`interpretiveGap`**：第 229 条第二款括号「不超过本法第二百三十三条、第二百三十九条规定的赔偿责任限额」中，第 239 条本身仅转致第十一章而未指明人身伤亡限额与非人身伤亡限额如何在燃油污染请求中分配。本模块以非人身伤亡限额承载财产性燃油污染损害（`fuelOilPropertyLimit`），人身伤亡请求另受第 219 条第一项限额约束；此口径登记为解释空白。
-2. 第 226 条「完全由于」「第三人故意」「管理部门疏忽或者其他过错」、第 228 条「无法合理分开」、第 229 条「国家有关规定」等属外部事实或者授权立法，只以布尔项或者外部输入记录。
+2. 第 226 条「完全由于」的归因事实（三项列举事由各自及列举之外其他原因如船方维护过失的因果贡献，以及各命题已证明、已排除或真伪不明的证明状态）、「第三人故意」、「管理部门疏忽或者其他过错」、第 228 条「无法合理分开」、第 229 条「国家有关规定」等属外部事实或者授权立法，以 `OilCausationEvidence` 三值证明状态、布尔项或者外部输入记录；归因事实输入后由 `oilDamageFullyAttributed`／`oilAttributionFinding` 与 `ownerExemptFromOilLiability` 确定地消费，真伪不明按证据不足处理、不得免责。
 3. 第 232、238 条人员身份、是否经所有人同意或者按照政府主管部门指令救助、是否「为船舶提供服务」属外部事实。
 4. 第 235 条保全解除与担保退还程序、第 236 条代位权行使程序不展开；第 229 条国家油污损害赔偿基金制度只以「本章法源」存在，未数值化。
 5. 金额以计算单位（SDR）整数记录；吨位以总吨整数记录，油污限额公式对任意自然数吨位定义，5000 总吨以下沿用基数只作函数完备化。
@@ -56,6 +61,6 @@
 
 | 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
 |---|---|---|---|---|
-| `MaritimeOilPollution.lean` | `maritime_law` | 2025-10-28 | 第 225 至 239 条 | 61 |
+| `MaritimeOilPollution.lean` | `maritime_law` | 2025-10-28 | 第 225 至 239 条 | 81 |
 
-主法源取第二百三十三条（油污损害独立吨位限额），其余十四条以 `relatedProvision` 登记于 `statuteModel.supporting`；`moduleJudgments` 登记 42 项实质判断（全部 42 个 `@[legal_model]` 定义均在元组中），模型值即该元组，故法源与判断闭合于同一依赖闭包。`statuteText` 等 15 段引文逐字取自 `corpus/maritime_law.md`。
+主法源取第二百三十三条（油污损害独立吨位限额），其余十四条以 `relatedProvision` 登记于 `statuteModel.supporting`；`moduleJudgments` 登记 48 项实质判断（全部 48 个实质 `@[legal_model]` 定义均在元组中），模型值即该元组，故法源与判断闭合于同一依赖闭包。`statuteText` 等 15 段引文逐字取自 `corpus/maritime_law.md`。

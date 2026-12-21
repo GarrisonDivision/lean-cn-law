@@ -1,6 +1,6 @@
 ## 《海商法》第十四章时效：期间类型、90 日追偿与双上限
 
-第十四章「时效」（第二百八十三至二百九十四条，12 条）落地 `MaritimeTimeBar.lean`（44 条定理），覆盖第二百八十三条至第二百九十四条全部条文。期间计算复用 `MaritimeCore.lean` 的 `periodElapsed`；一年按 365 日、六个月按 180 日换算为日数，属建模口径。
+第十四章「时效」（第二百八十三至二百九十四条，12 条）落地 `MaritimeTimeBar.lean`（52 条定理），覆盖第二百八十三条至第二百九十四条全部条文。期间计算复用 `MaritimeCore.lean` 的 `periodElapsed`；一年按 365 日、六个月按 180 日换算为日数，属建模口径；按日索引的届满与中止判断只取日终快照，最后一日截止时刻（24:00，无节假日顺延）另以当日分钟数单列（`lastDayCutoffMinute`、`timeBarExpiredAtLastDayMoment`、`suspensionOnLastDayMoment`）。
 
 ### 期间类型 × 起算点（第二百八十三至二百九十二条）
 
@@ -38,7 +38,8 @@
 
 ### 中止与中断（第二百九十三、二百九十四条）
 
-- **中止（第 293 条）**：`inFinalSixMonths` 只在届满前六个月内为真，取 `today < expiry` 且 `expiry ≤ today + 180`（届满日前 180 日至前一日）；`suspensionApplies` 要求同时在该窗口内并存在不可抗力或者其他障碍（`suspension_only_in_final_six_months`、`suspension_not_applied_before_final_six_months`、`suspension_only_before_expiry`、`suspension_not_applied_at_or_after_expiry`）。届满日当日 `periodElapsed` 已判届满，故`timeBarExpired` 与 `suspensionApplies` 互斥（`expired_and_suspended_disjoint`）；货物运输一年时效的边界回归 `cargo_two_hundred_ninety_three_boundary_regression` 固定：第 364 日未届满且可中止、第 365 日已届满且不得中止、第 366 日已届满且不得中止。`suspendedExpiry` 把届满日重设为原因消除之日加 180 日（`suspension_full_six_months_boundary`）。
+- **中止（第 293 条）**：按日索引的判断只取**日终快照**。`inFinalSixMonths` 在日终快照口径下以 `today < expiry` 且 `expiry ≤ today + 180`（一年按 365 日、六个月按 180 日折算的近似窗口）为真；`suspensionApplies` 要求同时在该窗口内并存在不可抗力或者其他障碍（`suspension_only_in_final_six_months`、`suspension_not_applied_before_final_six_months`、`suspension_only_before_expiry`、`suspension_not_applied_at_or_after_expiry`）。届满日日终 `periodElapsed` 已判届满，故在日终快照口径下 `timeBarExpired` 与 `suspensionApplies` 互斥（`expired_and_suspended_disjoint`）；货物运输一年时效的边界回归 `cargo_two_hundred_ninety_three_boundary_regression` 固定：第 364 日日终未届满且可中止、第 365 日日终已届满且日终快照下不中止、第 366 日日终已届满且不中止。**该近似窗口与日终快照不得外推为法定「届满日整日排除」**。
+  **最后一日截止时刻（单列截止前后）**：《民法典》第 200 至 204 条（2020-05-28 公布、2021-01-01 施行）要求关注期间最后一日的截止时刻，第 203 条规定最后一日的截止时间为二十四时（有业务时间的，停止业务活动的时间为截止时间）。本模块固定**无节假日顺延**、不区分有业务时间的提前截止，以 `lastDayCutoffMinute = 1440`（24:00，`last_day_cutoff_value`）刻画截止时刻；`atOrAfterLastDayCutoff` 与 `timeBarExpiredAtLastDayMoment` 在截止前为假（`last_day_morning_not_expired`：上午 9:00／540 分；`last_day_one_minute_before_cutoff_still_suspends`：23:59／1439 分）、自截止时刻起为真（`last_day_at_cutoff_expired`）。`suspensionOnLastDayMoment` 区分截止前后：最后一日上午才发生妨碍行权障碍的仍可中止（`last_day_morning_obstacle_still_suspends`），截止时刻及之后不再中止（`last_day_after_cutoff_obstacle_no_suspension`），两者结论相反、并不等价（`last_day_morning_and_after_cutoff_not_equivalent`）。`last_day_morning_not_excluded_by_end_of_day_snapshot` 以货物运输一年（起算日 0、届满日 365）同时展示：日终快照在届满日已记届满且日终不中止，但最后一日上午 9:00 仍在期间内、可发生中止。`suspendedExpiry` 把届满日重设为原因消除之日加 180 日（`suspension_full_six_months_boundary`）。
 - **中断（第 294 条）**：`InterruptionGround` 枚举提出履行请求、提起诉讼、申请仲裁、被请求人同意履行义务四项一般事由，另加申请扣船这一海事特别事由（`interruption_ground_count`、`arrest_application_is_interruption_ground`）。`interruptionStartDay` 对扣船取申请扣船之日（`arrest_interrupts_on_application_date`）；`restartDay` 对诉讼、仲裁与扣船程序取程序终结日，其余取中断日（`suit_restarts_after_procedure_end`）；`interruptionExpiry` 从重新起算日加回完整期间（`interruption_restart_gives_full_period`）。
 - **与《民法典》第 194、195 条的差异**：中止「原因消除之日起满六个月届满」与《民法典》第 194 条第二款一致；但本章中止原因只以「不可抗力或者其他障碍」概括，未列举第 194 条的具体情形。中断事由正面列举四项，没有《民法典》第 195 条「与提起诉讼或者申请仲裁具有同等效力的其他情形」的兜底项，另以第二款把申请扣船列为中断事由并明确自申请之日起中断。对照条文不入本模块法源登记。另衔接 `MaritimeCore.lean` 登记的第 28 条第二款：船舶优先权的一年期限不得中止或者中断，是第十四章中止中断的特别例外。
 
@@ -46,12 +47,12 @@
 
 第十四章只规定期间、起算、中止与中断，未规定时效届满后实体请求权是否消灭，也未如《民法典》第 192 条那样规定届满产生抗辩权。`timeBarExpired` 只记录「期间已届满」这一事实（`time_bar_expired_iff`），不把届满等同于请求权消灭；效力问题登记为法源解释空白，留待《民法典》一般规则与司法解释填补。
 
-其他建模边界：期间以「日」为单位的 Nat 计算，不处理闰年与大小月；「知道或者应当知道」「不可抗力或者其他障碍」「有关程序终结」「解决原赔偿请求」等属外部认定的事实，以 Bool 或日期参数承载；第 288 条第三款对第 179 条请求权的准用只作覆盖登记，不展开第 179 条的责任构成。第 285 条三年上限只适用于「因运输期间内的伤害而导致旅客离船后死亡」的分支。
+其他建模边界：期间以「日」为单位的 Nat 计算，不处理闰年与大小月；按日索引的届满与中止判断只取日终快照，最后一日以当日已过分钟数 `minuteOfDay` 单列截止时刻（24:00，固定无节假日顺延、不区分有业务时间的提前截止）；「知道或者应当知道」「不可抗力或者其他障碍」「有关程序终结」「解决原赔偿请求」等属外部认定的事实，以 Bool 或日期参数承载；第 288 条第三款对第 179 条请求权的准用只作覆盖登记，不展开第 179 条的责任构成。第 285 条三年上限只适用于「因运输期间内的伤害而导致旅客离船后死亡」的分支。
 
 ### 法源与模型登记
 
 | 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
 |---|---|---|---|---|
-| `MaritimeTimeBar.lean` | `maritime_law` | 2025-10-28 | 第 283 至 294 条 | 44 |
+| `MaritimeTimeBar.lean` | `maritime_law` | 2025-10-28 | 第 283 至 294 条 | 52 |
 
-主法源取第二百八十四条（货物运输一年时效与 90 日追偿）；其余十一条以 `relatedProvision` 登记于 `statuteModel.supporting`；`moduleJudgments` 登记 24 项实质判断（全部 24 个实质 `@[legal_model]` 定义均在元组中），模型值即该元组，故法源与判断闭合于同一依赖闭包。`statuteText` 等 12 段引文逐字取自 `corpus/maritime_law.md`。
+主法源取第二百八十四条（货物运输一年时效与 90 日追偿）；其余十一条以 `relatedProvision` 登记于 `statuteModel.supporting`；`moduleJudgments` 登记 28 项实质判断（全部 28 个实质 `@[legal_model]` 定义均在元组中），模型值即该元组，故法源与判断闭合于同一依赖闭包。`statuteText` 等 12 段引文逐字取自 `corpus/maritime_law.md`。

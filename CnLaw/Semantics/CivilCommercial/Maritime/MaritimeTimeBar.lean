@@ -23,7 +23,9 @@ import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore
    共同海损理算结束之日、知道或者应当知道海上保险事故发生之日、损害发生之日。
    `AccrualPoint` 封闭枚举这些起算点，`timeBarOf` 给出类别与起算点的对应。
 4. **期间计算**：复用 `MaritimeCore.periodElapsed`。「年」按 365 日、「六个月」按 180 日
-   换算成日数（建模口径，见 `daysPerYear` 与 `sixMonthsInDays`）。
+   换算成日数（建模口径，见 `daysPerYear` 与 `sixMonthsInDays`）。以日索引的届满判断
+   `barredOn`／`timeBarExpired` 只取各日的**日终快照**：届满日日终已届满，前一日日终
+   未届满；它不表达届满日当日截止时刻（24:00）之前的状态。
 
 ## 二、90 日追偿时效（第二百八十四条第二款）
 
@@ -47,8 +49,20 @@ import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore
 ## 四、中止与中断（第二百九十三、二百九十四条）
 
 1. **中止（第 293 条）**：在时效期间的最后六个月内，因不可抗力或者其他障碍不能行使请求权的，
-   时效中止；自中止原因消除之日起满六个月，时效期间届满。`inFinalSixMonths` 只在届满前
-   六个月内为真，`suspendedExpiry` 把届满日重设为原因消除之日加 180 日。
+   时效中止；自中止原因消除之日起满六个月，时效期间届满。`inFinalSixMonths` 是按日索引
+   的近似窗口（届满日 180 日以内、日终快照尚未届满），`suspendedExpiry` 把届满日重设为
+   原因消除之日加 180 日。
+   **最后一日截止时刻**：《民法典》第 200 至 204 条（2020-05-28 公布、2021-01-01 施行）
+   要求关注期间最后一日的截止时刻（第 203 条：最后一日的截止时间为二十四时；有业务
+   时间的，停止业务活动的时间为截止时间）。本模块固定**无节假日顺延**、不区分提前的
+   业务截止时间，以 `lastDayCutoffMinute = 1440`（24:00）刻画最后一日的法定截止时刻：
+   `timeBarExpiredAtLastDayMoment minuteOfDay` 在截止前为假、自截止时刻起为真；
+   `suspensionOnLastDayMoment` 区分截止前后——最后一日上午才发生妨碍行权的障碍仍在
+   时效期间内，可以中止（`last_day_morning_obstacle_still_suspends`），与该日截止后
+   （不再中止，`last_day_after_cutoff_obstacle_no_suspension`）结论相反、并不等价
+   （`last_day_morning_and_after_cutoff_not_equivalent`）。按日索引的
+   `suspensionApplies`／`expired_and_suspended_disjoint` 只是日终快照口径，不得外推为
+   法定「届满日整日排除」；日数近似（年 365 日、六个月 180 日）同时保留并披露。
 2. **中断（第 294 条）**：因请求人提出履行请求、提起诉讼、申请仲裁或者被请求人同意履行
    义务而中断；请求人**申请扣船**的，自申请扣船之日起中断；自中断、有关程序终结时起，
    时效期间重新计算。`InterruptionGround` 枚举四项一般事由与申请扣船这一海事特别事由；
@@ -70,6 +84,8 @@ import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore
 ## 六、建模边界
 
 期间以「日」为单位的 Nat 计算：1 年记 365 日、6 个月记 180 日，不处理闰年与大小月；
+按日索引的届满与中止判断只取日终快照；最后一日的截止时刻另以当日分钟数
+`minuteOfDay` 单列，固定无节假日顺延、截止时刻为 24:00，不区分有业务时间的提前截止。
 「知道或者应当知道」「不可抗力或者其他障碍」「有关程序终结」「解决原赔偿请求」等属
 外部认定的事实，以 Bool 或日期参数承载，不展开认定程序。第 288 条第三款对第 179 条
 请求权的准用只作条文覆盖登记，不重复展开第 179 条的责任构成。
@@ -235,7 +251,9 @@ def cargoClaimTimeBar (againstCarrier : Bool) : TimeBar :=
 def timeBarExpiry (c : ClaimCategory) (start : Nat) : Nat :=
   start + timeBarDays c
 
-/-- 在某一日是否已过时效：复用内核 `periodElapsed`，「满」即届满日当日已满。 -/
+/-- 在某一日的**日终快照**是否已过时效：复用内核 `periodElapsed`，「满」即届满日日终
+    已届满、前一日日终尚未届满。本定义按日索引，不表达届满日当日截止时刻（24:00）
+    之前的日内状态；最后一日截止前后由 `timeBarExpiredAtLastDayMoment` 单列。 -/
 @[legal_model]
 def barredOn (c : ClaimCategory) (start today : Nat) : Bool :=
   periodElapsed start (timeBarDays c) today
@@ -438,14 +456,20 @@ theorem oil_pollution_ordinary_prevails (damage accident : Nat)
 @[legal_auxiliary "六个月按 180 日计的建模约定，用于第293条中止后的六个月期间，属建模口径"]
 def sixMonthsInDays : Nat := 180  -- time-period-approx-ok: 第293条「六个月」按 180 日换算的建模口径，不处理大小月；已在模块说明、scopeNote 与 assumptions 中披露，属有意简化而非精确日历算法。
 
-/-- 第二百九十三条：在时效期间的最后六个月内（届满日尚未到来且距届满不超过六个月）。
-    届满日当日 `periodElapsed` 已判为届满（见 `barredOn`），故这里用严格 `today < expiry`；
-    最后六个月窗口为 `expiry - 180 ≤ today < expiry`，届满日及之后不再发生中止。 -/
+/-- 第二百九十三条：在时效期间的最后六个月内（按日索引的**日终快照**口径：该日日终
+    届满尚未到来且距届满不超过六个月）。这是以「年按 365 日、六个月按 180 日」换算的
+    近似窗口：`today < expiry ∧ expiry ≤ today + 180`。届满日日终已判为届满（`barredOn`），
+    故日终快照口径下届满日及其后不适用中止；该判断**不表示届满日整日被排除在期间之外**——
+    届满日截止时刻（24:00）之前仍在期间内，最后一日截止前后的分时点判断见
+    `timeBarExpiredAtLastDayMoment` 与 `suspensionOnLastDayMoment`。 -/
 @[legal_model]
 def inFinalSixMonths (expiry today : Nat) : Bool :=
   decide (today < expiry ∧ expiry ≤ today + sixMonthsInDays)
 
-/-- 第二百九十三条：在最后六个月内因不可抗力或者其他障碍不能行使请求权的，时效中止。 -/
+/-- 第二百九十三条：在最后六个月内因不可抗力或者其他障碍不能行使请求权的，时效中止。
+    本判断是**日终快照口径**的按日近似：不区分最后一日截止前后的日内先后，最后一日
+    截止前发生的障碍由 `suspensionOnLastDayMoment` 单独判断，不得以本判断的日终结果
+    主张届满日整日不得中止。 -/
 @[legal_model]
 def suspensionApplies (expiry today : Nat) (obstacle : Bool) : Bool :=
   obstacle && inFinalSixMonths expiry today
@@ -454,6 +478,68 @@ def suspensionApplies (expiry today : Nat) (obstacle : Bool) : Bool :=
 @[legal_model]
 def suspendedExpiry (causeRemoved : Nat) : Nat :=
   causeRemoved + sixMonthsInDays
+
+/-- 期间最后一日的截止时刻（以当日已过分钟数计）：固定无节假日顺延，截止时间为 24:00
+    （1440 分）。对应《民法典》第 203 条「期间最后一日的截止时间为二十四时」；本模型
+    不区分有业务时间的提前截止时间。 -/
+@[legal_model]
+def lastDayCutoffMinute : Nat := 1440
+
+/-- 最后一日内的某一时刻（当日已过分钟数）是否已到截止时刻或者在其之后。 -/
+@[legal_model]
+def atOrAfterLastDayCutoff (minuteOfDay : Nat) : Bool :=
+  decide (lastDayCutoffMinute ≤ minuteOfDay)
+
+/-- 期间最后一日某一时刻的届满状态：截止时刻之前尚未届满，自截止时刻起届满。
+    与按日索引、只取日终快照的 `timeBarExpired` 不同，本判断区分最后一日截止前后。 -/
+@[legal_model]
+def timeBarExpiredAtLastDayMoment (minuteOfDay : Nat) : Bool :=
+  atOrAfterLastDayCutoff minuteOfDay
+
+/-- 第 293 条中止在期间最后一日的适用：该时刻期间尚未届满（截止前）的，最后一日内
+    发生的障碍仍可发生中止；自截止时刻起期间已届满，不再中止。本判断固定无节假日顺延。 -/
+@[legal_model]
+def suspensionOnLastDayMoment (minuteOfDay : Nat) (obstacle : Bool) : Bool :=
+  obstacle && !timeBarExpiredAtLastDayMoment minuteOfDay
+
+/-- 最后一日的截止时刻为 24:00（1440 分），固定无节假日顺延。 -/
+theorem last_day_cutoff_value : lastDayCutoffMinute = 1440 := rfl
+
+/-- 最后一日截止前（上午 9:00，540 分）：期间尚未届满。 -/
+theorem last_day_morning_not_expired :
+    timeBarExpiredAtLastDayMoment 540 = false := by decide
+
+/-- 最后一日截止前一分钟（23:59，1439 分）：期间尚未届满，仍可发生中止。 -/
+theorem last_day_one_minute_before_cutoff_still_suspends :
+    timeBarExpiredAtLastDayMoment 1439 = false ∧
+      suspensionOnLastDayMoment 1439 true = true := by decide
+
+/-- 最后一日截止时刻（24:00，1440 分）：期间已届满，不再中止。 -/
+theorem last_day_at_cutoff_expired :
+    timeBarExpiredAtLastDayMoment 1440 = true ∧
+      suspensionOnLastDayMoment 1440 true = false := by decide
+
+/-- 最后一日上午才发生妨碍行权的障碍，仍在时效期间内，可以发生中止。 -/
+theorem last_day_morning_obstacle_still_suspends :
+    suspensionOnLastDayMoment 540 true = true := by decide
+
+/-- 最后一日截止时刻及之后存在障碍的，期间已届满，不再中止。 -/
+theorem last_day_after_cutoff_obstacle_no_suspension :
+    suspensionOnLastDayMoment 1440 true = false ∧
+      suspensionOnLastDayMoment 1441 true = false := by decide
+
+/-- **上午障碍与截止后不等价**：同一障碍标志为真，最后一日上午 9:00 发生障碍可以中止，
+    当日 24:00 截止后不再中止，两者结论相反。 -/
+theorem last_day_morning_and_after_cutoff_not_equivalent :
+    suspensionOnLastDayMoment 540 true ≠ suspensionOnLastDayMoment 1440 true := by decide
+
+/-- **日终快照不等于整日排除**：以货物运输一年（起算日 0、届满日 365）为例，按日索引的
+    日终快照在届满日 365 已记届满且日终不再中止；但最后一日上午 9:00 仍在期间内，
+    障碍仍可中止。日终快照口径不得外推为法定「届满日整日排除」。 -/
+theorem last_day_morning_not_excluded_by_end_of_day_snapshot :
+    barredOn .cargo 0 365 = true ∧
+      suspensionApplies 365 365 true = false ∧
+        suspensionOnLastDayMoment 540 true = true := by decide
 
 /-- 中止只在时效期间的最后六个月内发生。 -/
 theorem suspension_only_in_final_six_months (expiry today : Nat) (obstacle : Bool)
@@ -474,14 +560,17 @@ theorem suspension_not_applied_before_final_six_months (expiry today : Nat) (obs
   rw [hd]
   simp
 
-/-- 中止只在届满日之前发生：满足 `suspensionApplies` 必有 `today < expiry`。 -/
+/-- 日终快照口径下，按日索引的中止判断只在届满日日终之前成立：满足 `suspensionApplies`
+    必有 `today < expiry`。这不排除届满日当日截止时刻之前发生的障碍依
+    `suspensionOnLastDayMoment` 发生中止。 -/
 theorem suspension_only_before_expiry (expiry today : Nat) (obstacle : Bool)
     (h : suspensionApplies expiry today obstacle = true) : today < expiry := by
   unfold suspensionApplies inFinalSixMonths at h
   simp at h
   exact h.2.1
 
-/-- 届满日当日及之后，即使存在障碍也不发生中止。 -/
+/-- 日终快照口径下，届满日日终及之后，即使存在障碍也不发生中止（最后一日截止前的
+    日内障碍另见 `last_day_morning_obstacle_still_suspends`）。 -/
 theorem suspension_not_applied_at_or_after_expiry (expiry today : Nat) (obstacle : Bool)
     (h : expiry ≤ today) : suspensionApplies expiry today obstacle = false := by
   unfold suspensionApplies inFinalSixMonths
@@ -578,7 +667,10 @@ theorem time_bar_expired_iff (c : ClaimCategory) (start today : Nat) :
   unfold timeBarExpired
   exact barredOn_iff_period_elapsed c start today
 
-/-- 时效届满事实与中止适用互斥：届满日当日已属 `timeBarExpired`，不得再主张同一日中止。 -/
+/-- **日终快照口径**下时效届满事实与按日索引的中止适用互斥：届满日日终已属
+    `timeBarExpired`，日终快照不得再主张同一日中止。本命题不主张届满日整日排除：
+    最后一日截止时刻（24:00）之前发生的障碍依 `suspensionOnLastDayMoment` 仍可中止
+    （`last_day_morning_obstacle_still_suspends`），与截止后并不等价。 -/
 theorem expired_and_suspended_disjoint (c : ClaimCategory) (start today : Nat) (obstacle : Bool)
     (h : timeBarExpired c start today = true) :
     suspensionApplies (timeBarExpiry c start) today obstacle = false := by
@@ -594,8 +686,10 @@ theorem expired_and_suspended_disjoint (c : ClaimCategory) (start today : Nat) (
   rw [hd]
   simp
 
-/-- 第二百九十三条边界回归（货物运输一年，起算日 0、届满日 365）：
-    前一日 364 日未届满且可中止；届满日当日 365 日已届满且不得中止；后一日 366 日同样已届满且不得中止。 -/
+/-- 第二百九十三条边界回归（**日终快照口径**；货物运输一年按 365 日，起算日 0、届满日 365）：
+    前一日 364 日日终未届满且可中止；届满日 365 日日终已届满且日终快照下不中止；
+    后一日 366 日日终同样已届满。最后一日截止前（上午）的障碍另见
+    `last_day_morning_not_excluded_by_end_of_day_snapshot`，不得把本回归外推为整日排除。 -/
 theorem cargo_two_hundred_ninety_three_boundary_regression :
     timeBarExpired .cargo 0 364 = false ∧
       suspensionApplies 365 364 true = true ∧
@@ -673,20 +767,22 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
 /-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
 @[legal_model] def moduleJudgments :=
-  (barredOn, cargoClaimTimeBar, cargoRecourseExpiry, cargoRecourseTriggered,
+  (atOrAfterLastDayCutoff, barredOn, cargoClaimTimeBar, cargoRecourseExpiry, cargoRecourseTriggered,
    chapterArticleCount, coveredArticle, disputeForumPermitted, generalAverageExpiry,
    inFinalSixMonths, interruptionExpiry, interruptionGroundList, interruptionStartDay,
+   lastDayCutoffMinute,
    oilPollutionExpiry, passengerDeathExpiry, passengerInjuryExpiry,
    requiresProcedureConclusion, restartDay, suspendedExpiry, suspensionApplies,
-   timeBarDays, timeBarExpired, timeBarExpiry, timeBarOf, timeBarYears)
+   suspensionOnLastDayMoment, timeBarDays, timeBarExpired, timeBarExpiredAtLastDayMoment,
+   timeBarExpiry, timeBarOf, timeBarYears)
 
 /-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。模型值是
     `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型。 -/
 @[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
-      conclusion := "本模块核验海商法第十四章时效（第二百八十三至二百九十四条）：海事纠纷可提起诉讼或者申请仲裁（283）；海上货物运输赔偿请求时效一年，对承运人方自交付或者应当交付之日起算、对托运人方自知道或者应当知道权利被侵害之日起算，原时效已届满或者至届满不足九十日时追偿请求权时效九十日自解决原赔偿请求之日起算（284）；旅客运输请求时效二年，旅客死亡发生在运输期间的自应当离船之日起算、离船后因运输期间伤害死亡的自死亡之日起算但自离船之日起不超过三年，人身伤害与行李请求自离船或者应当离船之日起算（285）；租船合同二年（286）、海上拖航一年（287）自知道或者应当知道权利被侵害之日起算；碰撞二年自事故发生之日起算，碰撞追偿一年自连带支付损害赔偿之日起算（288）；海难救助二年自救助作业终止之日起算（289）；共同海损分摊一年自理算结束之日起算但自共同航程终止之日起不超过六年（290）；海上保险赔偿二年自知道或者应当知道事故发生之日起算（291）；船舶油污损害三年自损害发生之日起算但自事故发生之日起不超过六年（292）；最后六个月内因不可抗力或者其他障碍不能行使请求权的时效中止，自原因消除之日起满六个月届满（293）；时效因提出履行请求、提起诉讼、申请仲裁、同意履行义务而中断，申请扣船自申请之日起中断，自中断、有关程序终结时起重新计算（294）。第285、290、292条的普通期间与最长上限统一取较早者：普通期间先到者优先，越过上限时上限优先"
-      scopeNote := "覆盖第二百八十三至二百九十四条共 12 条。期间以「日」为单位的 Nat 计算，一年记 365 日、六个月记 180 日，不处理闰年与大小月。各条起算点为日期输入参数，「知道或者应当知道」「不可抗力或者其他障碍」「有关程序终结」「解决原赔偿请求」等属外部认定的事实，以 Bool 或日期参数承载。第 288 条第三款对第 179 条请求权的准用只作覆盖登记，不展开第 179 条的责任构成。**第 293 条边界口径**：届满日当日 `periodElapsed` 已判为届满（`timeBarExpired` 为真），故「最后六个月内」取 `today < expiry` 且 `expiry ≤ today + 180`，窗口为届满日前 180 日至前一日；届满日当日及之后不得中止，届满与中止互斥（`suspendedExpiry` 仍自原因消除日起满 180 日届满）。**解释空白（时效届满的效力）**：第十四章只规定期间、起算、中止与中断，未规定时效届满后实体请求权是否消灭，也未如《民法典》第 192 条那样规定届满产生抗辩权；本模块的 timeBarExpired 只记录期间已届满的事实，不把届满等同于请求权消灭。**体系对照（不入法源）**：第 293 条中止的六个月后果与《民法典》第 194 条第二款相同；第 294 条的中断事由正面列举四项，无《民法典》第 195 条「与提起诉讼或者申请仲裁具有同等效力的其他情形」的兜底项，另以申请扣船为海事特别中断事由；第 28 条第二款对船舶优先权一年期限规定不得中止或者中断，构成第十四章中止中断的特别例外。"
+      conclusion := "本模块核验海商法第十四章时效（第二百八十三至二百九十四条）：海事纠纷可提起诉讼或者申请仲裁（283）；海上货物运输赔偿请求时效一年，对承运人方自交付或者应当交付之日起算、对托运人方自知道或者应当知道权利被侵害之日起算，原时效已届满或者至届满不足九十日时追偿请求权时效九十日自解决原赔偿请求之日起算（284）；旅客运输请求时效二年，旅客死亡发生在运输期间的自应当离船之日起算、离船后因运输期间伤害死亡的自死亡之日起算但自离船之日起不超过三年，人身伤害与行李请求自离船或者应当离船之日起算（285）；租船合同二年（286）、海上拖航一年（287）自知道或者应当知道权利被侵害之日起算；碰撞二年自事故发生之日起算，碰撞追偿一年自连带支付损害赔偿之日起算（288）；海难救助二年自救助作业终止之日起算（289）；共同海损分摊一年自理算结束之日起算但自共同航程终止之日起不超过六年（290）；海上保险赔偿二年自知道或者应当知道事故发生之日起算（291）；船舶油污损害三年自损害发生之日起算但自事故发生之日起不超过六年（292）；最后六个月内因不可抗力或者其他障碍不能行使请求权的时效中止，自原因消除之日起满六个月届满（293；按日索引的判断只取日终快照；最后一日截止时刻固定为 24:00、无节假日顺延，截止前发生的障碍仍可中止，截止后不再中止）；时效因提出履行请求、提起诉讼、申请仲裁、同意履行义务而中断，申请扣船自申请之日起中断，自中断、有关程序终结时起重新计算（294）。第285、290、292条的普通期间与最长上限统一取较早者：普通期间先到者优先，越过上限时上限优先"
+      scopeNote := "覆盖第二百八十三至二百九十四条共 12 条。期间以「日」为单位的 Nat 计算，一年记 365 日、六个月记 180 日，不处理闰年与大小月。各条起算点为日期输入参数，「知道或者应当知道」「不可抗力或者其他障碍」「有关程序终结」「解决原赔偿请求」等属外部认定的事实，以 Bool 或日期参数承载。第 288 条第三款对第 179 条请求权的准用只作覆盖登记，不展开第 179 条的责任构成。**第 293 条边界口径（仅取日终快照 + 最后一日截止时刻单列）**：按日索引的 `barredOn`／`timeBarExpired` 只取各日的日终快照：届满日日终已届满（`timeBarExpired` 为真），前一日日终未届满；按日索引的「最后六个月内」取 `today < expiry` 且 `expiry ≤ today + 180`，只是以年 365 日、六个月 180 日换算的近似窗口，`suspensionApplies` 与 `expired_and_suspended_disjoint` 均为日终快照口径，不主张届满日整日被排除。按《民法典》第 200 至 204 条（尤其第 203 条最后一日的截止时间为二十四时），最后一日另以 `lastDayCutoffMinute = 1440`（24:00，固定无节假日顺延、不区分有业务时间的提前截止）单列：`timeBarExpiredAtLastDayMoment` 在截止前为假、自截止时刻起为真；`suspensionOnLastDayMoment` 在最后一日上午 9:00 发生的障碍仍可中止，与截止后不再中止结论相反、并不等价。`suspendedExpiry` 仍自原因消除日起满 180 日届满。**解释空白（时效届满的效力）**：第十四章只规定期间、起算、中止与中断，未规定时效届满后实体请求权是否消灭，也未如《民法典》第 192 条那样规定届满产生抗辩权；本模块的 timeBarExpired 只记录期间已届满的事实，不把届满等同于请求权消灭。**体系对照（不入法源）**：第 293 条中止的六个月后果与《民法典》第 194 条第二款相同；第 294 条的中断事由正面列举四项，无《民法典》第 195 条「与提起诉讼或者申请仲裁具有同等效力的其他情形」的兜底项，另以申请扣船为海事特别中断事由；第 28 条第二款对船舶优先权一年期限规定不得中止或者中断，构成第十四章中止中断的特别例外。"
       supporting :=
         [⟨statuteText283, .relatedProvision, "第二百八十三条提供海事纠纷的诉讼或者仲裁途径"⟩,
          ⟨statuteText285, .relatedProvision, "第二百八十五条提供旅客运输时效期间、起算点与三年上限"⟩,
@@ -703,14 +799,14 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
         "第二百八十四条第二款的「至届满不足九十日」以原时效届满日减当日不足 90 日表达；已届满与不足 90 日两个触发条件取析取",
         "第二百八十五条死亡请求的三年上限只适用于「因运输期间内的伤害而导致旅客离船后死亡」的分支；发生在运输期间的死亡直接自应当离船之日起二年",
         "第二百九十条与第二百九十二条的普通期间与最长上限统一取 min（届满日较早者）：普通期间未越过上限时普通期间优先，越过时上限优先",
-        "第二百九十三条的「最后六个月」以届满日尚未到来（today < expiry）且距届满不超过 180 日表达（届满日前 180 日至前一日）；届满日当日已判届满，不再中止；中止后的期间为原因消除之日起满 180 日",
+        "第二百九十三条的「最后六个月」以年 365 日、六个月 180 日折算，按日索引的最后六个月窗口为 today < expiry 且 expiry ≤ today + 180，只取各日的日终快照（届满日日终已届满，日终快照下不再中止），不外推为届满日整日排除；最后一日另按分钟单列截止时刻：lastDayCutoffMinute = 1440（24:00），固定无节假日顺延、不区分有业务时间的提前截止，截止前（上午）发生的障碍仍可中止，截止后不再中止；中止后的期间为原因消除之日起满 180 日",
         "第二百九十四条对诉讼、仲裁与申请扣船的重新起算日取程序终结日，对提出履行请求与同意履行义务取中断日"]
       externalFacts := ["各请求权时效的起算日：交付或者应当交付之日、知道或者应当知道权利被侵害之日、应当离船之日、死亡之日、碰撞事故发生之日、连带支付损害赔偿之日、救助作业终止之日、共同海损理算结束之日、知道或者应当知道海上保险事故发生之日、损害发生之日、解决原赔偿请求之日",
         "海上货物运输的请求对象是承运人、实际承运人还是托运人、收货人或者运输单证持有人",
         "海上货物运输原时效届满日与追偿请求人解决原赔偿请求之日，原时效至届满是否不足九十日",
         "旅客死亡是否发生在运输期间，是否为运输期间内伤害导致的离船后死亡，旅客离船或者应当离船之日",
         "海洋污染损害发生之日与造成损害的事故发生之日",
-        "是否存在不可抗力或者其他障碍致不能行使请求权，该障碍发生在时效期间最后六个月内的哪一日，原因消除之日",
+        "是否存在不可抗力或者其他障碍致不能行使请求权，该障碍发生在时效期间最后六个月内的哪一日的哪一时刻（最后一日须区分截止时刻之前或之后，最后一日上午发生的障碍与截止后不等价），原因消除之日",
         "中断事由属于提出履行请求、提起诉讼、申请仲裁、同意履行义务还是申请扣船，中断日与有关程序终结之日",
         "船舶优先权的一年期限与第十四章时效中止中断的竞合情形（第 28 条第二款的特别例外）"]
       }
