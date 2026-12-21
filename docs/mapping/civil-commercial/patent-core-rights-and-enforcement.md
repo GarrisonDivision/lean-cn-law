@@ -4,6 +4,8 @@
 
 **全文收录与实证范围的区分。** 语料全文收录 82 条，不表示全部条文均已形式化登记。本专题的实证覆盖仅为下表九个模块及其条文：第 5、6 至 14、16、19、20、22 至 27、29 至 38、41、43 至 46、49、52 至 64、65 至 76、78 至 80 条；第 1 至 4、15、17、18、21、28、39、40、42、47、48、50、51、77 条不在本专题九模块的核验范围内，其中第 77 条由主线既有模块登记。以下结论仅限于模块列明的规则条件与算术关系，不构成对个案有效性、侵权成立或赔偿数额的裁断。
 
+**模块与命名空间绑定。** 模块 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentRights`，命名空间 `CnLaw.Semantics.PatentRights`；模块 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentOwnership`，命名空间 `CnLaw.Semantics.PatentOwnership`；模块 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentEligibility`，命名空间 `CnLaw.Semantics.PatentEligibility`；模块 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentApplication`，命名空间 `CnLaw.Semantics.PatentApplication`；模块 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentExamination`，命名空间 `CnLaw.Semantics.PatentExamination`；模块 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentProcedures`，命名空间 `CnLaw.Semantics.PatentProcedures`；模块 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentPublicMeasures`，命名空间 `CnLaw.Semantics.PatentPublicMeasures`；模块 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentCompulsoryLicense`，命名空间 `CnLaw.Semantics.PatentCompulsoryLicense`；模块 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentEnforcement`，命名空间 `CnLaw.Semantics.PatentEnforcement`。
+
 | 模块 | 覆盖条文 | 核验内容 | 代表定理 |
 |---|---|---|---|
 | `PatentRights` | 5、11、12、13、19、20、25 | 不授予专利权的情形、实施行为禁止、许可合同与再许可、临时保护使用费、保密审查、诚信原则与滥用禁止、法定排除客体 | `article5_excluded_iff`、`invention_exploitation_prohibited_iff`、`license_contract_required_iff`、`provisional_fee_due_iff`、`article25_excluded_iff` |
@@ -15,6 +17,20 @@
 | `PatentPublicMeasures` | 49、52、60、62、78 至 80 | 发明专利推广应用、开放许可纠纷、强制许可的通知登记公告与终止、使用费、泄密及公职人员责任 | `state_promotion_permitted_iff`、`compulsory_decision_notification_complete_iff`、`compulsory_fee_obligation_satisfied_iff`、`prohibited_department_promotion_iff` |
 | `PatentCompulsoryLicense` | 53、54、57 至 59、61、63 | 强制许可事由（实施情况与正当理由为独立分量）、半导体与公共健康限制、国内供应要求、曾请求许可的证明、非独占性、三个月起诉期限 | `non_implementation_ground_iff`、`non_implementation_ground_after_thresholds_distinguishes_practice`、`compulsory_ground_iff`、`semiconductor_allowed_iff`、`domestic_supply_required_iff`、`evidence_required_iff`、`judicial_review_timely_iff` |
 | `PatentEnforcement` | 64 至 76 | 保护范围、纠纷处理途径、举证责任、现有技术抗辩、假冒专利处罚、处理措施、管辖、赔偿、诉前保全、诉讼时效、不视为侵权情形、药品专利链接 | `judicial_or_administrative_remedy_available_iff`、`infringement_limitation_timely_iff`、`method_burden_on_manufacturer_iff`、`statutory_damages_permitted_iff`、`enumerated_non_infringement_iff` |
+
+**登记定理索引。** 下表列出覆盖分片中登记的全部定理（含代表定理之外的其余公开定理）：
+
+| 模块 | 登记定理 |
+|---|---|
+| PatentRights 模块 | `article5_excluded_iff`、`invention_exploitation_prohibited_iff`、`license_contract_required_iff`、`provisional_fee_due_iff`、`confidentiality_review_required_iff`、`good_faith_duty_applies_iff`、`article25_excluded_iff` |
+| PatentOwnership 模块 | `service_invention_iff`、`unlawful_suppression_iff`、`default_vesting_iff`、`duplicate_patent_barred_iff`、`transfer_effective_iff`、`transfer_effective_announcement_three_states`、`transfer_announcement_performed_iff`、`default_coowner_exploitation_iff`、`naming_claim_iff` |
+| PatentEligibility 模块 | `patentable_iff`、`design_grantable_iff`、`grace_iff` |
+| PatentApplication 模块 | `filing_documents_iff`、`priority_claim_iff`、`invention_copy_is_sixteen_months`、`application_unity_iff`、`amendment_allowed_of_invention` |
+| PatentProcedures 模块 | `design_filing_documents_iff`、`withdrawal_permitted_iff`、`reference_materials_required_iff`、`annual_fee_due_iff`、`patent_terminated_before_expiry_iff`、`invalidation_request_permitted_iff`、`invalidation_examination_complete_iff`、`invalidation_examination_notice_undetermined`、`third_party_notice_duty_iff`、`third_party_notice_performed_iff`、`third_party_notice_three_states_complete` |
+| PatentExamination 模块 | `publication_due_iff`、`request_in_time_iff`、`office_action_withdrawn_iff`、`rejection_required_iff`、`reexamination_timely_iff` |
+| PatentPublicMeasures 模块 | `state_promotion_permitted_iff`、`open_license_remedy_available_iff`、`compulsory_decision_notification_complete_iff`、`compulsory_fee_obligation_satisfied_iff`、`administrative_sanction_basis_iff`、`prohibited_department_promotion_iff`、`misconduct_established_iff` |
+| PatentCompulsoryLicense 模块 | `non_implementation_ground_iff`、`non_implementation_ground_after_thresholds_distinguishes_practice`、`non_implementation_ground_excluded_by_full_practice`、`compulsory_ground_iff`、`semiconductor_allowed_iff`、`domestic_supply_required_iff`、`evidence_required_iff`、`compulsory_license_is_non_exclusive`、`judicial_review_timely_iff` |
+| PatentEnforcement 模块 | `claim_scope_governed_by_claims_iff`、`judicial_or_administrative_remedy_available_iff`、`method_burden_on_manufacturer_iff`、`prior_art_defense_established_iff`、`counterfeit_fine_permitted_iff`、`counterfeit_inspection_authority_iff`、`national_authority_may_handle_iff`、`loss_or_profit_basis_available_iff`、`pre_litigation_injunction_available_iff`、`pre_litigation_evidence_preservation_available_iff`、`infringement_limitation_timely_iff`、`enumerated_non_infringement_iff`、`drug_link_declaratory_judgment_available_iff` |
 
 **第 65 条的两种前提。** 第 65 条规定，不愿协商或者协商不成的，专利权人或者利害关系人可以向人民法院起诉，也可以请求管理专利工作的部门处理。`judicialOrAdministrativeRemedyAvailable` 只判断途径是否开放，以 `unwillingToConsult` 与 `consultationFailed` 的三值析取为条件；是否已经选择起诉或者请求行政处理，由 `lawsuitChosen`、`departmentHandlingRequested` 另行记录，`remedyPathTaken` 给出两条途径已选其一或同时有记录的判断。协商已经失败但尚未选择任何途径时，途径本身仍属开放；不能再把“已选择途径”当作途径开放的必要条件。
 

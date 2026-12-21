@@ -52,7 +52,7 @@ theorem non_implementation_ground_negated_iff (g y : Nat) (p r : FactStatus) :
     nonImplementationGround g y p r = .negated ↔
       ¬ 3 ≤ g ∨ ¬ 4 ≤ y ∨ p = .negated ∨ r = .negated := by
   unfold nonImplementationGround
-  simp [FactStatus.and_eq_negated_iff, ofBool_eq_negated_iff]
+  simp [FactStatus.and_eq_negated_iff, FactStatus.ofBool_eq_negated_iff]
 
 /-- 满三年、满四年且无正当理由、确属未实施或者未充分实施时，事由成立。 -/
 theorem non_implementation_ground_of_insufficient_practice (g y : Nat) (p r : FactStatus)

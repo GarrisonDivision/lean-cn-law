@@ -10517,7 +10517,14 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.PatentCompulsoryLicense.judicial_review_after_three_months
 #print axioms CnLaw.Semantics.PatentCompulsoryLicense.judicial_review_at_three_months
 #print axioms CnLaw.Semantics.PatentCompulsoryLicense.judicial_review_timely_iff
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.non_implementation_ground_after_thresholds_distinguishes_practice
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.non_implementation_ground_excluded_by_full_practice
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.non_implementation_ground_excluded_by_justified_reason
 #print axioms CnLaw.Semantics.PatentCompulsoryLicense.non_implementation_ground_iff
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.non_implementation_ground_negated_iff
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.non_implementation_ground_of_insufficient_practice
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.non_implementation_ground_open_evidence_states
+#print axioms CnLaw.Semantics.PatentCompulsoryLicense.non_implementation_ground_years_boundary
 #print axioms CnLaw.Semantics.PatentCompulsoryLicense.semiconductor_allowed_iff
 -- CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentEligibility
 #print axioms CnLaw.Semantics.PatentEligibility.design_grantable_iff
@@ -10703,8 +10710,16 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.PatentOwnership.service_invention_iff
 #print axioms CnLaw.Semantics.PatentOwnership.service_invention_of_resources
 #print axioms CnLaw.Semantics.PatentOwnership.service_invention_of_unit_task
+#print axioms CnLaw.Semantics.PatentOwnership.transfer_announcement_negated_iff
+#print axioms CnLaw.Semantics.PatentOwnership.transfer_announcement_performed_iff
+#print axioms CnLaw.Semantics.PatentOwnership.transfer_effective_announcement_three_states
 #print axioms CnLaw.Semantics.PatentOwnership.transfer_effective_iff
+#print axioms CnLaw.Semantics.PatentOwnership.transfer_effective_independent_of_announcement
+#print axioms CnLaw.Semantics.PatentOwnership.transfer_effective_negated_iff
+#print axioms CnLaw.Semantics.PatentOwnership.transfer_effective_of_contract_and_registration
 #print axioms CnLaw.Semantics.PatentOwnership.transfer_effective_requires_registration
+#print axioms CnLaw.Semantics.PatentOwnership.transfer_effective_while_announcement_pending
+#print axioms CnLaw.Semantics.PatentOwnership.transfer_ineffective_without_registration
 #print axioms CnLaw.Semantics.PatentOwnership.unit_owns_of_service_no_agreement
 #print axioms CnLaw.Semantics.PatentOwnership.unlawful_suppression_iff
 #print axioms CnLaw.Semantics.PatentOwnership.unlawful_suppression_of_suppressed_non_service
