@@ -60,13 +60,34 @@ class CourtSourcesTest(unittest.TestCase):
                 index.evidence(absent, 20261212, "source")
 
     def test_registered_official_hosts(self):
-        from court_sources import OFFICIAL_HOSTS
+        from court_sources import OFFICIAL_HOSTS, PLAINTEXT_OFFICIAL_SOURCES
         from urllib.parse import urlsplit
 
         for spec in SPECS:
             if spec.official_source:
                 with self.subTest(corpus=spec.id):
-                    self.assertIn(urlsplit(spec.official_source.url).hostname, OFFICIAL_HOSTS)
+                    url = spec.official_source.url
+                    if urlsplit(url).scheme == "http":
+                        # 明文来源不按域名放行：必须是精确登记的完整 URL。
+                        self.assertIn(url, PLAINTEXT_OFFICIAL_SOURCES)
+                    else:
+                        self.assertIn(urlsplit(url).hostname, OFFICIAL_HOSTS)
+
+    def test_securities_law_official_source_is_registered_and_pinned(self):
+        from court_sources import PLAINTEXT_OFFICIAL_SOURCES
+
+        spec = next(s for s in SPECS if s.id == "securities_law")
+        self.assertEqual(
+            spec.official_source.url,
+            "http://www.npc.gov.cn/npc/c2/c30834/201912/t20191231_304436.html",
+        )
+        self.assertIn(spec.official_source.url, PLAINTEXT_OFFICIAL_SOURCES)
+        self.assertRegex(spec.official_source.expected_text_sha256 or "", r"^[0-9a-f]{64}$")
+        root = Path(__file__).resolve().parents[2]
+        raw = (root / "corpus" / spec.local_file).read_text(encoding="utf-8")
+        _header, body = raw.split("<!-- INFO END -->\n\n", 1)
+        self.assertEqual(hashlib.sha256(body.encode("utf-8")).hexdigest(),
+                         spec.official_source.expected_text_sha256)
 
     def test_pension_transfer_opinions_keep_twelve_points_and_continuations(self):
         from parsers import parse_unnumbered_reply
