@@ -69,7 +69,7 @@ def sec_6 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 24 }
+    lineNo := 25 }
 
 def sec_7 : Sec :=
   { id := "auction_law#art7"
@@ -79,7 +79,7 @@ def sec_7 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 26 }
+    lineNo := 27 }
 
 def sec_8 : Sec :=
   { id := "auction_law#art8"
@@ -89,7 +89,7 @@ def sec_8 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 28 }
+    lineNo := 29 }
 
 def sec_9 : Sec :=
   { id := "auction_law#art9"
@@ -99,7 +99,7 @@ def sec_9 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 31 }
+    lineNo := 33 }
 
 def sec_10 : Sec :=
   { id := "auction_law#art10"
@@ -109,7 +109,7 @@ def sec_10 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 38 }
+    lineNo := 41 }
 
 def sec_11 : Sec :=
   { id := "auction_law#art11"
@@ -119,7 +119,7 @@ def sec_11 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 40 }
+    lineNo := 43 }
 
 def sec_12 : Sec :=
   { id := "auction_law#art12"
@@ -130,7 +130,7 @@ def sec_12 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6]]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 42 }
+    lineNo := 45 }
 
 def sec_13 : Sec :=
   { id := "auction_law#art13"
@@ -140,7 +140,7 @@ def sec_13 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 50 }
+    lineNo := 59 }
 
 def sec_14 : Sec :=
   { id := "auction_law#art14"
@@ -150,7 +150,7 @@ def sec_14 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 52 }
+    lineNo := 61 }
 
 def sec_15 : Sec :=
   { id := "auction_law#art15"
@@ -161,7 +161,7 @@ def sec_15 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3]]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 54 }
+    lineNo := 63 }
 
 def sec_16 : Sec :=
   { id := "auction_law#art16"
@@ -171,7 +171,7 @@ def sec_16 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 60 }
+    lineNo := 73 }
 
 def sec_17 : Sec :=
   { id := "auction_law#art17"
@@ -181,7 +181,7 @@ def sec_17 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 62 }
+    lineNo := 75 }
 
 def sec_18 : Sec :=
   { id := "auction_law#art18"
@@ -191,7 +191,7 @@ def sec_18 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 64 }
+    lineNo := 77 }
 
 def sec_19 : Sec :=
   { id := "auction_law#art19"
@@ -201,7 +201,7 @@ def sec_19 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 67 }
+    lineNo := 81 }
 
 def sec_20 : Sec :=
   { id := "auction_law#art20"
@@ -211,7 +211,7 @@ def sec_20 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 69 }
+    lineNo := 83 }
 
 def sec_21 : Sec :=
   { id := "auction_law#art21"
@@ -221,7 +221,7 @@ def sec_21 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 71 }
+    lineNo := 85 }
 
 def sec_22 : Sec :=
   { id := "auction_law#art22"
@@ -231,7 +231,7 @@ def sec_22 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 73 }
+    lineNo := 87 }
 
 def sec_23 : Sec :=
   { id := "auction_law#art23"
@@ -241,7 +241,7 @@ def sec_23 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 75 }
+    lineNo := 89 }
 
 def sec_24 : Sec :=
   { id := "auction_law#art24"
@@ -251,7 +251,7 @@ def sec_24 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 77 }
+    lineNo := 91 }
 
 def sec_25 : Sec :=
   { id := "auction_law#art25"
@@ -261,7 +261,7 @@ def sec_25 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 81 }
+    lineNo := 95 }
 
 def sec_26 : Sec :=
   { id := "auction_law#art26"
@@ -271,7 +271,7 @@ def sec_26 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 83 }
+    lineNo := 97 }
 
 def sec_27 : Sec :=
   { id := "auction_law#art27"
@@ -281,7 +281,7 @@ def sec_27 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 85 }
+    lineNo := 99 }
 
 def sec_28 : Sec :=
   { id := "auction_law#art28"
@@ -291,7 +291,7 @@ def sec_28 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 87 }
+    lineNo := 101 }
 
 def sec_29 : Sec :=
   { id := "auction_law#art29"
@@ -301,7 +301,7 @@ def sec_29 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.reasonableScope]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 90 }
+    lineNo := 105 }
 
 def sec_30 : Sec :=
   { id := "auction_law#art30"
@@ -311,7 +311,7 @@ def sec_30 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 92 }
+    lineNo := 107 }
 
 def sec_31 : Sec :=
   { id := "auction_law#art31"
@@ -321,7 +321,7 @@ def sec_31 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 94 }
+    lineNo := 109 }
 
 def sec_32 : Sec :=
   { id := "auction_law#art32"
@@ -331,7 +331,7 @@ def sec_32 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 98 }
+    lineNo := 113 }
 
 def sec_33 : Sec :=
   { id := "auction_law#art33"
@@ -341,7 +341,7 @@ def sec_33 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 100 }
+    lineNo := 115 }
 
 def sec_34 : Sec :=
   { id := "auction_law#art34"
@@ -351,7 +351,7 @@ def sec_34 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 102 }
+    lineNo := 117 }
 
 def sec_35 : Sec :=
   { id := "auction_law#art35"
@@ -361,7 +361,7 @@ def sec_35 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 104 }
+    lineNo := 119 }
 
 def sec_36 : Sec :=
   { id := "auction_law#art36"
@@ -371,7 +371,7 @@ def sec_36 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 106 }
+    lineNo := 121 }
 
 def sec_37 : Sec :=
   { id := "auction_law#art37"
@@ -381,7 +381,7 @@ def sec_37 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 108 }
+    lineNo := 123 }
 
 def sec_38 : Sec :=
   { id := "auction_law#art38"
@@ -391,7 +391,7 @@ def sec_38 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 112 }
+    lineNo := 127 }
 
 def sec_39 : Sec :=
   { id := "auction_law#art39"
@@ -401,7 +401,7 @@ def sec_39 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 114 }
+    lineNo := 129 }
 
 def sec_40 : Sec :=
   { id := "auction_law#art40"
@@ -411,7 +411,7 @@ def sec_40 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 117 }
+    lineNo := 133 }
 
 def sec_41 : Sec :=
   { id := "auction_law#art41"
@@ -421,7 +421,7 @@ def sec_41 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 124 }
+    lineNo := 141 }
 
 def sec_42 : Sec :=
   { id := "auction_law#art42"
@@ -431,7 +431,7 @@ def sec_42 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 126 }
+    lineNo := 143 }
 
 def sec_43 : Sec :=
   { id := "auction_law#art43"
@@ -441,7 +441,7 @@ def sec_43 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 128 }
+    lineNo := 145 }
 
 def sec_44 : Sec :=
   { id := "auction_law#art44"
@@ -452,7 +452,7 @@ def sec_44 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9]]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 131 }
+    lineNo := 149 }
 
 def sec_45 : Sec :=
   { id := "auction_law#art45"
@@ -462,7 +462,7 @@ def sec_45 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 144 }
+    lineNo := 171 }
 
 def sec_46 : Sec :=
   { id := "auction_law#art46"
@@ -473,7 +473,7 @@ def sec_46 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5]]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 146 }
+    lineNo := 173 }
 
 def sec_47 : Sec :=
   { id := "auction_law#art47"
@@ -483,7 +483,7 @@ def sec_47 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 153 }
+    lineNo := 185 }
 
 def sec_48 : Sec :=
   { id := "auction_law#art48"
@@ -493,7 +493,7 @@ def sec_48 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 155 }
+    lineNo := 187 }
 
 def sec_49 : Sec :=
   { id := "auction_law#art49"
@@ -503,7 +503,7 @@ def sec_49 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 159 }
+    lineNo := 191 }
 
 def sec_50 : Sec :=
   { id := "auction_law#art50"
@@ -513,7 +513,7 @@ def sec_50 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 161 }
+    lineNo := 193 }
 
 def sec_51 : Sec :=
   { id := "auction_law#art51"
@@ -523,7 +523,7 @@ def sec_51 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 164 }
+    lineNo := 197 }
 
 def sec_52 : Sec :=
   { id := "auction_law#art52"
@@ -533,7 +533,7 @@ def sec_52 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 166 }
+    lineNo := 199 }
 
 def sec_53 : Sec :=
   { id := "auction_law#art53"
@@ -543,7 +543,7 @@ def sec_53 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 168 }
+    lineNo := 201 }
 
 def sec_54 : Sec :=
   { id := "auction_law#art54"
@@ -553,7 +553,7 @@ def sec_54 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 170 }
+    lineNo := 203 }
 
 def sec_55 : Sec :=
   { id := "auction_law#art55"
@@ -563,7 +563,7 @@ def sec_55 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 173 }
+    lineNo := 207 }
 
 def sec_56 : Sec :=
   { id := "auction_law#art56"
@@ -573,7 +573,7 @@ def sec_56 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.reasonableScope]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 177 }
+    lineNo := 211 }
 
 def sec_57 : Sec :=
   { id := "auction_law#art57"
@@ -583,7 +583,7 @@ def sec_57 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 181 }
+    lineNo := 217 }
 
 def sec_58 : Sec :=
   { id := "auction_law#art58"
@@ -593,7 +593,7 @@ def sec_58 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 186 }
+    lineNo := 223 }
 
 def sec_59 : Sec :=
   { id := "auction_law#art59"
@@ -603,7 +603,7 @@ def sec_59 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 188 }
+    lineNo := 225 }
 
 def sec_60 : Sec :=
   { id := "auction_law#art60"
@@ -613,7 +613,7 @@ def sec_60 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 190 }
+    lineNo := 227 }
 
 def sec_61 : Sec :=
   { id := "auction_law#art61"
@@ -623,7 +623,7 @@ def sec_61 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce), ("4", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 192 }
+    lineNo := 229 }
 
 def sec_62 : Sec :=
   { id := "auction_law#art62"
@@ -633,7 +633,7 @@ def sec_62 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.severityThreshold]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 197 }
+    lineNo := 237 }
 
 def sec_63 : Sec :=
   { id := "auction_law#art63"
@@ -643,7 +643,7 @@ def sec_63 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 199 }
+    lineNo := 239 }
 
 def sec_64 : Sec :=
   { id := "auction_law#art64"
@@ -653,7 +653,7 @@ def sec_64 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 201 }
+    lineNo := 241 }
 
 def sec_65 : Sec :=
   { id := "auction_law#art65"
@@ -663,7 +663,7 @@ def sec_65 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 203 }
+    lineNo := 243 }
 
 def sec_66 : Sec :=
   { id := "auction_law#art66"
@@ -673,7 +673,7 @@ def sec_66 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/auction_law.md"
-    lineNo := 205 }
+    lineNo := 245 }
 
 def sec_67 : Sec :=
   { id := "auction_law#art67"
@@ -683,7 +683,7 @@ def sec_67 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 209 }
+    lineNo := 249 }
 
 def sec_68 : Sec :=
   { id := "auction_law#art68"
@@ -693,7 +693,7 @@ def sec_68 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/auction_law.md"
-    lineNo := 211 }
+    lineNo := 251 }
 
 def sections : List Sec :=
   [sec_1, sec_2, sec_3, sec_4, sec_5, sec_6, sec_7, sec_8, sec_9, sec_10, sec_11, sec_12, sec_13, sec_14, sec_15, sec_16, sec_17, sec_18, sec_19, sec_20, sec_21, sec_22, sec_23, sec_24, sec_25, sec_26, sec_27, sec_28, sec_29, sec_30, sec_31, sec_32, sec_33, sec_34, sec_35, sec_36, sec_37, sec_38, sec_39, sec_40, sec_41, sec_42, sec_43, sec_44, sec_45, sec_46, sec_47, sec_48, sec_49, sec_50, sec_51, sec_52, sec_53, sec_54, sec_55, sec_56, sec_57, sec_58, sec_59, sec_60, sec_61, sec_62, sec_63, sec_64, sec_65, sec_66, sec_67, sec_68]
