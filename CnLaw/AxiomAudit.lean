@@ -9835,6 +9835,17 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.CivilTimeLimits.request_window
 #print axioms CnLaw.Semantics.CivilTimeLimits.timely_demand_restarts
 #print axioms CnLaw.Semantics.CivilTimeLimits.waiver_defeats_timely_request
+-- CnLaw.Semantics.CivilCommercial.GeneralProvisions.ConditionsAndTerms
+#print axioms CnLaw.Semantics.CivilCommercial.ConditionsAndTerms.art158_conditional_edges
+#print axioms CnLaw.Semantics.CivilCommercial.ConditionsAndTerms.art158_conditional_effect_exact
+#print axioms CnLaw.Semantics.CivilCommercial.ConditionsAndTerms.art158_conditional_effect_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ConditionsAndTerms.art158_conditional_effect_negated_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ConditionsAndTerms.art160_term_edges
+#print axioms CnLaw.Semantics.CivilCommercial.ConditionsAndTerms.art160_term_effect_exact
+#print axioms CnLaw.Semantics.CivilCommercial.ConditionsAndTerms.art160_term_effect_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ConditionsAndTerms.art160_term_effect_negated_iff
+#print axioms CnLaw.Semantics.CivilCommercial.ConditionsAndTerms.condition_kinds_exact
+#print axioms CnLaw.Semantics.CivilCommercial.ConditionsAndTerms.term_kinds_exact
 -- CnLaw.Semantics.CivilCommercial.GeneralProvisions.ConditionsFabricated
 #print axioms CnLaw.Semantics.ConditionsFabricated.art159_actual_unfulfilled_iff_day_none
 #print axioms CnLaw.Semantics.ConditionsFabricated.art159_benefit_none_not_zero
@@ -14779,6 +14790,28 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.CriminalInchoate.pending_iff
 #print axioms CnLaw.Semantics.CriminalInchoate.preparation_iff
 #print axioms CnLaw.Semantics.CriminalInchoate.unresolved_iff
+-- CnLaw.Semantics.Criminal.GeneralProvisions.SpatialJurisdiction
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art10_components_exact
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art10_edges
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art10_foreign_trial_does_not_bar
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art10_leniency_exact_and_negated
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art10_leniency_undetermined_iff
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art10_pursuit_iff
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art11_diplomatic_route_iff
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art11_edges
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art6_applicability_iff
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art6_edges
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art6_special_exception_blocks
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art6_territorial_nexus_iff
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art7_applicability_iff
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art7_may_decline_iff
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art7_penalty_boundaries
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art7_state_official_blocks_decline
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art8_local_law_exception
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art8_may_apply_iff
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art8_penalty_boundaries
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art9_edges
+#print axioms CnLaw.Semantics.CriminalSpatialJurisdiction.art9_may_exercise_iff
 -- CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderAndMerit
 #print axioms CnLaw.Semantics.CriminalSurrenderAndMerit.art67_identity_truthful_iff
 #print axioms CnLaw.Semantics.CriminalSurrenderAndMerit.art67_joint_nonprincipal_iff

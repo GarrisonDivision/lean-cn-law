@@ -8084,6 +8084,27 @@ The second clause does not repeat the attribution language of the first. If the 
 
 ---
 
+## Civil Code Arts. 158 and 160: effectiveness and lapse of juristic acts subject to conditions or terms
+
+The [Civil Code of the PRC](https://www.npc.gov.cn/npc/c30834/202006/75ba6483b8344591abd07917e1d25cc8.shtml) (adopted 2020-05-28, effective 2021-01-01, `cn_03_001`), Articles 158 and 160: types of conditional and term-limited juristic acts and the timing of effectiveness/lapse. Article 159 (improper promotion/prevention of conditions) is covered by the existing `ConditionsFabricated` module and is not duplicated.
+
+Module `CnLaw.Semantics.CivilCommercial.GeneralProvisions.ConditionsAndTerms` · namespace `CnLaw.Semantics.CivilCommercial.ConditionsAndTerms`.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 158 | Where the nature of the act permits a condition: a suspensive condition takes effect when fulfilled and not before; a resolutive condition causes the act to lapse when fulfilled and leaves it effective before fulfillment. | `condition_kinds_exact`, `art158_conditional_effect_iff`, `art158_conditional_effect_exact`, `art158_conditional_effect_negated_iff`, `art158_conditional_edges` |
+| Article 160 | Where the nature of the act permits a term: a suspensive term takes effect when the term arrives and not before; a terminating term causes the act to lapse when the term expires and leaves it effective before expiry. | `term_kinds_exact`, `art160_term_effect_iff`, `art160_term_effect_exact`, `art160_term_effect_negated_iff`, `art160_term_edges` |
+
+**Outside this module.** Determining that the nature of the act prohibits a condition/term, findings of condition fulfillment or term arrival/expiry, the distinction between conditions and terms, Article 159's deemed fulfillment/non-fulfillment, other validity requirements (capacity, expression of intent, approval, etc.) and individual adjudication.
+
+**Scope note.** The module separately enumerates and maps suspensive/resolutive conditions and suspensive/terminating terms and characterizes effect by fulfillment/arrival or expiry; fulfillment/arrival or expiry remains undetermined rather than being collapsed into negation. It distinguishes a nature that prohibits attachment from definite lapse: a negated output where the nature prohibits attachment only means the Article 158/160 effect cannot be produced through that condition or term; it does not mean the underlying juristic act is definitely invalid or has definitely lapsed. Definite lapse is output only where the nature permits attachment and a resolutive condition is fulfilled or a terminating term expires. It does not conflate a resolutive condition with a contractual right of termination or a term with a condition. None of these are stated as legislative defects.
+
+**Verification.** `lake build CnLaw.Semantics.CivilCommercial.GeneralProvisions.ConditionsAndTerms`; `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module; `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/CivilCommercial/GeneralProvisions/ConditionsAndTerms.lean --check-downstream` kills 8/8 exhaustive mutants (0 survived); `#print axioms` for its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/civil_code_general.md`; national coverage entries are in [`data/semantic_coverage/civil-conditions-and-terms.json`](../../data/semantic_coverage/civil-conditions-and-terms.json).
+
+---
+
 ## Civil Code Arts. 154–157: malicious collusion, no binding force from the outset, partial invalidity and restitution/compensation
 
 The [Civil Code of the PRC](https://www.npc.gov.cn/npc/c30834/202006/75ba6483b8344591abd07917e1d25cc8.shtml) (adopted 2020-05-28, effective 2021-01-01, `cn_03_001`), Articles 154–157: malicious collusion harming another's lawful rights renders a juristic act invalid; an invalid or revoked act has no binding force from the outset; partial invalidity leaves the other parts valid where unaffected; consequences after invalidity, revocation or confirmed non-effectiveness include restitution, compensation at value, fault-based damages and priority for special statutory provisions.
@@ -36978,6 +36999,32 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.CapacityLeniency` · namespac
 [CriminalPrincipalScope.lean](../../CnLaw/Semantics/Criminal/GeneralProvisions/CriminalPrincipalScope.lean) takes established facts in one case and a count of distinct people. Article 25 requires at least two people committing a crime with joint intent. Joint negligence falls outside this rule. Those criminally liable are punished separately for their respective offences. Article 26(2) separately requires a relatively stable organization of at least three people formed to commit crimes jointly.
 
 Under Article 26(1), (3) and (4), `classify` and `scope` assign all group offences to the ringleader who organizes or leads the group in criminal activities. This status is supplied independently. Neither leading a crowd offence under Article 97 nor directing a single offence suffices to infer it. Other principals who play a major role in the joint crime receive the union of offences they participated in, organized or directed. Each ID denotes an offence in fact. A member’s separate offence does not automatically enter the group list. `scope_iff` characterizes membership after deduplication. `empty_iff` covers empty inputs and inapplicable branches. An empty list implies neither acquittal nor exemption from punishment.
+
+---
+
+## Criminal Law Arts. 6–11: spatial application and criminal jurisdiction boundaries
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Articles 6–11: territorial jurisdiction, ships and aircraft, act or result in the territory, PRC citizens abroad, foreigners abroad against the PRC or its citizens, treaty crimes, pursuit after foreign trial, and diplomatic privileges and immunities.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.SpatialJurisdiction` · namespace `CnLaw.Semantics.CriminalSpatialJurisdiction`.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 6(3) | A crime is deemed committed in the territory if either the act or the result occurs there; both negated defeats it, and an undetermined element with no established ground stays undetermined. | `art6_territorial_nexus_iff` |
+| Article 6(1)–(2) | A crime in the territory (act or result there) or aboard a PRC ship or aircraft applies this Law unless a special statutory provision applies; an established special exception excludes Article 6 application. | `art6_applicability_iff`, `art6_special_exception_blocks`, `art6_edges` |
+| Article 7 | A PRC citizen committing a crime under this Law abroad is subject to this Law; where the statutory maximum is imprisonment of three years or less (including 36 months), prosecution may be declined, except for state functionaries and military personnel, who remain subject to this Law without that proviso. | `art7_applicability_iff`, `art7_may_decline_iff`, `art7_state_official_blocks_decline`, `art7_penalty_boundaries` |
+| Article 8 | A foreigner committing abroad against the PRC or its citizens a crime whose statutory minimum under this Law is imprisonment of three years or more (including 36 months) and punishable under the law of the place may be subject to this Law; non-punishability there excludes it. | `art8_may_apply_iff`, `art8_local_law_exception`, `art8_penalty_boundaries` |
+| Article 9 | Crimes covered by treaties to which the PRC is a party may be subject to this Law when jurisdiction is exercised within assumed treaty obligations; all three conditions must hold. | `art9_may_exercise_iff`, `art9_edges` |
+| Article 10 | A crime abroad for which this Law imposes criminal liability may still be pursued under this Law despite a foreign trial; if punishment has already been imposed abroad, exemption or mitigation is permitted. A foreign trial itself does not alter the pursuit or leniency output. The foreign facts used by Article 10 (foreign trial and punishment already served abroad) are supplied externally by the caller and are not re-verified inside `ForeignTrialFacts`. | `art10_pursuit_iff`, `art10_components_exact`, `art10_leniency_exact_and_negated`, `art10_leniency_undetermined_iff`, `art10_foreign_trial_does_not_bar`, `art10_edges` |
+| Article 11 | The criminal liability of foreigners enjoying diplomatic privileges and immunities is resolved through diplomatic channels; foreign nationality and enjoyment of privileges and immunities must both hold. | `art11_diplomatic_route_iff`, `art11_edges` |
+
+**Outside this module.** The scope of territory, ship and aircraft nationality, the scope of state functionaries and military personnel, foreign nationality and foreign-law findings, treaty reservations and covered crimes, recognition of foreign judgments and ne bis in idem, credit for foreign punishment, the personal scope and extent of diplomatic privileges and immunities, and discretionary sentencing under Article 10 are left to external norms and facts.
+
+**Scope note.** The model separates “applies this Law” from discretionary permissions (may decline prosecution, may apply, may exempt or mitigate) and does not turn “may” into “must”. Article 6's special statutory exception is an external fact, not automatically merged with the Article 11 diplomatic channel; the three-year thresholds in Articles 7 and 8 use 36 months inclusive under Criminal Law Article 99, while non-imprisonment penalties or non-convertible cases fall outside this threshold model. None of these are stated as legislative defects.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.SpatialJurisdiction`; `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module; `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/SpatialJurisdiction.lean --check-downstream` kills 24/24 sampled and 32/32 exhaustive mutants (0 survived); `#print axioms` for its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/criminal_law_general.md`; national coverage entries are in [`data/semantic_coverage/criminal-spatial-jurisdiction.json`](../../data/semantic_coverage/criminal-spatial-jurisdiction.json).
 
 ---
 
