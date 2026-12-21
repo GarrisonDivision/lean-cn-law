@@ -310,6 +310,18 @@ theorem quorum_below_iff (count : Nat) :
      externalFacts := ["依法必须招标项目开标前实际递交投标文件的独立投标人数（联合体按一个投标人计）。"] },
    article28RetenderRequired⟩
 
+/-- 实际登记入口 `invitationRule.expected` 与第 17 条专用判断函数相等。 -/
+theorem invitationRule_expected_eq :
+    invitationRule.expected = invitationThreshold := rfl
+
+/-- 实际登记入口 `article28QuorumRule.expected` 与第 28 条门槛专用判断函数相等。 -/
+theorem article28QuorumRule_expected_eq :
+    article28QuorumRule.expected = article28Threshold := rfl
+
+/-- 实际登记入口 `article28RetenderRule.expected` 与第 28 条重新招标专用判断函数相等。 -/
+theorem article28RetenderRule_expected_eq :
+    article28RetenderRule.expected = article28RetenderRequired := rfl
+
 theorem invitationThreshold_iff (c : BidderCounts) :
     invitationThreshold c = true ↔ 3 ≤ c.invited := by
   simp [invitationThreshold, quorumRule]
@@ -321,6 +333,24 @@ theorem article28Threshold_iff (c : BidderCounts) :
 theorem article28RetenderRequired_iff (c : BidderCounts) :
     article28RetenderRequired c = true ↔ c.submittedBeforeOpening < 3 := by
   simp [article28RetenderRequired]
+
+/-- 实际登记入口的任意计数充要刻画：第 17 条只由受邀对象数是否不少于三个决定。 -/
+theorem invitationRule_expected_iff (c : BidderCounts) :
+    invitationRule.expected c = true ↔ 3 ≤ c.invited := by
+  rw [invitationRule_expected_eq]
+  exact invitationThreshold_iff c
+
+/-- 实际登记入口的任意计数充要刻画：第 28 条门槛只由开标前实际递交数是否不少于三个决定。 -/
+theorem article28QuorumRule_expected_iff (c : BidderCounts) :
+    article28QuorumRule.expected c = true ↔ 3 ≤ c.submittedBeforeOpening := by
+  rw [article28QuorumRule_expected_eq]
+  exact article28Threshold_iff c
+
+/-- 实际登记入口的任意计数充要刻画：第 28 条重新招标义务只由开标前实际递交数是否少于三个决定。 -/
+theorem article28RetenderRule_expected_iff (c : BidderCounts) :
+    article28RetenderRule.expected c = true ↔ c.submittedBeforeOpening < 3 := by
+  rw [article28RetenderRule_expected_eq]
+  exact article28RetenderRequired_iff c
 
 /-- 第 28 条的门槛与重新招标义务只取决于开标前实际投标人数，不随评标后有效数改变。 -/
 theorem article28_result_independent_of_valid_count
@@ -348,6 +378,34 @@ theorem valid_two_after_evaluation_no_article28_retender :
 theorem valid_two_result_same_as_valid_three :
     (article28Threshold ⟨3, 3, 2⟩, article28RetenderRequired ⟨3, 3, 2⟩) =
       (article28Threshold ⟨3, 3, 3⟩, article28RetenderRequired ⟨3, 3, 3⟩) := by decide
+
+/-- 直接经三个实际登记出口复核 3/2/2：邀请达标，递交不足须重新招标。 -/
+theorem registered_exports_three_two_two :
+    invitationRule.expected ⟨3, 2, 2⟩ = true ∧
+    article28QuorumRule.expected ⟨3, 2, 2⟩ = false ∧
+    article28RetenderRule.expected ⟨3, 2, 2⟩ = true := by decide
+
+/-- 直接经三个实际登记出口复核 3/3/2：邀请与递交达标，评后有效二不触发第 28 条重新招标。 -/
+theorem registered_exports_three_three_two :
+    invitationRule.expected ⟨3, 3, 2⟩ = true ∧
+    article28QuorumRule.expected ⟨3, 3, 2⟩ = true ∧
+    article28RetenderRule.expected ⟨3, 3, 2⟩ = false := by decide
+
+/-- 将第 28 条门槛错接为第 17 条邀请入口，在全称充要刻画下被 3/2/2 反例拒绝。 -/
+theorem miswired_invitation_export_refuted :
+    ¬ ∀ c : BidderCounts,
+      invitationThreshold c = true ↔ 3 ≤ c.submittedBeforeOpening := by
+  intro h
+  have h322 := h ⟨3, 2, 2⟩
+  simp [invitationThreshold, quorumRule] at h322
+
+/-- 将第 28 条重新招标出口错接为评后有效数少于三个，在全称充要刻画下被 3/3/2 反例拒绝。 -/
+theorem miswired_valid_count_retender_refuted :
+    ¬ ∀ c : BidderCounts,
+      decide (c.validAfterEvaluation < 3) = true ↔ c.submittedBeforeOpening < 3 := by
+  intro h
+  have h332 := h ⟨3, 3, 2⟩
+  simp at h332
 
 /-- 第 34 条：同日检查——开标日须与投标截止日相同；只比较日期，不比较具体时刻。 -/
 @[legal_model] def openingRule : LegalModel (Nat → Nat → Bool) :=
