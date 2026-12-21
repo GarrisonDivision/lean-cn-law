@@ -50,7 +50,7 @@ def sec_4 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 33 }
+    lineNo := 49 }
 
 def sec_5 : Sec :=
   { id := "commercial_bank_law#art5"
@@ -60,7 +60,7 @@ def sec_5 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.fairnessOrGoodFaith]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 37 }
+    lineNo := 55 }
 
 def sec_6 : Sec :=
   { id := "commercial_bank_law#art6"
@@ -70,7 +70,7 @@ def sec_6 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 39 }
+    lineNo := 57 }
 
 def sec_7 : Sec :=
   { id := "commercial_bank_law#art7"
@@ -80,7 +80,7 @@ def sec_7 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 41 }
+    lineNo := 59 }
 
 def sec_8 : Sec :=
   { id := "commercial_bank_law#art8"
@@ -90,7 +90,7 @@ def sec_8 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.publicOrderGoodMorals]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 44 }
+    lineNo := 63 }
 
 def sec_9 : Sec :=
   { id := "commercial_bank_law#art9"
@@ -100,7 +100,7 @@ def sec_9 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.fairnessOrGoodFaith]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 46 }
+    lineNo := 65 }
 
 def sec_10 : Sec :=
   { id := "commercial_bank_law#art10"
@@ -110,7 +110,7 @@ def sec_10 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 48 }
+    lineNo := 67 }
 
 def sec_11 : Sec :=
   { id := "commercial_bank_law#art11"
@@ -120,7 +120,7 @@ def sec_11 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 52 }
+    lineNo := 71 }
 
 def sec_12 : Sec :=
   { id := "commercial_bank_law#art12"
@@ -131,7 +131,7 @@ def sec_12 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 55 }
+    lineNo := 75 }
 
 def sec_13 : Sec :=
   { id := "commercial_bank_law#art13"
@@ -141,7 +141,7 @@ def sec_13 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 63 }
+    lineNo := 89 }
 
 def sec_14 : Sec :=
   { id := "commercial_bank_law#art14"
@@ -152,7 +152,7 @@ def sec_14 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 66 }
+    lineNo := 93 }
 
 def sec_15 : Sec :=
   { id := "commercial_bank_law#art15"
@@ -163,7 +163,7 @@ def sec_15 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 71 }
+    lineNo := 101 }
 
 def sec_16 : Sec :=
   { id := "commercial_bank_law#art16"
@@ -173,7 +173,7 @@ def sec_16 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 81 }
+    lineNo := 119 }
 
 def sec_17 : Sec :=
   { id := "commercial_bank_law#art17"
@@ -183,7 +183,7 @@ def sec_17 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 83 }
+    lineNo := 121 }
 
 def sec_18 : Sec :=
   { id := "commercial_bank_law#art18"
@@ -193,7 +193,7 @@ def sec_18 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 86 }
+    lineNo := 125 }
 
 def sec_19 : Sec :=
   { id := "commercial_bank_law#art19"
@@ -203,7 +203,7 @@ def sec_19 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 89 }
+    lineNo := 129 }
 
 def sec_20 : Sec :=
   { id := "commercial_bank_law#art20"
@@ -214,7 +214,7 @@ def sec_20 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 92 }
+    lineNo := 133 }
 
 def sec_21 : Sec :=
   { id := "commercial_bank_law#art21"
@@ -224,7 +224,7 @@ def sec_21 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 100 }
+    lineNo := 147 }
 
 def sec_22 : Sec :=
   { id := "commercial_bank_law#art22"
@@ -234,7 +234,7 @@ def sec_22 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 102 }
+    lineNo := 149 }
 
 def sec_23 : Sec :=
   { id := "commercial_bank_law#art23"
@@ -244,7 +244,7 @@ def sec_23 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 105 }
+    lineNo := 153 }
 
 def sec_24 : Sec :=
   { id := "commercial_bank_law#art24"
@@ -255,7 +255,7 @@ def sec_24 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 108 }
+    lineNo := 157 }
 
 def sec_25 : Sec :=
   { id := "commercial_bank_law#art25"
@@ -265,7 +265,7 @@ def sec_25 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 118 }
+    lineNo := 175 }
 
 def sec_26 : Sec :=
   { id := "commercial_bank_law#art26"
@@ -275,7 +275,7 @@ def sec_26 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 121 }
+    lineNo := 179 }
 
 def sec_27 : Sec :=
   { id := "commercial_bank_law#art27"
@@ -286,7 +286,7 @@ def sec_27 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 123 }
+    lineNo := 181 }
 
 def sec_28 : Sec :=
   { id := "commercial_bank_law#art28"
@@ -296,7 +296,7 @@ def sec_28 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 129 }
+    lineNo := 191 }
 
 def sec_29 : Sec :=
   { id := "commercial_bank_law#art29"
@@ -306,7 +306,7 @@ def sec_29 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 133 }
+    lineNo := 195 }
 
 def sec_30 : Sec :=
   { id := "commercial_bank_law#art30"
@@ -316,7 +316,7 @@ def sec_30 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 136 }
+    lineNo := 199 }
 
 def sec_31 : Sec :=
   { id := "commercial_bank_law#art31"
@@ -326,7 +326,7 @@ def sec_31 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 138 }
+    lineNo := 201 }
 
 def sec_32 : Sec :=
   { id := "commercial_bank_law#art32"
@@ -336,7 +336,7 @@ def sec_32 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 140 }
+    lineNo := 203 }
 
 def sec_33 : Sec :=
   { id := "commercial_bank_law#art33"
@@ -346,7 +346,7 @@ def sec_33 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 142 }
+    lineNo := 205 }
 
 def sec_34 : Sec :=
   { id := "commercial_bank_law#art34"
@@ -356,7 +356,7 @@ def sec_34 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 146 }
+    lineNo := 209 }
 
 def sec_35 : Sec :=
   { id := "commercial_bank_law#art35"
@@ -366,7 +366,7 @@ def sec_35 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 148 }
+    lineNo := 211 }
 
 def sec_36 : Sec :=
   { id := "commercial_bank_law#art36"
@@ -376,7 +376,7 @@ def sec_36 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 151 }
+    lineNo := 215 }
 
 def sec_37 : Sec :=
   { id := "commercial_bank_law#art37"
@@ -386,7 +386,7 @@ def sec_37 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 154 }
+    lineNo := 219 }
 
 def sec_38 : Sec :=
   { id := "commercial_bank_law#art38"
@@ -396,7 +396,7 @@ def sec_38 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 156 }
+    lineNo := 221 }
 
 def sec_39 : Sec :=
   { id := "commercial_bank_law#art39"
@@ -407,7 +407,7 @@ def sec_39 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 158 }
+    lineNo := 223 }
 
 def sec_40 : Sec :=
   { id := "commercial_bank_law#art40"
@@ -418,7 +418,7 @@ def sec_40 : Sec :=
     childPaths := [[2, 1], [2, 2]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 165 }
+    lineNo := 235 }
 
 def sec_41 : Sec :=
   { id := "commercial_bank_law#art41"
@@ -428,7 +428,7 @@ def sec_41 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 170 }
+    lineNo := 243 }
 
 def sec_42 : Sec :=
   { id := "commercial_bank_law#art42"
@@ -438,7 +438,7 @@ def sec_42 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 172 }
+    lineNo := 245 }
 
 def sec_43 : Sec :=
   { id := "commercial_bank_law#art43"
@@ -448,7 +448,7 @@ def sec_43 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 176 }
+    lineNo := 251 }
 
 def sec_44 : Sec :=
   { id := "commercial_bank_law#art44"
@@ -458,7 +458,7 @@ def sec_44 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 178 }
+    lineNo := 253 }
 
 def sec_45 : Sec :=
   { id := "commercial_bank_law#art45"
@@ -468,7 +468,7 @@ def sec_45 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 180 }
+    lineNo := 255 }
 
 def sec_46 : Sec :=
   { id := "commercial_bank_law#art46"
@@ -478,7 +478,7 @@ def sec_46 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 182 }
+    lineNo := 257 }
 
 def sec_47 : Sec :=
   { id := "commercial_bank_law#art47"
@@ -488,7 +488,7 @@ def sec_47 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 185 }
+    lineNo := 261 }
 
 def sec_48 : Sec :=
   { id := "commercial_bank_law#art48"
@@ -498,7 +498,7 @@ def sec_48 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 187 }
+    lineNo := 263 }
 
 def sec_49 : Sec :=
   { id := "commercial_bank_law#art49"
@@ -508,7 +508,7 @@ def sec_49 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 190 }
+    lineNo := 267 }
 
 def sec_50 : Sec :=
   { id := "commercial_bank_law#art50"
@@ -518,7 +518,7 @@ def sec_50 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 192 }
+    lineNo := 269 }
 
 def sec_51 : Sec :=
   { id := "commercial_bank_law#art51"
@@ -528,7 +528,7 @@ def sec_51 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 194 }
+    lineNo := 271 }
 
 def sec_52 : Sec :=
   { id := "commercial_bank_law#art52"
@@ -539,7 +539,7 @@ def sec_52 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 196 }
+    lineNo := 273 }
 
 def sec_53 : Sec :=
   { id := "commercial_bank_law#art53"
@@ -549,7 +549,7 @@ def sec_53 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 203 }
+    lineNo := 285 }
 
 def sec_54 : Sec :=
   { id := "commercial_bank_law#art54"
@@ -559,7 +559,7 @@ def sec_54 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 207 }
+    lineNo := 289 }
 
 def sec_55 : Sec :=
   { id := "commercial_bank_law#art55"
@@ -569,7 +569,7 @@ def sec_55 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 209 }
+    lineNo := 291 }
 
 def sec_56 : Sec :=
   { id := "commercial_bank_law#art56"
@@ -579,7 +579,7 @@ def sec_56 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 211 }
+    lineNo := 293 }
 
 def sec_57 : Sec :=
   { id := "commercial_bank_law#art57"
@@ -589,7 +589,7 @@ def sec_57 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 213 }
+    lineNo := 295 }
 
 def sec_58 : Sec :=
   { id := "commercial_bank_law#art58"
@@ -599,7 +599,7 @@ def sec_58 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 215 }
+    lineNo := 297 }
 
 def sec_59 : Sec :=
   { id := "commercial_bank_law#art59"
@@ -609,7 +609,7 @@ def sec_59 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 219 }
+    lineNo := 301 }
 
 def sec_60 : Sec :=
   { id := "commercial_bank_law#art60"
@@ -619,7 +619,7 @@ def sec_60 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 221 }
+    lineNo := 303 }
 
 def sec_61 : Sec :=
   { id := "commercial_bank_law#art61"
@@ -629,7 +629,7 @@ def sec_61 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 224 }
+    lineNo := 307 }
 
 def sec_62 : Sec :=
   { id := "commercial_bank_law#art62"
@@ -639,7 +639,7 @@ def sec_62 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 226 }
+    lineNo := 309 }
 
 def sec_63 : Sec :=
   { id := "commercial_bank_law#art63"
@@ -649,7 +649,7 @@ def sec_63 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 229 }
+    lineNo := 313 }
 
 def sec_64 : Sec :=
   { id := "commercial_bank_law#art64"
@@ -659,7 +659,7 @@ def sec_64 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.severityThreshold]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 233 }
+    lineNo := 317 }
 
 def sec_65 : Sec :=
   { id := "commercial_bank_law#art65"
@@ -670,7 +670,7 @@ def sec_65 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 236 }
+    lineNo := 321 }
 
 def sec_66 : Sec :=
   { id := "commercial_bank_law#art66"
@@ -680,7 +680,7 @@ def sec_66 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 243 }
+    lineNo := 333 }
 
 def sec_67 : Sec :=
   { id := "commercial_bank_law#art67"
@@ -690,7 +690,7 @@ def sec_67 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 246 }
+    lineNo := 337 }
 
 def sec_68 : Sec :=
   { id := "commercial_bank_law#art68"
@@ -701,7 +701,7 @@ def sec_68 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 248 }
+    lineNo := 339 }
 
 def sec_69 : Sec :=
   { id := "commercial_bank_law#art69"
@@ -711,7 +711,7 @@ def sec_69 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 253 }
+    lineNo := 347 }
 
 def sec_70 : Sec :=
   { id := "commercial_bank_law#art70"
@@ -721,7 +721,7 @@ def sec_70 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 256 }
+    lineNo := 351 }
 
 def sec_71 : Sec :=
   { id := "commercial_bank_law#art71"
@@ -731,7 +731,7 @@ def sec_71 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 258 }
+    lineNo := 353 }
 
 def sec_72 : Sec :=
   { id := "commercial_bank_law#art72"
@@ -741,7 +741,7 @@ def sec_72 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 261 }
+    lineNo := 357 }
 
 def sec_73 : Sec :=
   { id := "commercial_bank_law#art73"
@@ -752,7 +752,7 @@ def sec_73 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 265 }
+    lineNo := 361 }
 
 def sec_74 : Sec :=
   { id := "commercial_bank_law#art74"
@@ -763,7 +763,7 @@ def sec_74 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 8]]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 272 }
+    lineNo := 373 }
 
 def sec_75 : Sec :=
   { id := "commercial_bank_law#art75"
@@ -774,7 +774,7 @@ def sec_75 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3]]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 282 }
+    lineNo := 391 }
 
 def sec_76 : Sec :=
   { id := "commercial_bank_law#art76"
@@ -785,7 +785,7 @@ def sec_76 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3]]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 287 }
+    lineNo := 399 }
 
 def sec_77 : Sec :=
   { id := "commercial_bank_law#art77"
@@ -796,7 +796,7 @@ def sec_77 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3]]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 292 }
+    lineNo := 407 }
 
 def sec_78 : Sec :=
   { id := "commercial_bank_law#art78"
@@ -806,7 +806,7 @@ def sec_78 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 297 }
+    lineNo := 415 }
 
 def sec_79 : Sec :=
   { id := "commercial_bank_law#art79"
@@ -817,7 +817,7 @@ def sec_79 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3]]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 299 }
+    lineNo := 417 }
 
 def sec_80 : Sec :=
   { id := "commercial_bank_law#art80"
@@ -827,7 +827,7 @@ def sec_80 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 304 }
+    lineNo := 425 }
 
 def sec_81 : Sec :=
   { id := "commercial_bank_law#art81"
@@ -837,7 +837,7 @@ def sec_81 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 307 }
+    lineNo := 429 }
 
 def sec_82 : Sec :=
   { id := "commercial_bank_law#art82"
@@ -847,7 +847,7 @@ def sec_82 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 310 }
+    lineNo := 433 }
 
 def sec_83 : Sec :=
   { id := "commercial_bank_law#art83"
@@ -857,7 +857,7 @@ def sec_83 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 312 }
+    lineNo := 435 }
 
 def sec_84 : Sec :=
   { id := "commercial_bank_law#art84"
@@ -867,7 +867,7 @@ def sec_84 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 314 }
+    lineNo := 437 }
 
 def sec_85 : Sec :=
   { id := "commercial_bank_law#art85"
@@ -877,7 +877,7 @@ def sec_85 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 317 }
+    lineNo := 441 }
 
 def sec_86 : Sec :=
   { id := "commercial_bank_law#art86"
@@ -887,7 +887,7 @@ def sec_86 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 319 }
+    lineNo := 443 }
 
 def sec_87 : Sec :=
   { id := "commercial_bank_law#art87"
@@ -897,7 +897,7 @@ def sec_87 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 322 }
+    lineNo := 447 }
 
 def sec_88 : Sec :=
   { id := "commercial_bank_law#art88"
@@ -907,7 +907,7 @@ def sec_88 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 324 }
+    lineNo := 449 }
 
 def sec_89 : Sec :=
   { id := "commercial_bank_law#art89"
@@ -917,7 +917,7 @@ def sec_89 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 327 }
+    lineNo := 453 }
 
 def sec_90 : Sec :=
   { id := "commercial_bank_law#art90"
@@ -927,7 +927,7 @@ def sec_90 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 330 }
+    lineNo := 457 }
 
 def sec_91 : Sec :=
   { id := "commercial_bank_law#art91"
@@ -937,7 +937,7 @@ def sec_91 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 334 }
+    lineNo := 461 }
 
 def sec_92 : Sec :=
   { id := "commercial_bank_law#art92"
@@ -947,7 +947,7 @@ def sec_92 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 336 }
+    lineNo := 463 }
 
 def sec_93 : Sec :=
   { id := "commercial_bank_law#art93"
@@ -957,7 +957,7 @@ def sec_93 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 338 }
+    lineNo := 465 }
 
 def sec_94 : Sec :=
   { id := "commercial_bank_law#art94"
@@ -967,7 +967,7 @@ def sec_94 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 340 }
+    lineNo := 467 }
 
 def sec_95 : Sec :=
   { id := "commercial_bank_law#art95"
@@ -977,7 +977,7 @@ def sec_95 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/commercial_bank_law.md"
-    lineNo := 342 }
+    lineNo := 469 }
 
 def sections : List Sec :=
   [sec_1, sec_2, sec_3, sec_4, sec_5, sec_6, sec_7, sec_8, sec_9, sec_10, sec_11, sec_12, sec_13, sec_14, sec_15, sec_16, sec_17, sec_18, sec_19, sec_20, sec_21, sec_22, sec_23, sec_24, sec_25, sec_26, sec_27, sec_28, sec_29, sec_30, sec_31, sec_32, sec_33, sec_34, sec_35, sec_36, sec_37, sec_38, sec_39, sec_40, sec_41, sec_42, sec_43, sec_44, sec_45, sec_46, sec_47, sec_48, sec_49, sec_50, sec_51, sec_52, sec_53, sec_54, sec_55, sec_56, sec_57, sec_58, sec_59, sec_60, sec_61, sec_62, sec_63, sec_64, sec_65, sec_66, sec_67, sec_68, sec_69, sec_70, sec_71, sec_72, sec_73, sec_74, sec_75, sec_76, sec_77, sec_78, sec_79, sec_80, sec_81, sec_82, sec_83, sec_84, sec_85, sec_86, sec_87, sec_88, sec_89, sec_90, sec_91, sec_92, sec_93, sec_94, sec_95]
