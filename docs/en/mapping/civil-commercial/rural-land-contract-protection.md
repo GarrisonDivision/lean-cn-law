@@ -1,5 +1,7 @@
 ## Protection, Return, Women's Rights, Inheritance, Exchange and Transfer of Land Contractual Management Rights
 
+Module `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandContractProtection` · namespace `CnLaw.Semantics.RuralLand.ContractProtection`.
+
 Articles 27 to 35, Chapter Two, Section 4 of the Rural Land Contracting Law of the People's Republic of China (second amendment of 29 December 2018, effective 1 January 2019). The source text is `corpus/rural_land_contract_law.md`. The model is [`RuralLandContractProtection.lean`](../../../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandContractProtection.lean).
 
 | Article | Point checked | Representative theorems |

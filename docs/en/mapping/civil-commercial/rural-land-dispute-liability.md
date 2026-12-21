@@ -1,5 +1,7 @@
 ## Dispute Resolution and Legal Liability for Rural Land Contracting
 
+Module `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandDisputeLiability` · namespace `CnLaw.Semantics.RuralLand.DisputeLiability`.
+
 Articles 55 to 65 and 68 to 70, Chapter Four and Chapter Five of the Rural Land Contracting Law of the People's Republic of China (second amendment of 29 December 2018, effective 1 January 2019). Article 64 is modelled in [`TransferRemedies.lean`](../../../../CnLaw/Semantics/CivilCommercial/RuralLand/TransferRemedies.lean) and is not repeated here. Articles 56 to 61 and Article 63(2) are modelled; Article 55 is declarative, Articles 62 and 65 are external, Articles 68 and 69 are delegations, Article 70 is declarative, and Article 63(1) on administrative penalties is external, so those provisions are registered as sources only. The source text is `corpus/rural_land_contract_law.md`. The model is [`RuralLandDisputeLiability.lean`](../../../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandDisputeLiability.lean).
 
 | Article | Point checked | Representative theorems |

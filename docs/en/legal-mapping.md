@@ -23154,6 +23154,8 @@ For any dates, if either the acceptance date or the receipt date is missing, eve
 
 ## Contracting Procedure, Terms, Contract and Registration for Rural Land
 
+Module `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandContractProcedure` · namespace `CnLaw.Semantics.RuralLand.ContractProcedure`.
+
 Articles 19 to 26, Chapter Two, Sections 2 and 3 of the Rural Land Contracting Law of the People's Republic of China (second amendment of 29 December 2018, effective 1 January 2019). The source text is `corpus/rural_land_contract_law.md`. The model is [`RuralLandContractProcedure.lean`](../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandContractProcedure.lean).
 
 | Article | Point checked | Representative theorems |
@@ -23174,6 +23176,8 @@ Articles 19 to 26, Chapter Two, Sections 2 and 3 of the Rural Land Contracting L
 ---
 
 ## Protection, Return, Women's Rights, Inheritance, Exchange and Transfer of Land Contractual Management Rights
+
+Module `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandContractProtection` · namespace `CnLaw.Semantics.RuralLand.ContractProtection`.
 
 Articles 27 to 35, Chapter Two, Section 4 of the Rural Land Contracting Law of the People's Republic of China (second amendment of 29 December 2018, effective 1 January 2019). The source text is `corpus/rural_land_contract_law.md`. The model is [`RuralLandContractProtection.lean`](../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandContractProtection.lean).
 
@@ -23196,6 +23200,8 @@ Articles 27 to 35, Chapter Two, Section 4 of the Rural Land Contracting Law of t
 ---
 
 ## Dispute Resolution and Legal Liability for Rural Land Contracting
+
+Module `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandDisputeLiability` · namespace `CnLaw.Semantics.RuralLand.DisputeLiability`.
 
 Articles 55 to 65 and 68 to 70, Chapter Four and Chapter Five of the Rural Land Contracting Law of the People's Republic of China (second amendment of 29 December 2018, effective 1 January 2019). Article 64 is modelled in [`TransferRemedies.lean`](../../CnLaw/Semantics/CivilCommercial/RuralLand/TransferRemedies.lean) and is not repeated here. Articles 56 to 61 and Article 63(2) are modelled; Article 55 is declarative, Articles 62 and 65 are external, Articles 68 and 69 are delegations, Article 70 is declarative, and Article 63(1) on administrative penalties is external, so those provisions are registered as sources only. The source text is `corpus/rural_land_contract_law.md`. The model is [`RuralLandDisputeLiability.lean`](../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandDisputeLiability.lean).
 
@@ -23223,6 +23229,8 @@ Articles 55 to 65 and 68 to 70, Chapter Four and Chapter Five of the Rural Land 
 
 ## Creation, Transfer, Contracting, Registration and Financing Guarantee of Land Management Rights
 
+Module `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandManagementRight` · namespace `CnLaw.Semantics.RuralLand.ManagementRight`.
+
 Articles 36 to 47, Chapter Two, Section 5 of the Rural Land Contracting Law of the People's Republic of China (second amendment of 29 December 2018, effective 1 January 2019). Articles 42 and 46 are modelled in [`TransferRemedies.lean`](../../CnLaw/Semantics/CivilCommercial/RuralLand/TransferRemedies.lean) and are not repeated here. The source text is `corpus/rural_land_contract_law.md`. The model is [`RuralLandManagementRight.lean`](../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandManagementRight.lean).
 
 | Article | Point checked | Representative theorems |
@@ -23245,6 +23253,8 @@ Articles 36 to 47, Chapter Two, Section 5 of the Rural Land Contracting Law of t
 ---
 
 ## Other Modes of Rural Land Contracting and Transitional Rules
+
+Module `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandOtherAcquisition` · namespace `CnLaw.Semantics.RuralLand.OtherAcquisition`.
 
 Articles 48 to 54, 66 and 67, Chapter Two, Section 3 and Chapter Five of the Rural Land Contracting Law of the People's Republic of China (second amendment of 29 December 2018, effective 1 January 2019). Article 48 defines the scope and is registered as a source only; Articles 49 to 54, 66 and 67 are modelled. The source text is `corpus/rural_land_contract_law.md`. The model is [`RuralLandOtherAcquisition.lean`](../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandOtherAcquisition.lean).
 

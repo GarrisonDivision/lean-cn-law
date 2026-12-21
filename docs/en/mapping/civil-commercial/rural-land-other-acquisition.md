@@ -1,5 +1,7 @@
 ## Other Modes of Rural Land Contracting and Transitional Rules
 
+Module `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandOtherAcquisition` · namespace `CnLaw.Semantics.RuralLand.OtherAcquisition`.
+
 Articles 48 to 54, 66 and 67, Chapter Two, Section 3 and Chapter Five of the Rural Land Contracting Law of the People's Republic of China (second amendment of 29 December 2018, effective 1 January 2019). Article 48 defines the scope and is registered as a source only; Articles 49 to 54, 66 and 67 are modelled. The source text is `corpus/rural_land_contract_law.md`. The model is [`RuralLandOtherAcquisition.lean`](../../../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandOtherAcquisition.lean).
 
 | Article | Point checked | Representative theorems |

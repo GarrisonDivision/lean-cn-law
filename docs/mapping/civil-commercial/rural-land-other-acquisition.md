@@ -1,5 +1,7 @@
 ## 农村土地的其他方式承包与过渡规则
 
+模块 `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandOtherAcquisition` · 命名空间 `CnLaw.Semantics.RuralLand.OtherAcquisition`。
+
 《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日施行）第二章第三节与第五章第 48 至 54、66、67 条。第 48 条为适用范围界定，只登记法源；第 49 至 54、66、67 条建模。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandOtherAcquisition.lean`](../../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandOtherAcquisition.lean)。
 
 | 条文 | 核验要点 | 代表定理 |
@@ -14,6 +16,6 @@
 | 第 66 条 | 本法实施前按国家有关农村土地承包规定承包的，包括承包期限长于本法规定的情形，实施后继续有效，不得重新承包土地；未颁发权属证书的应补发证书。承包期限较长不改变继续有效的结论。 | `art66ContinuesValid_iff`、`art66RecontractProhibited_iff`、`art66_recontract_after_prior_prohibited`、`art66SupplementCertificate_iff`、`art66_certificate_issued_no_supplement`、`art66_certificate_missing_supplement_required`、`art66TermLongerStillValid_iff`、`art66_longer_term_continues` |
 | 第 67 条 | 实施前已预留机动地的，面积不得超过耕地总面积的百分之五，不足百分之五的不得再增加；实施前未留机动地的，实施后不得再留。以整数面积单位比较 100 × 机动地 ≤ 5 × 耕地总面积，给出百亩五亩恰好达标、六亩超限等边界。 | `art67WithinFivePercent_iff`、`art67BelowFivePercent_iff`、`art67_five_percent_boundary`、`art67_zero_total_not_within`、`art67_below_five_percent_example`、`art67_addition_at_cap_impossible`、`art67_addition_from_below_impossible`、`art67NoReserveAfter_iff`、`art67_no_reservation_after_absence` |
 
-**实施口径与解释空白。** 规范空白（interpretiveGap）为：第 49 条协商确定期限与权利义务僵局的处理、第 50 条折股程序与成员份额、第 52 条资信情况与经营能力审查标准、第 53 条登记类型与未登记流转的效力、第 54 条继承人继续承包的行权程序、第 66 条补发证书程序与第 67 条机动地面积计算基准。第 48 条适用范围界定、第 50 条股份合作的政策性安排均不作缺陷登记。全模块未登记 legislativeDefect，未发现条文自相矛盾意义上的缺陷。
+**实施口径与解释空白。** 规范空白（待补解释空白）为：第 49 条协商确定期限与权利义务僵局的处理、第 50 条折股程序与成员份额、第 52 条资信情况与经营能力审查标准、第 53 条登记类型与未登记流转的效力、第 54 条继承人继续承包的行权程序、第 66 条补发证书程序与第 67 条机动地面积计算基准。第 48 条适用范围界定、第 50 条股份合作的政策性安排均不作缺陷登记。全模块未登记立法技术瑕疵，未发现条文自相矛盾意义上的缺陷。
 
 **核验底稿。** 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅 `{propext, Classical.choice, Quot.sound}`。结论以 `CnLaw.Semantics.RuralLand.OtherAcquisition` 命名空间下的定理为准。

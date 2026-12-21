@@ -21244,6 +21244,8 @@ JG4-S1未在该批六个配套典型案例中找到直接对应的反向案例�
 
 ## 土地承包的程序、期限、合同与登记
 
+模块 `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandContractProcedure` · 命名空间 `CnLaw.Semantics.RuralLand.ContractProcedure`。
+
 《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日起施行）第二章第二节、第三节第 19 至 26 条。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandContractProcedure.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandContractProcedure.lean)。
 
 | 条文 | 核验要点 | 代表定理 |
@@ -21257,13 +21259,15 @@ JG4-S1未在该批六个配套典型案例中找到直接对应的反向案例�
 | 第 25 条 | 合同生效后，因承办人、负责人变动或者集体经济组织分立、合并而变更或解除的，落入禁止；仅有变动事由而无行为不构成。 | `changeGround_iff`、`variationProhibited_iff`、`personnel_change_prohibited`、`division_prohibited`、`ground_alone_not_variation` |
 | 第 26 条 | 主体范围为国家机关或者其工作人员，任一类身份成立即可，两类身份不要求同时具备；在主体合格的前提下，分别判断“利用职权”与“干涉承包或者变更、解除合同”，二者均成立才落入禁止。仅国家机关实施、仅国家机关工作人员实施、两类身份均被否定、主体身份待核及职权利用待定分别有定理刻画。 | `officialInterference_iff`、`state_organ_alone_prohibited`、`staff_alone_prohibited`、`no_qualified_subject_no_prohibition`、`pending_subject_prohibition_pending`、`pending_one_subject_prohibition_pending`、`no_act_no_prohibition`、`pending_authority_abuse` |
 
-**实施口径与解释空白。** 第 20 条不以五步状态齐备替代实际履行顺序：`procedureComplete` 另取按时间先后列出的实际办理记录，评审反例（选举、拟订公布、公开实施、讨论通过、签订合同）即使五步状态均成立也被 `procedure_reversed_order_rejected` 否定。各步骤的实体合法性及实际时间先后由外部证据核定后作为输入；遗漏或重复办理记录的效力不在本模型内，本判断亦不认定承包合同效力。第 21 条的期限阶梯（30、30 至 50、30 至 70）与届满延长属政策性预留（constructiveLeave），不作立法缺陷登记。第 22 条"一般包括"六项条款的表述不当作效力性强制规定，缺项后的补充与效力后果留待其他规范填补（interpretiveGap）。第 24 条"按规定"收取证书工本费的具体标准由其他规定确定（interpretiveGap）；本模块仅判是否存在工本费以外的收费。第 25 条禁止变动的民事效力与损害赔偿不在此判断。全模块未登记 legislativeDefect。
+**实施口径与解释空白。** 第 20 条不以五步状态齐备替代实际履行顺序：`procedureComplete` 另取按时间先后列出的实际办理记录，评审反例（选举、拟订公布、公开实施、讨论通过、签订合同）即使五步状态均成立也被 `procedure_reversed_order_rejected` 否定。各步骤的实体合法性及实际时间先后由外部证据核定后作为输入；遗漏或重复办理记录的效力不在本模型内，本判断亦不认定承包合同效力。第 21 条的期限阶梯（30、30 至 50、30 至 70）与届满延长属政策性预留（立法有意留白），不作立法缺陷登记。第 22 条"一般包括"六项条款的表述不当作效力性强制规定，缺项后的补充与效力后果留待其他规范填补（待补解释空白）。第 24 条"按规定"收取证书工本费的具体标准由其他规定确定（待补解释空白）；本模块仅判是否存在工本费以外的收费。第 25 条禁止变动的民事效力与损害赔偿不在此判断。全模块未登记立法技术瑕疵。
 
 **核验底稿。** 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅 `{propext, Classical.choice, Quot.sound}`。结论以 `CnLaw.Semantics.RuralLand.ContractProcedure` 命名空间下的定理为准。
 
 ---
 
 ## 土地承包经营权的保护、交回、妇女权益、继承与互换转让
+
+模块 `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandContractProtection` · 命名空间 `CnLaw.Semantics.RuralLand.ContractProtection`。
 
 《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日起施行）第二章第四节第 27 至 35 条。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandContractProtection.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandContractProtection.lean)。
 
@@ -21279,13 +21283,15 @@ JG4-S1未在该批六个配套典型案例中找到直接对应的反向案例�
 | 第 34 条 | 经发包方同意，承包方可以将全部或者部分土地承包经营权转让给本集体经济组织的其他农户；由该农户同发包方确立新的承包关系，原承包方与发包方在该土地上的承包关系即行终止；两项效果同步。 | `transferScopePermitted_iff`、`eligibleTransferee_iff`、`outsider_not_eligible`、`self_not_other_household`、`transferPermitted_iff`、`transfer_without_consent_not_permitted`、`transfer_to_outsider_not_permitted`、`transferCompleted_iff`、`transfer_effects_simultaneous`、`transfer_without_consent_not_completed` |
 | 第 35 条 | 互换、转让可以向登记机构申请登记；未经登记不得对抗善意第三人；已登记可对抗善意第三人，未登记但第三人非善意的不受该限制；登记与第三人的善意状态待定时结论待定。 | `transferOpposable_iff`、`registered_opposable`、`unregistered_good_faith_not_opposable`、`unregistered_non_good_faith_opposable`、`unregistered_third_party_undetermined`、`pending_registration_good_faith` |
 
-**实施口径与解释空白。** 第 27 条第二款只评发包方是否以退出土地承包经营权作为农户进城落户的条件，不推定具体责任；落户结果（已落户、落户被拒或未落户、待定）独立记录，设置该条件的对全部落户结果均落入禁止，未设置的保留为否，设置与否待定的保留为待定。第 27 条第三款的引导支持、鼓励属政策性表述（constructiveLeave），不作缺陷登记。待填补的规范空白（interpretiveGap）为：第 27 条第四款"依法收回"的实体事由与程序基准不在本条内；第 30 条"合理补偿"的计算标准与"半年"期间的起止计算方式未明确；第 32 条继承人"继续承包"的行权程序、是否须经发包方同意未明确；第 33 条向发包方"备案"是否为互换的生效要件及未备案的法律后果未明确。本模块以外部核定的事实状态输入，不据此登记 legislativeDefect。全模块未登记 legislativeDefect。
+**实施口径与解释空白。** 第 27 条第二款只评发包方是否以退出土地承包经营权作为农户进城落户的条件，不推定具体责任；落户结果（已落户、落户被拒或未落户、待定）独立记录，设置该条件的对全部落户结果均落入禁止，未设置的保留为否，设置与否待定的保留为待定。第 27 条第三款的引导支持、鼓励属政策性表述（立法有意留白），不作缺陷登记。待填补的规范空白（待补解释空白）为：第 27 条第四款"依法收回"的实体事由与程序基准不在本条内；第 30 条"合理补偿"的计算标准与"半年"期间的起止计算方式未明确；第 32 条继承人"继续承包"的行权程序、是否须经发包方同意未明确；第 33 条向发包方"备案"是否为互换的生效要件及未备案的法律后果未明确。本模块以外部核定的事实状态输入，不据此登记立法技术瑕疵。全模块未登记立法技术瑕疵。
 
 **核验底稿。** 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅 `{propext, Classical.choice, Quot.sound}`。结论以 `CnLaw.Semantics.RuralLand.ContractProtection` 命名空间下的定理为准。
 
 ---
 
 ## 农村土地承包争议解决与法律责任
+
+模块 `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandDisputeLiability` · 命名空间 `CnLaw.Semantics.RuralLand.DisputeLiability`。
 
 《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日施行）第四章与第五章第 55 至 65、68 至 70 条（第 64 条已由 [`TransferRemedies.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/TransferRemedies.lean) 建模，本模块不重复）。第 56 至 61 条与第 63 条第二款建模；第 55 条争议解决途径属 declarative，第 62、65 条属 external，第 68、69 条属 delegation，第 70 条属 declarative，第 63 条第一款行政处罚属 external，均只登记法源。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandDisputeLiability.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandDisputeLiability.lean)。
 
@@ -21305,13 +21311,15 @@ JG4-S1未在该批六个配套典型案例中找到直接对应的反向案例�
 | 第 69 条 | 确认农村集体经济组织成员身份的原则、程序等由法律、法规规定；属 delegation 授权条款，不构造可判定谓词。 | 法源 `art69Text` |
 | 第 70 条 | 本法自 2003 年 3 月 1 日起施行；属施行日期条，不构造可判定谓词。 | 法源 `art70Text` |
 
-**实施口径与解释空白。** 规范空白（interpretiveGap）为：第 56 条民事责任归责原则与损失计算、第 57 条兜底责任范围与各项责任能否并用、第 58 条违背意愿与强制性规定范围的认定、第 59 条违约责任转致合同法（现为民法典合同编）、第 60 条强迫的认定与无效后果、第 61 条擅自的认定与退还范围、第 63 条第二款永久性损害的认定与赔偿计算。第 55 条救济途径宣示、第 62 与 65 条外部刑事责任和行政处分、第 68 与 69 条授权、第 70 条施行日期均不作缺陷登记。全模块未登记 legislativeDefect，未发现条文自相矛盾意义上的缺陷。
+**实施口径与解释空白。** 规范空白（待补解释空白）为：第 56 条民事责任归责原则与损失计算、第 57 条兜底责任范围与各项责任能否并用、第 58 条违背意愿与强制性规定范围的认定、第 59 条违约责任转致合同法（现为民法典合同编）、第 60 条强迫的认定与无效后果、第 61 条擅自的认定与退还范围、第 63 条第二款永久性损害的认定与赔偿计算。第 55 条救济途径宣示、第 62 与 65 条外部刑事责任和行政处分、第 68 与 69 条授权、第 70 条施行日期均不作缺陷登记。全模块未登记立法技术瑕疵，未发现条文自相矛盾意义上的缺陷。
 
 **核验底稿。** 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅 `{propext, Classical.choice, Quot.sound}`。结论以 `CnLaw.Semantics.RuralLand.DisputeLiability` 命名空间下的定理为准。
 
 ---
 
 ## 土地经营权的设立、流转、合同、登记与融资担保
+
+模块 `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandManagementRight` · 命名空间 `CnLaw.Semantics.RuralLand.ManagementRight`。
 
 《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日施行）第二章第五节第 36 至 47 条（第 42、46 条已由 [`TransferRemedies.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/TransferRemedies.lean) 建模，本模块不重复）。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandManagementRight.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandManagementRight.lean)。
 
@@ -21328,13 +21336,15 @@ JG4-S1未在该批六个配套典型案例中找到直接对应的反向案例�
 | 第 45 条 | 县级以上地方人民政府应当建立工商企业等社会资本通过流转取得土地经营权的资格审查、项目审核和风险防范制度；本集体经济组织可以收取适量管理费用；具体办法由国务院农业农村、林业和草原主管部门规定。 | `art45SystemEstablished_iff`、`art45_review_incomplete`、`art45ManagementFee_iff`、`art45_fee_without_acquisition_not_permitted` |
 | 第 47 条 | 承包方可以用承包地的土地经营权向金融机构融资担保，并向发包方备案；受让方通过流转取得的土地经营权，经承包方书面同意并向发包方备案，可以向金融机构融资担保；担保物权自融资担保合同生效时设立，可申请登记，未登记不得对抗善意第三人；实现担保物权时担保物权人有权就土地经营权优先受偿；具体办法由国务院有关部门规定。 | `art47ContractorFinancing_iff`、`art47_contractor_financing_requires_filing`、`art47TransfereeFinancing_iff`、`art47_transferee_financing_requires_written_consent`、`art47_contractor_vs_transferee_consent`、`art47SecurityEstablished_iff`、`art47Opposable_iff`、`art47_registered_opposable`、`art47_unregistered_good_faith_not_opposable`、`art47PriorityPayment_iff`、`art47_priority_on_realization` |
 
-**实施口径与解释空白。** 第 45 条第三款、第 47 条第四款的授权国务院部门规定具体办法属 delegation 与混合授权，本模块只建模主规则的可判定要件，具体办法不建模。待填补的规范空白（interpretiveGap）为：第 38 条第（四）项"农业经营能力或者资质"的认定标准、第（五）项"同等条件"的比较项目与优先权行使程序、第 39 条价款协商僵局的处理、第 43 条"合理补偿"的计算标准、第 45 条"适量管理费用"的量化标准；第 40 条第二款"一般包括"的八项属示范性条款，缺项不直接判为合同无效。本模块以外部核定的事实状态输入，不据此登记 legislativeDefect。全模块未登记 legislativeDefect。
+**实施口径与解释空白。** 第 45 条第三款、第 47 条第四款的授权国务院部门规定具体办法属 delegation 与混合授权，本模块只建模主规则的可判定要件，具体办法不建模。待填补的规范空白（待补解释空白）为：第 38 条第（四）项"农业经营能力或者资质"的认定标准、第（五）项"同等条件"的比较项目与优先权行使程序、第 39 条价款协商僵局的处理、第 43 条"合理补偿"的计算标准、第 45 条"适量管理费用"的量化标准；第 40 条第二款"一般包括"的八项属示范性条款，缺项不直接判为合同无效。本模块以外部核定的事实状态输入，不据此登记立法技术瑕疵。全模块未登记立法技术瑕疵。
 
 **核验底稿。** 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅 `{propext, Classical.choice, Quot.sound}`。结论以 `CnLaw.Semantics.RuralLand.ManagementRight` 命名空间下的定理为准。
 
 ---
 
 ## 农村土地的其他方式承包与过渡规则
+
+模块 `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandOtherAcquisition` · 命名空间 `CnLaw.Semantics.RuralLand.OtherAcquisition`。
 
 《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日施行）第二章第三节与第五章第 48 至 54、66、67 条。第 48 条为适用范围界定，只登记法源；第 49 至 54、66、67 条建模。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandOtherAcquisition.lean`](../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandOtherAcquisition.lean)。
 
@@ -21350,7 +21360,7 @@ JG4-S1未在该批六个配套典型案例中找到直接对应的反向案例�
 | 第 66 条 | 本法实施前按国家有关农村土地承包规定承包的，包括承包期限长于本法规定的情形，实施后继续有效，不得重新承包土地；未颁发权属证书的应补发证书。承包期限较长不改变继续有效的结论。 | `art66ContinuesValid_iff`、`art66RecontractProhibited_iff`、`art66_recontract_after_prior_prohibited`、`art66SupplementCertificate_iff`、`art66_certificate_issued_no_supplement`、`art66_certificate_missing_supplement_required`、`art66TermLongerStillValid_iff`、`art66_longer_term_continues` |
 | 第 67 条 | 实施前已预留机动地的，面积不得超过耕地总面积的百分之五，不足百分之五的不得再增加；实施前未留机动地的，实施后不得再留。以整数面积单位比较 100 × 机动地 ≤ 5 × 耕地总面积，给出百亩五亩恰好达标、六亩超限等边界。 | `art67WithinFivePercent_iff`、`art67BelowFivePercent_iff`、`art67_five_percent_boundary`、`art67_zero_total_not_within`、`art67_below_five_percent_example`、`art67_addition_at_cap_impossible`、`art67_addition_from_below_impossible`、`art67NoReserveAfter_iff`、`art67_no_reservation_after_absence` |
 
-**实施口径与解释空白。** 规范空白（interpretiveGap）为：第 49 条协商确定期限与权利义务僵局的处理、第 50 条折股程序与成员份额、第 52 条资信情况与经营能力审查标准、第 53 条登记类型与未登记流转的效力、第 54 条继承人继续承包的行权程序、第 66 条补发证书程序与第 67 条机动地面积计算基准。第 48 条适用范围界定、第 50 条股份合作的政策性安排均不作缺陷登记。全模块未登记 legislativeDefect，未发现条文自相矛盾意义上的缺陷。
+**实施口径与解释空白。** 规范空白（待补解释空白）为：第 49 条协商确定期限与权利义务僵局的处理、第 50 条折股程序与成员份额、第 52 条资信情况与经营能力审查标准、第 53 条登记类型与未登记流转的效力、第 54 条继承人继续承包的行权程序、第 66 条补发证书程序与第 67 条机动地面积计算基准。第 48 条适用范围界定、第 50 条股份合作的政策性安排均不作缺陷登记。全模块未登记立法技术瑕疵，未发现条文自相矛盾意义上的缺陷。
 
 **核验底稿。** 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅 `{propext, Classical.choice, Quot.sound}`。结论以 `CnLaw.Semantics.RuralLand.OtherAcquisition` 命名空间下的定理为准。
 

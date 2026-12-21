@@ -1,5 +1,7 @@
 ## Contracting Procedure, Terms, Contract and Registration for Rural Land
 
+Module `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandContractProcedure` · namespace `CnLaw.Semantics.RuralLand.ContractProcedure`.
+
 Articles 19 to 26, Chapter Two, Sections 2 and 3 of the Rural Land Contracting Law of the People's Republic of China (second amendment of 29 December 2018, effective 1 January 2019). The source text is `corpus/rural_land_contract_law.md`. The model is [`RuralLandContractProcedure.lean`](../../../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandContractProcedure.lean).
 
 | Article | Point checked | Representative theorems |

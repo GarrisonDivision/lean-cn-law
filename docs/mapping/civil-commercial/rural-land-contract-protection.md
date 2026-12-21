@@ -1,5 +1,7 @@
 ## 土地承包经营权的保护、交回、妇女权益、继承与互换转让
 
+模块 `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandContractProtection` · 命名空间 `CnLaw.Semantics.RuralLand.ContractProtection`。
+
 《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日起施行）第二章第四节第 27 至 35 条。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandContractProtection.lean`](../../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandContractProtection.lean)。
 
 | 条文 | 核验要点 | 代表定理 |
@@ -14,6 +16,6 @@
 | 第 34 条 | 经发包方同意，承包方可以将全部或者部分土地承包经营权转让给本集体经济组织的其他农户；由该农户同发包方确立新的承包关系，原承包方与发包方在该土地上的承包关系即行终止；两项效果同步。 | `transferScopePermitted_iff`、`eligibleTransferee_iff`、`outsider_not_eligible`、`self_not_other_household`、`transferPermitted_iff`、`transfer_without_consent_not_permitted`、`transfer_to_outsider_not_permitted`、`transferCompleted_iff`、`transfer_effects_simultaneous`、`transfer_without_consent_not_completed` |
 | 第 35 条 | 互换、转让可以向登记机构申请登记；未经登记不得对抗善意第三人；已登记可对抗善意第三人，未登记但第三人非善意的不受该限制；登记与第三人的善意状态待定时结论待定。 | `transferOpposable_iff`、`registered_opposable`、`unregistered_good_faith_not_opposable`、`unregistered_non_good_faith_opposable`、`unregistered_third_party_undetermined`、`pending_registration_good_faith` |
 
-**实施口径与解释空白。** 第 27 条第二款只评发包方是否以退出土地承包经营权作为农户进城落户的条件，不推定具体责任；落户结果（已落户、落户被拒或未落户、待定）独立记录，设置该条件的对全部落户结果均落入禁止，未设置的保留为否，设置与否待定的保留为待定。第 27 条第三款的引导支持、鼓励属政策性表述（constructiveLeave），不作缺陷登记。待填补的规范空白（interpretiveGap）为：第 27 条第四款"依法收回"的实体事由与程序基准不在本条内；第 30 条"合理补偿"的计算标准与"半年"期间的起止计算方式未明确；第 32 条继承人"继续承包"的行权程序、是否须经发包方同意未明确；第 33 条向发包方"备案"是否为互换的生效要件及未备案的法律后果未明确。本模块以外部核定的事实状态输入，不据此登记 legislativeDefect。全模块未登记 legislativeDefect。
+**实施口径与解释空白。** 第 27 条第二款只评发包方是否以退出土地承包经营权作为农户进城落户的条件，不推定具体责任；落户结果（已落户、落户被拒或未落户、待定）独立记录，设置该条件的对全部落户结果均落入禁止，未设置的保留为否，设置与否待定的保留为待定。第 27 条第三款的引导支持、鼓励属政策性表述（立法有意留白），不作缺陷登记。待填补的规范空白（待补解释空白）为：第 27 条第四款"依法收回"的实体事由与程序基准不在本条内；第 30 条"合理补偿"的计算标准与"半年"期间的起止计算方式未明确；第 32 条继承人"继续承包"的行权程序、是否须经发包方同意未明确；第 33 条向发包方"备案"是否为互换的生效要件及未备案的法律后果未明确。本模块以外部核定的事实状态输入，不据此登记立法技术瑕疵。全模块未登记立法技术瑕疵。
 
 **核验底稿。** 零 `sorry`、`admit`、`native_decide`、自定义 `axiom`；公理仅 `{propext, Classical.choice, Quot.sound}`。结论以 `CnLaw.Semantics.RuralLand.ContractProtection` 命名空间下的定理为准。

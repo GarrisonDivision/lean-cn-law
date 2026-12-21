@@ -1,5 +1,7 @@
 ## Creation, Transfer, Contracting, Registration and Financing Guarantee of Land Management Rights
 
+Module `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandManagementRight` · namespace `CnLaw.Semantics.RuralLand.ManagementRight`.
+
 Articles 36 to 47, Chapter Two, Section 5 of the Rural Land Contracting Law of the People's Republic of China (second amendment of 29 December 2018, effective 1 January 2019). Articles 42 and 46 are modelled in [`TransferRemedies.lean`](../../../../CnLaw/Semantics/CivilCommercial/RuralLand/TransferRemedies.lean) and are not repeated here. The source text is `corpus/rural_land_contract_law.md`. The model is [`RuralLandManagementRight.lean`](../../../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandManagementRight.lean).
 
 | Article | Point checked | Representative theorems |
