@@ -353,8 +353,8 @@ theorem fundUse48_fen_samples :
 @[legal_model] def fraudActors49 : LegalModel (List FraudActor49) :=
   ⟨{ source := art49
      methods := [.literal]
-     conclusion := "第49条按医疗保障经办机构、定点医药机构、参保人员三类主体叠加不同后果。"
-     scopeNote := "三类主体身份互斥地对应第一款的不同附加后果；医师身份是第二款的处罚转致。" },
+     conclusion := "第49条列举医疗保障经办机构、定点医药机构、参保人员三类主体，分别在一般后果之外叠加不同后果。"
+     scopeNote := "三类身份互斥，是附加后果的适用条件，不是一般后果的主体穷举；不属于三类的行为人仍适用一般后果，医师身份则是第二款的处罚转致。" },
    [.handlingAgency, .designatedAgency, .insuredPerson]⟩
 
 @[legal_model] def fraudActorMapping49 : LegalModel.EnumerationMapping fraudActors49 where
@@ -378,55 +378,73 @@ theorem fundUse48_fen_samples :
   deriving DecidableEq, Repr
 
 @[legal_model] def fraud49 : LegalModel
-    (FraudActor49 → FactStatus → Nat → Bool → Option FraudOutcome49) :=
+    (Option FraudActor49 → FactStatus → Nat → Bool → Option FraudOutcome49) :=
   ⟨{ source := art49
      methods := [.literal]
-     conclusion := "骗取基金支出成立时，一律责令退回并按骗取金额二倍至五倍罚款；经办机构另生领导人员与直接责任人员处分；定点医药机构另生六个月至十二个月暂停涉基金医药服务并可解除服务协议；参保人员另生三个月至十二个月暂停联网结算并限制定点机构范围；责任人员为医师的转致医师法处罚。"
-     scopeNote := "罚款以已核定的骗取金额为基数，区间含端点；暂停期限含端点；是否解除协议属经办机构裁量。"
-     assumptions := ["金额以分计，期限以月计；骗取行为以有权机关认定为前提。"]
+     conclusion := "骗取基金支出成立时，对行为人均责令退回并按骗取金额二倍至五倍罚款；属于医疗保障经办机构的，另生领导人员与直接责任人员处分；属于定点医药机构的，另生六个月至十二个月暂停涉基金医药服务并可解除服务协议；属于参保人员的，另生三个月至十二个月暂停联网结算并限制定点机构范围；责任人员为医师的，另转致医师法处罚。"
+     scopeNote := "退还与罚款是一般后果，不以任何附加身份为前提；Option.none 表示不属于经办机构、定点医药机构、参保人员三类附加身份，仅发生一般后果及已输入的医师转致；Option.some 才叠加对应身份的后果。罚款以已核定的骗取金额为基数，区间含端点；暂停期限含端点；是否解除协议属经办机构裁量。"
+     assumptions := ["金额以分计，期限以月计；骗取行为以有权机关认定为前提；无附加身份的行为人除骗取事实外不因身份而停结算或受处分。"]
      externalFacts := ["欺诈、伪造证明材料或者其他手段骗取基金支出的认定", "骗取金额", "主体身份", "负有责任的人员是否为医师"] },
    fun actor fraudEstablished amount physician =>
      if fraudEstablished = .established then
        match actor with
-       | .handlingAgency =>
+       | none =>
+         some ⟨amount, 2 * amount, 5 * amount, false, none, false, none, false, physician⟩
+       | some .handlingAgency =>
          some ⟨amount, 2 * amount, 5 * amount, true, none, false, none, false, physician⟩
-       | .designatedAgency =>
+       | some .designatedAgency =>
          some ⟨amount, 2 * amount, 5 * amount, false, some (6, 12), true, none, false, physician⟩
-       | .insuredPerson =>
+       | some .insuredPerson =>
          some ⟨amount, 2 * amount, 5 * amount, false, none, false,
            some (3, 12), true, physician⟩
      else none⟩
 
-theorem fraud49_none_iff (a : FraudActor49) (s : FactStatus) (n : Nat) (p : Bool) :
+theorem fraud49_none_iff (a : Option FraudActor49) (s : FactStatus) (n : Nat) (p : Bool) :
     fraud49.expected a s n p = none ↔ s ≠ .established := by
-  cases a <;> by_cases h : s = .established <;> simp [fraud49, h]
+  cases a with
+  | none => by_cases h : s = .established <;> simp [fraud49, h]
+  | some actor =>
+    cases actor <;> by_cases h : s = .established <;> simp [fraud49, h]
 
-theorem fraud49_fine_band (a : FraudActor49) (p : Bool) (n : Nat) :
+/-- 第49条：骗取成立时任意身份均适用二至五倍罚款区间；不属于三类附加身份的行为人仅承担一般后果。 -/
+theorem fraud49_fine_band (a : Option FraudActor49) (p : Bool) (n : Nat) :
     (fraud49.expected a .established n p).map (fun o => (o.fineLow, o.fineHigh)) =
-      some (2 * n, 5 * n) := by
-  cases a <;> simp [fraud49]
+      some (2 * n, 5 * n) ∧
+    fraud49.expected none .established n p =
+      some ⟨n, 2 * n, 5 * n, false, none, false, none, false, p⟩ := by
+  constructor
+  · cases a with
+    | none => simp [fraud49]
+    | some actor => cases actor <;> simp [fraud49]
+  · simp [fraud49]
+
+@[legal_auxiliary "第49条无附加身份、非医师且骗取 100 分的可达算例"]
+private theorem fraud49_no_extra_identity_sample :
+    fraud49.expected none .established 100 false =
+      some ⟨100, 200, 500, false, none, false, none, false, false⟩ := by
+  decide
 
 theorem fraud49_designated (n : Nat) (p : Bool) :
-    fraud49.expected .designatedAgency .established n p =
+    fraud49.expected (some .designatedAgency) .established n p =
       some ⟨n, 2 * n, 5 * n, false, some (6, 12), true, none, false, p⟩ := by
   simp [fraud49]
 
 theorem fraud49_insured (n : Nat) (p : Bool) :
-    fraud49.expected .insuredPerson .established n p =
+    fraud49.expected (some .insuredPerson) .established n p =
       some ⟨n, 2 * n, 5 * n, false, none, false, some (3, 12), true, p⟩ := by
   simp [fraud49]
 
 theorem fraud49_handling (n : Nat) (p : Bool) :
-    fraud49.expected .handlingAgency .established n p =
+    fraud49.expected (some .handlingAgency) .established n p =
       some ⟨n, 2 * n, 5 * n, true, none, false, none, false, p⟩ := by
   simp [fraud49]
 
 /-- 第49条以分计：骗取 1 分时罚款 2 至 5 分；
 骗取 100001 分（跨整元）时罚款 200002 至 500005 分。 -/
 theorem fraud49_fen_samples :
-    (fraud49.expected .designatedAgency .established 1 false).map
+    (fraud49.expected (some .designatedAgency) .established 1 false).map
       (fun o => (o.fineLow, o.fineHigh)) = some (2, 5) ∧
-    (fraud49.expected .designatedAgency .established 100001 false).map
+    (fraud49.expected (some .designatedAgency) .established 100001 false).map
       (fun o => (o.fineLow, o.fineHigh)) = some (200002, 500005) := by
   decide
 

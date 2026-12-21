@@ -65,6 +65,73 @@ private theorem allStatus_map_iff {α : Type} (xs : List α) (f : α → FactSta
     · intro h
       exact ⟨h x (by simp), fun y hy => h y (by simp [hy])⟩
 
+@[legal_auxiliary "强 Kleene 合取：否定当且仅当任一合取项已否定"]
+private theorem and_negated_iff (a b : FactStatus) :
+    a.and b = .negated ↔ a = .negated ∨ b = .negated := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "强 Kleene 合取：待核当且仅当无否定项且至少一项待核"]
+private theorem and_undetermined_iff (a b : FactStatus) :
+    a.and b = .undetermined ↔
+      a ≠ .negated ∧ b ≠ .negated ∧ (a = .undetermined ∨ b = .undetermined) := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "列表映射的否定刻画"]
+private theorem allStatus_map_negated_iff {α : Type} (xs : List α) (f : α → FactStatus) :
+    allStatus (xs.map f) = .negated ↔ ∃ x ∈ xs, f x = .negated := by
+  induction xs with
+  | nil => simp [allStatus]
+  | cons x xs ih =>
+    simp only [List.map_cons, allStatus, and_negated_iff, ih]
+    constructor
+    · rintro (hx | ⟨y, hy, hyneg⟩)
+      · exact ⟨x, by simp, hx⟩
+      · exact ⟨y, by simp [hy], hyneg⟩
+    · rintro ⟨y, hy, hyneg⟩
+      rcases List.mem_cons.mp hy with rfl | hmem
+      · exact Or.inl hyneg
+      · exact Or.inr ⟨y, hmem, hyneg⟩
+
+@[legal_auxiliary "强 Kleene 合取列表的三态完整刻画"]
+private theorem allStatus_map_undetermined_iff {α : Type} (xs : List α)
+    (f : α → FactStatus) :
+    allStatus (xs.map f) = .undetermined ↔
+      (∀ x ∈ xs, f x ≠ .negated) ∧ ∃ x ∈ xs, f x = .undetermined := by
+  induction xs with
+  | nil => simp [allStatus]
+  | cons x xs ih =>
+    have hne : allStatus (xs.map f) ≠ .negated ↔ ∀ y ∈ xs, f y ≠ .negated := by
+      rw [ne_eq, allStatus_map_negated_iff]
+      constructor
+      · intro h y hy hyneg
+        exact h ⟨y, hy, hyneg⟩
+      · rintro h ⟨y, hy, hyneg⟩
+        exact h y hy hyneg
+    rw [List.map_cons, allStatus, and_undetermined_iff, ih, hne]
+    constructor
+    · rintro ⟨hx, hrest, hxUnd | ⟨hrestNoNeg, hExists⟩⟩
+      · refine ⟨?_, ⟨x, by simp, hxUnd⟩⟩
+        intro y hy
+        rcases List.mem_cons.mp hy with rfl | hmem
+        · exact hx
+        · exact hrest y hmem
+      · refine ⟨?_, ?_⟩
+        · intro y hy
+          rcases List.mem_cons.mp hy with rfl | hmem
+          · exact hx
+          · exact hrest y hmem
+        · obtain ⟨y, hy, hyUnd⟩ := hExists
+          exact ⟨y, by simp [hy], hyUnd⟩
+    · rintro ⟨hAll, ⟨y, hy, hyUnd⟩⟩
+      have hx : f x ≠ .negated := hAll x (by simp)
+      have hrest : ∀ z ∈ xs, f z ≠ .negated := by
+        intro z hz
+        exact hAll z (by simp [hz])
+      refine ⟨hx, hrest, ?_⟩
+      rcases List.mem_cons.mp hy with rfl | hmem
+      · exact Or.inl hyUnd
+      · exact Or.inr ⟨hrest, ⟨y, hmem, hyUnd⟩⟩
+
 /-! ## 第19条：医疗保障基金范围与专款专用 -/
 
 @[legal_source] def art19 : LawSource.SourceText where
@@ -393,9 +460,16 @@ theorem emergencyAdjustment27_iff (e : FactStatus) (o : EmergencyDept27 → Fact
    fun f => allStatus (duties28.expected.map f)⟩
 
 theorem dutyCompliance28_iff (f : FundDuty28 → FactStatus) :
-    dutyCompliance28.expected f = .established ↔
-      ∀ d, d ∈ duties28.expected → f d = .established := by
-  simp only [dutyCompliance28, allStatus_map_iff]
+    (dutyCompliance28.expected f = .established ↔
+        ∀ d, d ∈ duties28.expected → f d = .established) ∧
+      (dutyCompliance28.expected f = .negated ↔
+        ∃ d ∈ duties28.expected, f d = .negated) ∧
+      (dutyCompliance28.expected f = .undetermined ↔
+        (∀ d ∈ duties28.expected, f d ≠ .negated) ∧
+        ∃ d ∈ duties28.expected, f d = .undetermined) := by
+  simp only [dutyCompliance28, allStatus_map_iff, allStatus_map_negated_iff,
+    allStatus_map_undetermined_iff]
+  simp
 
 /-- 强三值合取：内控已核实未履行、培训待核、其余履行时，整体已是否定。 -/
 theorem dutyCompliance28_negated_with_pending :
@@ -405,10 +479,14 @@ theorem dutyCompliance28_negated_with_pending :
       else .established) = .negated := by
   decide
 
-/-- 无否定项而培训一项待核、其余已履行时，整体待核。 -/
+/-- 无否定项而培训或仅资料保管一项待核、其余已履行时，整体待核；资料保管待核不得塌缩为否定。 -/
 theorem dutyCompliance28_pending :
     dutyCompliance28.expected (fun d =>
-      if d = .training then .undetermined else .established) = .undetermined := by
+      if d = .training then .undetermined else .established) = .undetermined ∧
+    dutyCompliance28.expected (fun d =>
+      if d = .recordsKeeping then .undetermined else .established) = .undetermined ∧
+    dutyCompliance28.expected (fun d =>
+      if d = .recordsKeeping then .undetermined else .established) ≠ .negated := by
   decide
 
 /-! ## 辅助引文（不建模型）：第20、21、22、26条 -/
