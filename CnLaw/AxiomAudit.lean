@@ -9865,6 +9865,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.laterLawPriority_inconsistent_old_unavailable
 #print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.lawAfterAscertainment_iff
 #print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.lawAfterAscertainment_noProvision
+#print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.lawAfterAscertainment_source_not_article2
 #print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.lawAfterAscertainment_unascertained
 #print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.lawAfterAscertainment_useForeign
 #print axioms CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions.limitationLaw_eq
