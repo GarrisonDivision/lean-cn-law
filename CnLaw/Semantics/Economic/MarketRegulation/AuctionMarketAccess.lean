@@ -40,7 +40,7 @@ open CnLaw.Organization
 
 @[legal_source] def art12Text : SourceText where
   provision := ⟨.registered "auction_law", "2015-04-24", 12, "1"⟩
-  quotation := "企业申请取得从事拍卖业务的许可，应当具备下列条件：\n（一）有一百万元人民币以上的注册资本；\n（二）有自己的名称、组织机构、住所和章程；\n（三）有与从事拍卖业务相适应的拍卖师和其他工作人员；\n（四）有符合本法和其他有关法律规定的拍卖业务规则；\n（五）符合国务院有关拍卖业发展的规定；\n（六）法律、行政法规规定的其他条件。"
+  quotation := "企业申请取得从事拍卖业务的许可，应当具备下列条件:\n（一）有一百万元人民币以上的注册资本；\n（二）有自己的名称、组织机构、住所和章程；\n（三）有与从事拍卖业务相适应的拍卖师和其他工作人员；\n（四）有符合本法和其他有关法律规定的拍卖业务规则；\n（五）符合国务院有关拍卖业发展的规定；\n（六）法律、行政法规规定的其他条件。"
 
 @[legal_source] def art13Text : SourceText where
   provision := ⟨.registered "auction_law", "2015-04-24", 13, "1"⟩
@@ -52,7 +52,7 @@ open CnLaw.Organization
 
 @[legal_source] def art15p1Text : SourceText where
   provision := ⟨.registered "auction_law", "2015-04-24", 15, "1"⟩
-  quotation := "拍卖师应当具备下列条件：\n（一）具有高等院校专科以上学历和拍卖专业知识；\n（二）在拍卖企业工作两年以上；\n（三）品行良好。"
+  quotation := "拍卖师应当具备下列条件:\n（一）具有高等院校专科以上学历和拍卖专业知识；\n（二）在拍卖企业工作两年以上；\n（三）品行良好。"
 
 @[legal_source] def art15p2Text : SourceText where
   provision := ⟨.registered "auction_law", "2015-04-24", 15, "2"⟩

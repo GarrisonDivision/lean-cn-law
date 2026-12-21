@@ -2211,6 +2211,14 @@ SPECS.append(CorpusSpec(
     effective_date="2015-04-24",
     expected_start_article=1,
     document_number="中华人民共和国主席令第二十四号（修改决定）",
+    official_source=OfficialSource(
+        url="https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_d43e5c5380444abb9b2e4522e2e6fbcf.html",
+        body_selector="class:Three_xilan_07",
+        start_marker="第一章 总则",
+        start_occurrence=2,
+        end_marker="第六十八条 本法自1997年1月1日起施行。",
+        expected_text_sha256="7b10dba8f7247856f7f491ec27cee396af5c703c2ed8b259eac826cfd2a8a465",
+    ),
 ))
 
 SPECS.extend(pinned_specs(CorpusSpec))

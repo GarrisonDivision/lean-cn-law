@@ -429,6 +429,24 @@ theorem deliveryClaimExercise_states :
     deliveryClaimExercised .onlyPrincipal .principal = true := by
   decide
 
+/-- 对任意未取得事实与任意对象选择，结果的两个行使字段都精确等于输入选择；
+权利事实是否成立、是否已确定，不影响实际行使的记录。 -/
+theorem deliveryClaimOutcome_exercise_eq_choice (failedToObtain : FactStatus)
+    (choice : DeliveryClaimChoice) :
+    (deliveryClaimOutcome failedToObtain choice).againstAuctioneer =
+        choice.againstAuctioneer ∧
+      (deliveryClaimOutcome failedToObtain choice).againstPrincipal =
+        choice.againstPrincipal := by
+  rcases choice with ⟨againstAuctioneer, againstPrincipal⟩
+  exact ⟨rfl, rfl⟩
+
+/-- 未取得事实未定、仅向拍卖人提出请求：权利事实仍未定，实际行使字段如实记真、假。 -/
+theorem deliveryClaim_undetermined_onlyAuctioneer :
+    let outcome := deliveryClaimOutcome .undetermined .onlyAuctioneer
+    outcome.right = .undetermined ∧
+      outcome.againstAuctioneer = true ∧ outcome.againstPrincipal = false := by
+  decide
+
 /-- 已按约付款、到期未交付且尚未请求：权利已成立但两对象均未实际行使。 -/
 theorem deliveryClaim_paid_not_delivered_unselected :
     let outcome :=

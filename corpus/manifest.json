@@ -490,7 +490,11 @@
       "lines": 111,
       "document_number": "法释〔2025〕12号",
       "commencement_provisions": [
-        { "article": 21, "paragraph": 1, "effect_only": false }
+        {
+          "article": 21,
+          "paragraph": 1,
+          "effect_only": false
+        }
       ]
     },
     {
@@ -2894,11 +2898,10 @@
     },
     {
       "id": "auction_law",
-      "department": "Economic",
       "local_file": "corpus/auction_law.md",
       "lawrefbook_path": "",
       "china_law_path": "法律/拍卖法",
-      "source_url": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=49463",
+      "source_url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_d43e5c5380444abb9b2e4522e2e6fbcf.html",
       "title_zh": "中华人民共和国拍卖法",
       "title_en": "Auction Law of the People's Republic of China",
       "norm_level": "nationalLaw",
@@ -2907,9 +2910,10 @@
       "effective_date": "2015-04-24",
       "expected_start_article": 1,
       "parent_law_id": null,
-      "sha256": "c793e589fec31968e671eb5a8ecf575aa3bcc334af86329e80de2ebfae8a8616",
-      "bytes": 13849,
-      "lines": 211,
+      "sha256": "806254fd312d9288fa4b82bccbf4a12d59a676a2a3a74e74a8c3dee3adfc3675",
+      "bytes": 13910,
+      "lines": 251,
+      "department": "Economic",
       "document_number": "中华人民共和国主席令第二十四号（修改决定）"
     }
   ],

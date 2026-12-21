@@ -44,7 +44,7 @@ open CnLaw.Organization
 
 @[legal_source] def art44Text : SourceText where
   provision := ⟨.registered "auction_law", "2015-04-24", 44, "1"⟩
-  quotation := "委托拍卖合同应当载明以下事项：\n（一）委托人、拍卖人的姓名或者名称、住所；\n（二）拍卖标的的名称、规格、数量、质量；\n（三）委托人提出的保留价；\n（四）拍卖的时间、地点；\n（五）拍卖标的交付或者转移的时间、方式；\n（六）佣金及其支付的方式、期限；\n（七）价款的支付方式、期限；\n（八）违约责任；\n（九）双方约定的其他事项。"
+  quotation := "委托拍卖合同应当载明以下事项:\n（一）委托人、拍卖人的姓名或者名称、住所；\n（二）拍卖标的的名称、规格、数量、质量；\n（三）委托人提出的保留价；\n（四）拍卖的时间、地点；\n（五）拍卖标的交付或者转移的时间、方式；\n（六）佣金及其支付的方式、期限；\n（七）价款的支付方式、期限；\n（八）违约责任；\n（九）双方约定的其他事项。"
 
 @[legal_source] def art45Text : SourceText where
   provision := ⟨.registered "auction_law", "2015-04-24", 45, "1"⟩
@@ -52,7 +52,7 @@ open CnLaw.Organization
 
 @[legal_source] def art46Text : SourceText where
   provision := ⟨.registered "auction_law", "2015-04-24", 46, "1"⟩
-  quotation := "拍卖公告应当载明下列事项：\n（一）拍卖的时间、地点；\n（二）拍卖标的；\n（三）拍卖标的展示时间、地点；\n（四）参与竞买应当办理的手续；\n（五）需要公告的其他事项。"
+  quotation := "拍卖公告应当载明下列事项:\n（一）拍卖的时间、地点；\n（二）拍卖标的；\n（三）拍卖标的展示时间、地点；\n（四）参与竞买应当办理的手续；\n（五）需要公告的其他事项。"
 
 @[legal_source] def art47Text : SourceText where
   provision := ⟨.registered "auction_law", "2015-04-24", 47, "1"⟩
