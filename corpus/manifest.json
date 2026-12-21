@@ -490,7 +490,11 @@
       "lines": 111,
       "document_number": "法释〔2025〕12号",
       "commencement_provisions": [
-        { "article": 21, "paragraph": 1, "effect_only": false }
+        {
+          "article": 21,
+          "paragraph": 1,
+          "effect_only": false
+        }
       ]
     },
     {
@@ -2897,7 +2901,7 @@
       "local_file": "corpus/futures_derivatives_law.md",
       "lawrefbook_path": "",
       "china_law_path": "法律/期货和衍生品法",
-      "source_url": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=94672",
+      "source_url": "https://jdjc.mof.gov.cn/fgzd/202205/t20220518_3811215.htm",
       "title_zh": "中华人民共和国期货和衍生品法",
       "title_en": "Futures and Derivatives Law of the People's Republic of China",
       "norm_level": "nationalLaw",
@@ -2906,11 +2910,11 @@
       "effective_date": "2022-08-01",
       "expected_start_article": 1,
       "parent_law_id": null,
-      "sha256": "d96f1ae7712cf5097de8370637c72073c9ac520e85a414c2e29e55d0043d9cff",
-      "bytes": 68071,
-      "lines": 579,
-      "document_number": "2022年4月20日第十三届全国人民代表大会常务委员会第三十四次会议通过",
-      "department": "CivilCommercial"
+      "sha256": "c95342223f90611086909ea98f78498d81635588bf0b014c8c6857d4b72342f8",
+      "bytes": 68291,
+      "lines": 809,
+      "department": "CivilCommercial",
+      "document_number": "2022年4月20日第十三届全国人民代表大会常务委员会第三十四次会议通过"
     }
   ],
   "historical_editions": [

@@ -2206,6 +2206,13 @@ SPECS.append(CorpusSpec(
     enacted_date="2022-04-20", amended_date="2022-04-20",
     effective_date="2022-08-01", expected_start_article=1,
     document_number="2022年4月20日第十三届全国人民代表大会常务委员会第三十四次会议通过",
+    official_source=OfficialSource(
+        url="https://jdjc.mof.gov.cn/fgzd/202205/t20220518_3811215.htm",
+        body_selector="class:my_doccontent",
+        start_marker="第一章 总 则",
+        end_marker="第一百五十五条 本法自2022年8月1日起施行。",
+        expected_text_sha256="61ce03042bce686e4bba796c4eaca2f20ddab25700a417d762328cab8b14a073",
+    ),
 ))
 
 SPECS.extend(pinned_specs(CorpusSpec))

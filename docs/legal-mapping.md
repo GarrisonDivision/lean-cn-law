@@ -13318,7 +13318,7 @@ https://www.court.gov.cn/zixun/xiangqing/419382.html
 
 ## 期货和衍生品法 · 交易结构、交易规则、结算交割、机构监管、投资者保护与法律责任
 
-[《中华人民共和国期货和衍生品法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=94672)（2022-04-20 第十三届全国人民代表大会常务委员会第三十四次会议通过，2022-08-01 施行）。语料 `corpus/futures_derivatives_law.md`（155 条）。国语法源 `cn_03_023`（`CnLawNational.S.CivilCommercial.S023`），版别 `2022-04-20`。以下 8 个模块共覆盖 53 条。
+[《中华人民共和国期货和衍生品法》](https://jdjc.mof.gov.cn/fgzd/202205/t20220518_3811215.htm)（2022-04-20 第十三届全国人民代表大会常务委员会第三十四次会议通过，2022-08-01 施行）。语料 `corpus/futures_derivatives_law.md`（155 条）。国语法源 `cn_03_023`（`CnLawNational.S.CivilCommercial.S023`），版别 `2022-04-20`。以下 8 个模块共覆盖 53 条。
 
 | 模块 | 条款 | 场景 | 主要定理 |
 | --- | --- | --- | --- |

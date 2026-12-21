@@ -2,7 +2,7 @@
 
 ## Futures and Derivatives Law · Market structure, trading rules, settlement, institutions, investor protection and liability
 
-[Futures and Derivatives Law of the People's Republic of China](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=94672) (adopted 2022-04-20, effective 2022-08-01; 155 articles). Corpus `corpus/futures_derivatives_law.md`, statute id `cn_03_023` (edition `2022-04-20`). The eight modules below cover 53 articles:
+[Futures and Derivatives Law of the People's Republic of China](https://jdjc.mof.gov.cn/fgzd/202205/t20220518_3811215.htm) (adopted 2022-04-20, effective 2022-08-01; 155 articles). Corpus `corpus/futures_derivatives_law.md`, statute id `cn_03_023` (edition `2022-04-20`). The eight modules below cover 53 articles:
 
 | Module | Articles | Scope | Principal theorems |
 | --- | --- | --- | --- |
