@@ -284,30 +284,119 @@ theorem any_interference_defeats_lawfulness (p : PropertyInterference) (purpose 
   intro h
   exact Option.some_ne_none p h.2
 
-/-! ## 法源与完整法律模型登记 -/
+/-! ## 法源与逐规则法律模型登记
+
+每条实质规则各自登记为一个 `LegalModel`，按其所依据的工会法条、款分别写明原文；
+跨款或跨条的组合规则以主法源加辅助法源分别标明出处。不再用单一第 20 条法源
+加元组承载第 24、25、43、45、47 条的全部判断。 -/
 
 section LawModelRegistration
 
 open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
-/-- 本模块所依据条文的原文与版本定位。 -/
-@[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_006", "2021-12-24", 20, "1"⟩
-  quotation := "企业、事业单位、社会组织违反职工代表大会制度和其他民主管理制度，工会有权要求纠正，保障职工依法行使民主管理的权利。"
+/-! ### 第 20 条：民主管理纠正权与依规定办理义务 -/
 
-/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
-@[legal_model] def moduleJudgments := (art24RequiresWrittenNotice, art25Para1RequiresWrittenNotice, correctionRightApplies, dispositionLawful, dutyStrength, employerDuty, fundGovernanceLawful, preTaxDeductible, statutoryReviewCompliant, threeSimultaneousMet)
+@[legal_model] def correctionRightAppliesModel : LegalModel (DemocraticFacts → Prop) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 20, "1"⟩,
+          "企业、事业单位、社会组织违反职工代表大会制度和其他民主管理制度，工会有权要求纠正，保障职工依法行使民主管理的权利。"⟩
+     methods := [.literal]
+     conclusion := "第二十条第一款的纠正权以单位违反职工代表大会制度或其他民主管理制度为前提；未违反时该权利无适用对象。"
+     scopeNote := "只规定要求纠正权，不包含强制处罚手段或有期限。"
+     externalFacts := ["是否违反职工代表大会制度或其他民主管理制度", "工会是否已要求纠正"] },
+    correctionRightApplies⟩
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
-模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
-而不另设仅供登记用的空值。 -/
-@[legal_model] def statuteModel :=
-  LegalModel.mk
-    { source := statuteText, methods := [.literal, .systematic]
-      conclusion := "本模块按第 20、24、25、43、45、47 条核对监督权与经费管理"
-      scopeNote := "第 20 条只规定要求纠正权，不包含强制处罚手段"
-      assumptions := ["监督程序的各环节分别核对，不合并为单一义务"]
-      externalFacts := ["违反民主管理制度的事实、经费来源与处置程序"] } moduleJudgments
+@[legal_model] def statutoryReviewCompliantModel : LegalModel (StatutoryReviewItem → Prop) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 20, "2"⟩,
+          "法律、法规规定应当提交职工大会或者职工代表大会审议、通过、决定的事项，企业、事业单位、社会组织应当依法办理。"⟩
+     methods := [.literal]
+     conclusion := "第二十条第二款：法律、法规规定应当提交职工大会或职工代表大会审议、通过、决定的事项，单位应当依法办理；该义务以法律、法规有规定为前提。"
+     scopeNote := "法律、法规未规定的事项不依本款施加办理义务。"
+     externalFacts := ["法律、法规是否规定该事项须经职工大会或职工代表大会", "单位是否已依法办理"] },
+    statutoryReviewCompliant⟩
+
+/-! ### 第 24 条：三同时监督与书面通知 -/
+
+@[legal_model] def threeSimultaneousMetModel : LegalModel (ThreeSimultaneous → Prop) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 24, "1"⟩,
+          "工会依照国家规定对新建、扩建企业和技术改造工程中的劳动条件和安全卫生设施与主体工程同时设计、同时施工、同时投产使用进行监督。对工会提出的意见，企业或者主管部门应当认真处理，并将处理结果书面通知工会。"⟩
+     methods := [.literal]
+     conclusion := "第二十四条要求劳动条件和安全卫生设施与主体工程同时设计、同时施工、同时投产使用，三环节缺一即不满足。"
+     scopeNote := "不核定'国家规定'的具体技术要求；只建模三环节合取。"
+     externalFacts := ["是否同时设计", "是否同时施工", "是否同时投产使用"] }, threeSimultaneousMet⟩
+
+@[legal_model] def art24RequiresWrittenNoticeModel : LegalModel Bool :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 24, "1"⟩,
+          "对工会提出的意见，企业或者主管部门应当认真处理，并将处理结果书面通知工会。"⟩
+     methods := [.literal]
+     conclusion := "第二十四条要求对工会提出的意见认真处理并书面通知处理结果。"
+     scopeNote := "只建模第二十四条的书面通知要求；第二十五条不在此列。" }, art24RequiresWrittenNotice⟩
+
+/-! ### 第 25 条：三类情形与两档回应义务 -/
+
+@[legal_model] def employerDutyModel : LegalModel (Art25Situation → EmployerDuty) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 25, "1"⟩,
+          "工会发现企业违章指挥、强令工人冒险作业，或者生产过程中发现明显重大事故隐患和职业危害，有权提出解决的建议，企业应当及时研究答复；发现危及职工生命安全的情况时，工会有权向企业建议组织职工撤离危险现场，企业必须及时作出处理决定。"⟩
+     methods := [.literal]
+     conclusion := "违章指挥、强令冒险作业与明显重大事故隐患、职业危害适用'应当及时研究答复'；危及职工生命安全时适用'必须及时作出处理决定'。"
+     scopeNote := "不核定何为明显重大、是否危及生命安全，由外部事实给定。"
+     externalFacts := ["情形属于违章指挥或强令冒险作业、明显重大事故隐患和职业危害、危及职工生命安全中的哪一类"] },
+    employerDuty⟩
+
+@[legal_model] def art25Para1RequiresWrittenNoticeModel : LegalModel Bool :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 25, "1"⟩,
+          "工会发现企业违章指挥、强令工人冒险作业，或者生产过程中发现明显重大事故隐患和职业危害，有权提出解决的建议，企业应当及时研究答复；发现危及职工生命安全的情况时，工会有权向企业建议组织职工撤离危险现场，企业必须及时作出处理决定。"⟩
+     methods := [.literal]
+     conclusion := "第二十五条只要求及时研究答复与及时作出处理决定，未要求书面通知；书面通知义务见于第二十四条。"
+     scopeNote := "消极结论限于第二十五条文本。" }, art25Para1RequiresWrittenNotice⟩
+
+@[legal_model] def dutyStrengthModel : LegalModel (EmployerDuty → Nat) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 25, "1"⟩,
+          "企业应当及时研究答复；……企业必须及时作出处理决定。"⟩
+     methods := [.literal]
+     conclusion := "以数值 1、2 分别编码'应当及时研究答复'与'必须及时作出处理决定'两档回应义务的强度，后者高于前者；数值是模型编码，不是法定数值。"
+     scopeNote := "只作两档强度的序数比较，不表示可量化处罚或赔偿。"
+     assumptions := ["1、2 为模型编码的序数，不是法定数值"] }, dutyStrength⟩
+
+/-! ### 第 43 条：经费来源与税前列支 -/
+
+@[legal_model] def preTaxDeductibleModel : LegalModel (FundingSource → Bool) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 43, "2"⟩,
+          "前款第二项规定的企业、事业单位、社会组织拨缴的经费在税前列支。"⟩
+     methods := [.literal, .systematic]
+     conclusion := "'前款第二项'指第一款第（二）项用人单位按全部职工工资总额百分之二拨缴的经费；税前列支只适用于该项。"
+     scopeNote := "只建模哪一项来源可税前列支，不计算税额与基数。"
+     supporting := [⟨⟨⟨.registered "cn_06_006", "2021-12-24", 43, "1"⟩,
+          "（二）建立工会组织的用人单位按每月全部职工工资总额的百分之二向工会拨缴的经费；"⟩, .relatedProvision,
+          "第二款'前款第二项'的指代对象。"⟩]
+     externalFacts := ["经费来源属于第 43 条第一款哪一项"] }, preTaxDeductible⟩
+
+/-! ### 第 45 条：经费管理的四要件 -/
+
+@[legal_model] def fundGovernanceLawfulModel : LegalModel (FundGovernance → Prop) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 45, "1"⟩,
+          "工会应当根据经费独立原则，建立预算、决算和经费审查监督制度。"⟩
+     methods := [.literal, .systematic]
+     conclusion := "第四十五条第一款要求经费独立原则与预算、决算、经费审查监督制度；第二款要求各级工会建立经费审查委员会，合为四要件。"
+     scopeNote := "只建模四要件合取；第三款、第四款的审查报告与监督程序未建模。"
+     supporting := [⟨⟨⟨.registered "cn_06_006", "2021-12-24", 45, "2"⟩,
+          "各级工会建立经费审查委员会。"⟩, .relatedProvision,
+          "第二款：经费审查委员会要件的出处。"⟩]
+     externalFacts := ["是否按经费独立原则管理", "是否建立预算制度", "是否建立决算制度", "是否建立经费审查监督制度并设经费审查委员会"] },
+    fundGovernanceLawful⟩
+
+/-! ### 第 43 条第 3 款与第 47 条：处分合法的两个要件 -/
+
+@[legal_model] def dispositionLawfulModel : LegalModel (FundDisposition → Prop) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 43, "3"⟩,
+          "工会经费主要用于为职工服务和工会活动。经费使用的具体办法由中华全国总工会制定。"⟩
+     methods := [.literal, .systematic]
+     conclusion := "处分合法须同时满足两项独立要件：用途符合第四十三条第三款'主要用于为职工服务和工会活动'，且不落入第四十七条禁止的侵占、挪用、任意调拨。"
+     scopeNote := "用途正当不豁免第四十七条；用途不合规时即使无禁止行为也不合法。"
+     supporting := [⟨⟨⟨.registered "cn_06_006", "2021-12-24", 47, "1"⟩,
+          "工会的财产、经费和国家拨给工会使用的不动产，任何组织和个人不得侵占、挪用和任意调拨。"⟩, .relatedProvision,
+          "第四十七条：禁止处分要件的出处。"⟩]
+     externalFacts := ["用途是否符合第四十三条第三款", "是否发生第四十七条列举的处分行为"] },
+    dispositionLawful⟩
 
 end LawModelRegistration
 

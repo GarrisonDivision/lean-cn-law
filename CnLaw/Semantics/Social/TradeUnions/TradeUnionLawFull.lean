@@ -68,7 +68,7 @@ structure Chapter where
   deriving DecidableEq, Repr
 
 /-- 工会法七章的条号区间，逐条对照语料核实。 -/
-@[legal_model]
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 def chapters : List Chapter :=
   [ ⟨1, 1, 9⟩,      -- 第一章 总则
     ⟨2, 10, 19⟩,    -- 第二章 工会组织
@@ -79,42 +79,48 @@ def chapters : List Chapter :=
     ⟨7, 57, 58⟩ ]   -- 第七章 附则
 
 /-- 全文条文数（第五十八条）。 -/
-@[legal_model]
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 def articleCount : Nat := 58
 
 /-- 全文章数。 -/
-@[legal_model]
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 def chapterCount : Nat := 7
 
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem chapter_count_matches : chapters.length = chapterCount := by decide
 
 /-- 七章覆盖的条文数相加恰为 58，不多不少。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem articles_covered :
     (chapters.map (fun c => c.lastArticle - c.firstArticle + 1)).sum = articleCount := by
   decide
 
 /-- 相邻两章首尾相接：上一章末条加一即下一章首条，无缺口无重叠。 -/
-@[legal_model]
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 def contiguous : Bool :=
   (chapters.zip (chapters.drop 1)).all (fun pair => pair.1.lastArticle + 1 == pair.2.firstArticle)
 
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem chapters_contiguous : contiguous = true := by decide
 
 /-- 条号所属的章，找不到时为 `none`。 -/
-@[legal_model]
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 def chapterOf (n : Nat) : Option Nat :=
   (chapters.findSome? fun c => if c.firstArticle ≤ n && n ≤ c.lastArticle then some c.index else none)
 
 /-- 五十八条每一条都落在某一章之内，没有游离条文。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem every_article_has_chapter :
     ((List.range articleCount).map (fun i => (chapterOf (i + 1)).isSome)).all id = true := by
   decide
 
 /-- 首条属第一章，末条属第七章。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem boundary_articles :
     chapterOf 1 = some 1 ∧ chapterOf articleCount = some chapterCount := by decide
 
 /-- 七章章号从 1 到 7 严格递增。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem chapter_indices_increasing :
     (chapters.map (fun c => c.index)) = (List.range chapterCount).map (fun i => i + 1) := by
   decide
@@ -123,31 +129,36 @@ theorem chapter_indices_increasing :
 
 open CnLaw.Generated.TradeUnionLaw in
 /-- 骨架首条与末条条号。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem skeleton_endpoints : sec_1.articleNo = 1 ∧ sec_58.articleNo = articleCount := by
   constructor <;> decide
 
 open CnLaw.Generated.TradeUnionLaw in
 /-- 58 条骨架的显式清单：全量遍历以此为准，不用首尾抽查。 -/
-@[legal_model]
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 def allSections : List CnLaw.Sec :=
   [sec_1, sec_2, sec_3, sec_4, sec_5, sec_6, sec_7, sec_8, sec_9, sec_10, sec_11, sec_12, sec_13, sec_14, sec_15, sec_16, sec_17, sec_18, sec_19, sec_20, sec_21, sec_22, sec_23, sec_24, sec_25, sec_26, sec_27, sec_28, sec_29, sec_30, sec_31, sec_32, sec_33, sec_34, sec_35, sec_36, sec_37, sec_38, sec_39, sec_40, sec_41, sec_42, sec_43, sec_44, sec_45, sec_46, sec_47, sec_48, sec_49, sec_50, sec_51, sec_52, sec_53, sec_54, sec_55, sec_56, sec_57, sec_58]
 
 /-- 骨架清单共 58 条，与 articleCount 一致。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem all_sections_length : allSections.length = articleCount := by
   decide
 
 /-- 每一条骨架都取自同一语料文件（逐条检查，非仅首尾）。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem all_sections_single_source :
     allSections.all (fun s => s.sourceFile == "corpus/trade_union_law.md") = true := by
   decide
 
 /-- 骨架条号恰为 1 至 58，无重复无缺口。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem all_sections_article_numbers :
     allSections.map (fun s => s.articleNo) =
       (List.range articleCount).map (· + 1) := by
   decide
 
 /-- 每一条骨架的条号都能落到唯一章。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem all_sections_have_chapter :
     allSections.all (fun s => (chapterOf s.articleNo).isSome) = true := by
   decide
@@ -194,15 +205,17 @@ theorem remedies_module_article_shape :
   refine ⟨?_, ?_, ?_⟩ <;> decide
 
 /-- 五个专题模块覆盖的条号。 -/
-@[legal_model]
+@[legal_auxiliary "专题覆盖范围的登记性索引，不承载独立规范判断"]
 def coveredArticles : List Nat := [11, 18, 43, 44, 52, 53]
 
 /-- 专题模块覆盖的六条都落在第二、五、六章。 -/
+@[legal_auxiliary "专题覆盖范围的登记性索引，不承载独立规范判断"]
 theorem covered_articles_chapters :
     (coveredArticles.map chapterOf).all (fun c => c == some 2 || c == some 5 || c == some 6) = true := by
   decide
 
 /-- 五十八条中尚未被专题模块覆盖的条数。 -/
+@[legal_auxiliary "专题覆盖范围的登记性索引，不承载独立规范判断"]
 theorem uncovered_article_count : articleCount - coveredArticles.length = 52 := by decide
 
 /-! ## 四、第十四条：二百人门槛与"已建会"前提 -/
@@ -438,12 +451,15 @@ theorem recall_even_boundary (k : Nat) : recallThreshold (2 * k) = k + 1 := by
 法条本身未写延长期限的起算日。最高人民法院《关于在民事审判工作中适用〈中华人民共和国
 工会法〉若干问题的解释》（法释〔2003〕11 号，法释〔2020〕17 号修正）第二条对专职分支
 补充为："应当自上述人员工会职务任职期限届满之日起计算，延长的期限等于其工会职务任职
-的期间。"
+的期间。"该修正文本自 2021-01-01 起施行（法释〔2020〕17 号重新公布）。
 
 由此专职分支存在两种起算口径，本模块并列呈现并证明其差异：
 
 - 口径 A（法条字面）：延长期限接续任职之日尚未履行的合同期限，终点 `c + s`；
-- 口径 B（司法解释）：自任职期限届满日起算，终点 `t + s`，且不缩短原合同。
+- 口径 B（司法解释第二条）：自任职期限届满日起算，终点 `t + s`。其中"延长不缩短原
+  合同"的 `max` 保底是本模块为避免延长反而缩短原合同而作的**模型选择**，并非司法
+  解释第二条的明文；解释第二条只写"自任职期限届满之日起计算，延长的期限等于其工会
+  职务任职的期间"。
 
 设 `c` 为任职之日尚未履行的合同月数、`t` 为任期剩余月数、`s` 为实际任职月数，三者同以
 任职之日为零点。两者净增之差按有符号整数恰为 `t - c`（`bases_differ_by_term_gap`），
@@ -460,13 +476,16 @@ theorem full_time_net_increase (c s : Nat) : fullTimeExtendedTerm c s - c = s :=
   unfold fullTimeExtendedTerm
   omega
 
-/-- 口径 B（司法解释第二条）：自任职期限届满日起算，延长期限等于任职期间。
-    取 `max` 以保证延长不缩短原合同。 -/
+/-- 口径 B（司法解释第二条，法释〔2020〕17 号修正文本，2021-01-01 施行）：自任职期限
+    届满日起算，延长期限等于任职期间。`max` 形式的"不缩短原合同"保底是本模块的
+    **模型选择**，不是司法解释第二条明文；原文见 `judicialExtendedTermModel` 的
+    supporting 登记。 -/
 @[legal_model]
 def judicialExtendedTerm (contractLeft termLeft served : Nat) : Nat :=
   if contractLeft ≤ termLeft + served then termLeft + served else contractLeft
 
-/-- 司法解释口径下原合同不会被缩短。 -/
+/-- 按本模块口径 B 的 `max` 保底模型选择，原合同不会被缩短；该保底不是司法解释第二条
+    的明文要求。 -/
 theorem judicial_never_shortens (c t s : Nat) : c ≤ judicialExtendedTerm c t s := by
   unfold judicialExtendedTerm
   split <;> omega
@@ -637,26 +656,112 @@ theorem leave_cap_is_three : committeeLeaveDaysPerMonth = 3 := rfl
 @[legal_model]
 def art51Cited : List Nat := [3, 12]
 
-/-- 援引的条号都在全文范围内。 -/
-theorem art51_cited_in_range :
-    art51Cited.all (fun n => 1 ≤ n && n ≤ articleCount) = true := by decide
-
-/-- 两条被援引的实体条款分处第一章与第二章：法律责任条款跨章回溯。 -/
-theorem art51_cites_across_chapters :
-    chapterOf 3 = some 1 ∧ chapterOf 12 = some 2 := by decide
-
-/-- 第五十五条援引第四十七条（经费和财产不得侵占、挪用、任意调拨）。 -/
-theorem art55_cites_art47 : chapterOf 47 = some 5 := by decide
-
 /-- 第三十八条援引第三十六条、第三十七条，三者同处第四章。 -/
 @[legal_model]
 def art38Cited : List Nat := [36, 37]
 
-theorem art38_cites_same_chapter :
-    (art38Cited.map chapterOf).all (fun c => c == some 4) = true := by
-  decide
+/-- 第五十五条援引第四十七条（经费和财产不得侵占、挪用、任意调拨）。 -/
+@[legal_model]
+def art55Cited : List Nat := [47]
+
+/-! ### 援引的真实核验
+
+仅仅断言"第四十七条属于第五章"并不依赖援引关系：删掉援引条号该断言仍成立。
+下面把三件事一起核验，并使定理命题实际依赖援引清单：
+
+1. 援引条自身语料节录中出现被援引条号的文字标记；
+2. 被援引条号登记在援引清单中（清单与文本标记相互对应）；
+3. 被援引条号在生成的条文骨架中存在、确属所登记的章，且 `chapterOf` 的章属一致。 -/
+
+/-- 结构递归的前缀判定，可被内核归约。 -/
+@[legal_auxiliary "援引文字标记核验的字符串辅助函数"]
+def isPrefixOfChars : List Char → List Char → Bool
+  | [], _ => true
+  | _ :: _, [] => false
+  | a :: as, b :: bs => (a == b) && isPrefixOfChars as bs
+
+/-- 结构递归的子串判定：标记是否出现在援引条语料节录中。 -/
+@[legal_auxiliary "援引文字标记核验的字符串辅助函数"]
+def containsChars : List Char → List Char → Bool
+  | needle, [] => needle.isEmpty
+  | needle, c :: cs => isPrefixOfChars needle (c :: cs) || containsChars needle cs
+
+/-- 被援引条款解析：条号在生成的骨架中存在，且章属与登记一致。 -/
+@[legal_auxiliary "援引核验函数：条文存在与章属的联合判据"]
+def citedArticleResolves (number chapter : Nat) : Bool :=
+  allSections.any (fun s => s.articleNo == number) && (chapterOf number == some chapter)
+
+/-- 一条援引关系的核验记录：援引条、被援引条、被援引条所在章、援引条的语料节录
+    与应出现在该节录中的被援引条号标记。 -/
+@[legal_auxiliary "事实组合或情形枚举的承载类型，本身不作出法律判断"]
+structure CitationRecord where
+  citing : Nat
+  cited : Nat
+  citedChapter : Nat
+  citingExcerpt : List Char
+  marker : List Char
+  deriving DecidableEq, Repr
+
+/-- 援引条语料节录（逐字取自 corpus/trade_union_law.md；为核验标记只存含条号的部分）。 -/
+@[legal_auxiliary "援引条语料节录的登记数据"]
+def art51Excerpt : List Char :=
+  ['违', '反', '本', '法', '第', '三', '条', '、', '第', '十', '二', '条', '规', '定']
+
+@[legal_auxiliary "援引条语料节录的登记数据"]
+def art38Excerpt : List Char :=
+  ['本', '法', '第', '三', '十', '六', '条', '、', '第', '三', '十', '七', '条', '规', '定']
+
+@[legal_auxiliary "援引条语料节录的登记数据"]
+def art55Excerpt : List Char :=
+  ['违', '反', '本', '法', '第', '四', '十', '七', '条', '规', '定']
+
+/-- 三条援引关系全部登记：第 51 条援引第 3、12 条，第 38 条援引第 36、37 条，
+    第 55 条援引第 47 条。 -/
+@[legal_auxiliary "援引关系登记表，本身不作出法律判断"]
+def citationRecords : List CitationRecord :=
+  [ ⟨51, 3, 1, art51Excerpt, ['第', '三', '条']⟩,
+    ⟨51, 12, 2, art51Excerpt, ['第', '十', '二', '条']⟩,
+    ⟨38, 36, 4, art38Excerpt, ['第', '三', '十', '六', '条']⟩,
+    ⟨38, 37, 4, art38Excerpt, ['第', '三', '十', '七', '条']⟩,
+    ⟨55, 47, 5, art55Excerpt, ['第', '四', '十', '七', '条']⟩ ]
+
+/-- 一条援引记录核验通过：被援引条存在且章属一致，并且援引条语料节录确实出现
+    被援引条号的文字标记。 -/
+@[legal_auxiliary "援引核验函数：文本标记与条文存在、章属的联合判据"]
+def citationRecordVerified (r : CitationRecord) : Bool :=
+  citedArticleResolves r.cited r.citedChapter && containsChars r.marker r.citingExcerpt
+
+/-- 某援引条在登记表中的被援引条号清单。 -/
+@[legal_auxiliary "援引核验函数：从登记表取出某援引条的援引清单"]
+def recordedCitationsOf (citing : Nat) : List Nat :=
+  (citationRecords.filter (fun r => r.citing == citing)).map (fun r => r.cited)
+
+/-- 某援引条的全部登记记录都通过核验。 -/
+@[legal_auxiliary "援引核验函数：某援引条全部登记记录通过核验"]
+def recordedCitationsVerified (citing : Nat) : Bool :=
+  (citationRecords.filter (fun r => r.citing == citing)).all citationRecordVerified
+
+/-- 第五十一条援引第三条、第十二条的核验：援引清单等于 [3, 12]，登记记录的被援引条号
+    与之相符并全部通过"文字标记 + 骨架存在 + 章属"核验。删去援引清单中的一项、删去
+    登记记录或改动援引条节录，命题都不再成立。 -/
+theorem art51_citation_verified :
+    art51Cited = [3, 12] ∧ recordedCitationsOf 51 = art51Cited ∧
+      recordedCitationsVerified 51 = true := by decide
+
+/-- 第五十五条援引第四十七条的核验：援引清单等于 [47]，登记记录与之相符并通过核验，
+    且被援引的第四十七条确属第五章。不再只是"47 在第 5 章"的独立断言。 -/
+theorem art55_citation_verified :
+    art55Cited = [47] ∧ recordedCitationsOf 55 = art55Cited ∧
+      recordedCitationsVerified 55 = true ∧ chapterOf 47 = some 5 := by decide
+
+/-- 第三十八条援引第三十六条、第三十七条的核验：三条同处第四章，且援引清单、登记
+    记录与援引条文字标记相符。 -/
+theorem art38_citation_verified :
+    art38Cited = [36, 37] ∧ recordedCitationsOf 38 = art38Cited ∧
+      recordedCitationsVerified 38 = true := by decide
 
 /-- 第十九条的保护与第五十三条的救济分处第二章与第六章：保护与救济不在同一章。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem protection_and_remedy_in_different_chapters :
     chapterOf 19 = some 2 ∧ chapterOf 53 = some 6 := by decide
 
@@ -675,19 +780,23 @@ theorem prior_law_predates_current : repealedPriorLawDate < effectiveDate := by 
 
 /-- 第五十七条把机关工会的实施办法授权给中华全国总工会会同有关国家机关制定，
     本法本身不规定机关工会的具体规则。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem agency_union_rules_delegated : chapterOf 57 = some 7 := by decide
 
 /-! ## 十三、全法自检 -/
 
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem last_article_is_58 : articleCount = 58 := by decide
 
 /-- 第四章的七条（第三十六至四十二条）都是基层工会组织规则，与第三章的权利义务分开。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem chapter_four_is_seven_articles :
     (chapters.filter (fun c => c.index = 4)).map
       (fun c => c.lastArticle - c.firstArticle + 1) = [7] := by
   decide
 
 /-- 第六章法律责任七条，与第五章经费财产七条条数相同但内容不同。 -/
+@[legal_auxiliary "全法章条结构与骨架索引的登记性事实，不承载独立规范判断"]
 theorem chapters_five_and_six_have_equal_size :
     (chapters.filter (fun c => c.index = 5)).map
         (fun c => c.lastArticle - c.firstArticle + 1) =
@@ -695,30 +804,192 @@ theorem chapters_five_and_six_have_equal_size :
         (fun c => c.lastArticle - c.firstArticle + 1) := by
   decide
 
-/-! ## 法源与完整法律模型登记 -/
+/-! ## 法源与逐规则法律模型登记
+
+每条实质规则各自登记为一个 `LegalModel`，主法源与辅助法源分别写明法律、版别、
+条、款与原文。第 19 条的司法解释口径以最高人民法院司法解释第二条为主法源，
+工会法第 19 条第 1 款为被解释条文的辅助法源；其余规则各按工会法不同条、款登记。
+"全法章条结构、骨架清单与专题覆盖索引"是文本结构登记性事实，标为
+`@[legal_auxiliary]`，不冒充任何单一条文的法律判断。 -/
 
 section LawModelRegistration
 
 open CnLaw CnLaw.LegalModel CnLaw.LawSource
 
-/-- 本模块所依据条文的原文与版本定位。 -/
-@[legal_source] def statuteText : SourceText where
-  provision := ⟨.registered "cn_06_006", "2021-12-24", 19, "1"⟩
-  quotation := "基层工会专职主席、副主席或者委员自任职之日起，其劳动合同期限自动延长，延长期限相当于其任职期间；非专职主席、副主席或者委员自任职之日起，其尚未履行的劳动合同期限短于任期的，劳动合同期限自动延长至任期期满。"
+/-! ### 第 14 条：专职工会主席的职工人数门槛 -/
 
-/-- 本模块各项判断的统一登记，把全部实质声明纳入同一依赖闭包。 -/
-@[legal_model] def moduleJudgments := (allSections, art38Cited, art51Cited, articleCount, chapterCount, chapterOf, chapters, committeeLeaveDaysPerMonth, committeeOptional, committeeOutput, committeeRequired, contiguous, coveredArticles, effectiveDate, fullTimeChairAllowed, fullTimeChairStaffThreshold, fullTimeExtendedTerm, grassrootsTermYears, higherTermYears, judicialExtendedTerm, partTimeExtendedTerm, proposalThreshold, recallThreshold, repealedPriorLawDate, termUnderArticle19, withinCommitteeLeave)
+@[legal_model] def fullTimeChairStaffThresholdModel : LegalModel Nat :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 14, "1"⟩,
+          "职工二百人以上的企业、事业单位、社会组织的工会，可以设专职工会主席。工会专职工作人员的人数由工会与企业、事业单位、社会组织协商确定。"⟩
+     methods := [.literal]
+     conclusion := "第十四条的职工人数门槛为二百人；基数是职工人数，不是会员人数。"
+     scopeNote := "只提取门槛数值；是否已建工会、是否实际设专职工会主席另核。"
+     externalFacts := ["职工人数", "该单位是否已建立工会"] }, fullTimeChairStaffThreshold⟩
 
-/-- 完整法律模型：法源、解释方法与须由外部认定的事实分层登记。
-模型值是 `moduleJudgments` 登记的全部实质判断，因此法源与判断闭合于同一模型，
-而不另设仅供登记用的空值。 -/
-@[legal_model] def statuteModel :=
-  LegalModel.mk
-    { source := statuteText, methods := [.literal, .systematic]
-      conclusion := "本模块按《工会法》第 1 至 58 条核对全法结构与第 19 条的两种延长口径"
-      scopeNote := "第 19 条未写起算日，法条字面与法释〔2003〕11 号第 2 条两种口径并列呈现并登记待复核"
-      assumptions := ["月为最小计量单位，起算原点统一取任职之日"]
-      externalFacts := ["原合同剩余期限、实际任期、实际任职期间与法定除外事由"] } moduleJudgments
+@[legal_model] def fullTimeChairAllowedModel : LegalModel (Nat → Bool → Prop) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 14, "1"⟩,
+          "职工二百人以上的企业、事业单位、社会组织的工会，可以设专职工会主席。工会专职工作人员的人数由工会与企业、事业单位、社会组织协商确定。"⟩
+     methods := [.literal, .systematic]
+     conclusion := "原文主语是'……的工会'，规模条件与已建会前提须同时满足；'可以'是授权而非义务。"
+     scopeNote := "只建模规模条件与已建会前提，不把'可以'读成'应当'。"
+     externalFacts := ["职工人数", "该单位是否已建立工会"] }, fullTimeChairAllowed⟩
+
+/-! ### 第 11 条第 1 款：二十五人门槛 -/
+
+@[legal_model] def committeeOutputModel : LegalModel (Nat → CommitteeRegime) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 11, "1"⟩,
+          "用人单位有会员二十五人以上的，应当建立基层工会委员会；不足二十五人的，可以单独建立基层工会委员会，也可以由两个以上单位的会员联合建立基层工会委员会，也可以选举组织员一人，组织会员开展活动。女职工人数较多的，可以建立工会女职工委员会，在同级工会领导下开展工作；女职工人数较少的，可以在工会委员会中设女职工委员。"⟩
+     methods := [.literal]
+     conclusion := "以会员人数二十五人为界：二十五人以上应当建立基层工会委员会，不足二十五人时为三种并列可选安排；基数是会员人数。"
+     scopeNote := "只建模第一款第一句的必设/可选二分；女职工委员会等其余句子未建模。"
+     externalFacts := ["会员人数"] }, committeeOutput⟩
+
+@[legal_model] def committeeRequiredModel : LegalModel (Nat → Prop) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 11, "1"⟩,
+          "用人单位有会员二十五人以上的，应当建立基层工会委员会；不足二十五人的，可以单独建立基层工会委员会，也可以由两个以上单位的会员联合建立基层工会委员会，也可以选举组织员一人，组织会员开展活动。"⟩
+     methods := [.literal]
+     conclusion := "会员二十五人以上时'应当建立基层工会委员会'为义务。"
+     scopeNote := "只提取义务分支。" }, committeeRequired⟩
+
+@[legal_model] def committeeOptionalModel : LegalModel (Nat → Prop) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 11, "1"⟩,
+          "不足二十五人的，可以单独建立基层工会委员会，也可以由两个以上单位的会员联合建立基层工会委员会，也可以选举组织员一人，组织会员开展活动。"⟩
+     methods := [.literal]
+     conclusion := "会员不足二十五人时是三种并列可选安排，不是义务，也不是不得组建。"
+     scopeNote := "只提取可选分支。" }, committeeOptional⟩
+
+/-! ### 第 16 条：任期枚举 -/
+
+@[legal_model] def grassrootsTermYearsModel : LegalModel (List Nat) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 16, "1"⟩,
+          "基层工会委员会每届任期三年或者五年。各级地方总工会委员会和产业工会委员会每届任期五年。"⟩
+     methods := [.literal]
+     conclusion := "基层工会委员会任期是三年或者五年的枚举，不是三年至五年的连续区间。"
+     scopeNote := "只建模第十六条第一句的基层任期，不含其他任期安排。" }, grassrootsTermYears⟩
+
+@[legal_model] def higherTermYearsModel : LegalModel Nat :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 16, "1"⟩,
+          "基层工会委员会每届任期三年或者五年。各级地方总工会委员会和产业工会委员会每届任期五年。"⟩
+     methods := [.literal]
+     conclusion := "各级地方总工会委员会和产业工会委员会每届任期五年。"
+     scopeNote := "只建模地方总工会与产业工会的任期数值。" }, higherTermYears⟩
+
+/-! ### 第 17 条：三分之一以上提议 -/
+
+@[legal_model] def proposalThresholdModel : LegalModel (Nat → Nat) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 17, "1"⟩,
+          "基层工会委员会定期召开会员大会或者会员代表大会，讨论决定工会工作的重大问题。经基层工会委员会或者三分之一以上的工会会员提议，可以临时召开会员大会或者会员代表大会。"⟩
+     methods := [.literal]
+     conclusion := "'三分之一以上'含本数，会员提议门槛为向上取整 n/3；基层工会委员会提议是独立路径。"
+     scopeNote := "只对会员提议这一支建模，不把总门槛适用于委员会提议。"
+     externalFacts := ["工会会员总数"] }, proposalThreshold⟩
+
+/-! ### 第 18 条第 2 款：罢免的过半数门槛 -/
+
+@[legal_model] def recallThresholdModel : LegalModel (Nat → Nat) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 18, "2"⟩,
+          "罢免工会主席、副主席必须召开会员大会或者会员代表大会讨论，非经会员大会全体会员或者会员代表大会全体代表过半数通过，不得罢免。"⟩
+     methods := [.literal]
+     conclusion := "'过半数'不含半数本身，门槛为半数加一（n / 2 + 1）。"
+     scopeNote := "只建模表决门槛数值，不涉及罢免程序的其余要件。"
+     externalFacts := ["全体会员或全体代表人数"] }, recallThreshold⟩
+
+/-! ### 第 19 条第 1 款：劳动合同期限的自动延长 -/
+
+@[legal_model] def fullTimeExtendedTermModel : LegalModel (Nat → Nat → Nat) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 19, "1"⟩,
+          "基层工会专职主席、副主席或者委员自任职之日起，其劳动合同期限自动延长，延长期限相当于其任职期间；非专职主席、副主席或者委员自任职之日起，其尚未履行的劳动合同期限短于任期的，劳动合同期限自动延长至任期期满。"⟩
+     methods := [.literal]
+     conclusion := "口径 A（法条字面）：专职人员延长期限接续任职之日尚未履行的合同期限，终点为原合同剩余加实际任职期间。"
+     scopeNote := "法条未写延长期限起算日；口径 A 为字面读法，登记待复核，不冒称司法适用结论。"
+     assumptions := ["月为最小计量单位，起算原点为任职之日"]
+     externalFacts := ["原合同剩余月数", "实际任职月数"] }, fullTimeExtendedTerm⟩
+
+@[legal_model] def partTimeExtendedTermModel : LegalModel (Nat → Nat → Nat) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 19, "1"⟩,
+          "非专职主席、副主席或者委员自任职之日起，其尚未履行的劳动合同期限短于任期的，劳动合同期限自动延长至任期期满。"⟩
+     methods := [.literal]
+     conclusion := "非专职人员：原合同剩余短于任期时延至任期期满，否则维持原期限。"
+     scopeNote := "只建模非专职分支；但书除外事由见 termUnderArticle19Model。"
+     assumptions := ["月为最小计量单位"] }, partTimeExtendedTerm⟩
+
+@[legal_model] def termUnderArticle19Model : LegalModel (Bool → Nat → Nat → Nat) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 19, "1"⟩,
+          "但是，任职期间个人严重过失或者达到法定退休年龄的除外。"⟩
+     methods := [.literal]
+     conclusion := "有但书除外事由时三种延长算法均不生效，合同期限停在任职之日的剩余月数；无除外事由时适用对应延长算法。"
+     scopeNote := "除外事由是否成立由外部核定；本函数只表达除外事由对延长算法的阻断。"
+     externalFacts := ["是否任职期间个人严重过失", "是否达到法定退休年龄"] }, termUnderArticle19⟩
+
+/-- 口径 B：最高人民法院司法解释第二条（法释〔2003〕11 号，法释〔2020〕17 号修正，
+    修正文本自 2021-01-01 施行）。`max` 保底是模型选择，不是该条明文。 -/
+@[legal_model] def judicialExtendedTermModel : LegalModel (Nat → Nat → Nat → Nat) :=
+  ⟨{ source := ⟨⟨.registered "trade_union_law_interp", "2020-12-29", 2, "1"⟩,
+          "根据工会法第十八条规定，人民法院审理劳动争议案件，涉及确定基层工会专职主席、副主席或者委员延长的劳动合同期限的，应当自上述人员工会职务任职期限届满之日起计算，延长的期限等于其工会职务任职的期间。"⟩
+     methods := [.literal, .systematic]
+     conclusion := "司法解释第二条对专职分支补充起算日：自工会职务任职期限届满之日起计算，延长的期限等于任职期间；修正文本自 2021-01-01 施行，条文中'工会法第十八条'是 2001 年文本条号，对应 2021 年修正文本第 19 条。"
+     scopeNote := "终点取届满日加任职期间、并以 max 保底不缩短原合同：其中 max 保底是为避免延长反而缩短原合同而作的模型选择，不是司法解释第二条明文；该解释只写'自任职期限届满之日起计算，延长的期限等于其任职期间'。"
+     supporting := [⟨⟨⟨.registered "cn_06_006", "2021-12-24", 19, "1"⟩,
+          "基层工会专职主席、副主席或者委员自任职之日起，其劳动合同期限自动延长，延长期限相当于其任职期间；非专职主席、副主席或者委员自任职之日起，其尚未履行的劳动合同期限短于任期的，劳动合同期限自动延长至任期期满。"⟩, .relatedProvision,
+          "被解释的工会法条文；司法解释第二条引称的'工会法第十八条'为 2001 年文本条号。"⟩]
+     assumptions := ["月为最小计量单位，起算原点为任职之日", "max 保底为模型选择而非司法解释明文"]
+     externalFacts := ["原合同剩余月数", "任期剩余月数", "实际任职月数"] }, judicialExtendedTerm⟩
+
+/-! ### 第 41 条第 2 款：非专职委员每月占用工作时间上限 -/
+
+@[legal_model] def committeeLeaveDaysPerMonthModel : LegalModel Nat :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 41, "2"⟩,
+          "基层工会的非专职委员占用生产或者工作时间参加会议或者从事工会工作，每月不超过三个工作日，其工资照发，其他待遇不受影响。"⟩
+     methods := [.literal]
+     conclusion := "非专职委员占用生产或者工作时间从事工会工作每月不超过三个工作日。"
+     scopeNote := "只提取三日的每月上限；工资照发等其余内容未建模。" }, committeeLeaveDaysPerMonth⟩
+
+@[legal_model] def withinCommitteeLeaveModel : LegalModel (Nat → Prop) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 41, "2"⟩,
+          "基层工会的非专职委员占用生产或者工作时间参加会议或者从事工会工作，每月不超过三个工作日，其工资照发，其他待遇不受影响。"⟩
+     methods := [.literal]
+     conclusion := "每月占用天数不超过三个工作日为合规。"
+     scopeNote := "只建模月度上限的合规判定。"
+     externalFacts := ["当月占用生产或者工作时间的实际天数"] }, withinCommitteeLeave⟩
+
+/-! ### 第 51、38、55 条：跨条援引的援引清单 -/
+
+@[legal_model] def art51CitedModel : LegalModel (List Nat) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 51, "1"⟩,
+          "违反本法第三条、第十二条规定，阻挠职工依法参加和组织工会或者阻挠上级工会帮助、指导职工筹建工会的，由劳动行政部门责令其改正；拒不改正的，由劳动行政部门提请县级以上人民政府处理；以暴力、威胁等手段阻挠造成严重后果，构成犯罪的，依法追究刑事责任。"⟩
+     methods := [.literal]
+     conclusion := "第五十一条援引第三条与第十二条。"
+     scopeNote := "只登记援引条号；被援引条文的存在、章属与文字标记由 art51_citation_verified 核验。" }, art51Cited⟩
+
+@[legal_model] def art38CitedModel : LegalModel (List Nat) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 38, "1"⟩,
+          "本法第三十六条、第三十七条规定以外的其他企业、事业单位的工会委员会，依照法律规定组织职工采取与企业、事业单位相适应的形式，参与企业、事业单位民主管理。"⟩
+     methods := [.literal]
+     conclusion := "第三十八条援引第三十六条、第三十七条。"
+     scopeNote := "只登记援引条号；核验见 art38_citation_verified。" }, art38Cited⟩
+
+@[legal_model] def art55CitedModel : LegalModel (List Nat) :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 55, "1"⟩,
+          "违反本法第四十七条规定，侵占工会经费和财产拒不返还的，工会可以向人民法院提起诉讼，要求返还，并赔偿损失。"⟩
+     methods := [.literal]
+     conclusion := "第五十五条援引第四十七条。"
+     scopeNote := "只登记援引条号；核验见 art55_citation_verified。" }, art55Cited⟩
+
+/-! ### 第 58 条：施行与被废止旧法 -/
+
+@[legal_model] def effectiveDateModel : LegalModel Nat :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 58, "1"⟩,
+          "本法自公布之日起施行。1950年6月29日中央人民政府颁布的《中华人民共和国工会法》同时废止。"⟩
+     methods := [.literal]
+     conclusion := "第五十八条明定本法自公布之日起施行；2021 年修正决定（主席令第107号）自 2022-01-01 起施行，模型以 20220101 记本修正文本的施行日。"
+     scopeNote := "2022-01-01 来自修正决定与语料版本元数据，不是第五十八条的字面日期。" }, effectiveDate⟩
+
+@[legal_model] def repealedPriorLawDateModel : LegalModel Nat :=
+  ⟨{ source := ⟨⟨.registered "cn_06_006", "2021-12-24", 58, "1"⟩,
+          "本法自公布之日起施行。1950年6月29日中央人民政府颁布的《中华人民共和国工会法》同时废止。"⟩
+     methods := [.literal]
+     conclusion := "1950 年 6 月 29 日中央人民政府颁布的旧《工会法》自本法施行时同时废止，以 19500629 记颁布日。"
+     scopeNote := "数值只记旧法颁布日，不表示废止日。" }, repealedPriorLawDate⟩
 
 end LawModelRegistration
 

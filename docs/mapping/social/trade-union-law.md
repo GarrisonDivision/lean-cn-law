@@ -15,7 +15,7 @@
 | `Funds.lean` | 第 43 条第 1 款第（一）（二）项（会费与百分之二拨缴） |
 | `PaymentOrder.lean` | 第 44 条（支付令与强制执行） |
 | `Remedies.lean` | 第 53 条第（一）（二）项（责令恢复工作与年收入二倍赔偿） |
-| 本模块 | 第 14、16、17、18 条第 2 款、19、41、51、55 条及全法结构 |
+| 本模块 | 第 14、16、17、18 条第 2 款、19、38、41、51、55 条及全法结构 |
 
 上述五个模块只导入 `CnLaw.Kernel.Basic`，条号此前仅由文件头注释声明。本模块用骨架的款数与项数把定位钉成可核验事实：第 11 条五款且带裁量标记（`committee_module_article_shape`）、第 18 与 52 条各两款（`transfer_module_article_shape`）、第 43 条三款且第一款下五项（`funds_module_article_shape`）、第 44 条单款带裁量标记（`payment_order_module_article_shape`）、第 53 条单款下两项（`remedies_module_article_shape`）。六个被覆盖条号分处第二、五、六章（`covered_articles_chapters`），其余 52 条尚无专题语义模型（`uncovered_article_count`）。
 
@@ -35,27 +35,34 @@
 
 ### 第 19 条：延长起算日的两种口径
 
-第 19 条对专职与非专职人员给了两种表述：专职"延长期限相当于其任职期间"，非专职"自动延长至任期期满"。法条只写"自任职之日起"，未写延长期限的起算日；最高人民法院《关于在民事审判工作中适用〈中华人民共和国工会法〉若干问题的解释》（法释〔2003〕11 号，法释〔2020〕17 号修正）第二条把专职分支的起算日补为"自上述人员工会职务任职期限届满之日起计算"，延长的期限等于其任职期间。
+第 19 条对专职与非专职人员给了两种表述：专职"延长期限相当于其任职期间"，非专职"自动延长至任期期满"。法条只写"自任职之日起"，未写延长期限的起算日；最高人民法院《关于在民事审判工作中适用〈中华人民共和国工会法〉若干问题的解释》（法释〔2003〕11 号，法释〔2020〕17 号修正，修正文本自 2021-01-01 施行）第二条把专职分支的起算日补为"自上述人员工会职务任职期限届满之日起计算"，延长的期限等于其任职期间。
 
-本模块并列两种口径。**口径 A（法条字面）** 把延长期限接续任职之日尚未履行的合同期限，终点为原合同剩余加实际任职期间（`fullTimeExtendedTerm`），净增恰为实际任职期间（`full_time_net_increase`）。**口径 B（司法解释）** 自任职期限届满日起算，终点为任期剩余加实际任职期间，且不缩短原合同（`judicialExtendedTerm`、`judicial_never_shortens`），净增为届满日加任职期间再减原合同剩余（`judicial_net_increase`）。
+本模块并列两种口径。**口径 A（法条字面）** 把延长期限接续任职之日尚未履行的合同期限，终点为原合同剩余加实际任职期间（`fullTimeExtendedTerm`），净增恰为实际任职期间（`full_time_net_increase`）。**口径 B（司法解释第二条）** 自任职期限届满日起算，终点为任期剩余加实际任职期间，且按本模块的 `if` 上界取 `max` 保底而不缩短原合同（`judicialExtendedTerm`、`judicial_never_shortens`），净增为届满日加任职期间再减原合同剩余（`judicial_net_increase`）。其中"不缩短原合同"的 `max` 保底是**模型选择**，不是司法解释第二条的明文；该条只写"自任职期限届满之日起计算，延长的期限等于其工会职务任职的期间"。
 
 设原合同剩余 `c`、任期剩余 `t`、实际任职 `s`，同以任职之日为零点。两口径净增之差按有符号整数恰为 `t - c`，即"任期届满日与原合同到期日之差"（`bases_differ_by_term_gap`），该差在 `t < c` 时为负：原合同余 60 个月、任期余 36 个月、任满 36 个月时，口径 A 净增 36 个月（总期限 96 个月），口径 B 净增 12 个月（总期限 72 个月），有符号差为 −24（`bases_signed_gap_is_negative_on_long_contract`）。`Nat` 上只另证正部等于 `t - c` 的截断值（`bases_positive_gap_eq_term_gap`），不能读成有符号差额。原合同余 12 个月、任期 36 个月、任满 36 个月且无除外事由时，口径 A 净增 36 个月（总期限 48 个月），口径 B 净增 60 个月（总期限 72 个月），终点分别为第 48 与第 72 个月（`bases_diverge_on_same_facts`、`ends_differ_on_same_facts`）。两者相等当且仅当原合同剩余恰等于任期剩余，即合同到期日与任职届满日重合（`net_increases_agree_iff`，须保留前提 `c ≤ t + s`）。
 
 非专职分支的完整刻画是：原合同剩余短于任期时延至任期期满（`part_time_extends_when_shorter`），否则保持原期限（`part_time_keeps_when_longer`），任何情形下延后期限都不早于原期限（`part_time_never_shortens`）；同一组事实下专职（口径 B）与非专职的终止时点也不同（`full_time_and_part_time_ends_differ_on_same_facts`）。但书另设两类除外事由——任职期间个人严重过失、达到法定退休年龄（`ExtensionExclusion`）——有除外事由时三种算法算出的延长都不生效，合同期限停在任职之日的剩余月数（`exclusion_blocks_extension`、`exclusion_overrides_both_bases`）。第 19 条语料本身未写起算日，司法解释口径与法条字面读法的差异按两口径并列呈现并登记为待复核事项（`interpretiveGap`），不登记为立法缺陷。
 
-### 与《劳动法》的联动
+### 与《劳动法》的联动（限条文介入类型）
 
-《劳动法》（1994 年通过，2018 年修正）全文 107 条，其中提及工会的共 8 条：第 7、27、30、33、41、80、81、88 条。与本法逐条比对后，可由原文直接核实的差异有三类（`CnLaw/Semantics/Social/TradeUnions/UnionLaborLawCross.lean`）：
+《劳动法》（1994 年通过，2018 年修正）全文 107 条，其中提及工会的共 8 条：第 7、27、30、33、41、80、81、88 条。与本法比对后，本模块把结论限定在**条文介入类型、条件、权限与义务**层面，不主张相同权利覆盖，也不主张全法主体包含（`CnLaw/Semantics/Social/TradeUnions/UnionLaborLawCross.lean`）。
 
-| 差异 | 《劳动法》 | 《工会法》 | 核验定理 |
-|---|---|---|---|
-| 适格主体 | 第 7 条只写"劳动者" | 第 3 条加"以工资收入为主要生活来源" | 本法主体是劳动法主体的真子集（`union_scope_within_labor`、`union_scope_is_strict`） |
-| 意见权覆盖 | 第 30 条只覆盖"解除劳动合同" | 第 22 条第 1 款覆盖"处分职工"，第 2 款覆盖"单方面解除" | 两款合起来对全部处置类型不留缺口，且"解除是否算处分"这一解释取任一侧都成立（`union_articles_cover_all`）；在"不解除合同的处分"上严格更宽（`union_strictly_wider`）；只保留任一款都会留下缺口（`advice_clause_alone_leaves_termination_open`、`notice_clause_alone_leaves_reprimand_open`） |
-| 事前通知与答复义务 | 第 30 条只写"有权要求重新处理"，无事前通知、无答复义务 | 第 22 条第 2 款要求事先通知理由、研究工会意见并以书面通知处理结果 | 事前通知与答复义务只见于本法（`prior_notice_is_union_only`、`reply_duty_only_in_union_law`） |
+**共同适用域内的工资来源条件。** 两法的主体表述与单位范围并不相同，本模块不比较两法全法主体范围。在两法共同适用的劳动者域内，工会法第 3 条第 1 款比劳动法第 7 条多出"以工资收入为主要生活来源"的限定：共同域内工会法资格等价于劳动者前提加工资来源条件（`wage_source_is_the_only_difference_on_common_domain`、`union_eligible_iff_wage_source_on_common_domain`），满足者必是劳动法意义上的适格劳动者（`union_eligible_implies_labor_on_common_domain`）；仅有劳动者身份而不满足工资来源条件的人落入不了工会法第 3 条的资格（`labor_eligibility_alone_insufficient_on_common_domain`）。
 
-两类程序义务只在《劳动法》一侧：裁减人员须提前三十日说明情况并听取意见（第 27 条）、延长工作时间须与工会和劳动者协商（第 41 条），都属于事前程序；本法第 23 条以"违反劳动法律法规规定……侵犯职工劳动权益情形"为前提，属事后交涉，两者不重叠（`procedures_are_labor_only`、`union_remedy_is_after_the_fact`）。
+**第 22 条两款与劳动法第 30 条是不同介入类型的分配。**
 
-另有两处本法未覆盖、须回落《劳动法》：未建立工会时集体合同的签订主体（第 33 条第 2 款，`no_union_falls_back_to_labor`）、劳动争议调解委员会的组成与主任（第 80 条规定三方代表齐备且主任由工会代表担任，本法第 29 条第 1 款只写"参加"，`union_clause_alone_insufficient`）。
+| 介入类型 | 《劳动法》第 30 条 | 《工会法》第 22 条第 1 款 | 《工会法》第 22 条第 2 款 | 核验定理 |
+|---|---|---|---|---|
+| 认为不适当而提出意见 | 解除劳动合同时有 | 处分职工时有；单方解除是否属"处分"为解释选择 | 无 | `termination_advice_gap_when_not_sanction`、`termination_advice_overlap_under_sanction_reading`、`reprimand_advice_union_only`、`advice_clause_alone_leaves_termination_open` |
+| 事先将理由通知工会 | 无 | 无 | 单方解除时用人单位应当 | `prior_notice_is_union_only`、`prior_notice_independent_of_re_research_demand`、`notice_clause_alone_leaves_reprimand_open` |
+| 认为违法违约而要求重新研究（重新处理） | 用人单位实际违法违约时有"要求重新处理"权 | 无 | 工会认为违法违约时有重新研究处理要求 | `violation_view_alone_does_not_trigger_written_reply`、`labor_rehandle_without_written_reply_duty` |
+| 研究工会意见并书面通知处理结果 | 无 | 无 | 工会要求重新研究处理时用人单位应当 | `reply_duty_only_in_union_law`、`written_reply_duty_requires_demand`、`demand_without_violation_view_leaves_no_written_reply` |
+
+关键区分：在"单方解除不属于处分"的解释下，劳动法第 30 条的意见权为真，而工会法第 22 条第 1 款的**同种意见权**为假（`termination_advice_gap_when_not_sanction`）；只有把单方解除解释为"处分"时两法对解除的意见权才重合（`termination_advice_overlap_under_sanction_reading`）。工会法第 22 条两款的析取只表明"对任一处置至少有一种法定介入类型"（`union_art22_intervention_types`），并不构成同种意见权覆盖（`disjunction_is_not_same_kind_advice`）。事先通知义务以单方解除为条件，不以工会要求重新研究为前提；书面答复义务则须工会认为违法违约**并且**要求重新研究处理才发生（`prior_notice_independent_of_re_research_demand`、`violation_view_alone_does_not_trigger_written_reply`、`written_reply_duty_requires_demand`）。对不解除合同的处分，工会法第 22 条第 1 款有意见权而劳动法第 30 条没有（`reprimand_advice_union_only`）。
+
+**程序时点不能表述为"只在劳动法一侧"。** 延长工作时间上，劳动法第 41 条的事前协商与工会法第 39 条第 1 款"召开会议讨论有关工资、福利、劳动安全卫生、**工作时间**……等涉及职工切身利益的问题，必须有工会代表参加"并存（`working_hours_has_prior_procedures_in_both_laws`）。第 39 条的会议参与以会议召开为条件，不以侵权发生为前提：同一组"开会讨论工作时间、尚无侵权"的事实下，第 23 条的事后交涉不成立而第 39 条的参与要求成立（`art39_participation_without_violation`）。工会法第 23 条以"违反劳动法律法规规定……侵犯职工劳动权益情形"为前提，属事后交涉（`art23_requires_violation_and_is_after_the_fact`、`union_remedy_is_after_the_fact`），它不排除第 39 条；劳动法第 27 条裁员提前三十日说明情况并听取意见、第 41 条延长工时协商均为事前程序（`laborProcedureTiming`）。
+
+**回落劳动法的两处空白。** 未建立工会时集体合同的签订主体（劳动法第 33 条第 2 款；工会法第 21 条第 2 款只规定工会代表职工签订，`no_union_falls_back_to_labor`）；劳动争议调解委员会的组成与主任（劳动法第 80 条第 1 款要求职工代表、用人单位代表和工会代表三方组成且主任由工会代表担任，工会法第 29 条第 1 款只写"工会参加企业的劳动争议调解工作"，`union_clause_alone_insufficient`）。
 
 ### 监督与经费
 
@@ -63,24 +70,22 @@
 
 ### 跨条援引与其余可计算条款
 
-第 51 条援引第 3 条（参加和组织工会的权利）与第 12 条（建立须报上级批准、上级工会可派员帮助指导），两条被援引的实体条款分处第一章与第二章（`art51_cites_across_chapters`），援引条号都在全文范围内（`art51_cited_in_range`）。第 55 条援引第 47 条（经费和财产不得侵占、挪用、任意调拨），后者属第五章（`art55_cites_art47`）。第 38 条援引第 36、37 条，三者同处第四章（`art38_cites_same_chapter`）。第 19 条的保护与第 53 条的救济分处第二章与第六章（`protection_and_remedy_in_different_chapters`）。
+第 51 条援引第 3 条（参加和组织工会的权利）与第 12 条（建立须报上级批准、上级工会可派员帮助指导），第 38 条援引第 36、37 条，第 55 条援引第 47 条（经费和财产不得侵占、挪用、任意调拨）。援引核验不再只查"第 47 条属于第五章"这类删除援引仍成立的章属断言：`art51_citation_verified`、`art38_citation_verified`、`art55_citation_verified` 把四项合并核验——（1）援引清单（`art51Cited = [3, 12]`、`art38Cited = [36, 37]`、`art55Cited = [47]`）；（2）登记记录取出的被援引条号与援引清单一致；（3）援引条自身的语料节录中确实出现被援引条号的文字标记（如第 55 条节录"违反本法第四十七条规定"）；（4）被援引条在生成的条文骨架中存在、确属登记的章，且 `chapterOf` 章属一致。删去援引清单中的任一条号或改动节录，命题即不再成立。第 19 条的保护与第 53 条的救济分处第二章与第六章（`protection_and_remedy_in_different_chapters`）。
 
 第 41 条第 2 款允许基层工会非专职委员每月占用生产或者工作时间从事工会工作不超过三个工作日（`three_days_within`），四个工作日越界（`four_days_beyond`）。第 58 条明定本法自公布之日起施行、1950 年 6 月 29 日中央人民政府颁布的《工会法》同时废止（`prior_law_predates_current`）；第 57 条把机关工会的实施办法授权给中华全国总工会会同有关国家机关制定（`agency_union_rules_delegated`）。
 
 是否成立工会、会员名册、工资总额、任职期间起止、何为"无正当理由"与"情节严重"，均由外部核定，不在本模块建模。
 
-### 法源与模型登记
+### 法源与逐规则模型登记
 
-本专题各模块把所依据的条文登记为法源（`@[legal_source]` 的 `statuteText`），并建立完整法律模型
-（`@[legal_model]` 的 `statuteModel`）：原文引文、版本日期、解释方法与本模块各项判断
-（`moduleJudgments`）绑定在同一处，定理陈述因此可回溯到具体条文的某一款。下表列出各模块登记的条文。
+本专题已不再使用"单一 `statuteText` + 一个 `moduleJudgments` 元组 + 一个 `statuteModel`"的登记方式：那种写法把多项判断挂在同一法源（工会法第 22 条第 1 款、第 19 条第 1 款、第 20 条第 1 款）下，劳动法条文、司法解释条文与工会法其他款次无法回溯。现在**每条实质规则各自登记为独立的 `LegalModel`**（`@[legal_model]`），每项登记自带主法源原文、版本日期、解释方法、结论、适用域与外部事实；跨款或跨条的组合规则另列 `supporting` 辅助法源并注明角色。全法章条结构、骨架清单与专题覆盖索引等文本结构登记性事实标为 `@[legal_auxiliary]`，不冒充单一条文的法律判断。下表列出各模块每条规则的主法源（辅助法源见源码 `supporting`）。
 
-| 模块 | 法源编号 | 版本 | 登记条文 |
+| 模块 | 法源编号 | 版本 | 逐规则登记的主法源条文 |
 |---|---|---|---|
-| `TradeUnionLawFull.lean` | `cn_06_006` | 2021-12-24 | 第 19 条第 1 款 |
-| `UnionLaborLawCross.lean` | `cn_06_006` | 2021-12-24 | 第 22 条第 1 款 |
-| `UnionSupervisionFinance.lean` | `cn_06_006` | 2021-12-24 | 第 20 条第 1 款 |
+| `TradeUnionLawFull.lean` | `cn_06_006` | 2021-12-24 | 第 11 条第 1 款（`committeeOutputModel`、`committeeRequiredModel`、`committeeOptionalModel`）；第 14 条第 1 款（`fullTimeChairStaffThresholdModel`、`fullTimeChairAllowedModel`）；第 16 条第 1 款（`grassrootsTermYearsModel`、`higherTermYearsModel`）；第 17 条第 1 款（`proposalThresholdModel`）；第 18 条第 2 款（`recallThresholdModel`）；第 19 条第 1 款（`fullTimeExtendedTermModel`、`partTimeExtendedTermModel`、`termUnderArticle19Model`）；第 38 条第 1 款（`art38CitedModel`）；第 41 条第 2 款（`committeeLeaveDaysPerMonthModel`、`withinCommitteeLeaveModel`）；第 51 条第 1 款（`art51CitedModel`）；第 55 条第 1 款（`art55CitedModel`）；第 58 条第 1 款（`effectiveDateModel`、`repealedPriorLawDateModel`） |
+| `TradeUnionLawFull.lean`（司法解释口径） | `trade_union_law_interp` | 2020-12-29（2021-01-01 施行） | 最高人民法院法释〔2003〕11 号（法释〔2020〕17 号修正）第 2 条第 1 款（`judicialExtendedTermModel`；辅助法源为工会法第 19 条第 1 款，角色为被解释条文；`max` 保底注为模型选择而非解释明文） |
+| `UnionLaborLawCross.lean` | `cn_06_006` | 2021-12-24 | 第 3 条第 1 款（`unionWageSourceModel`、`unionArt3EligibleModel`）；第 21 条第 2 款（`unionHasBargainPartyModel`）；第 22 条第 1 款（`unionArt22Para1AdviceRightModel`）；第 22 条第 2 款（`employerArt22PriorNoticeDutyModel`、`unionArt22ReResearchBasisModel`、`employerArt22WrittenReplyDutyModel`）；第 23 条第 1 款（`unionArt23RemedyTimingModel`、`unionArt23RemedyAppliesModel`）；第 29 条第 1 款（`unionArt29MediationParticipationModel`）；第 39 条第 1 款（`unionArt39MeetingParticipationModel`） |
+| `UnionLaborLawCross.lean`（劳动法一侧） | `labor_law` | 2018-12-29 | 第 7 条第 1 款（`laborArt7EligibleModel`）；第 27 条第 1 款（`laborProcedureTimingModel`，辅助法源第 41 条第 1 款）；第 30 条第 1 款（`laborArt30AdviceRightModel`、`employerArt30PriorNoticeDutyModel`、`laborArt30ReHandleRightModel`、`employerArt30WrittenReplyDutyModel`）；第 33 条第 2 款（`laborHasBargainPartyModel`）；第 80 条第 1 款（`laborCommitteeLawfulModel`） |
+| `UnionSupervisionFinance.lean` | `cn_06_006` | 2021-12-24 | 第 20 条第 1 款（`correctionRightAppliesModel`）；第 20 条第 2 款（`statutoryReviewCompliantModel`）；第 24 条第 1 款（`threeSimultaneousMetModel`、`art24RequiresWrittenNoticeModel`）；第 25 条第 1 款（`employerDutyModel`、`art25Para1RequiresWrittenNoticeModel`、`dutyStrengthModel`）；第 43 条第 2 款（`preTaxDeductibleModel`，辅助法源第 43 条第 1 款）；第 45 条第 1 款（`fundGovernanceLawfulModel`，辅助法源第 45 条第 2 款）；第 43 条第 3 款（`dispositionLawfulModel`，辅助法源第 47 条第 1 款） |
 
-未列入本表的模块若涉及其他法规，其法源仍按所引条文在对应专题文档登记；本表只覆盖本专题在本轮
-登记为 `@[legal_source]` 的条文。法源编号取自仓库 `reports/national_300_skeleton_index.json` 的
-`law_id`，版本日期取该模块建模所依据的修正文本，引文逐字取自 `corpus/` 对应语料。
+法源编号取自仓库 `reports/national_300_skeleton_index.json` 的 `law_id` 与 `corpus/manifest.json` 的语料编号（`labor_law`、`trade_union_law_interp`）。版本日期取该模块建模所依据的修正文本日期；引文逐字取自 `corpus/` 对应语料。本表只覆盖本专题本轮登记的 `LegalModel`；其他法规未登记为本模块法源的，仍按各自专题文档。
