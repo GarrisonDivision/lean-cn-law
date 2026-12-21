@@ -6,9 +6,10 @@ import CnLaw.Kernel.LawSource
 
 本模块形式化第 2、11、12、13、19、23、24、28 条的准入结构：
 业务范围界定、审批前置、注册资本三档最低限额、分支机构营运资金总额
-不超过总行资本金总额的百分之六十、无正当理由停业超过六个月的吊销触发、
+不超过总行资本金总额的百分之六十、第 23 条第二款两类六个月吊销触发、
 以及购买股份总额百分之五以上须事先批准。条文原文见 `statuteText`，
-解释取向见 `statuteModel`。事实认定（何为"正当事由"、如何计算资本金总额）
+第 23 条第二款另有独立法源 `article23Source` 与模型 `article23Model`。
+解释取向见 `statuteModel`。事实认定（何为“正当事由”、如何计算资本金总额、未开业与停业起止如何计入完整月数）
 由主管机关认定，不在本模块数值结论范围内。
 -/
 
@@ -30,12 +31,10 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   businessItemCount : Nat
   branchApprovalRequired : Bool
   branchFundsCapPercent : Nat
-  inactivityMonths : Nat
   shareholdingPercent : Nat
   shareChangePercent : Nat
   eligible : Nat → Nat → Bool
   branchFundsOk : Nat → Nat → Bool
-  inactivityTrigger : Nat → Bool
   shareholdingTrigger : Nat → Nat → Bool
   changeTrigger : Nat → Nat → Bool
 
@@ -49,20 +48,18 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   businessItemCount := 14
   branchApprovalRequired := true
   branchFundsCapPercent := 60
-  inactivityMonths := 6
   shareholdingPercent := 5
   shareChangePercent := 5
   eligible := fun floor capital => decide (floor ≤ capital)
   branchFundsOk := fun total funds => decide (funds * 100 ≤ total * 60)
-  inactivityTrigger := fun months => decide (6 ≤ months)
   shareholdingTrigger := fun shares total => decide (5 * total ≤ 100 * shares)
   changeTrigger := fun shares total => decide (5 * total ≤ 100 * shares)
 
 @[legal_model] def statuteModel : LegalModel EntryJudgments :=
   ⟨{ source := statuteText, methods := [.literal, .systematic]
      conclusion := "商业银行注册资本三档最低限额为全国性十亿元、城市一亿元、农村五千万元；分支机构营运资金总额不得超过总行资本金总额的百分之六十；购买股份总额百分之五以上须事先经批准。"
-     scopeNote := "仅建模第 2、11、12、13、19、23、24、28 条的准入与阈值结构，不判定具体申请人资格事实。"
-     externalFacts := ["申请人实际上级类型（全国性/城市/农村）、实缴资本数额、总行资本金总额与各分支机构营运资金额、停业是否具有正当理由、股份购买的实际比例。"] },
+     scopeNote := "仅建模第 2、11、12、13、19、24、28 条的准入与阈值结构，不判定具体申请人资格事实；第 23 条第二款两类吊销触发由同一模块的独立法源模型 article23Model 刻画。"
+     externalFacts := ["申请人实际上级类型（全国性/城市/农村）、实缴资本数额、总行资本金总额与各分支机构营运资金额、股份购买的实际比例。"] },
    moduleJudgments⟩
 
 /-! ## 注册资本三档最低限额 -/
@@ -170,24 +167,83 @@ theorem branch_funds_cap_witness :
     moduleJudgments.branchFundsOk 1_000_000_000 600_000_001 = false := by
   decide
 
-/-! ## 停业六个月的吊销触发 -/
+/-! ## 第 23 条第二款：未开业与自行停业的六个月吊销触发 -/
 
-theorem inactivity_months_value : moduleJudgments.inactivityMonths = 6 := rfl
+@[legal_source] def article23Source : SourceText where
+  provision := ⟨.registered "cn_03_008", "2015-10-01", ArticleId.ordinary 23, "2"⟩
+  quotation := "商业银行及其分支机构自取得营业执照之日起无正当理由超过六个月未开业的，或者开业后自行停业连续六个月以上的，由国务院银行业监督管理机构吊销其经营许可证，并予以公告。"
 
-theorem inactivity_trigger_iff (months : Nat) :
-    moduleJudgments.inactivityTrigger months = true ↔ 6 ≤ months := by
-  simp [moduleJudgments]
+/-- 第 23 条第二款的两类期限判定分别登记，避免把前一分支的“超过六个月”
+与后一分支的“六个月以上”混为同一阈值。`months` 均为已届满的完整月数，
+不把六个月折算为固定天数。未开业是否具有正当理由、停业是否自行且连续，
+以及吊销、公告程序均由外部事实或主管机关认定。 -/
+@[legal_model] structure Article23Judgments where
+  nonCommencementMonths : Nat
+  selfSuspensionMonths : Nat
+  /-- 自取得营业执照之日起无正当理由未开业：严格超过六个月才触发。 -/
+  nonCommencementTrigger : Nat → Bool
+  /-- 开业后自行停业连续六个月以上：含六个月本数。 -/
+  selfSuspensionTrigger : Nat → Bool
 
-theorem inactivity_monotone (a b : Nat) (h : a ≤ b)
-    (ha : moduleJudgments.inactivityTrigger a = true) :
-    moduleJudgments.inactivityTrigger b = true := by
-  have h1 : 6 ≤ a := (inactivity_trigger_iff a).1 ha
-  exact (inactivity_trigger_iff b).2 (Nat.le_trans h1 h)
+@[legal_model] def article23Judgments : Article23Judgments where
+  nonCommencementMonths := 6
+  selfSuspensionMonths := 6
+  nonCommencementTrigger := fun months => decide (6 < months)
+  selfSuspensionTrigger := fun months => decide (6 ≤ months)
 
-theorem inactivity_boundary_witnesses :
-    moduleJudgments.inactivityTrigger 6 = true ∧
-    moduleJudgments.inactivityTrigger 5 = false ∧
-    moduleJudgments.inactivityTrigger 12 = true := by
+@[legal_model] def article23Model : LegalModel Article23Judgments :=
+  ⟨{ source := article23Source, methods := [.literal]
+     conclusion := "商业银行及其分支机构自取得营业执照之日起无正当理由超过六个月未开业的，或者开业后自行停业连续六个月以上的，由国务院银行业监督管理机构吊销其经营许可证，并予以公告。"
+     scopeNote := "仅刻画第 23 条第二款两类吊销触发的六个月期限：前一分支“超过六个月”为严格大于，后一分支“连续六个月以上”为大于等于。是否具有正当理由、是否自行且连续停业、起止日期及吊销公告程序不在数值判定内。"
+     assumptions := ["months 表示已届满的完整月数，未满一个月的部分不计入；两类分支分别比较，不将六个月折算为固定天数。"]
+     externalFacts := ["取得营业执照之日、实际开业或停业的起止、未开业是否具有正当理由、停业是否自行且连续、已届满的完整月数、吊销及公告程序。"] },
+   article23Judgments⟩
+
+theorem non_commencement_months_value : article23Judgments.nonCommencementMonths = 6 := rfl
+theorem self_suspension_months_value : article23Judgments.selfSuspensionMonths = 6 := rfl
+
+theorem non_commencement_trigger_iff (months : Nat) :
+    article23Judgments.nonCommencementTrigger months = true ↔ 6 < months := by
+  simp [article23Judgments]
+
+theorem self_suspension_trigger_iff (months : Nat) :
+    article23Judgments.selfSuspensionTrigger months = true ↔ 6 ≤ months := by
+  simp [article23Judgments]
+
+theorem non_commencement_monotone (a b : Nat) (h : a ≤ b)
+    (ha : article23Judgments.nonCommencementTrigger a = true) :
+    article23Judgments.nonCommencementTrigger b = true := by
+  have h1 : 6 < a := (non_commencement_trigger_iff a).1 ha
+  exact (non_commencement_trigger_iff b).2 (Nat.lt_of_lt_of_le h1 h)
+
+theorem self_suspension_monotone (a b : Nat) (h : a ≤ b)
+    (ha : article23Judgments.selfSuspensionTrigger a = true) :
+    article23Judgments.selfSuspensionTrigger b = true := by
+  have h1 : 6 ≤ a := (self_suspension_trigger_iff a).1 ha
+  exact (self_suspension_trigger_iff b).2 (Nat.le_trans h1 h)
+
+/-- 未开业分支的六个月不含本数：五个月、六个月均不触发，七个月起触发。 -/
+theorem non_commencement_boundary_witnesses :
+    article23Judgments.nonCommencementTrigger 0 = false ∧
+    article23Judgments.nonCommencementTrigger 5 = false ∧
+    article23Judgments.nonCommencementTrigger 6 = false ∧
+    article23Judgments.nonCommencementTrigger 7 = true ∧
+    article23Judgments.nonCommencementTrigger 12 = true := by
+  decide
+
+/-- 自行停业分支的六个月含本数：五个月不触发，六个月起触发。 -/
+theorem self_suspension_boundary_witnesses :
+    article23Judgments.selfSuspensionTrigger 0 = false ∧
+    article23Judgments.selfSuspensionTrigger 5 = false ∧
+    article23Judgments.selfSuspensionTrigger 6 = true ∧
+    article23Judgments.selfSuspensionTrigger 7 = true ∧
+    article23Judgments.selfSuspensionTrigger 12 = true := by
+  decide
+
+/-- 同一“恰满六个月”在两类事实上结论相反，直接防止混用阈值。 -/
+theorem six_month_boundary_diverges :
+    article23Judgments.nonCommencementTrigger 6 = false ∧
+    article23Judgments.selfSuspensionTrigger 6 = true := by
   decide
 
 /-! ## 百分之五股份与变更审批触发 -/
