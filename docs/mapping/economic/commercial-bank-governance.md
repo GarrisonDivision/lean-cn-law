@@ -2,6 +2,8 @@
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankGovernance.lean`](../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankGovernance.lean)，覆盖第 4、17、18、22、24、27、54 至 63 条。董事及高级管理人员任职禁止事由是否成立、会计资料是否真实完整、检查是否出示合法证件等由外部核定。
 
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance`，命名空间 `CnLaw.Semantics.CommercialBankGovernance`。
+
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
 | 第 4 条，经营原则与自主经营、自负盈亏、自我约束、自担风险 | `principleCount`、`autonomyCount` | `three_operating_principles`、`four_autonomy_items` |

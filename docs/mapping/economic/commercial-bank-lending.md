@@ -2,6 +2,8 @@
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankLending.lean`](../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankLending.lean)，覆盖第 35、36、37、38、39、40、41、42、43、45、46 条。贷款审查、借款人资信、是否确能偿还、担保物评估、关系人身份、比率分子分母口径、抵质押物取得日与处分日均属外部核定事实。
 
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankLending`，命名空间 `CnLaw.Semantics.CommercialBankLending`。
+
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
 | 第 35 条，贷前审查三查与审贷分离 | `reviewFieldCount`、`separatedReview`、`approvalAllowed` | `review_three_fields`、`review_separation_required`、`approval_allowed_iff`、`same_person_cannot_approve`、`different_person_may_approve` |

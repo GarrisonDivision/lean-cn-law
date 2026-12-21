@@ -2,6 +2,8 @@
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankDeposits.lean`](../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankDeposits.lean)，覆盖第 29、30、31、32、33、56、58 条。存款利率上下限、准备金比例、是否具备法定例外、实际存款与实缴金额均由主管机关规定或由外部事实核定。
 
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankDeposits`，命名空间 `CnLaw.Semantics.CommercialBankDeposits`。
+
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
 | 第 29 条，个人储蓄存款四项原则（存款自愿、取款自由、存款有息、为存款人保密） | `voluntary`、`withdrawalFree`、`interestBearing`、`confidentiality` | `voluntary_principle`、`withdrawal_free_principle`、`interest_bearing_principle`、`confidentiality_principle`、`four_deposit_principles` |

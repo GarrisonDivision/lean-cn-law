@@ -28740,6 +28740,8 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankAccountability.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankAccountability.lean)，覆盖第 73 条第 1 款、第 84 至 90 条及第 92 至 95 条。是否构成犯罪、损失与违法所得数额、情节轻重均属司法或行政认定。第 73 条第 2 款与第 79 条由 [`CommercialBankFines.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankFines.lean) 覆盖，本模块不重复。
 
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankAccountability`，命名空间 `CnLaw.Semantics.CommercialBankAccountability`。
+
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
 | 第 73 条第 1 款，四项财产损害情形、迟延履行利息及其他民事责任 | `civilLiabilityGroundCount`、`delayInterest` | `civil_liability_ground_count`、`delay_interest_zero_days`、`delay_interest_monotone_days`、`delay_interest_positive`、`article73_civil_liability_axes` |
@@ -28751,13 +28753,15 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 | 第 92、93、94 条，外资银行、信用合作社、邮政企业的适用 | `foreignBankTypeCount`、`creditCoopTypeCount`、`thisLawAppliesToPostalBusiness` | `foreign_bank_type_count`、`foreign_bank_application`、`credit_coop_type_count`、`credit_coop_listed_business_count`、`credit_coop_application`、`postal_enterprise_covered`、`postal_business_application` |
 | 第 95 条，施行日期 2015 年 10 月 1 日 | `effectiveYear`、`effectiveMonth`、`effectiveDay`、`effectiveDateCode` | `effective_date_values`、`effective_date_code` |
 
-解释空白：第 84 至 88 条“构成犯罪的，依法追究刑事责任；尚不构成犯罪的”以刑事司法机关与主管机关判断为衔接点；第 89 条“区别不同情形”“一定期限直至终身”的裁量基准待实施细则填补；第 89 条第二款罚款幅度按含本数读取。政策留白：终身禁业与情节裁量属监管裁量设计，不计为立法缺陷。本批次未发现新的自相矛盾条文（`legislativeDefect` 为 0）。
+解释空白：第 84 至 88 条“构成犯罪的，依法追究刑事责任；尚不构成犯罪的”以刑事司法机关与主管机关判断为衔接点；第 89 条“区别不同情形”“一定期限直至终身”的裁量基准待实施细则填补；第 89 条第二款罚款幅度按含本数读取。政策留白：终身禁业与情节裁量属监管裁量设计，不计为立法缺陷。本批次未发现新的自相矛盾条文（立法技术瑕疵为 0）。
 
 ---
 
 ## 商业银行法：存款人保护与存款业务规则
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankDeposits.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankDeposits.lean)，覆盖第 29、30、31、32、33、56、58 条。存款利率上下限、准备金比例、是否具备法定例外、实际存款与实缴金额均由主管机关规定或由外部事实核定。
+
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankDeposits`，命名空间 `CnLaw.Semantics.CommercialBankDeposits`。
 
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
@@ -28777,6 +28781,8 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankEntry.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankEntry.lean)，覆盖第 2、11、12、13、19、23、24、28 条及第 3 条业务范围列举。机构类型、实缴资本、总行资本金与分支机构营运资金、停业是否具有正当理由、股份比例均属外部核定事实。
 
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankEntry`，命名空间 `CnLaw.Semantics.CommercialBankEntry`。
+
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
 | 第 13 条，注册资本三档最低限额（全国性十亿元、城市一亿元、农村五千万元）、实缴要求与监管调整下限 | `nationalFloor`、`cityFloor`、`ruralFloor`、`paidInRequired`、`adjustNotBelowFloor`、`eligible` | `national_floor_value`、`city_floor_value`、`rural_floor_value`、`rural_lt_city`、`city_lt_national`、`rural_lt_national`、`all_floors_positive`、`paid_in_required`、`adjustment_floor_guard`、`eligible_iff`、`eligible_monotone`、`eligible_antisymm`、`below_floor_rejected`、`national_boundary_witnesses`、`city_boundary_witnesses`、`rural_boundary_witnesses`、`national_eligible_implies_city_floor` |
@@ -28792,6 +28798,8 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 ## 商业银行法：治理、分支机构与财务会计规则
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankGovernance.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankGovernance.lean)，覆盖第 4、17、18、22、24、27、54 至 63 条。董事及高级管理人员任职禁止事由是否成立、会计资料是否真实完整、检查是否出示合法证件等由外部核定。
+
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance`，命名空间 `CnLaw.Semantics.CommercialBankGovernance`。
 
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
@@ -28814,6 +28822,8 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankLending.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankLending.lean)，覆盖第 35、36、37、38、39、40、41、42、43、45、46 条。贷款审查、借款人资信、是否确能偿还、担保物评估、关系人身份、比率分子分母口径、抵质押物取得日与处分日均属外部核定事实。
 
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankLending`，命名空间 `CnLaw.Semantics.CommercialBankLending`。
+
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
 | 第 35 条，贷前审查三查与审贷分离 | `reviewFieldCount`、`separatedReview`、`approvalAllowed` | `review_three_fields`、`review_separation_required`、`approval_allowed_iff`、`same_person_cannot_approve`、`different_person_may_approve` |
@@ -28832,6 +28842,8 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 ## 商业银行法：设立申请、许可业务与营业规则
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankOperations.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankOperations.lean)，覆盖第 7、14、15、16、20、21、25、26、44、45、48、49、52、53 条。申请是否齐备、期限是否遵守、工作人员行为是否落入禁止情形，均属事实认定。
+
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankOperations`，命名空间 `CnLaw.Semantics.CommercialBankOperations`。
 
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
@@ -28855,6 +28867,8 @@ orderedBoth 表示县级以上地方人民政府已责令限期拆除并恢复�
 ## 商业银行法：接管、终止与行政责任结构
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankSupervision.lean`](../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankSupervision.lean)，覆盖第 64 至 72 条、第 74 至 83 条。是否发生信用危机、违法所得数额、情节是否特别严重等事实由主管机关或法院核定。
+
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision`，命名空间 `CnLaw.Semantics.CommercialBankSupervision`。
 
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |

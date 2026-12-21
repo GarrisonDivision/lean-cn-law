@@ -2,6 +2,8 @@
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankOperations.lean`](../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankOperations.lean)，覆盖第 7、14、15、16、20、21、25、26、44、45、48、49、52、53 条。申请是否齐备、期限是否遵守、工作人员行为是否落入禁止情形，均属事实认定。
 
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankOperations`，命名空间 `CnLaw.Semantics.CommercialBankOperations`。
+
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
 | 第 7 条，贷前资信审查、担保与按期收回；担保要求与第 36 条但书衔接 | `creditReviewRequired`、`guaranteeRequired`、`repaymentProtected` | `credit_review_required`、`guarantee_and_repayment_protected`、`article7_obligations` |

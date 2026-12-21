@@ -2,6 +2,8 @@
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankAccountability.lean`](../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankAccountability.lean)，覆盖第 73 条第 1 款、第 84 至 90 条及第 92 至 95 条。是否构成犯罪、损失与违法所得数额、情节轻重均属司法或行政认定。第 73 条第 2 款与第 79 条由 [`CommercialBankFines.lean`](../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankFines.lean) 覆盖，本模块不重复。
 
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankAccountability`，命名空间 `CnLaw.Semantics.CommercialBankAccountability`。
+
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
 | 第 73 条第 1 款，四项财产损害情形、迟延履行利息及其他民事责任 | `civilLiabilityGroundCount`、`delayInterest` | `civil_liability_ground_count`、`delay_interest_zero_days`、`delay_interest_monotone_days`、`delay_interest_positive`、`article73_civil_liability_axes` |
@@ -13,4 +15,4 @@
 | 第 92、93、94 条，外资银行、信用合作社、邮政企业的适用 | `foreignBankTypeCount`、`creditCoopTypeCount`、`thisLawAppliesToPostalBusiness` | `foreign_bank_type_count`、`foreign_bank_application`、`credit_coop_type_count`、`credit_coop_listed_business_count`、`credit_coop_application`、`postal_enterprise_covered`、`postal_business_application` |
 | 第 95 条，施行日期 2015 年 10 月 1 日 | `effectiveYear`、`effectiveMonth`、`effectiveDay`、`effectiveDateCode` | `effective_date_values`、`effective_date_code` |
 
-解释空白：第 84 至 88 条“构成犯罪的，依法追究刑事责任；尚不构成犯罪的”以刑事司法机关与主管机关判断为衔接点；第 89 条“区别不同情形”“一定期限直至终身”的裁量基准待实施细则填补；第 89 条第二款罚款幅度按含本数读取。政策留白：终身禁业与情节裁量属监管裁量设计，不计为立法缺陷。本批次未发现新的自相矛盾条文（`legislativeDefect` 为 0）。
+解释空白：第 84 至 88 条“构成犯罪的，依法追究刑事责任；尚不构成犯罪的”以刑事司法机关与主管机关判断为衔接点；第 89 条“区别不同情形”“一定期限直至终身”的裁量基准待实施细则填补；第 89 条第二款罚款幅度按含本数读取。政策留白：终身禁业与情节裁量属监管裁量设计，不计为立法缺陷。本批次未发现新的自相矛盾条文（立法技术瑕疵为 0）。

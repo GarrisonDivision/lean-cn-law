@@ -2,6 +2,8 @@
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankEntry.lean`](../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankEntry.lean)，覆盖第 2、11、12、13、19、23、24、28 条及第 3 条业务范围列举。机构类型、实缴资本、总行资本金与分支机构营运资金、停业是否具有正当理由、股份比例均属外部核定事实。
 
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankEntry`，命名空间 `CnLaw.Semantics.CommercialBankEntry`。
+
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
 | 第 13 条，注册资本三档最低限额（全国性十亿元、城市一亿元、农村五千万元）、实缴要求与监管调整下限 | `nationalFloor`、`cityFloor`、`ruralFloor`、`paidInRequired`、`adjustNotBelowFloor`、`eligible` | `national_floor_value`、`city_floor_value`、`rural_floor_value`、`rural_lt_city`、`city_lt_national`、`rural_lt_national`、`all_floors_positive`、`paid_in_required`、`adjustment_floor_guard`、`eligible_iff`、`eligible_monotone`、`eligible_antisymm`、`below_floor_rejected`、`national_boundary_witnesses`、`city_boundary_witnesses`、`rural_boundary_witnesses`、`national_eligible_implies_city_floor` |

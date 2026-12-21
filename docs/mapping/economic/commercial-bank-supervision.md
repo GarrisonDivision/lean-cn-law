@@ -2,6 +2,8 @@
 
 [《中华人民共和国商业银行法》](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126)（2015 年 8 月 29 日第二次修正，2015 年 10 月 1 日施行）。模型位于 [`CommercialBankSupervision.lean`](../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankSupervision.lean)，覆盖第 64 至 72 条、第 74 至 83 条。是否发生信用危机、违法所得数额、情节是否特别严重等事实由主管机关或法院核定。
 
+模块 `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision`，命名空间 `CnLaw.Semantics.CommercialBankSupervision`。
+
 | 条文及核验范围 | 模型字段 | 定理 |
 | --- | --- | --- |
 | 第 64 条，信用危机或严重经营风险触发接管 | `takeoverAllowed` | `takeover_iff`、`takeover_requires_both` |
