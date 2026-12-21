@@ -418,7 +418,7 @@ theorem fraud49_fine_band (a : Option FraudActor49) (p : Bool) (n : Nat) :
     | some actor => cases actor <;> simp [fraud49]
   · simp [fraud49]
 
-@[legal_auxiliary "第49条无附加身份、非医师且骗取 100 分的可达算例"]
+/-- 第49条无附加身份、非医师且骗取 100 分的可达算例；结论引用已绑定的 `fraud49` 模型。 -/
 private theorem fraud49_no_extra_identity_sample :
     fraud49.expected none .established 100 false =
       some ⟨100, 200, 500, false, none, false, none, false, false⟩ := by
