@@ -1,5 +1,7 @@
 ## Maritime Law Chapter 3 — Crew: the Master's Powers, Abandonment Order and Agency Rules
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew`.
+
 Chapter 3 "Crew" (Articles 33–42, 10 articles) is modelled in `MaritimeCrew.lean` (25 theorems), covering all of Articles 33 to 42; Section 1 general provisions (33–36) and Section 2 the master (37–42).
 
 ### Scope of crew (Article 33)
@@ -52,6 +54,18 @@ Article 42 provides only that where the master dies or is for some reason unable
 ### Modelling boundaries
 
 "Suspected of unlawful or criminal activity", "other necessary measures", "scope of authority", "the relevant quarters", "family members", "sinking or destruction is inevitable" and "endangering the safety of persons on board and property" are matters of fact or to be defined by other norms; they are carried by `Bool` parameters or enumerations, without unfolding the determination process. "Other persons on board" in Article 37(2) and Article 40(1) is carried by `OnboardRole.otherOnboard`, without deciding whether they are "serving persons" under Article 33. Special rules on the master's powers in the chapters on carriage of goods, salvage, collision and general average are not repeated here. Matters delegated to subordinate legislation, such as certificate standards and crew labour and social security, are represented only as interfaces.
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| Scope of crew (Article 33) | `is_crew_iff`, `crew_includes_master_and_excludes_non_serving` |
+| Certificate requirements and delegation (Articles 34, 35) | `chinese_crew_certificate_requirement`, `foreign_crew_certificate_outside_paragraph_one`, `foreign_crew_on_chinese_ship_covered`, `chinese_international_voyage_seafarer_book`, `certificate_standards_delegated` |
+| Employment contract and referral (Article 36) | `labor_contract_and_delegation` |
+| The master's powers (Articles 37–39) | `order_within_scope_binds_onboard`, `order_outside_scope_not_binding`, `master_protects_all_objects`, `master_confine_power`, `two_signers_sufficient`, `vital_records_and_inventory`, `will_attested` |
+| Rescue and abandonment order (Article 40) | `rescue_duty_when_endangered`, `abandon_only_when_inevitable`, `evacuation_strict_stages`, `evacuation_order_total`, `master_last_and_same_class_tie`, `pre_departure_measures_due` |
+| Pilot and the master's responsibility (Article 41) | `pilot_does_not_discharge_command` |
+| Boundaries of the agency rule and interpretive gaps (Article 42) | `highest_deck_officer_may_act`, `new_master_before_next_departure` |
 
 ### Statute and model registration
 

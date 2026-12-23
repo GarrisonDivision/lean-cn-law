@@ -1,5 +1,7 @@
 ## Maritime Law Chapter 11 Liability Limitation: Eligible Subjects, Tiered Tonnage Limits, Passenger Limit and the Article 221 Aggregation Gap
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeLiabilityLimitation`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeLiabilityLimitation`.
+
 Chapter 11 (Articles 213–224, 12 articles) is formalised in `MaritimeLiabilityLimitation.lean` (71 theorems), covering all 12 articles.
 
 ### Eligible subjects, third parties and conduct bar (Articles 213–215, 218)
@@ -45,6 +47,17 @@ Article 222: `fundAmount limit interest = limit + interest`, with `fund_exceeds_
 1. Article 222 specifies the interest period "from the date of the occurrence to the date of constitution of the fund" but not the rate or method of computation; this is left to external assessment and is an interpretive gap.
 2. Under Article 219, the priority interaction between the paragraph 3 personal-injury shortfall and paragraph 4 port-facility claims is qualified by "without prejudice to paragraph 3"; the ranking between the shortfall and other non-personal claims is not further specified. The module records the shortfall only as a pari passu claimant.
 3. The standards for "the owner or salvor is liable for that person's act or fault" (Article 214) and "recklessly with knowledge that such loss would probably result" (Article 218) are external facts.
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| Eligible subjects, third parties and conduct bar (Articles 213–215, 218) | `third_party_may_limit_when_owner_liable`, `insurer_shares_insured_limit`, `intentional_or_reckless_bars_limitation` |
+| Limitable claims and exclusions (Articles 216, 217) | `limitable_claim_list_has_four`, `every_limitable_claim_listed`, `prevention_item_contracted_reward_excluded`, `prevention_item_without_contracted_reward`, `excluded_claim_list_has_six`, `every_excluded_claim_listed`, `exclusion_overrides_listing`, `conduct_bar_overrides_listing` |
+| Tiered tonnage limits (Article 219) | `tonnage_limit_300_base`, `tonnage_limit_1500`, `tonnage_limit_2000`, `tonnage_limit_2001`, `tonnage_limit_30000`, `tonnage_limit_70000`, `personal_is_twice_non_personal`, `personal_tonnage_monotone`, `min_excess_monotone`, `non_personal_tonnage_monotone`, `personal_linear_within_second_tier`, `tonnage_limit_rises_with_tonnage`, `cumulative_segments_not_flat_tier`, `personal_exact_increment_below_500`, `personal_exact_increment_500_to_2000`, `personal_exact_increment_2000_to_30000`, `personal_exact_increment_30000_to_70000`, `personal_exact_increment_above_70000`, `non_personal_exact_increment_below_500`, `non_personal_exact_increment_500_to_2000`, `non_personal_exact_increment_2000_to_30000`, `non_personal_exact_increment_30000_to_70000`, `non_personal_exact_increment_above_70000`, `personal_limit_formula_to_500`, `personal_limit_formula_500_to_2000`, `personal_limit_formula_2000_to_30000`, `personal_limit_formula_30000_to_70000`, `personal_limit_formula_above_70000`, `tonnage_limit_70001_exact`, `non_ship_salvor_uses_1500_ton_limit`, `shortfall_zero_when_limit_covers`, `shortfall_joins_property_fund` |
+| Passenger limit and its relation to Article 115 (Article 220) | `passenger_accident_limit_ten`, `art115_per_passenger_limit_is_175000`, `passenger_limits_relation` |
+| The Article 221 aggregation gap: `interpretiveGap` (required registration) | `art221_three_readings_differ`, `art221_binds_total_claims_against_all_responsible` |
+| Limitation fund, release of security and set-off (Articles 222–224) | `fund_exceeds_limit_with_interest`, `fund_established_by_one_deemed_by_all`, `fund_bars_rights_against_property`, `fund_releases_security`, `setoff_limit_applies_to_net_difference`, `setoff_changes_amount_under_limit`, `setoff_equal_claims_zero`, `fund_distribution_numerators_conserve` |
 
 ### Legal source and model registration
 

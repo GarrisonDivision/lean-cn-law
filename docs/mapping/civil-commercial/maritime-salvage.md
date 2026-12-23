@@ -1,5 +1,7 @@
 ## 《海商法》第九章海难救助：无效果无报酬、报酬上限与特别补偿
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeSalvage`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeSalvage`。
+
 第九章（第一百八十至二百零一条，22 条）落地 `MaritimeSalvage.lean`（137 条定理），覆盖全部 22 条。
 
 ### 适用范围、用语与排除（第一百八十至一百八十三条）
@@ -54,13 +56,29 @@
 
 同一船舶所有人的船舶之间的救助适用本章（`salvageEligibleByOwnership`、`same_owner_ships_salvage_covered`、`different_owner_ships_salvage_covered`）；国家有关主管机关从事或者控制的救助作业，救助方享受本章的权利和补偿（`stateAuthorityOperationCovered`、`state_authority_salvage_covered`、`non_state_authority_operation_outside_article_201`）。
 
-### 发现的解释空白（均登记为 `interpretiveGap`，不作立法缺陷）
+### 发现的待补解释空白（均不作立法技术瑕疵）
 
 1. **第一百九十一条第二款「增加部分不得超过救助费用的百分之一百」的基数**：是全部增加相对 100% 基础合计不超过 100%（总上限 200%），还是在环境效果增加的 30% 之上进一步增加不超过 100%（合计 230%）。`specialCompensation` 采用 200% 读法；`cap_readings_differ` 证明两读法数值不同。
 2. **第一百九十二条按获救价值比例承担的取整**：报酬 100、三个获救价值各为 1 时每人 33、合计 99，出现尾差（`apportion_rounding_shortfall`），条文未定取整口径。
 3. **第一百九十九条「获救满九十日」的起算点**：自救助作业结束、财产到达或者交付起算，条文未明；`auction_start_date_readings_differ` 证明同一事实日在不同起算点下结论不同。
 4. **第一百九十五条第（一）项「不属于履行上述义务的特殊劳务」的边界**：同一劳务是否落入特殊劳务的两种认定直接决定有无救助款项请求权（`special_service_classification_changes_eligibility`）。
 5. **第一百九十四条「合理的份额」**：无计算公式，条文只要求「合理」；`lifeSalvageShare` 以不超过救助款项总额的份额模型记录，具体数额属裁量。
+
+### 核心定理索引
+
+| 专题节 | 定理 |
+|---|---|
+| 适用范围、用语与排除（第一百八十至一百八十三条） | `salvage_scope_outside_waters`、`salvage_scope_not_vessel_or_property`、`military_or_government_craft_excluded`、`article_185_mandatory`、`article_186_mandatory`、`article_187_mandatory`、`default_rule_displaced_by_contract`、`default_rule_applies_without_different_agreement`、`mandatory_rule_overrides_contract` |
+| 救助合同（第一百八十四、一百八十五条） | `ordinary_salvage_contract_not_voidable` |
+| 无效果无报酬（第一百八十八条） | `partial_effect_is_effect`、`no_effect_when_no_value`、`effect_achieved_iff_positive_value`、`effective_salvage_entitled`、`no_effect_without_exception_no_payment`、`no_effect_with_exception_still_entitled` |
+| 确定报酬的十项因素与报酬上限（第一百八十九条） | `reward_cap_le_salved_value`、`reward_within_cap_unchanged`、`reward_above_cap_reduced_to_salved_value`、`zero_salved_value_zero_reward`、`reward_cap_never_exceeds_claim` |
+| 获救价值的扣除与排除（第一百九十条） | `salved_value_le_gross`、`more_deductions_less_salved_value` |
+| 特别补偿（第一百九十一条） | `base_special_comp_equals_expense`、`court_maximum_is_twice_expense`、`base_within_environment_effect`、`environment_effect_within_court_maximum`、`special_comp_tier_example`、`special_comp_only_when_exceeds_reward`、`special_comp_payment_is_difference`、`special_comp_payment_le_special`、`total_payment_equals_max_with_effect`、`effective_payment_at_least_reward`、`no_effect_payment_only_special`、`environmental_salvage_no_effect_pays_expense`、`salvor_fault_may_reduce_special_comp`、`salvor_fault_may_forfeit_all_special_comp`、`no_fault_special_comp_intact`、`owner_keeps_recourse_right` |
+| 报酬的承担与多个救助方（第一百九十二、一百九十三条） | `apportion_by_value_conserves`、`value_share_200_of_1000`、`value_share_800_of_1000`、`value_shares_sum_to_reward`、`agreed_multi_salvor_reward_controls`、`no_agreement_court_or_arbitration` |
+| 人命救助、无报酬事由与过失（第一百九十四至一百九十六条） | `life_salvage_share_capped_by_pool`、`life_salvage_share_positive`、`salvor_misconduct_cancels_payment` |
+| 担保、先行支付与拍卖（第一百九十七至一百九十九条） | `removal_without_security_or_consent_prohibited`、`removal_with_security_allowed`、`removal_with_consent_allowed`、`interim_payment_reduces_security`、`more_interim_payment_less_security`、`auction_not_before_ninety_days`、`auction_at_ninety_days`、`no_auction_after_payment_or_security`、`auction_proceeds_conserved`、`surplus_refunded_to_salvee`、`salvor_recovers_shortfall`、`no_shortfall_when_proceeds_sufficient`、`escheat_not_before_one_year`、`escheat_after_one_year_unclaimed`、`claimed_property_not_escheated` |
+| 同一所有人的船舶与国家主管机关（第二百、二百零一条） | `same_owner_ships_salvage_covered`、`different_owner_ships_salvage_covered`、`state_authority_salvage_covered`、`non_state_authority_operation_outside_article_201` |
+| 发现的待补解释空白（均不作立法技术瑕疵） | `cap_readings_differ`、`apportion_rounding_shortfall`、`auction_start_date_readings_differ`、`special_service_classification_changes_eligibility` |
 
 ### 法源与模型登记
 

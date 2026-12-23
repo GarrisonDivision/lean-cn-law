@@ -1,5 +1,7 @@
 ## 《海商法》海上货物运输合同：承运人责任期间、双轨限额与总额封顶
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCargoCarriage`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCargoCarriage`。
+
 本批落地 `MaritimeCargoCarriage.lean`，覆盖第四章前三节（第四十三至七十二条，共 30 条）；
 第四节至第八节（运输单证、电子运输记录、货物交付、变更解除、多式联运）归 `MaritimeCargoDocuments`。
 模块 70 条定理，复用 `MaritimeCore` 的 `sdrToRmbFen` 与 `periodElapsed`，
@@ -56,7 +58,7 @@
 **解释空白**：第六十五条没有规定总限额在多个请求人之间如何分配（不存在按比例规则）。
 `splitWithinCap` 把限额任意切给第一人，`cap_does_not_determine_allocation` 证出
 (0, cap) 与 (cap, 0) 这两种同样满足总额 ≤ cap 的分配互不相同——条文不给出唯一分配，
-登记为 `interpretiveGap`，不当作立法缺陷。
+登记为待补解释空白，不当作立法技术瑕疵。
 
 第六十六条由 `recourse_does_not_raise_external_cap` 承接：内部追偿不改变对外限额。
 
@@ -98,6 +100,14 @@
 `shipperDeliveryDuty`、`shipperMisstatementLiable`、`dangerNoticeComplete`、`dangerDisposalRight`、
 `consentedCargoStillDisposable`、`gaSharingSurvivesDangerDisposal`、`freightOwedByConsignee`、
 `shipperLiableForCarrierLoss`。
+
+### 核心定理索引
+
+| 专题节 | 定理 |
+|---|---|
+| 第五十七条：双轨限额取高与临界点 | `cargo_limit_is_max_of_two_tracks`、`cargo_limit_is_one_of_two_tracks`、`cargo_limit_monotone_pieces`、`cargo_limit_monotone_weight`、`cargo_limit_rmb_monotone`、`cargo_limit_scales_with_pieces`、`max_mul_right`、`density_cutoff_piece_wins`、`density_cutoff_weight_wins`、`density_breakpoint_exact`、`container_declared_pieces_counted`、`container_undeclared_is_one_piece`、`container_declaration_sensitivity`、`undeclared_container_plus_appliance_two_units`、`declared_value_overrides_limit`、`no_declaration_uses_default_limit` |
+| 第六十五条：总额封顶与合成顺序 | `total_cap_last_respects_cap`、`total_cap_last_le_cap_first`、`cap_order_matters`、`min_step`、`mem_le_sum`、`first_cap_map_eq`、`cap_first_eq`、`cap_does_not_determine_allocation`、`recourse_does_not_raise_external_cap` |
+| 第四十七条：责任期间与第五十二条的免责结构 | `container_period_from_receipt_to_delivery`、`noncontainer_period_from_loading_to_discharge`、`period_depends_on_packing`、`agreement_expands_noncontainer`、`exemption_list_has_twelve`、`nautical_fault_and_fire_exempt_abroad_only`、`remaining_ten_causes_exempt_in_both`、`carrier_bears_burden_except_fire`、`fire_burden_not_on_carrier`、`twelfth_catchall_requires_no_fault`、`only_fire_has_carrier_fault_exception`、`fire_exemption_lost_on_carrier_fault`、`live_animal_exemption_requires_both_proofs`、`deck_carriage_lawful_iff`、`deck_exemption_requires_lawful_deck_carriage`、`deck_agreement_without_bill_not_against_good_faith`、`mixed_cause_limited_to_liable_share`、`actual_value_two_valued`、`indemnity_never_exceeds_actual_value`、`liability_limit_stripping_changes_outcome` |
 
 ### 法源与模型登记
 

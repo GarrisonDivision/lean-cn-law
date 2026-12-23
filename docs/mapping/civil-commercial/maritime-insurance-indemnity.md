@@ -1,5 +1,7 @@
 ## 《海商法》第十三章后半海上保险赔偿与给付：全损三分、委付代位与赔偿上限
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceIndemnity`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceIndemnity`。
+
 第十三章后半（第二百六十三至二百八十二条，20 条）落地 `MaritimeInsuranceIndemnity.lean`（49 条定理），覆盖第四节保险人的责任（第 263 至 270 条）、第五节保险标的的损失和委付（第 271 至 276 条）、第六节保险赔偿的支付（第 277 至 282 条）。赔偿上限与比例结构衔接前一模块 `MaritimeInsuranceContract.lean` 的 `effectiveInsuredAmount = min 保险金额 保险价值`（第 244 条）。
 
 ### 及时支付、赔偿上限与不足额比例（第 263、264 条）
@@ -48,6 +50,19 @@
 6. **解释空白（第 279、280 条「相应扣减」数额）**：条文只规定可以相应扣减/抵扣，未给出扣减数额的确定规则；本模块以扣减额、已从第三人取得赔偿额作为输入参数。
 7. **建模口径（第 265 条）**：每次事故赔付以有效保险金额为限，不重复展开第 264 条的不足额比例；「部分损失后未经修复又发生全部损失」中的「全部损失」以外部 Bool 输入承载其判别结果。
 8. 是否故意、是否适航、是否知道或者应当知道、是否合同另有约定、费用是否必要且合理等属外部认定的事实，只以 Bool 输入承载，不展开证明。
+
+### 核心定理索引
+
+| 专题节 | 定理 |
+|---|---|
+| 及时支付、赔偿上限与不足额比例（第 263、264 条） | `loss_indemnity_le_sum_insured`、`proportional_partial_payable_le_loss`、`full_insurance_partial_loss_recovery` |
+| 多次事故的累积（第 265 条） | `aggregate_can_exceed_sum_insured`、`unrepaired_partial_then_total_loss_pays_total` |
+| 施救费用、共同海损分摊与除外责任（第 266 至 270 条） | `sue_and_labour_le_cap`、`sue_and_labour_paid_in_addition`、`sue_and_labour_expense_can_exceed_indemnity`、`general_average_full_insurance_pays_full`、`general_average_under_insurance_proportional`、`intentional_loss_not_paid`、`cargo_statutory_exclusions`、`cargo_agreement_overrides_exclusions`、`unseaworthiness_exclusion_and_time_policy_exception`、`freight_insurance_applies_ship_exclusion_rule` |
+| 损失三分与实际全损（第 271、273、274 条） | `actual_total_loss_three_causes`、`partial_loss_iff_not_total`、`loss_kind_exhaustive`、`missing_sixty_days_deemed_actual_total_loss`、`missing_before_sixty_not_deemed`、`missing_contract_override` |
+| 推定全损的临界判据（第 272 条） | `ship_constructive_total_loss_boundary_strict`、`cargo_constructive_total_loss_boundary_strict`、`constructive_total_loss_when_inevitable` |
+| 委付（第 275、276 条） | `accepted_abandonment_transfers_all_rights_and_duties` |
+| 代位、扣减与退出（第 277 至 280 条） | `subrogated_claim_limited_to_indemnity_paid`、`abandonment_and_subrogation_transfer_different_objects`、`reduced_indemnity_le`、`third_party_offset_prevents_double_recovery`、`excess_recovery_refunded` |
+| 保险人放弃权利与全损后的权利取得（第 281、282 条） | `seven_day_notice_boundary`、`full_insurance_total_loss_acquires_all_rights`、`under_insurance_acquires_partial_rights`、`under_insurance_right_share_less_than_full` |
 
 ### 法源与模型登记
 

@@ -1,5 +1,7 @@
 ## Maritime Law — General Provisions, Conflict Rules and Supplementary Provisions: the Ship Definition, Flag and Conflict Rules
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeBasic`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeBasic`.
+
 Chapter 1 "General Provisions" (Articles 1–6, 6 articles), Chapter 15 "Application of Law in Foreign-related Relations" (Articles 295–305, 11 articles) and Chapter 16 "Supplementary Provisions" (Articles 306–310, 5 articles) are modelled in `MaritimeBasic.lean` (34 theorems), covering 22 articles. The corpus' actual chapter boundaries are 295–305 for Chapter 15 and 306–310 for Chapter 16; the calculation-unit conversion in Article 306 is already modelled in `MaritimeCore.lean` and is imported rather than duplicated.
 
 ### General provisions: sea carriage and the ship (Articles 2, 3)

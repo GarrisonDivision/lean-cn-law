@@ -1,5 +1,7 @@
 ## Maritime Law Chapter 14 — Time Bars: Period Types, 90-Day Recourse and Dual Caps
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTimeBar`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTimeBar`.
+
 Chapter 14 "Time Bars" (Articles 283–294, 12 articles) is modelled in `MaritimeTimeBar.lean` (52 theorems), covering all of Articles 283 to 294. Period arithmetic reuses `periodElapsed` from `MaritimeCore.lean`; one year is converted as 365 days and six months as 180 days, which is a modelling convention. Day-indexed expiry and suspension predicates take an **end-of-day snapshot only**; the cut-off moment on the last day (24:00, with no holiday extension) is modelled separately in minutes of the day (`lastDayCutoffMinute`, `timeBarExpiredAtLastDayMoment`, `suspensionOnLastDayMoment`).
 
 ### Period type × accrual point (Articles 283–292)
@@ -48,6 +50,16 @@ The long-stop is therefore not a separate period running on its own, but a ceili
 Chapter 14 regulates only the period, its accrual, suspension and interruption. It does not provide whether the substantive claim is extinguished upon expiry, nor, as Article 192 of the Civil Code does, that expiry yields a defence. `timeBarExpired` records only the fact that the period has expired (`time_bar_expired_iff`); it does not equate expiry with extinction of the claim. The effect is registered as an interpretive gap to be filled by the general rules of the Civil Code and judicial interpretation.
 
 Other modelling boundaries: periods are computed in days as `Nat`, without leap years or varying month lengths; day-indexed expiry and suspension predicates take an end-of-day snapshot only, while the last day's cut-off moment is modelled separately by minutes elapsed in the day (`minuteOfDay`; 24:00, fixed with no holiday extension and without distinguishing earlier business closing times); "knowledge or ought to have known", "force majeure or another obstacle", "conclusion of the relevant proceedings", and "settling the original compensation claim" are facts for external determination, carried as `Bool` or date parameters; the cross-reference in Article 288(3) to claims under Article 179 is registered for coverage only, without unfolding the liability structure of Article 179. The three-year cap in Article 285 applies only to the branch of death after disembarkation caused by an injury during carriage.
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| Period type × accrual point (Articles 283–292) | `dispute_forum_permitted_both`, `cargo_bar_one_year`, `passenger_bar_two_years`, `charter_bar_two_years`, `towage_bar_one_year`, `collision_bar_two_years`, `collision_recourse_bar_one_year`, `salvage_bar_two_years`, `general_average_bar_one_year`, `marine_insurance_bar_two_years`, `oil_pollution_bar_three_years`, `cargo_against_carrier_accrual`, `cargo_against_other_side_accrual`, `barredOn_iff_period_elapsed` |
+| 90-day recourse time bar (Article 284(2)) | `cargo_recourse_triggered_of_expired`, `cargo_recourse_not_triggered_when_ample`, `recourse_extends_beyond_ordinary_expiry`, `ninety_days_shorter_than_cargo_year` |
+| Dual caps (three years under Article 285, six years under Articles 290 and 292) | `passenger_death_during_carriage`, `passenger_death_after_disembark_cap`, `passenger_death_cap_prevails`, `passenger_injury_baggage_from_disembark`, `general_average_expiry_le_six_year_cap`, `general_average_cap_prevails`, `general_average_ordinary_prevails`, `oil_pollution_expiry_le_six_year_cap`, `oil_pollution_cap_prevails`, `oil_pollution_ordinary_prevails` |
+| Suspension and interruption (Articles 293, 294) | `suspension_only_in_final_six_months`, `suspension_not_applied_before_final_six_months`, `suspension_only_before_expiry`, `suspension_not_applied_at_or_after_expiry`, `expired_and_suspended_disjoint`, `cargo_two_hundred_ninety_three_boundary_regression`, `last_day_cutoff_value`, `last_day_morning_not_expired`, `last_day_one_minute_before_cutoff_still_suspends`, `last_day_at_cutoff_expired`, `last_day_morning_obstacle_still_suspends`, `last_day_after_cutoff_obstacle_no_suspension`, `last_day_morning_and_after_cutoff_not_equivalent`, `last_day_morning_not_excluded_by_end_of_day_snapshot`, `suspension_full_six_months_boundary`, `interruption_ground_count`, `arrest_application_is_interruption_ground`, `arrest_interrupts_on_application_date`, `suit_restarts_after_procedure_end`, `interruption_restart_gives_full_period` |
+| Effect of expiry and interpretive gaps | `time_bar_expired_iff` |
 
 ### Statute and model registration
 

@@ -1,5 +1,7 @@
 ## 《海商法》第七章海上拖航合同与第八章船舶碰撞：例外免责、碰撞责任四分与对第三人二分
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTowageAndCollision`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTowageAndCollision`。
+
 第七章（第一百六十四至一百七十三条，10 条）与第八章（第一百七十四至一百七十九条，6 条）共 16 条。本批落地 `MaritimeTowageAndCollision.lean`（117 条定理），覆盖两章全部 16 条。
 
 ### 拖航合同的成立、义务与终止
@@ -61,7 +63,7 @@
 
 碰撞损害赔偿请求进入船舶优先权。`collisionSecurityOrder` 直接复用 `MaritimeShipSecurity.securityPrecedes`，`collision_does_not_change_security_order` 证明碰撞中的比例责任不改变四类担保物权的受偿序，`collision_maritime_lien_precedes_ship_lien` 给出优先权先于船舶留置权的具体位次。
 
-### 发现的解释空白（均登记为 `interpretiveGap`，不作立法缺陷）
+### 发现的待补解释空白（均不作立法技术瑕疵）
 
 1. **平均责任的取整（第一百七十八条第一款末句）**：损失为奇数时，floor 与 ceiling 两种读法金额不同（`average_rounding_readings_diverge`），且 floor 读法两份份额之和不能守恒（`average_floor_does_not_conserve`）。条文未定取整口径。
 2. **「无法查明的原因」与「比例无法判定」的交界**：查明一船有过错、但无法查明另一船是否也有过错时，按 176 的零责任读法与按 178 的平均读法后果相反（`unclear_mutual_fault_classification_changes_outcome`）。

@@ -1,5 +1,7 @@
 ## Ship ownership under the Maritime Law: the four powers, registration against good faith, finance leases and vessels under construction
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipOwnership`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipOwnership`.
+
 Section 1 of Chapter II, "Ownership of Ships" (Articles 7–10, 4 articles), lands `MaritimeShipOwnership.lean` (34 theorems). This module fills a coverage gap: the fifteen earlier maritime modules cited Articles 7–10 without modelling them as a dedicated topic. Article 8 appeared only as a docstring cross-reference in `MaritimeShipCharter`; Article 13 (mortgage) belongs to `MaritimeShipSecurity`; Article 4 (registration for nationality) is already in `MaritimeBasic`. There is no overlap.
 
 ### Article 7: the four powers are a conjunction, not a menu
@@ -55,6 +57,17 @@ constructionShipOwner unclear agreed = .shipbuilder
 - The test for "good faith" in Article 8(1) (time, knowledge, proof) is not in the text.
 
 All of these are normative blanks (`interpretiveGap`) or external facts, not legislative defects.
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| Article 7: the four powers are a conjunction, not a menu | `ownership_needs_all_four`, `all_four_powers_yield_ownership`, `ownership_fails_if_any_power_missing` |
+| Article 8(1): registration is not a validity requirement; registration governs opposability | `all_four_ownership_changes_need_registration`, `no_ownership_change_is_exempt`, `registration_is_not_validity_requirement`, `unregistered_change_still_effective_but_unopposable`, `unregistered_cannot_oppose_good_faith`, `registered_can_oppose_good_faith`, `unregistered_may_oppose_bad_faith`, `opposable_iff_registered_or_not_good_faith`, `opposable_against_good_faith_iff_registered` |
+| Article 8(2): the lessor's two remedies are alternatives | `finance_lease_lessor_registration_rule`, `finance_lease_charterer_must_pay_rent`, `finance_lease_remedy_trigger_iff`, `finance_lease_no_remedy_before_conditions`, `finance_lease_remedies_share_trigger`, `finance_lease_two_remedies_are_electable` |
+| Article 8(3): writing for a transfer | `written_transfer_satisfies_form`, `oral_transfer_fails_form`, `transfer_writing_requirement_iff` |
+| Article 9: co-ownership registration and the three classes of enquirers | `all_three_coowner_kinds_eligible`, `coownership_registration_required`, `single_owner_is_not_coowned`, `unregistered_coownership_cannot_oppose_good_faith`, `all_three_query_subjects_may_query`, `query_right_held_by_all_three_subjects` |
+| Article 10: ownership of a ship under construction — conditional priority | `clear_agreement_controls`, `absent_or_unclear_goes_to_shipbuilder`, `construction_owner_cases`, `agreement_prevails_only_when_clear` |
 
 ### Source and model registration
 

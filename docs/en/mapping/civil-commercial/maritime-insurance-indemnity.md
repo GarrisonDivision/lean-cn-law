@@ -1,5 +1,7 @@
 ## Maritime Law, Chapter 13 (second half): indemnity and payment — the three-way loss division, abandonment, subrogation and the indemnity cap
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceIndemnity`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceIndemnity`.
+
 The second half of Chapter 13 (Articles 263–282, 20 articles) is modelled in `MaritimeInsuranceIndemnity.lean` (49 theorems), covering Section 4 on the insurer's liability (Articles 263–270), Section 5 on loss of the subject-matter insured and abandonment (Articles 271–276), and Section 6 on payment of indemnity (Articles 277–282). The indemnity cap and proportional structure connect to `effectiveInsuredAmount = min sumInsured insurableValue` in the preceding `MaritimeInsuranceContract.lean` (Article 244).
 
 ### Prompt payment, indemnity cap and under-insurance (Articles 263, 264)
@@ -48,6 +50,19 @@ Article 281 is carried by `insurerMayAbandonSubjectRightsToDischarge` (waiver of
 6. **Interpretive gap (amounts of "commensurate reduction" under Articles 279, 280)**: the text allows reduction and set-off without fixing how the amount is determined; the module takes the deduction amount and the amount already recovered from the third party as input parameters.
 7. **Modelling choice (Article 265)**: each accident's payment is capped at the effective insured amount without repeating Article 264's under-insurance proportion; whether the later loss is a "total loss" for the proviso is carried as a `Bool` input.
 8. Facts such as intention, seaworthiness, knowledge or ought-to-know, whether the contract otherwise provides, and whether expenses are necessary and reasonable are external facts carried only as `Bool` inputs.
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| Prompt payment, indemnity cap and under-insurance (Articles 263, 264) | `loss_indemnity_le_sum_insured`, `proportional_partial_payable_le_loss`, `full_insurance_partial_loss_recovery` |
+| Accumulation across several accidents (Article 265) | `aggregate_can_exceed_sum_insured`, `unrepaired_partial_then_total_loss_pays_total` |
+| Sue-and-labour expenses, general average contribution and exclusions (Articles 266–270) | `sue_and_labour_le_cap`, `sue_and_labour_paid_in_addition`, `sue_and_labour_expense_can_exceed_indemnity`, `general_average_full_insurance_pays_full`, `general_average_under_insurance_proportional`, `intentional_loss_not_paid`, `cargo_statutory_exclusions`, `cargo_agreement_overrides_exclusions`, `unseaworthiness_exclusion_and_time_policy_exception`, `freight_insurance_applies_ship_exclusion_rule` |
+| The three-way loss division and actual total loss (Articles 271, 273, 274) | `actual_total_loss_three_causes`, `partial_loss_iff_not_total`, `loss_kind_exhaustive`, `missing_sixty_days_deemed_actual_total_loss`, `missing_before_sixty_not_deemed`, `missing_contract_override` |
+| The critical test for constructive total loss (Article 272) | `ship_constructive_total_loss_boundary_strict`, `cargo_constructive_total_loss_boundary_strict`, `constructive_total_loss_when_inevitable` |
+| Abandonment (Articles 275, 276) | `accepted_abandonment_transfers_all_rights_and_duties` |
+| Subrogation, deductions and discharge (Articles 277–280) | `subrogated_claim_limited_to_indemnity_paid`, `abandonment_and_subrogation_transfer_different_objects`, `reduced_indemnity_le`, `third_party_offset_prevents_double_recovery`, `excess_recovery_refunded` |
+| The insurer's abandonment of rights and acquisition after total loss (Articles 281, 282) | `seven_day_notice_boundary`, `full_insurance_total_loss_acquires_all_rights`, `under_insurance_acquires_partial_rights`, `under_insurance_right_share_less_than_full` |
 
 ### Statute and model registration
 

@@ -1,5 +1,7 @@
 ## 《海商法》总则、涉外关系的法律适用与附则：船舶定义、国籍挂旗与冲突规范
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeBasic`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeBasic`。
+
 第一章「总则」（第一至六条，6 条）、第十五章「涉外关系的法律适用」（第二百九十五至三百零五条，11 条）与第十六章「附则」（第三百零六至三百一十条，5 条）落地 `MaritimeBasic.lean`（34 条定理），覆盖 22 条。语料的实际分章口径是：第十五章 295 至 305、第十六章 306 至 310；第三百零六条的计算单位换算已由 `MaritimeCore.lean` 建模，本模块 `import` 复用。
 
 ### 总则：海上运输与船舶（第二、三条）

@@ -1,5 +1,7 @@
 ## 《海商法》第十四章时效：期间类型、90 日追偿与双上限
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTimeBar`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTimeBar`。
+
 第十四章「时效」（第二百八十三至二百九十四条，12 条）落地 `MaritimeTimeBar.lean`（52 条定理），覆盖第二百八十三条至第二百九十四条全部条文。期间计算复用 `MaritimeCore.lean` 的 `periodElapsed`；一年按 365 日、六个月按 180 日换算为日数，属建模口径；按日索引的届满与中止判断只取日终快照，最后一日截止时刻（24:00，无节假日顺延）另以当日分钟数单列（`lastDayCutoffMinute`、`timeBarExpiredAtLastDayMoment`、`suspensionOnLastDayMoment`）。
 
 ### 期间类型 × 起算点（第二百八十三至二百九十二条）
@@ -48,6 +50,16 @@
 第十四章只规定期间、起算、中止与中断，未规定时效届满后实体请求权是否消灭，也未如《民法典》第 192 条那样规定届满产生抗辩权。`timeBarExpired` 只记录「期间已届满」这一事实（`time_bar_expired_iff`），不把届满等同于请求权消灭；效力问题登记为法源解释空白，留待《民法典》一般规则与司法解释填补。
 
 其他建模边界：期间以「日」为单位的 Nat 计算，不处理闰年与大小月；按日索引的届满与中止判断只取日终快照，最后一日以当日已过分钟数 `minuteOfDay` 单列截止时刻（24:00，固定无节假日顺延、不区分有业务时间的提前截止）；「知道或者应当知道」「不可抗力或者其他障碍」「有关程序终结」「解决原赔偿请求」等属外部认定的事实，以 Bool 或日期参数承载；第 288 条第三款对第 179 条请求权的准用只作覆盖登记，不展开第 179 条的责任构成。第 285 条三年上限只适用于「因运输期间内的伤害而导致旅客离船后死亡」的分支。
+
+### 核心定理索引
+
+| 专题节 | 定理 |
+|---|---|
+| 期间类型 × 起算点（第二百八十三至二百九十二条） | `dispute_forum_permitted_both`、`cargo_bar_one_year`、`passenger_bar_two_years`、`charter_bar_two_years`、`towage_bar_one_year`、`collision_bar_two_years`、`collision_recourse_bar_one_year`、`salvage_bar_two_years`、`general_average_bar_one_year`、`marine_insurance_bar_two_years`、`oil_pollution_bar_three_years`、`cargo_against_carrier_accrual`、`cargo_against_other_side_accrual`、`barredOn_iff_period_elapsed` |
+| 90 日追偿时效（第二百八十四条第二款） | `cargo_recourse_triggered_of_expired`、`cargo_recourse_not_triggered_when_ample`、`recourse_extends_beyond_ordinary_expiry`、`ninety_days_shorter_than_cargo_year` |
+| 双上限（第二百八十五条 3 年、第二百九十条 6 年、第二百九十二条 6 年） | `passenger_death_during_carriage`、`passenger_death_after_disembark_cap`、`passenger_death_cap_prevails`、`passenger_injury_baggage_from_disembark`、`general_average_expiry_le_six_year_cap`、`general_average_cap_prevails`、`general_average_ordinary_prevails`、`oil_pollution_expiry_le_six_year_cap`、`oil_pollution_cap_prevails`、`oil_pollution_ordinary_prevails` |
+| 中止与中断（第二百九十三、二百九十四条） | `suspension_only_in_final_six_months`、`suspension_not_applied_before_final_six_months`、`suspension_only_before_expiry`、`suspension_not_applied_at_or_after_expiry`、`expired_and_suspended_disjoint`、`cargo_two_hundred_ninety_three_boundary_regression`、`last_day_cutoff_value`、`last_day_morning_not_expired`、`last_day_one_minute_before_cutoff_still_suspends`、`last_day_at_cutoff_expired`、`last_day_morning_obstacle_still_suspends`、`last_day_after_cutoff_obstacle_no_suspension`、`last_day_morning_and_after_cutoff_not_equivalent`、`last_day_morning_not_excluded_by_end_of_day_snapshot`、`suspension_full_six_months_boundary`、`interruption_ground_count`、`arrest_application_is_interruption_ground`、`arrest_interrupts_on_application_date`、`suit_restarts_after_procedure_end`、`interruption_restart_gives_full_period` |
+| 时效的效力与解释空白 | `time_bar_expired_iff` |
 
 ### 法源与模型登记
 

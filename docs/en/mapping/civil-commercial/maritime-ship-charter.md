@@ -1,5 +1,7 @@
 ## Ship charter contracts under the Maritime Law: time charter, bareboat charter and statutory off-hire
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipCharter`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipCharter`.
+
 Chapter VI has 37 articles (127–163) in four sections. This batch lands `MaritimeShipCharter.lean` (122 theorems) covering Articles 127–128 and 138–163, 28 articles in all. The voyage-charter section (129–137) is not rebuilt: its substantive rules are supplied by Article 129(2), which refers to Chapter IV and is already modeled in `MaritimeCargoCarriage` and `MaritimeCargoDocuments`.
 
 ### General provisions: writing, and "this chapter is suppletive"
@@ -68,6 +70,17 @@ Two supporting pieces on the state of the ship: return condition is bounded by n
 4. **Effect of a mortgage set without the charterer's written consent under Article 160.** Paragraph 2 provides damages only; voidness versus validity-with-damages is unstated (`mortgage_without_consent_readings_diverge`).
 5. **Registration of a bareboat charter.** The chapter contains no occurrence of "registration" at all (`chapter_six_mentions_registration` is false for all four sections); Article 127 requires writing only, and Article 8 ties opposability to ownership. The effect of an unregistered bareboat charter against third parties therefore depends on ship-registration rules, and the two readings diverge (`bareboat_registration_readings_diverge`, `no_chapter_six_basis_for_registration`).
 6. **Who bears deductions exceeding the salvage award under Article 148.** The balance can go negative and the text does not say who bears it; the truncating reading records zero with the excess borne by nobody (`excess_deduction_is_undetermined`).
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| General provisions: writing, and "this chapter is suppletive" | `all_three_kinds_need_writing`, `oral_charter_fails_form`, `chapter_rules_are_default_only`, `default_rule_applies_without_agreement`, `chapter_six_has_one_void_clause`, `no_void_clause_in_time_or_bareboat` |
+| Eight structural differences between time and bareboat charter | `time_versus_bareboat_differences`, `time_charter_term_count`, `bareboat_term_count`, `speed_and_fuel_only_in_time`, `inspection_maintenance_insurance_termination_only_in_bareboat` |
+| Off-hire: a statutory default rule, and only in time charters | `off_hire_needs_full_24_hours`, `off_hire_hours_monotone`, `off_hire_is_fault_independent`, `persisting_unfitness_is_not_maintenance_breach`, `off_hire_deduction_conserves_total`, `off_hire_is_partial_not_full_waiver`, `off_hire_is_a_default_rule`, `off_hire_rule_not_imported`, `off_hire_statutory_only_in_time_charter`, `bareboat_statutory_off_hire_only_on_loss`, `dangerous_cargo_consent_not_imported`, `ownership_transfer_rule_not_imported`, `import_list_is_exactly_four` |
+| Bareboat charter and ship security interests | `owner_bears_arrest_from_title_and_debt`, `charterer_bears_own_operation_arrest`, `bareboat_does_not_alter_security_order`, `security_rank_independent_of_charter`, `lien_order_survives_bareboat`, `hire_lien_covers_three_targets`, `hire_lien_excludes_third_party_cargo`, `hire_lien_is_not_ship_lien`, `hire_lien_outside_security_ranking` |
+| Arrears, the last voyage, and the hire-purchase clause | `time_charter_termination_without_grace`, `day_seven_insufficient`, `day_eight_sufficient`, `same_default_different_grace`, `market_rate_dominates`, `contract_rate_is_floor`, `overrun_rate_not_below_contract`, `title_transfer_and_registration_are_distinct_relations`, `natural_wear_excluded`, `excessive_wear_breaches`, `redelivery_remedies_are_alternative`, `deduction_order_irrelevant`, `refund_and_used_are_complementary` |
+| Interpretive gaps found (all registered as `interpretiveGap`, not legislative defects) | `silence_reading_gap`, `arrest_off_hire_readings_diverge`, `market_rate_basis_diverges`, `mortgage_without_consent_readings_diverge`, `chapter_six_mentions_registration`, `bareboat_registration_readings_diverge`, `no_chapter_six_basis_for_registration`, `excess_deduction_is_undetermined` |
 
 ### Sources and model registration
 

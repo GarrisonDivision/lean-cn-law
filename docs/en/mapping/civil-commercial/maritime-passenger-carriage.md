@@ -1,5 +1,7 @@
 ## Maritime Law — contract of carriage of passengers by sea: carrier liability, passenger limits, and baggage rules
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimePassengerCarriage`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimePassengerCarriage`.
+
 This batch lands `MaritimePassengerCarriage.lean`, covering Chapter V (Articles 105 to 126,
 22 articles). The module has 49 theorems, reuses the period approach of `MaritimeCore`, and
 compares `MaritimeCargoCarriage.exemptIn` to prove the difference between the two chapters'
@@ -129,6 +131,16 @@ certificated passenger capacity times 175000 units of account. Their interaction
 known split in Article 221 over how to combine limits when one casualty produces both
 passenger personal injury and injury to crew or third parties, belongs to Chapter XI and is
 not registered here.
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| Basis of liability: fault liability plus two presumptions, with no nautical-fault exemption | `presumed_accident_categories_are_six`, `other_luggage_presumed_regardless_of_cause`, `claimant_bears_burden_outside_presumption`, `presumption_establishes_fault_and_rebuttal_clears`, `no_nautical_fault_exemption_passenger_chapter`, `passenger_intent_or_health_excuse` |
+| Passenger compensation limits (Article 115) and deductibles | `passenger_limits_values`, `passenger_limits_strictly_ordered`, `deductible_caps_are_300_and_135`, `self_carried_luggage_has_no_deductible`, `deductible_above_cap_invalid_below_valid`, `deductible_never_increases_compensation`, `written_agreement_never_lowers_limit`, `recovery_within_limit`, `intent_or_recklessness_forfeits_limit`, `each_party_forfeits_only_by_own_conduct` |
+| Contract, passenger duties, and baggage rules (Articles 105 to 114, 117) | `passenger_contract_requires_all_three`, `goods_escort_requires_carrier_consent`, `live_animals_excluded_from_luggage`, `ticket_voucher_is_evidence_not_constitutive`, `void_clause_kinds_are_four`, `void_clause_is_severable`, `port_facility_time_excluded`, `shuttle_leg_requires_fare_inclusion`, `self_carried_custody_extends_to_port`, `checked_luggage_period_requires_delivery`, `any_fare_irregularity_triggers_supplement`, `disembark_requires_refusal_and_claim_survives`, `dangerous_goods_disposable`, `disposal_without_liability_and_passenger_bears_damage`, `valuables_agreement_controls_cap`, `fifteenth_day_timely_and_sixteenth_late`, `joint_inspection_waives_written_notice`, `late_notice_deems_intact_unless_contrary_evidence` |
+| Responsible parties, joint liability, and insurance (Articles 118 to 126) | `defence_ignores_claimant_and_basis`, `servant_defence_follows_scope`, `delegation_does_not_reduce_carrier_liability`, `carrier_answers_for_actual_carrier_fault`, `chapter_binds_actual_carrier_and_servants`, `special_agreement_consent_split`, `joint_liability_requires_both_and_is_symmetric`, `aggregate_cap_bounds_total`, `mutual_recourse_preserved`, `insurance_or_guarantee_required`, `direct_claim_and_insurer_limit_survive`, `insurer_defences_bifurcation` |
+| Interpretive gap | `deposited_valuables_limit_category_gap` |
 
 ### Sources and model registration
 

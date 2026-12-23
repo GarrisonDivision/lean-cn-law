@@ -1,5 +1,7 @@
 ## 《海商法》第十章共同海损：构成要件、三套金额公式与分摊守恒
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeGeneralAverage`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeGeneralAverage`。
+
 第十章（第二百零二至二百一十二条，11 条）落地 `MaritimeGeneralAverage.lean`（50 条定理），覆盖全部 11 条。
 
 ### 共同海损的构成与排除（第二百零二条）
@@ -40,13 +42,26 @@
 
 第二百一十条：`interestBearing isSpecialSacrifice isAdvance = isSpecialSacrifice || isAdvance`，`special_sacrifice_bears_interest`、`advance_bears_interest` 证明共同海损特殊牺牲与垫付的共同海损特殊费用均应计息。第二百一十一条：`securityRequired` 记录经利害关系人要求提供担保（`security_required_on_request`）；`depositCustodianIsAdjuster` 记录保证金交由海损理算机构以保管人名义存入银行（`deposit_in_adjuster_name`）；`finalLiabilityAfterSecurity finalShare deposit = finalShare`，`security_does_not_change_final_liability` 证明保证金的提供、使用或者退还均不改变最终分摊责任。第二百一十二条：`adjustmentRuleEffective` 记录合同约定的理算规则优先（`contract_rule_prevails`），`chapterRuleApplies` 记录合同未约定时适用本章（`chapter_rule_without_contract`），合同约定了理算规则的排除本章适用（`contract_rule_excludes_chapter`）。
 
-### 发现的解释空白（均登记为 `interpretiveGap`，不作立法缺陷）
+### 发现的待补解释空白（均不作立法技术瑕疵）
 
 1. **第二百零八条「受益方」与未获救货物的分摊**：条文以「受益方」限定分摊主体，但分摊价值公式未明文扣除已灭失而未获救的货物。`nonSalvedCargoContributes` 以 `true` 表示只有获救受益方分摊、`false` 表示按分摊价值公式参加；`non_salved_cargo_readings_differ` 证明两种读法对同一未获救货物给出相反结论。
 2. **第二百零七条「合理的以新换旧的扣减额」**：只要求「合理」，无计算公式，属外部裁量。
 3. **第二百一十条利息的利率、起算与截止**：条文只说应当计算利息，未定利率、计息期间与起算点。
 4. **第二百零九条未申报、谎报、不正当低报的认定与举证**：认定标准与举证责任在第二百零五条一般规则之外如何衔接，条文未明。
 5. **第二百零三条「其他特殊情况」的外延**：与「意外、牺牲」并列的兜底情形边界未明。
+
+### 核心定理索引
+
+| 专题节 | 定理 |
+|---|---|
+| 共同海损的构成与排除（第二百零二条） | `general_average_requires_all_elements`、`general_average_without_common_danger`、`general_average_without_direct_loss`、`delay_loss_excluded`、`indirect_loss_excluded`、`pollution_loss_excluded`、`allowable_all_elements`、`excluded_loss_not_allowable` |
+| 避难港费用与代替费用（第二百零三条、第二百零四条） | `port_of_refuge_expenses_allowable`、`port_of_refuge_requires_safe_completion`、`port_of_refuge_requires_repair`、`port_of_refuge_items_count`、`substituted_expense_le_original`、`substituted_expense_le_additional`、`substituted_expense_within_original_keeps_additional`、`substituted_expense_exceeds_original_capped`、`substitution_requires_allowable_original` |
+| 举证责任与过失（第二百零五条、第二百零六条） | `claimant_bears_burden`、`unproven_claim_not_allowable`、`contribution_right_survives_fault`、`fault_defence_available` |
+| 三套共同海损牺牲金额公式（第二百零七条） | `ship_sacrifice_repair_le_cost`、`ship_sacrifice_unrepaired_le_estimated_repair`、`ship_sacrifice_total_loss_le_sound_value`、`cargo_sacrifice_lost_formula`、`cargo_sacrifice_damaged_sold_le_gross`、`freight_sacrifice_le_freight_lost`、`freight_sacrifice_zero_when_expenses_cover` |
+| 三套共同海损分摊价值公式与分摊守恒（第二百零八条） | `ship_contributory_sound_le_sound`、`ship_contributory_actual_at_least_actual`、`cargo_contributory_shipped_le_gross`、`passenger_luggage_not_contributory`、`contribution_numerators_sum`、`contribution_sum_eq_sacrifice_of_divides` |
+| 未申报、谎报与低报（第二百零九条） | `undeclared_cargo_participates`、`undeclared_cargo_sacrifice_excluded`、`underdeclared_actual_and_declared_basis` |
+| 利息、担保与理算规则（第二百一十至二百一十二条） | `special_sacrifice_bears_interest`、`advance_bears_interest`、`security_required_on_request`、`deposit_in_adjuster_name`、`security_does_not_change_final_liability`、`contract_rule_prevails`、`chapter_rule_without_contract`、`contract_rule_excludes_chapter` |
+| 发现的待补解释空白（均不作立法技术瑕疵） | `non_salved_cargo_readings_differ` |
 
 ### 法源与模型登记
 

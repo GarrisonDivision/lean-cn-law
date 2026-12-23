@@ -1,5 +1,7 @@
 ## 《海商法》第十三章前半海上保险合同：保险价值四套公式、保险金额上限、告知义务分层与保证条款时间切分
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceContract`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceContract`。
+
 第十三章前半（第二百四十至二百六十二条，23 条）落地 `MaritimeInsuranceContract.lean`（52 条定理），覆盖全部 23 条。本模块覆盖第一节一般规定（第 240 至 245 条）、第二节合同的订立、解除和转让（第 246 至 259 条）、第三节被保险人的义务（第 260 至 262 条）；第十三章第四节保险人的责任自第 263 条起，不在本模块范围内。
 
 ### 合同定义、内容与保险标的（第 240 至 242 条）
@@ -80,10 +82,25 @@
 
 1. 金额、保险价值、保险费、受损价值以「分」为单位的 Nat 整数记录，不设舍入；`premiumForPeriod` 以日费率乘期间天数承载第 253 条第二款的保费切分。
 2. 保险金额、保险费以约定为原则；第 243 条第一款的「书面约定」只以 `Option Nat` 区分有无约定，不展开书面形式效力。
-3. **解释空白（建模口径，`interpretiveGap`）**：第 261 条只明文规定「违反保证之前」与「违反保证之时至解除通知到达前」两个阶段的责任，未单独明示解除通知到达后的责任；本模块依合同解除的后果将 `afterRescissionNotice` 记为不承担保险责任，属条文未明示的衔接口径，登记为解释空白。
+3. **待补解释空白（建模口径）**：第 261 条只明文规定「违反保证之前」与「违反保证之时至解除通知到达前」两个阶段的责任，未单独明示解除通知到达后的责任；本模块依合同解除的后果将 `afterRescissionNotice` 记为不承担保险责任，属条文未明示的衔接口径，登记为解释空白。
 4. 第 248 条非故意不告知且责任开始后解除航次保险合同的，条文用「可以不退还保险费」；本模块以 `premiumRefundableOnRescission … = false` 记录保险人可不退，属授权性裁量，不是强制不退。
 5. 被保险人或者保险人是否「知道或者应当知道」、重要情况是否影响事故发生、保险责任是否开始、是否属于航次保险、合同是否另有约定、船舶转让是否取得同意、违反保证后是否纠正等属外部事实，只以 Bool 输入或者外部参数记录，不展开证明。
 6. 第 259 条第三款直接转致第 243 条第二款保险价值，本模块只以 `openCoverUsesStatutoryValueOnNegligentMisdeclaration` 记录该转致关系，具体数值由第 243 条的四套公式承载。
+
+### 核心定理索引
+
+| 专题节 | 定理 |
+|---|---|
+| 合同定义、内容与保险标的（第 240 至 242 条） | `contract_content_list_has_eight`、`every_contract_content_listed`、`insurable_subject_list_has_seven`、`every_insurable_subject_listed`、`maritime_insurance_accident_scope`、`original_insured_no_reinsurance_benefit_by_default` |
+| 保险价值：约定优先与四套法定公式（第 243 条） | `compensation_value_basis_agreed_or_statutory`、`ship_and_cargo_values_formula`、`freight_and_other_values_formula` |
+| 保险金额上限与超过部分无效（第 244 条） | `effective_amount_equals_insured_when_within`、`effective_amount_equals_value_when_excess`、`excess_part_void`、`excess_zero_when_within` |
+| 告知义务与分层后果（第 247、248 条） | `disclosure_duty_scope`、`insurer_known_unasked_or_after_conclusion_no_duty`、`intentional_nondisclosure_consequences`、`negligent_nondisclosure_additional_premium`、`premium_refund_rules_after_rescission`、`negligent_nondisclosure_liability`、`rescission_right_extinguished_after_thirty_days` |
+| 格式条款的提示说明义务（第 249 条） | `standard_clause_prompt_duty_trigger`、`standard_clause_effect_cases` |
+| 订约时已知标的损失或者不可能损失（第 250 条） | `known_loss_at_conclusion_and_impossible_loss` |
+| 重复保险（第 251 条） | `shares_conserve_payable`、`highest_insurable_value_dominates`、`maritime_double_uses_highest_contract_value`、`maritime_double_requires_sum_exceeds_highest_value`、`maritime_double_aggregate_capped`、`maritime_double_shares_conserve`、`excess_paid_insurer_recovers_from_others` |
+| 解除、转让与预约保险（第 252 至 259 条） | `insured_may_rescind_before_coverage`、`after_coverage_rescission_rules`、`rescission_premium_conserves`、`cargo_voyage_insurance_no_rescission_after_start`、`cargo_insurance_transfer_effects`、`ship_insurance_transfer_consent_and_timing`、`ship_transfer_rescission_premium_refund`、`open_cover_written_form_required`、`separate_policy_controls_on_inconsistency`、`open_cover_intentional_nondisclosure`、`open_cover_negligent_correction_and_default_rule` |
+| 保险费支付与保证条款（第 260、261 条） | `premium_payment_and_policy_issuance_rules`、`warranty_breach_time_split`、`warranty_rescission_requires_written_notice_delivery`、`warranty_breach_remedies` |
+| 通知与防止或者减少损失（第 262 条） | `accident_notice_and_mitigation_duties`、`expanded_loss_not_covered` |
 
 ### 法源与模型登记
 

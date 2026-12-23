@@ -1,5 +1,7 @@
 ## 《海商法》海上旅客运输合同：承运人责任、旅客限额与行李规则
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimePassengerCarriage`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimePassengerCarriage`。
+
 本批落地 `MaritimePassengerCarriage.lean`，覆盖第五章（第一百零五至一百二十六条，
 共 22 条）；模块 49 条定理，复用 `MaritimeCore` 的期间思路，并对照
 `MaritimeCargoCarriage.exemptIn` 证明两章免责结构的差异。
@@ -99,7 +101,7 @@
 「依据本法第一百一十五条的规定承担赔偿责任」，但第一百一十五条按「人身伤亡／自带行李／
 车辆（含车载行李）／其他行李」分档，交付保管的贵重物品归入自带行李（1800 计算单位）
 还是其他行李（2700 计算单位），条文未明示。`deposited_valuables_limit_category_gap`
-以两种归类的常量为参数证出其不相等，登记为 `interpretiveGap`，不作立法缺陷。
+以两种归类的常量为参数证出其不相等，登记为待补解释空白，不作立法技术瑕疵。
 
 ### 与第十一章限额体系的关系
 
@@ -107,6 +109,16 @@
 赔偿限额，第二百二十条是第十一章按「船舶证书载客定额 × 175000 计算单位」计算的事故
 限额，两者适用关系以及第二百二十一条关于同一事故同时产生旅客人身伤亡与船员、第三人
 人身伤亡时限额如何合并的已知口径分裂，属第十一章建模范围，本模块不越界登记。
+
+### 核心定理索引
+
+| 专题节 | 定理 |
+|---|---|
+| 责任基础：过错责任加两类过错推定，没有航海过失免责 | `presumed_accident_categories_are_six`、`other_luggage_presumed_regardless_of_cause`、`claimant_bears_burden_outside_presumption`、`presumption_establishes_fault_and_rebuttal_clears`、`no_nautical_fault_exemption_passenger_chapter`、`passenger_intent_or_health_excuse` |
+| 旅客赔偿限额（第一百一十五条）与免赔额 | `passenger_limits_values`、`passenger_limits_strictly_ordered`、`deductible_caps_are_300_and_135`、`self_carried_luggage_has_no_deductible`、`deductible_above_cap_invalid_below_valid`、`deductible_never_increases_compensation`、`written_agreement_never_lowers_limit`、`recovery_within_limit`、`intent_or_recklessness_forfeits_limit`、`each_party_forfeits_only_by_own_conduct` |
+| 合同、旅客义务与行李规则（第一百零五至一百一十四条、第一百一十七条） | `passenger_contract_requires_all_three`、`goods_escort_requires_carrier_consent`、`live_animals_excluded_from_luggage`、`ticket_voucher_is_evidence_not_constitutive`、`void_clause_kinds_are_four`、`void_clause_is_severable`、`port_facility_time_excluded`、`shuttle_leg_requires_fare_inclusion`、`self_carried_custody_extends_to_port`、`checked_luggage_period_requires_delivery`、`any_fare_irregularity_triggers_supplement`、`disembark_requires_refusal_and_claim_survives`、`dangerous_goods_disposable`、`disposal_without_liability_and_passenger_bears_damage`、`valuables_agreement_controls_cap`、`fifteenth_day_timely_and_sixteenth_late`、`joint_inspection_waives_written_notice`、`late_notice_deems_intact_unless_contrary_evidence` |
+| 责任主体、连带与保险（第一百一十八至一百二十六条） | `defence_ignores_claimant_and_basis`、`servant_defence_follows_scope`、`delegation_does_not_reduce_carrier_liability`、`carrier_answers_for_actual_carrier_fault`、`chapter_binds_actual_carrier_and_servants`、`special_agreement_consent_split`、`joint_liability_requires_both_and_is_symmetric`、`aggregate_cap_bounds_total`、`mutual_recourse_preserved`、`insurance_or_guarantee_required`、`direct_claim_and_insurer_limit_survive`、`insurer_defences_bifurcation` |
+| 解释空白 | `deposited_valuables_limit_category_gap` |
 
 ### 法源与模型登记
 

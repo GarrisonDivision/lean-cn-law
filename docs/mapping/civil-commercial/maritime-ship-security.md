@@ -1,5 +1,7 @@
 ## 《海商法》船舶物权的受偿顺序与共享内核
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore`、`CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore`、`CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity`。
+
 第十一章之外，海商法对同一船舶上竞合的担保物权给了三条各自独立的顺位规则：第十九条给抵押权内部的三段秩序，第二十三条给优先权内部的两层秩序，第三十条第三款只给一句相对位次。三条拼起来才是完整的受偿序。本批落地 `MaritimeCore.lean`（共享内核，30 条定理）与 `MaritimeShipSecurity.lean`（船舶物权，73 条定理）。
 
 ### 四类担保物权的受偿全序
@@ -34,7 +36,7 @@
 
 ### 发现的解释空白
 
-**已登记抵押权同一时间登记**（`same_registration_time_is_gap`）：第十九条第一项只说按登记时间先后，第三项的比例规则只给未登记的。登记时间相同时两条都不适用，第一项给不出唯一顺位。这是规则未覆盖而非条文自相矛盾，登记为 `interpretiveGap`，不当作 `legislativeDefect`。
+**已登记抵押权同一时间登记**（`same_registration_time_is_gap`）：第十九条第一项只说按登记时间先后，第三项的比例规则只给未登记的。登记时间相同时两条都不适用，第一项给不出唯一顺位。这是规则未覆盖而非条文自相矛盾，登记为待补解释空白，不当作立法技术瑕疵。
 
 **第二十三条但书的量词读法**（`hook_quantifier_readings_diverge`）：但书写「后于第一项至第三项发生」。全称读法（晚于全部三项）使顺位唯一；存在量词读法（晚于其中任一项）会出现「救助先于港口费、港口费先于工资、工资先于救助」的循环。本模块按全称读法建模，并把两读的分歧证成可比较的命题。取时点（工资 1、人身伤亡 3、港口规费 5、救助 4），全称读法不触发、存在读法触发，两读对「救助是否提到最前」给相反答案。
 
@@ -47,6 +49,19 @@
 标 `legal_auxiliary` 的是承载外部事实或编号的结构：`SdrRate`（汇率水平由国际货币基金组织发布，条文明文不规定其数值）、`ConversionDate`（三个基准日的枚举）、`Weighted`（权项编号与权重）、`Rank`（秩的载体）、`PeriodUnit`（日与小时的枚举），以及分配守恒的算术引理。判断依据是：这些结构换成别的表示，法条结论不变；反之 `sdrToRmbFen` 若改成除法或换成别的汇率基准，第三百零六条的结论立刻变。
 
 期间部分最实质的一条是 `bar_on_suspension_is_effective`：第二十八条第二款「一年期限不得中止或者中断」若允许中止，届满日必然后移，故「允许中止并以中止后日期为届满日」与该款不能同时成立。这把一句禁止性规定从注释变成了可检验的不相容。
+
+### 核心定理索引
+
+| 专题节 | 定理 |
+|---|---|
+| 四类担保物权的受偿全序 | `security_precedes_irrefl`、`security_precedes_asymm`、`security_precedes_trans`、`security_precedes_total`、`security_comparable`、`security_strict_total`、`four_kind_order`、`maritime_lien_first`、`ship_lien_between`、`registered_before_unregistered_kind` |
+| 第四类不是排序，是同顺位内的比例分配 | `unregistered_no_priority`、`unregistered_shares_ignore_time` |
+| 层内还要再排序：秩 × 时间 | `key_class_dominates_time`、`key_same_class_uses_time`、`key_precedes_total` |
+| 费用先行是分配函数的减项 | `fees_reduce_pool`、`fees_exhaust_pool`、`prior_total_maritime_lien`、`later_layers_zero_not_proportional`、`layer_takes_all_available_when_insufficient`、`layer_full_when_sufficient` |
+| 优先权内部：基准序、但书与组内规则 | `salvage_moves_to_front`、`salvage_stays_third`、`tort_property_always_last`、`other_items_keep_order`、`injury_before_dues`、`lien_items_are_totally_ordered`、`two_group_regimes_differ`、`salvage_group_later_first`、`pro_rata_group_has_no_order` |
+| 发现的解释空白 | `same_registration_time_is_gap`、`hook_quantifier_readings_diverge` |
+| 共享内核：哪些是实质判断，哪些只是工具 | `bar_on_suspension_is_effective` |
+| 共享内核定理（计算单位、期间代数与比例守恒） | `calc_unit_is_sdr`、`conversion_depends_on_base_day`、`empty_list_no_numerator`、`empty_pool_no_allocation`、`hours_boundary`、`hours_not_elapsed_before`、`mul_sum_weight`、`not_outranks_iff`、`numerator_conserve`、`numerator_double`、`outranks_asymm`、`outranks_irrefl`、`outranks_strict_total`、`outranks_total`、`outranks_trans`、`period_boundary`、`period_elapsed_iff`、`period_monotone_day`、`period_monotone_duration`、`period_not_elapsed_before`、`sdr_add`、`sdr_monotone`、`sdr_mul_comm`、`sdr_strict_monotone`、`sdr_zero`、`single_item_numerator`、`suspended_expiry_not_before`、`suspension_moves_expiry`、`totalWeight_cons` |
 
 ### 法源与模型登记
 

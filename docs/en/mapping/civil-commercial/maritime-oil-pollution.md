@@ -1,5 +1,7 @@
 ## Maritime Law Chapter 12 Oil Pollution Damage: Strict Liability, Closed Exemptions, Independent Tonnage Limit and the Article 239 Fusion
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeOilPollution`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeOilPollution`.
+
 Chapter 12 (Articles 225–239, 15 articles, a whole new chapter inserted by the 2025 revision) is formalised in `MaritimeOilPollution.lean` (81 theorems), covering all 15 articles. The chapter has three sections: general provisions (Articles 225–230), oil pollution damage from ships carrying oil in bulk (Articles 231–236), and fuel oil pollution damage (Articles 237–239).
 
 ### Scope and heads of recoverable damage (Article 225)
@@ -56,6 +58,19 @@ The six exempt persons in Article 232 (Section 2) and Article 238 (Section 3) ar
 3. The identities of the persons in Articles 232 and 238, whether a salvor acted with the owner's consent or under a competent authority's order, and whether a person "provides services to the ship", are external facts.
 4. The security-release procedure of Article 235 and the exercise of subrogation under Article 236 are not expanded; the State oil pollution compensation fund system of Article 229 is recorded as a statutory source only and not quantified.
 5. Amounts are integer SDR units and tonnages integer gross tons; the oil limit formula is defined for all natural tonnages, with the base carried below 5000 tons only for total-function completeness.
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| Scope and heads of recoverable damage (Article 225) | `oil_damage_head_list_has_four`, `every_oil_damage_head_listed` |
+| Strict liability, three exemptions and victim fault (Article 226) | `owner_liable_regardless_of_fault`, `exemption_ground_list_has_three`, `every_exemption_ground_listed`, `owner_exempt_iff_full_attribution_and_local_conditions`, `owner_exempt_iff_finding_fully_attributed_and_local`, `exemption_implies_full_attribution`, `full_attribution_and_local_conditions_imply_exemption`, `fully_attributed_requires_listed_cause_proved`, `fully_attributed_requires_other_cause_refuted`, `fully_attributed_requires_other_listed_causes_refuted`, `concurrent_causes_not_exempt`, `insufficient_evidence_not_exempt`, `non_listed_cause_only_not_exempt`, `exemption_implies_finding_fully_attributed`, `third_party_intent_sole_cause_exempt_but_concurrent_owner_fault_not_exempt`, `third_party_intent_unknown_not_exempt`, `third_party_intent_with_unknown_other_cause_not_exempt`, `war_and_third_party_intent_concurrent_not_exempt`, `sole_non_listed_cause_not_exempt`, `every_listed_ground_can_ground_exemption`, `exemption_requires_ecological_damage`, `exemption_requires_timely_reasonable_measures`, `exemption_requires_unavoidable`, `victim_fault_full_or_partial_reduces`, `no_victim_fault_no_reduction` |
+| Independent tonnage limit: `oilTonnageLimit` (Article 233) | `oil_limit_140118_below_cap`, `oil_limit_140119_cap`, `oil_limit_cap_threshold_is_tight`, `oil_limit_capped_from_threshold`, `oil_limit_monotone`, `oil_limit_linear_within_tier`, `oil_limit_at_or_below_threshold`, `oil_limit_rmb_monotone`, `section_two_oil_claim_excluded_from_general_limit`, `oil_limit_independent_of_general_limit`, `general_limit_can_exceed_oil_cap` |
+| Conduct bar and joint liability (Articles 227, 228) | `oil_limitation_bar_iff`, `two_or_more_ships_joint_liability`, `joint_liability_keeps_oil_limitation` |
+| Scope of Sections 2 and 3, definitions, exempt persons (Articles 231, 232, 237, 238) | `section_three_covers_non_persistent_or_other_ship_fuel`, `fuel_oil_owner_provisions_extend_to_charterer_operator_manager`, `section_two_exempt_person_list_has_six`, `every_section_two_exempt_person_listed`, `section_three_exempt_person_list_has_six`, `every_section_three_exempt_person_listed`, `listed_person_without_own_intent_is_shielded`, `listed_person_with_own_intent_or_recklessness_bears_liability`, `unlisted_person_not_shielded` |
+| Article 239 fusion | `fuel_oil_and_other_claims_fuse_into_same_limit`, `fuel_oil_claim_not_under_oil_tonnage_limit` |
+| Compulsory insurance, direct action and insurer defences (Article 229) | `direct_action_available`, `insurer_liable_within_oil_or_fuel_limit`, `owner_lost_limitation_insurer_still_can_limit`, `insurer_intent_defence_requires_owner_intent`, `insurer_cannot_invoke_bankruptcy_or_liquidation`, `insurer_may_invoke_other_owner_defences` |
+| Limitation fund and recourse (Articles 230, 234–236) | `invoking_oil_limitation_requires_fund`, `any_responsible_party_fund_deemed_by_all`, `oil_fund_exceeds_limit`, `fund_bars_security_when_owner_entitled`, `subrogation_limited_to_paid_amount`, `prevention_measures_equal_standing`, `oil_fund_distribution_numerators_conserve` |
 
 ### Legal source and model registration
 

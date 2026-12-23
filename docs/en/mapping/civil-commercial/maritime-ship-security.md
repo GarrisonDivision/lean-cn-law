@@ -1,5 +1,7 @@
 ## Ranking of ship security interests under the Maritime Law, and the shared kernel
 
+Modules `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore` and `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity`, namespaces `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore` and `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity`.
+
 Apart from Chapter XI, the Maritime Law gives three independent ranking rules for security interests competing over one ship: Article 19 for mortgages, Article 23 for maritime liens, and Article 30(3) for possessory liens. Only the three together yield the complete order of payment. This batch lands `MaritimeCore.lean` (shared kernel, 30 theorems) and `MaritimeShipSecurity.lean` (ship security interests, 73 theorems).
 
 ### Total order over the four kinds of security interest
@@ -47,6 +49,19 @@ The four `legal_model` functions are substantive: `sdrToRmbFen` encodes Article 
 The `legal_auxiliary` declarations carry external facts or identifiers: `SdrRate` (the rate is published by the IMF and the article fixes no figure), `ConversionDate`, `Weighted`, `Rank`, `PeriodUnit`, plus the conservation lemmas. The test: swap the representation and the statutory conclusion is unchanged; change `sdrToRmbFen` into a division or move the conversion date, and Article 306's conclusion changes at once.
 
 The most substantive period result is `bar_on_suspension_is_effective`: were suspension allowed, the expiry day would necessarily move, so "suspension allowed with the postponed date as expiry" cannot hold together with Article 28(2)'s prohibition. That turns a prohibitory sentence from a comment into a checkable incompatibility.
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| Total order over the four kinds of security interest | `security_precedes_irrefl`, `security_precedes_asymm`, `security_precedes_trans`, `security_precedes_total`, `security_comparable`, `security_strict_total`, `four_kind_order`, `maritime_lien_first`, `ship_lien_between`, `registered_before_unregistered_kind` |
+| The fourth kind is not ranked; it shares pro rata | `unregistered_no_priority`, `unregistered_shares_ignore_time` |
+| Within a layer, time orders again | `key_class_dominates_time`, `key_same_class_uses_time`, `key_precedes_total` |
+| Expenses paid first are a deduction in the distribution function | `fees_reduce_pool`, `fees_exhaust_pool`, `prior_total_maritime_lien`, `later_layers_zero_not_proportional`, `layer_takes_all_available_when_insufficient`, `layer_full_when_sufficient` |
+| Inside maritime liens: base order, proviso, and intra-group rules | `salvage_moves_to_front`, `salvage_stays_third`, `tort_property_always_last`, `other_items_keep_order`, `injury_before_dues`, `lien_items_are_totally_ordered`, `two_group_regimes_differ`, `salvage_group_later_first`, `pro_rata_group_has_no_order` |
+| Interpretive gaps found | `same_registration_time_is_gap`, `hook_quantifier_readings_diverge` |
+| Shared kernel: which parts are substantive, which are tooling | `bar_on_suspension_is_effective` |
+| Shared kernel theorems (calculation unit, period algebra, and pro-rata conservation) | `calc_unit_is_sdr`, `conversion_depends_on_base_day`, `empty_list_no_numerator`, `empty_pool_no_allocation`, `hours_boundary`, `hours_not_elapsed_before`, `mul_sum_weight`, `not_outranks_iff`, `numerator_conserve`, `numerator_double`, `outranks_asymm`, `outranks_irrefl`, `outranks_strict_total`, `outranks_total`, `outranks_trans`, `period_boundary`, `period_elapsed_iff`, `period_monotone_day`, `period_monotone_duration`, `period_not_elapsed_before`, `sdr_add`, `sdr_monotone`, `sdr_mul_comm`, `sdr_strict_monotone`, `sdr_zero`, `single_item_numerator`, `suspended_expiry_not_before`, `suspension_moves_expiry`, `totalWeight_cons` |
 
 ### Source and model registration
 

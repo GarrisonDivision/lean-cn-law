@@ -1,5 +1,7 @@
 ## 《海商法》第十一章海事赔偿责任限制：适格主体、分段吨位限额、旅客限额与第 221 条合并口径
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeLiabilityLimitation`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeLiabilityLimitation`。
+
 第十一章（第二百一十三至第二百二十四条，12 条）落地 `MaritimeLiabilityLimitation.lean`（71 条定理），覆盖全部 12 条。
 
 ### 适格主体、第三人与失权（第 213 至 215 条、第 218 条）
@@ -26,7 +28,7 @@
 
 `passengerAccidentLimit capacity = 175000 * capacity` 记录按船舶证书规定的载客定额计算的旅客人身伤亡每次事故限额（`passenger_accident_limit_ten` 检验载客定额 10 人为 1,750,000）。`art115PerPassengerLimitSdr` 复用 `MaritimePassengerCarriage.personalInjuryLimit`（0.01 SDR 口径的每名旅客 175000）并除以 100 换算回整数计算单位（`art115_per_passenger_limit_is_175000`）。`passenger_limits_relation` 证明 `passengerAccidentLimit n = art115PerPassengerLimitSdr * n`：第 115 条是每名旅客的单项限额，第 220 条是同一事故按载客定额计算的总额限额；两者以同一 175000 计算单位为基准，满员时数值相等，但适用对象与请求结构不同。第 115 条已在 `MaritimePassengerCarriage` 建模，本模块不重复建。
 
-### 第 221 条的口径分歧：`interpretiveGap`（必登记项）
+### 第 221 条的口径分歧：待补解释空白（必登记项）
 
 第 221 条规定第 219 条和第 220 条的限额适用于「同一特定事故引起的……请求的总额」，但同一事故同时产生旅客人身伤亡（第 220 条，175000 × 载客定额）与船员、第三人人身伤亡（第 219 条第一项，人身伤亡吨位限额）时，两笔限额是相加、取高还是分别适用，条文未明示。本模块并列三种读法：
 
@@ -34,7 +36,7 @@
 - **取高**：`payableUnderMax`，以 `max 人身吨位限额 旅客限额` 封顶请求总额；
 - **分别适用**：`payableUnderSeparate`，旅客请求受第 220 条限额约束，其他人员请求受第 219 条第一项人身伤亡限额约束。
 
-**反例数值**：取 1500 总吨（人身吨位限额 1,500,000 计算单位）、载客定额 10 人（旅客限额 1,750,000 计算单位）、旅客请求 1,800,000、其他人员请求 1,450,000。`art221_three_readings_differ` 证明相加读法受偿 3,250,000、取高读法受偿 1,750,000、分别适用读法受偿 3,200,000，三值两两不同。该口径分歧属解释空白，登记为 `interpretiveGap`，不作立法缺陷处理。另以 `sameAccidentAggregate` 记录第 221 条「同一事故的请求总额」把向所有人、救助方及对其行为、过错负责任人员提出的请求合并（`art221_binds_total_claims_against_all_responsible`）。
+**反例数值**：取 1500 总吨（人身吨位限额 1,500,000 计算单位）、载客定额 10 人（旅客限额 1,750,000 计算单位）、旅客请求 1,800,000、其他人员请求 1,450,000。`art221_three_readings_differ` 证明相加读法受偿 3,250,000、取高读法受偿 1,750,000、分别适用读法受偿 3,200,000，三值两两不同。该口径分歧属解释空白，登记为待补解释空白，不作立法技术瑕疵处理。另以 `sameAccidentAggregate` 记录第 221 条「同一事故的请求总额」把向所有人、救助方及对其行为、过错负责任人员提出的请求合并（`art221_binds_total_claims_against_all_responsible`）。
 
 ### 责任限制基金、保全解除与抵销（第 222 至 224 条）
 
@@ -45,6 +47,17 @@
 1. 第 222 条「自事故发生之日起至基金设立之日止的相应利息」只规定计息期间，未定利率与计息方法，属外部裁量与解释空白。
 2. 第 219 条第三项人身伤亡差额与第四项港口设施请求的优先关系，条文以「在不影响第三项……的情况下」限定，差额与其他非人身请求的受偿顺位未细化，本模块只把差额作为并列受偿项记录。
 3. 第 214 条「所有人、救助方对该人员的行为、过错负有责任」、第 218 条「明知可能造成损失而轻率」的认定标准属外部事实。
+
+### 核心定理索引
+
+| 专题节 | 定理 |
+|---|---|
+| 适格主体、第三人与失权（第 213 至 215 条、第 218 条） | `third_party_may_limit_when_owner_liable`、`insurer_shares_insured_limit`、`intentional_or_reckless_bars_limitation` |
+| 可限制请求清单与排除（第 216 条、第 217 条） | `limitable_claim_list_has_four`、`every_limitable_claim_listed`、`prevention_item_contracted_reward_excluded`、`prevention_item_without_contracted_reward`、`excluded_claim_list_has_six`、`every_excluded_claim_listed`、`exclusion_overrides_listing`、`conduct_bar_overrides_listing` |
+| 吨位分段限额（第 219 条） | `tonnage_limit_300_base`、`tonnage_limit_1500`、`tonnage_limit_2000`、`tonnage_limit_2001`、`tonnage_limit_30000`、`tonnage_limit_70000`、`personal_is_twice_non_personal`、`personal_tonnage_monotone`、`min_excess_monotone`、`non_personal_tonnage_monotone`、`personal_linear_within_second_tier`、`tonnage_limit_rises_with_tonnage`、`cumulative_segments_not_flat_tier`、`personal_exact_increment_below_500`、`personal_exact_increment_500_to_2000`、`personal_exact_increment_2000_to_30000`、`personal_exact_increment_30000_to_70000`、`personal_exact_increment_above_70000`、`non_personal_exact_increment_below_500`、`non_personal_exact_increment_500_to_2000`、`non_personal_exact_increment_2000_to_30000`、`non_personal_exact_increment_30000_to_70000`、`non_personal_exact_increment_above_70000`、`personal_limit_formula_to_500`、`personal_limit_formula_500_to_2000`、`personal_limit_formula_2000_to_30000`、`personal_limit_formula_30000_to_70000`、`personal_limit_formula_above_70000`、`tonnage_limit_70001_exact`、`non_ship_salvor_uses_1500_ton_limit`、`shortfall_zero_when_limit_covers`、`shortfall_joins_property_fund` |
+| 旅客限额及其与第 115 条的关系（第 220 条） | `passenger_accident_limit_ten`、`art115_per_passenger_limit_is_175000`、`passenger_limits_relation` |
+| 第 221 条的口径分歧：待补解释空白（必登记项） | `art221_three_readings_differ`、`art221_binds_total_claims_against_all_responsible` |
+| 责任限制基金、保全解除与抵销（第 222 至 224 条） | `fund_exceeds_limit_with_interest`、`fund_established_by_one_deemed_by_all`、`fund_bars_rights_against_property`、`fund_releases_security`、`setoff_limit_applies_to_net_difference`、`setoff_changes_amount_under_limit`、`setoff_equal_claims_zero`、`fund_distribution_numerators_conserve` |
 
 ### 法源与模型登记
 

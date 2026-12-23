@@ -1,5 +1,7 @@
 ## Maritime Law Chapter 13 (first half): Insurable Value Formulas, the Insured-Amount Cap, Layered Consequences of Non-Disclosure and the Warranty Time Split
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceContract`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceContract`.
+
 The first half of Chapter 13 (Articles 240–262, 23 articles) is formalised in `MaritimeInsuranceContract.lean` (52 theorems), covering all 23 articles. It covers Section 1 general provisions (Articles 240–245), Section 2 formation, rescission and transfer of the contract (Articles 246–259), and Section 3 the insured's obligations (Articles 260–262). Section 4 of Chapter 13 (the insurer's liability), starting at Article 263, is outside this module.
 
 ### Contract definition, contents and insurable subjects (Articles 240–242)
@@ -84,6 +86,21 @@ Article 261 splits time into three stages with `WarrantyStage` and carries liabi
 4. Under Article 248 for non-intentional non-disclosure with liability started and a voyage policy, the text says the insurer "may not refund" the premium; the module records `premiumRefundableOnRescission … = false` as an authorised option, not a mandatory retention.
 5. Whether the insured or insurer knew or ought to have known, whether the matter affected the accident, whether liability had started, whether the policy is a voyage policy, whether the contract provides otherwise, whether consent to transfer was given, and whether the breach was cured are external facts recorded only as Bool inputs or parameters.
 6. Article 259(3) cross-refers to the insurable value in Article 243(2); the module records that cross-reference only through `openCoverUsesStatutoryValueOnNegligentMisdeclaration`, with the values themselves carried by the four Article 243 formulas.
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| Contract definition, contents and insurable subjects (Articles 240–242) | `contract_content_list_has_eight`, `every_contract_content_listed`, `insurable_subject_list_has_seven`, `every_insurable_subject_listed`, `maritime_insurance_accident_scope`, `original_insured_no_reinsurance_benefit_by_default` |
+| Insurable value: agreed value prevails, and the four statutory formulas (Article 243) | `compensation_value_basis_agreed_or_statutory`, `ship_and_cargo_values_formula`, `freight_and_other_values_formula` |
+| The insured-amount cap and the void excess (Article 244) | `effective_amount_equals_insured_when_within`, `effective_amount_equals_value_when_excess`, `excess_part_void`, `excess_zero_when_within` |
+| The duty of disclosure and its layered consequences (Articles 247–248) | `disclosure_duty_scope`, `insurer_known_unasked_or_after_conclusion_no_duty`, `intentional_nondisclosure_consequences`, `negligent_nondisclosure_additional_premium`, `premium_refund_rules_after_rescission`, `negligent_nondisclosure_liability`, `rescission_right_extinguished_after_thirty_days` |
+| Standard-term prompt and explanation duties (Article 249) | `standard_clause_prompt_duty_trigger`, `standard_clause_effect_cases` |
+| Subject already lost or impossible to lose at conclusion (Article 250) | `known_loss_at_conclusion_and_impossible_loss` |
+| Double insurance (Article 251) | `shares_conserve_payable`, `highest_insurable_value_dominates`, `maritime_double_uses_highest_contract_value`, `maritime_double_requires_sum_exceeds_highest_value`, `maritime_double_aggregate_capped`, `maritime_double_shares_conserve`, `excess_paid_insurer_recovers_from_others` |
+| Rescission, transfer and open cover (Articles 252–259) | `insured_may_rescind_before_coverage`, `after_coverage_rescission_rules`, `rescission_premium_conserves`, `cargo_voyage_insurance_no_rescission_after_start`, `cargo_insurance_transfer_effects`, `ship_insurance_transfer_consent_and_timing`, `ship_transfer_rescission_premium_refund`, `open_cover_written_form_required`, `separate_policy_controls_on_inconsistency`, `open_cover_intentional_nondisclosure`, `open_cover_negligent_correction_and_default_rule` |
+| Premium payment and warranties (Articles 260–261) | `premium_payment_and_policy_issuance_rules`, `warranty_breach_time_split`, `warranty_rescission_requires_written_notice_delivery`, `warranty_breach_remedies` |
+| Notice and mitigation (Article 262) | `accident_notice_and_mitigation_duties`, `expanded_loss_not_covered` |
 
 ### Statute and model registration
 

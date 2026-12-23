@@ -1,5 +1,7 @@
 ## Maritime Law Chapters VII and VIII: towage contracts, the four collision cases, and the property/personal-injury dichotomy
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTowageAndCollision`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeTowageAndCollision`.
+
 Chapter VII (Articles 164–173, 10 articles) and Chapter VIII (Articles 174–179, 6 articles) total 16 articles. This batch lands `MaritimeTowageAndCollision.lean` (117 theorems), covering all 16 articles of both chapters.
 
 ### Formation, duties and termination of a towage contract

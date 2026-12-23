@@ -1,5 +1,7 @@
 ## Maritime Law Chapter IX: salvage — no cure no pay, the reward ceiling, and special compensation
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeSalvage`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeSalvage`.
+
 Chapter IX (Articles 180–201, 22 articles) lands `MaritimeSalvage.lean` (137 theorems), covering all 22 articles.
 
 ### Scope, definitions and exclusion (Articles 180–183)
@@ -61,6 +63,22 @@ Salvage between ships of the same owner is covered (`salvageEligibleByOwnership`
 3. **Starting point of "90 days from salvage" in Article 199**: from the end of operations, from arrival, or from delivery is unspecified; `auction_start_date_readings_differ` proves the same calendar day yields different results under different starting points.
 4. **Boundary of the "special service outside the obligation" proviso in Article 195(1)**: classification of the same service decides the entitlement (`special_service_classification_changes_eligibility`).
 5. **"Reasonable share" in Article 194**: no formula; `lifeSalvageShare` records a share capped by the salvage payment, with the exact amount left to discretion.
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| Scope, definitions and exclusion (Articles 180–183) | `salvage_scope_outside_waters`, `salvage_scope_not_vessel_or_property`, `military_or_government_craft_excluded`, `article_185_mandatory`, `article_186_mandatory`, `article_187_mandatory`, `default_rule_displaced_by_contract`, `default_rule_applies_without_different_agreement`, `mandatory_rule_overrides_contract` |
+| Salvage contract (Articles 184–185) | `ordinary_salvage_contract_not_voidable` |
+| No cure no pay (Article 188) | `partial_effect_is_effect`, `no_effect_when_no_value`, `effect_achieved_iff_positive_value`, `effective_salvage_entitled`, `no_effect_without_exception_no_payment`, `no_effect_with_exception_still_entitled` |
+| Ten factors and the reward ceiling (Article 189) | `reward_cap_le_salved_value`, `reward_within_cap_unchanged`, `reward_above_cap_reduced_to_salved_value`, `zero_salved_value_zero_reward`, `reward_cap_never_exceeds_claim` |
+| Salved value (Article 190) | `salved_value_le_gross`, `more_deductions_less_salved_value` |
+| Special compensation (Article 191) | `base_special_comp_equals_expense`, `court_maximum_is_twice_expense`, `base_within_environment_effect`, `environment_effect_within_court_maximum`, `special_comp_tier_example`, `special_comp_only_when_exceeds_reward`, `special_comp_payment_is_difference`, `special_comp_payment_le_special`, `total_payment_equals_max_with_effect`, `effective_payment_at_least_reward`, `no_effect_payment_only_special`, `environmental_salvage_no_effect_pays_expense`, `salvor_fault_may_reduce_special_comp`, `salvor_fault_may_forfeit_all_special_comp`, `no_fault_special_comp_intact`, `owner_keeps_recourse_right` |
+| Apportionment and multiple salvors (Articles 192–193) | `apportion_by_value_conserves`, `value_share_200_of_1000`, `value_share_800_of_1000`, `value_shares_sum_to_reward`, `agreed_multi_salvor_reward_controls`, `no_agreement_court_or_arbitration` |
+| Life salvage, exclusion grounds and misconduct (Articles 194–196) | `life_salvage_share_capped_by_pool`, `life_salvage_share_positive`, `salvor_misconduct_cancels_payment` |
+| Security, interim payment and auction (Articles 197–199) | `removal_without_security_or_consent_prohibited`, `removal_with_security_allowed`, `removal_with_consent_allowed`, `interim_payment_reduces_security`, `more_interim_payment_less_security`, `auction_not_before_ninety_days`, `auction_at_ninety_days`, `no_auction_after_payment_or_security`, `auction_proceeds_conserved`, `surplus_refunded_to_salvee`, `salvor_recovers_shortfall`, `no_shortfall_when_proceeds_sufficient`, `escheat_not_before_one_year`, `escheat_after_one_year_unclaimed`, `claimed_property_not_escheated` |
+| Ships of the same owner and State authority operations (Articles 200–201) | `same_owner_ships_salvage_covered`, `different_owner_ships_salvage_covered`, `state_authority_salvage_covered`, `non_state_authority_operation_outside_article_201` |
+| Interpretive gaps (all registered as `interpretiveGap`, not legislative defects) | `cap_readings_differ`, `apportion_rounding_shortfall`, `auction_start_date_readings_differ`, `special_service_classification_changes_eligibility` |
 
 ### Legal source and model registration
 

@@ -1,5 +1,7 @@
 ## Maritime Law — contracts of carriage of goods by sea: carrier's period of responsibility, dual-track limits, and aggregate cap
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCargoCarriage`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCargoCarriage`.
+
 This batch lands `MaritimeCargoCarriage.lean`, covering the first three sections of Chapter IV
 (Articles 43 to 72, 30 articles). Sections 4 to 8 (transport documents, electronic records,
 delivery, modification and rescission, multimodal transport) belong to `MaritimeCargoDocuments`.
@@ -116,6 +118,14 @@ requires the bill of lading), `chapterDutyApplies` (applies to the actual carrie
 cover the shipper's duties: `shipperDeliveryDuty`, `shipperMisstatementLiable`,
 `dangerNoticeComplete`, `dangerDisposalRight`, `consentedCargoStillDisposable`,
 `gaSharingSurvivesDangerDisposal`, `freightOwedByConsignee`, and `shipperLiableForCarrierLoss`.
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| Article 57: dual-track limit and the breakpoint | `cargo_limit_is_max_of_two_tracks`, `cargo_limit_is_one_of_two_tracks`, `cargo_limit_monotone_pieces`, `cargo_limit_monotone_weight`, `cargo_limit_rmb_monotone`, `cargo_limit_scales_with_pieces`, `max_mul_right`, `density_cutoff_piece_wins`, `density_cutoff_weight_wins`, `density_breakpoint_exact`, `container_declared_pieces_counted`, `container_undeclared_is_one_piece`, `container_declaration_sensitivity`, `undeclared_container_plus_appliance_two_units`, `declared_value_overrides_limit`, `no_declaration_uses_default_limit` |
+| Article 65: aggregate ceiling and the order of composition | `total_cap_last_respects_cap`, `total_cap_last_le_cap_first`, `cap_order_matters`, `min_step`, `mem_le_sum`, `first_cap_map_eq`, `cap_first_eq`, `cap_does_not_determine_allocation`, `recourse_does_not_raise_external_cap` |
+| Article 47: period of responsibility, and the exemption structure of Article 52 | `container_period_from_receipt_to_delivery`, `noncontainer_period_from_loading_to_discharge`, `period_depends_on_packing`, `agreement_expands_noncontainer`, `exemption_list_has_twelve`, `nautical_fault_and_fire_exempt_abroad_only`, `remaining_ten_causes_exempt_in_both`, `carrier_bears_burden_except_fire`, `fire_burden_not_on_carrier`, `twelfth_catchall_requires_no_fault`, `only_fire_has_carrier_fault_exception`, `fire_exemption_lost_on_carrier_fault`, `live_animal_exemption_requires_both_proofs`, `deck_carriage_lawful_iff`, `deck_exemption_requires_lawful_deck_carriage`, `deck_agreement_without_bill_not_against_good_faith`, `mixed_cause_limited_to_liable_share`, `actual_value_two_valued`, `indemnity_never_exceeds_actual_value`, `liability_limit_stripping_changes_outcome` |
 
 ### Legal sources and model registration
 

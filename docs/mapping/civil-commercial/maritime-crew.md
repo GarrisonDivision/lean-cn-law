@@ -1,5 +1,7 @@
 ## 《海商法》第三章船员：船长的职权、离船次序与代理规则
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCrew`。
+
 第三章「船员」（第三十三至四十二条，10 条）落地 `MaritimeCrew.lean`（25 条定理），覆盖第三十三条至第四十二条全部条文；第一节一般规定（33 至 36）与第二节船长（37 至 42）。
 
 ### 船员的范围（第三十三条）
@@ -52,6 +54,18 @@
 ### 建模边界
 
 「涉嫌进行违法犯罪活动」「必要措施」「职权范围」「有关方面」「家属」「沉没、毁灭不可避免」「危及在船人员和财产安全」等属事实认定或须由其他规范界定，以 Bool 参数或枚举承载，不展开认定程序。「其他在船人员」在第三十七条第二款、第四十条第一款与船员、旅客并列，以 `OnboardRole.otherOnboard` 承载，不判断其是否属于第三十三条的「任职人员」。船长职权中涉及货物运输、海难救助、碰撞、共同海损等章的特别规则不在本模块重复。证书标准、船员劳动与社会保障等授权下位法事项仅设接口。
+
+### 核心定理索引
+
+| 专题节 | 定理 |
+|---|---|
+| 船员的范围（第三十三条） | `is_crew_iff`、`crew_includes_master_and_excludes_non_serving` |
+| 证书要求与 delegation（第三十四、三十五条） | `chinese_crew_certificate_requirement`、`foreign_crew_certificate_outside_paragraph_one`、`foreign_crew_on_chinese_ship_covered`、`chinese_international_voyage_seafarer_book`、`certificate_standards_delegated` |
+| 劳动合同与转致（第三十六条） | `labor_contract_and_delegation` |
+| 船长职权（第三十七至三十九条） | `order_within_scope_binds_onboard`、`order_outside_scope_not_binding`、`master_protects_all_objects`、`master_confine_power`、`two_signers_sufficient`、`vital_records_and_inventory`、`will_attested` |
+| 施救与弃船次序（第四十条） | `rescue_duty_when_endangered`、`abandon_only_when_inevitable`、`evacuation_strict_stages`、`evacuation_order_total`、`master_last_and_same_class_tie`、`pre_departure_measures_due` |
+| 引航员与船长责任（第四十一条） | `pilot_does_not_discharge_command` |
+| 代理规则的边界与解释空白（第四十二条） | `highest_deck_officer_may_act`、`new_master_before_next_departure` |
 
 ### 法源与模型登记
 

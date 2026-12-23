@@ -1,5 +1,7 @@
 ## Maritime Law — carriage of goods by sea: transport documents, delivery, rescission, and multimodal transport
 
+Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCargoDocuments`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCargoDocuments`.
+
 This batch lands `MaritimeCargoDocuments.lean`, covering sections 4 to 8 of Chapter IV
 (Articles 73 to 104, 32 articles, including the electronic transport records section).
 The module has 136 theorems and reuses `MaritimeCore.periodElapsed` (delivery notice
@@ -186,6 +188,16 @@ Chapter's `cargoLimit` dual-track limit when it is unknown; `operativeTimeBar` i
 refuses delivery and auction proceeds fall short, Article 93 puts costs and risks on the
 consignee while Article 95 directs the shortfall claim to the shipper; the text does not
 specify which prevails. Recorded as an `interpretiveGap`, not a legislative defect.
+
+### Key theorem index
+
+| Section | Theorems |
+|---|---|
+| Transport documents (Articles 73 to 81) | `bill_issue_requires_request_and_receipt_or_loading`, `all_bill_signers_bind_carrier`, `master_signature_equals_carrier_signature`, `bill_items_are_eleven`, `multimodal_bill_has_eleven_required_items`, `general_bill_has_ten_required_items`, `bill_valid_even_when_items_missing`, `bill_invalid_when_definition_not_met`, `annotated_received_bill_is_shipped_bill`, `unannotated_received_bill_stays_received`, `reservation_grounds_are_four`, `bare_bill_blocks_contrary_evidence_against_good_faith_third_party`, `reservation_admits_contrary_evidence_against_good_faith_third_party`, `no_apparent_annotation_deems_goods_good`, `unreserved_bill_is_prima_facie`, `bill_governs_relations_when_issued`, `chapter_governs_relations_when_no_bill`, `consignee_loading_charge_not_owed_without_bill_statement`, `straight_bill_not_transferable`, `order_bill_transfer_by_endorsement`, `bearer_bill_transfer_without_endorsement` |
+| Electronic transport records (Articles 82 to 86) | `electronic_form_alone_does_not_negate_validity`, `e_record_use_requires_consensus`, `e_record_has_four_requirements`, `e_record_requirements_are_conjunctive`, `negotiable_record_needs_three_extras`, `conversion_requires_consensus_annotation_and_consistency` |
+| Delivery (Articles 87 to 95) | `delivery_channels_are_five`, `notice_in_window_iff`, `container_notice_window_covers_noncontainer`, `notice_first_day_is_after_delivery`, `notice_seventh_day_is_in_time`, `notice_eighth_day_is_late`, `container_notice_fifteenth_day_in_time`, `container_notice_sixteenth_day_is_late`, `delivery_day_itself_is_not_in_notice_window`, `joint_inspection_excuses_written_notice`, `delay_notice_sixtieth_day_is_in_time`, `delay_notice_sixtyfirst_day_is_late`, `inspection_fee_paid_by_requester`, `notice_to_actual_carrier_equals_notice_to_carrier`, `either_carrier_notice_is_effective`, `prepaid_freight_blocks_lien_when_consignee_not_shipper`, `prepaid_freight_lien_exception_when_consignee_is_shipper`, `proceeds_split_conserves_auction_total`, `shipper_receives_nothing_when_proceeds_insufficient`, `shipper_receives_residual_after_creditors`, `carrier_shortfall_equal_claims_minus_proceeds` |
+| Modification and rescission (Articles 96 to 99) | `shipper_has_four_instruction_rights`, `carrier_has_three_refusal_grounds`, `anticipated_loss_without_missing_security_is_not_refusal`, `missing_transport_document_permits_refusal`, `odd_freight_half_leaves_one_unit_unspecified`, `nearby_safe_port_discharge_deemed_performance` |
+| Multimodal transport (Articles 100 to 104) | `multimodal_contract_requires_sea_and_another_mode`, `sea_plus_road_is_multimodal`, `sea_alone_is_not_multimodal`, `land_only_is_not_multimodal`, `multimodal_period_equals_container_window`, `multimodal_period_covers_noncontainer_window`, `internal_segment_agreement_does_not_alter_operator_liability`, `internal_allocation_is_distinct_from_external_liability`, `known_segment_uses_segment_law_cap`, `unknown_segment_uses_chapter_cap`, `unknown_segment_uses_chapter_dual_track_limit`, `known_segment_uses_segment_law_time_bar`, `unknown_segment_uses_chapter_time_bar`, `segment_cap_binds_when_below_loss`, `full_recovery_when_loss_within_segment_cap`, `recovery_never_exceeds_loss`, `recovery_never_exceeds_applicable_cap`, `unknown_segment_recovery_uses_chapter_limit`, `same_loss_different_segment_recovery`, `unknown_segment_cap_may_fall_below_segment_cap`, `unknown_segment_cap_may_exceed_segment_cap`, `consignee_refusal_shortfall_allocations_overlap` |
 
 ### Sources and model registration
 

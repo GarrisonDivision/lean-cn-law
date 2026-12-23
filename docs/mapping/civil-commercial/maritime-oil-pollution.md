@@ -1,5 +1,7 @@
 ## 《海商法》第十二章船舶油污损害责任：严格责任、封闭免责、独立吨位限额与第 239 条合流
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeOilPollution`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeOilPollution`。
+
 第十二章（第二百二十五至二百三十九条，15 条，2025 年修订新增整章）落地 `MaritimeOilPollution.lean`（81 条定理），覆盖全部 15 条。本章分三节：第一节一般规定（第 225 至 230 条）、第二节船舶油类污染损害责任（第 231 至 236 条）、第三节船舶燃油污染损害责任（第 237 至 239 条）。
 
 ### 适用范围与赔偿范围（第 225 条）
@@ -51,11 +53,24 @@
 
 ### 解释空白与建模边界
 
-1. **`interpretiveGap`**：第 229 条第二款括号「不超过本法第二百三十三条、第二百三十九条规定的赔偿责任限额」中，第 239 条本身仅转致第十一章而未指明人身伤亡限额与非人身伤亡限额如何在燃油污染请求中分配。本模块以非人身伤亡限额承载财产性燃油污染损害（`fuelOilPropertyLimit`），人身伤亡请求另受第 219 条第一项限额约束；此口径登记为解释空白。
+1. **待补解释空白**：第 229 条第二款括号「不超过本法第二百三十三条、第二百三十九条规定的赔偿责任限额」中，第 239 条本身仅转致第十一章而未指明人身伤亡限额与非人身伤亡限额如何在燃油污染请求中分配。本模块以非人身伤亡限额承载财产性燃油污染损害（`fuelOilPropertyLimit`），人身伤亡请求另受第 219 条第一项限额约束；此口径登记为解释空白。
 2. 第 226 条「完全由于」的归因事实（三项列举事由各自及列举之外其他原因如船方维护过失的因果贡献，以及各命题已证明、已排除或真伪不明的证明状态）、「第三人故意」、「管理部门疏忽或者其他过错」、第 228 条「无法合理分开」、第 229 条「国家有关规定」等属外部事实或者授权立法，以 `OilCausationEvidence` 三值证明状态、布尔项或者外部输入记录；归因事实输入后由 `oilDamageFullyAttributed`／`oilAttributionFinding` 与 `ownerExemptFromOilLiability` 确定地消费，真伪不明按证据不足处理、不得免责。
 3. 第 232、238 条人员身份、是否经所有人同意或者按照政府主管部门指令救助、是否「为船舶提供服务」属外部事实。
 4. 第 235 条保全解除与担保退还程序、第 236 条代位权行使程序不展开；第 229 条国家油污损害赔偿基金制度只以「本章法源」存在，未数值化。
 5. 金额以计算单位（SDR）整数记录；吨位以总吨整数记录，油污限额公式对任意自然数吨位定义，5000 总吨以下沿用基数只作函数完备化。
+
+### 核心定理索引
+
+| 专题节 | 定理 |
+|---|---|
+| 适用范围与赔偿范围（第 225 条） | `oil_damage_head_list_has_four`、`every_oil_damage_head_listed` |
+| 严格责任、三项免责与受害人过错（第 226 条） | `owner_liable_regardless_of_fault`、`exemption_ground_list_has_three`、`every_exemption_ground_listed`、`owner_exempt_iff_full_attribution_and_local_conditions`、`owner_exempt_iff_finding_fully_attributed_and_local`、`exemption_implies_full_attribution`、`full_attribution_and_local_conditions_imply_exemption`、`fully_attributed_requires_listed_cause_proved`、`fully_attributed_requires_other_cause_refuted`、`fully_attributed_requires_other_listed_causes_refuted`、`concurrent_causes_not_exempt`、`insufficient_evidence_not_exempt`、`non_listed_cause_only_not_exempt`、`exemption_implies_finding_fully_attributed`、`third_party_intent_sole_cause_exempt_but_concurrent_owner_fault_not_exempt`、`third_party_intent_unknown_not_exempt`、`third_party_intent_with_unknown_other_cause_not_exempt`、`war_and_third_party_intent_concurrent_not_exempt`、`sole_non_listed_cause_not_exempt`、`every_listed_ground_can_ground_exemption`、`exemption_requires_ecological_damage`、`exemption_requires_timely_reasonable_measures`、`exemption_requires_unavoidable`、`victim_fault_full_or_partial_reduces`、`no_victim_fault_no_reduction` |
+| 独立吨位限额：`oilTonnageLimit`（第 233 条） | `oil_limit_140118_below_cap`、`oil_limit_140119_cap`、`oil_limit_cap_threshold_is_tight`、`oil_limit_capped_from_threshold`、`oil_limit_monotone`、`oil_limit_linear_within_tier`、`oil_limit_at_or_below_threshold`、`oil_limit_rmb_monotone`、`section_two_oil_claim_excluded_from_general_limit`、`oil_limit_independent_of_general_limit`、`general_limit_can_exceed_oil_cap` |
+| 失权与连带责任（第 227、228 条） | `oil_limitation_bar_iff`、`two_or_more_ships_joint_liability`、`joint_liability_keeps_oil_limitation` |
+| 第二、三节范围、油类与燃油定义、免责人员（第 231、232、237、238 条） | `section_three_covers_non_persistent_or_other_ship_fuel`、`fuel_oil_owner_provisions_extend_to_charterer_operator_manager`、`section_two_exempt_person_list_has_six`、`every_section_two_exempt_person_listed`、`section_three_exempt_person_list_has_six`、`every_section_three_exempt_person_listed`、`listed_person_without_own_intent_is_shielded`、`listed_person_with_own_intent_or_recklessness_bears_liability`、`unlisted_person_not_shielded` |
+| 第 239 条合流：`fuelOilLimitFusion` | `fuel_oil_and_other_claims_fuse_into_same_limit`、`fuel_oil_claim_not_under_oil_tonnage_limit` |
+| 强制保险、直接诉权与保险人抗辩（第 229 条） | `direct_action_available`、`insurer_liable_within_oil_or_fuel_limit`、`owner_lost_limitation_insurer_still_can_limit`、`insurer_intent_defence_requires_owner_intent`、`insurer_cannot_invoke_bankruptcy_or_liquidation`、`insurer_may_invoke_other_owner_defences` |
+| 责任限制基金与追偿（第 230、234 至 236 条） | `invoking_oil_limitation_requires_fund`、`any_responsible_party_fund_deemed_by_all`、`oil_fund_exceeds_limit`、`fund_bars_security_when_owner_entitled`、`subrogation_limited_to_paid_amount`、`prevention_measures_equal_standing`、`oil_fund_distribution_numerators_conserve` |
 
 ### 法源与模型登记
 

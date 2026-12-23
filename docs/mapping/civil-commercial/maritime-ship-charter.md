@@ -1,5 +1,7 @@
 ## 《海商法》第六章船舶租用合同：定期租船、光船租赁与法定停租
 
+模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipCharter`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipCharter`。
+
 第六章四节共 37 条（一百二十七至一百六十三条）。本批落地 `MaritimeShipCharter.lean`（122 条定理），覆盖第一百二十七、一百二十八条与第一百三十八至一百六十三条，共 28 条；第一百二十九至一百三十七条的航次租船合同不重建——该节的实体规则是第一百二十九条第二款援引第四章，已分别落在 `MaritimeCargoCarriage` 与 `MaritimeCargoDocuments`。
 
 ### 一般规定：书面形式与「本章是补充性规则」
@@ -60,7 +62,7 @@
 
 租期内的状态维持另有配合：第一百五十一条的还船状态以「自然磨损」为免责线（`natural_wear_excluded`、`excessive_wear_breaches`），修复与赔偿是选择关系（`redelivery_remedies_are_alternative`）；第一百四十八条的承租人份额以「扣除后的余额的百分之五十」表示，扣除的四项顺序不影响余额（`deduction_order_irrelevant`），`refund_and_used_are_complementary` 与 `off_hire_deduction_conserves_total` 一同把「按比例」写成可检验的守恒式。
 
-### 发现的解释空白（均登记为 `interpretiveGap`，不作立法缺陷）
+### 发现的待补解释空白（均不作立法技术瑕疵）
 
 1. **第一百四十条第二款的沉默后果**。承租人应在接到通知后四十八小时内将解除或继续租用的决定通知出租人，逾期不通知的后果条文未定。`decisionWindowRespected` 以「不迟于通知后第四十八小时」为口径（此处不用 `MaritimeCore.hoursElapsed`：该函数表达「已届满」且单调，与「是否在期间内」在届满日当日重合、其后分岔）。三种读法对「能否解除」「租金是否仍付」给相反答案（`silence_reading_gap`）。
 2. **第一百四十二条第二款「其他状态」是否涵盖扣押**。定期节没有类似第一百五十八条的扣押分配条款，因出租人债务被扣押能否算「其他状态」进而停租，条文未明（`arrest_off_hire_readings_diverge`）。
@@ -68,6 +70,17 @@
 4. **第一百六十条违反所设抵押权的效力**。该条第二款只给赔偿责任，未定未经承租人书面同意的抵押权是无效还是有效而赔偿（`mortgage_without_consent_readings_diverge`）。
 5. **光船租赁的登记**。本章逐条无「登记」字样（`chapter_six_mentions_registration` 四节全假），第一百二十七条只要求书面形式，第八条只把登记对抗系于所有权，故未登记的光船租赁对第三人的效力须由船舶登记规则填补，两读结论相反（`bareboat_registration_readings_diverge`、`no_chapter_six_basis_for_registration`）。
 6. **第一百四十八条扣除超过救助款项时的负担**。扣除总额超过救助款项时余额为负，条文未定由谁负担；截断读法把份额记为零而超过部分无人负担（`excess_deduction_is_undetermined`）。
+
+### 核心定理索引
+
+| 专题节 | 定理 |
+|---|---|
+| 一般规定：书面形式与「本章是补充性规则」 | `all_three_kinds_need_writing`、`oral_charter_fails_form`、`chapter_rules_are_default_only`、`default_rule_applies_without_agreement`、`chapter_six_has_one_void_clause`、`no_void_clause_in_time_or_bareboat` |
+| 定期租船与光船租赁的八项结构差异 | `time_versus_bareboat_differences`、`time_charter_term_count`、`bareboat_term_count`、`speed_and_fuel_only_in_time`、`inspection_maintenance_insurance_termination_only_in_bareboat` |
+| 停租：法定的任意性规则，且只在定期租船存在 | `off_hire_needs_full_24_hours`、`off_hire_hours_monotone`、`off_hire_is_fault_independent`、`persisting_unfitness_is_not_maintenance_breach`、`off_hire_deduction_conserves_total`、`off_hire_is_partial_not_full_waiver`、`off_hire_is_a_default_rule`、`off_hire_rule_not_imported`、`off_hire_statutory_only_in_time_charter`、`bareboat_statutory_off_hire_only_on_loss`、`dangerous_cargo_consent_not_imported`、`ownership_transfer_rule_not_imported`、`import_list_is_exactly_four` |
+| 光船租赁与船舶担保物权的交叉 | `owner_bears_arrest_from_title_and_debt`、`charterer_bears_own_operation_arrest`、`bareboat_does_not_alter_security_order`、`security_rank_independent_of_charter`、`lien_order_survives_bareboat`、`hire_lien_covers_three_targets`、`hire_lien_excludes_third_party_cargo`、`hire_lien_is_not_ship_lien`、`hire_lien_outside_security_ranking` |
+| 欠租解除、最后航次与租购条款 | `time_charter_termination_without_grace`、`day_seven_insufficient`、`day_eight_sufficient`、`same_default_different_grace`、`market_rate_dominates`、`contract_rate_is_floor`、`overrun_rate_not_below_contract`、`title_transfer_and_registration_are_distinct_relations`、`natural_wear_excluded`、`excessive_wear_breaches`、`redelivery_remedies_are_alternative`、`deduction_order_irrelevant`、`refund_and_used_are_complementary` |
+| 发现的待补解释空白（均不作立法技术瑕疵） | `silence_reading_gap`、`arrest_off_hire_readings_diverge`、`market_rate_basis_diverges`、`mortgage_without_consent_readings_diverge`、`chapter_six_mentions_registration`、`bareboat_registration_readings_diverge`、`no_chapter_six_basis_for_registration`、`excess_deduction_is_undetermined` |
 
 ### 法源与模型登记
 
