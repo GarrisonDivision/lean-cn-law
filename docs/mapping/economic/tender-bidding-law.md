@@ -1,8 +1,32 @@
 ## 招标投标法：法定期限、三家门槛与法律责任
 
-《中华人民共和国招标投标法》（2017 年 12 月 27 日修正，2017 年 12 月 28 日施行）的第 17、23、24、28、34、45、46、47、49、50、51、53、54、56、57、59、60 条，见 `CnLaw/Semantics/Economic/MarketRegulation/BiddingPeriods.lean` 与 `BiddingSanctions.lean`。法条原文核对[北京市政务服务网转载的官方全文](https://sjj.beijing.gov.cn/zwxx/zcwj/xflfg/202611/t20261103_4930572.html)与固定镜像。语料 `corpus/tender_bidding_law.md` 全文收录 68 条；本专题只对下列两个模块所列条文作规则核验，其余条文未作形式化登记。
+模块 `CnLaw.Semantics.Economic.MarketDuties.BiddingPeriods`、`CnLaw.Semantics.Economic.MarketDuties.BiddingSanctions`，命名空间 `CnLaw.Semantics.BiddingPeriods`、`CnLaw.Semantics.BiddingSanctions`。
+
+《中华人民共和国招标投标法》（2017 年 12 月 27 日修正，2017 年 12 月 28 日施行）的第 17、23、24、28、34、45、46、47、49、50、51、53、54、56、57、59、60 条，见 `CnLaw/Semantics/Economic/MarketDuties/BiddingPeriods.lean` 与 `BiddingSanctions.lean`。法条原文核对[北京市政务服务网转载的官方全文](https://sjj.beijing.gov.cn/zwxx/zcwj/xflfg/202611/t20261103_4930572.html)与固定镜像。语料 `corpus/tender_bidding_law.md` 全文收录 68 条；本专题只对下列两个模块所列条文作规则核验，其余条文未作形式化登记。
 
 **覆盖范围。** `BiddingPeriods` 覆盖第 17、23、24、28、34、45、46、47 条的期间、三家门槛的阶段计数、时序与同日检查；`BiddingSanctions` 覆盖第 49、50、51、53、54、56、57、59、60 条的罚款区间、比例与资格限制，金额以整数“分”计，比例以交叉相乘精确比较。第 52 条由既有罚款模块覆盖，第 48、58 条已有审计缺陷定理，本专题不重复建模。“情节严重”等不确定概念由外部事实认定。全文 68 条不表示全部条文均已登记；无关条文、招标投标程序的其他阶段以及个案裁量不在本专题内。
+
+### 条文核验定理索引
+
+| 条文 | 核验内容与边界 | 代表性 Lean 定理 |
+| --- | --- | --- |
+| 17 | 三家门槛的通用计数，以及第 17 条邀请对象阶段的计数。 | `CnLaw.Semantics.BiddingPeriods.quorum_iff`, `CnLaw.Semantics.BiddingPeriods.invitationThreshold_iff` |
+| 23 | 澄清或修改至迟在投标截止前十五日书面通知的期限条件。 | `CnLaw.Semantics.BiddingPeriods.clarification_iff` |
+| 24 | 招标文件开始发出至投标截止最短二十日的准备期条件。 | `CnLaw.Semantics.BiddingPeriods.prep_iff` |
+| 28 | 截止时刻前送达及时、后送达应拒收，恰在截止时刻保留空档；开标前递交人数与重新招标条件；邀请三家但仅两家在开标前递交应重新招标，以及评标后有效数不改变第 28 条门槛。 | `CnLaw.Semantics.BiddingPeriods.timely_iff`, `CnLaw.Semantics.BiddingPeriods.article28Threshold_iff`, `CnLaw.Semantics.BiddingPeriods.article28RetenderRequired_iff`, `CnLaw.Semantics.BiddingPeriods.article28_result_independent_of_valid_count`, `CnLaw.Semantics.BiddingPeriods.invited_three_submitted_two`, `CnLaw.Semantics.BiddingPeriods.valid_two_after_evaluation_no_article28_retender` |
+| 34 | 投标截止日与开标日同日的必要但非充分检查。 | `CnLaw.Semantics.BiddingPeriods.opening_iff` |
+| 45 | 定标、发出中标通知书与订约次序的合成条件。 | `CnLaw.Semantics.BiddingPeriods.combined_requires_decision_order` |
+| 46 | 书面合同不先于中标通知书发出日且不晚于发出后第三十日。 | `CnLaw.Semantics.BiddingPeriods.contract_iff` |
+| 47 | 书面报告不先于定标日且不晚于定标后第十五日。 | `CnLaw.Semantics.BiddingPeriods.report_iff` |
+| 49 | 规避招标的罚款基数、比例与责任边界。 | `CnLaw.Semantics.BiddingSanctions.art49_iff` |
+| 50 | 招标代理机构泄密或串通的罚款与资格限制边界。 | `CnLaw.Semantics.BiddingSanctions.art50Fixed_iff` |
+| 51 | 限制排斥潜在投标人的罚款区间边界。 | `CnLaw.Semantics.BiddingSanctions.art51Fixed_iff` |
+| 53 | 串通投标或行贿谋取中标的罚款与资格限制边界。 | `CnLaw.Semantics.BiddingSanctions.art53_iff` |
+| 54 | 弄虚作假骗取中标的罚款与资格限制边界。 | `CnLaw.Semantics.BiddingSanctions.art54_iff` |
+| 56 | 评标委员会成员违法行为的罚款区间边界。 | `CnLaw.Semantics.BiddingSanctions.art56Fixed_iff` |
+| 57 | 违反评标程序的罚款与资格限制边界。 | `CnLaw.Semantics.BiddingSanctions.art57_iff` |
+| 59 | 招标投标活动主体违法行为的罚款区间边界。 | `CnLaw.Semantics.BiddingSanctions.art59_iff` |
+| 60 | 中标无效后的处理与责任边界。 | `CnLaw.Semantics.BiddingSanctions.art60Ban_iff` |
 
 ### 期间与门槛（BiddingPeriods）
 
