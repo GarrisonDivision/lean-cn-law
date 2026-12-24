@@ -1,5 +1,7 @@
 ## 《拍卖法》拍卖标的、瑕疵告知与瑕疵责任（`CnLaw/Semantics/Economic/MarketRegulation/AuctionSubjectDisclosure.lean`）
 
+模块 `CnLaw.Semantics.AuctionSubjectDisclosure`，命名空间 `CnLaw.Semantics.AuctionSubjectDisclosure`。
+
 依据 `corpus/auction_law.md` 第 6、7、8、18、27、28、33、41、42、43、58、61 条（2015-04-24 第二次修正）。标的权属与可处分性、禁止买卖、审批与文物鉴定许可、瑕疵说明、评估、委托材料、免责声明等构成事实由外部三值事实核定；赔偿数额、行政处分与第四款指向的产品质量法责任不在模型内。
 
 期间输入适用范围：第 61 条第 3 款的一年期间由 `limitationWithin` 以“依法核定的期间截止日”和“请求日”两个公历日期比较，不用固定 365 日近似。起算点为知道或者应当知道权利受到损害之日；周年对应日、闰年 2 月 29 日等无对应日时的月末规则（《民法典》第 200、202 条）、法定休假日顺延及诉讼时效中止、中断等调整（第 203 条及相应规定）均由外部依法核定后体现在截止日中，模型只判请求日是否晚于截止日。`anniversary_in_leap_year` 以 2023-03-01 至 2024-03-01 相隔 366 日的闰年周年为例：周年当日仍属期间内，次日才超期。

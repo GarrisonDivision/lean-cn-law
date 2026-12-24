@@ -1,5 +1,7 @@
 ## 《拍卖法》拍卖当事人行为规则与法律责任（`CnLaw/Semantics/Economic/MarketRegulation/AuctionConductLiability.lean`）
 
+模块 `CnLaw.Semantics.AuctionConductLiability`，命名空间 `CnLaw.Semantics.AuctionConductLiability`。
+
 依据 `corpus/auction_law.md` 第 21 至 24、30、31、37、39、40、60、62 至 65 条（2015-04-24 第二次修正）。身份保密、参与竞买、恶意串通、交付与移交等构成事实由外部查明，以三值事实输入；罚款以同类整数金额输入，按 100 倍比例不等式判定并含本数。行政机关裁量幅度、处罚程序与赔偿数额不在模型内。第 40 条第 1 款把未按约取得后的请求权、法定可主张对象与实际请求选择分开：未选或仅向一方请求不改变权利状态。第 40 条第 2 款的具体保管费用另须实际发生并与迟延受领有因果关系。第 39 条再拍卖的操作口径、第 64、65 条比例换算的取整规则留待实施细则或司法解释填补。
 
 | 条款与边界 | 可执行定义 | 全称定理 |

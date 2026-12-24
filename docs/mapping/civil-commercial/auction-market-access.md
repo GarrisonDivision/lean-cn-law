@@ -1,5 +1,7 @@
 ## 《拍卖法》市场准入与主体资格（`CnLaw/Semantics/Economic/MarketRegulation/AuctionMarketAccess.lean`）
 
+模块 `CnLaw.Semantics.AuctionMarketAccess`，命名空间 `CnLaw.Semantics.AuctionMarketAccess`。
+
 依据 `corpus/auction_law.md` 第 2、3、10 至 16、25、32、38、67 条（2015-04-24 第二次修正）。境内适用、拍卖形式、许可与注册资本、拍卖师任职条件及任职禁止、主体身份均由外部三值事实与整数输入。第 15 条第一项的“高等院校专科以上学历”与“拍卖专业知识”是两个并列要件：`AuctioneerFacts.professionalKnowledge` 为独立输入事实，不并入学历；学历具备而专业知识为否定或待定时，任职判断分别为否定或非肯定。注册资本以整数元计，门槛含本数。
 
 | 条款与边界 | 可执行定义 | 全称定理 |

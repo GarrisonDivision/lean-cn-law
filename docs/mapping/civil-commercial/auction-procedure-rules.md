@@ -1,5 +1,7 @@
 ## 《拍卖法》拍卖程序规则（`CnLaw/Semantics/Economic/MarketRegulation/AuctionProcedureRules.lean`）
 
+模块 `CnLaw.Semantics.AuctionProcedureRules`，命名空间 `CnLaw.Semantics.AuctionProcedureRules`。
+
 依据 `corpus/auction_law.md` 第 20、26、29、34、36、44 至 55 条（2015-04-24 第二次修正）。转委托、代理、撤回、应价约束、委托合同、公告与展示期限、保留价、落槌成交、成交确认与笔录、账簿保管、证照变更与产权过户等要件由外部事实核定；期限按整数日输入并判定边界。程序违反的具体制裁、第 56、57、66 条佣金规则不在本模块，佣金由 `AuctionCommission` 覆盖。
 
 | 条款与边界 | 可执行定义 | 全称定理 |
