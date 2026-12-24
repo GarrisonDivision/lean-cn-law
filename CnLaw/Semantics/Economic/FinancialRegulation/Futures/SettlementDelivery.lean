@@ -175,7 +175,7 @@ theorem shortfall_beyond_resources_leaves_deficit (r : DefaultResources)
   repeat (first | split | omega)
 
 @[legal_source] def art43 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_023", "2022-04-20", 43, "1"⟩
+  provision := ⟨.registered "cn_03_023", "2022-04-20", 43, "0"⟩
   quotation := "期货结算机构依照其业务规则收取和提取的保证金、权利金、结算担保金、风险准备金等资产，应当优先用于结算和交割，不得被查封、冻结、扣押或者强制执行。\n在结算和交割完成之前，任何人不得动用用于担保履约和交割的保证金、进入交割环节的交割财产。\n依法进行的结算和交割，不因参与结算的任何一方依法进入破产程序而中止、无效或者撤销。"
 
 @[legal_model] structure PriorityFacts where
@@ -286,7 +286,7 @@ theorem equal_price_zero_pnl (price : Int) :
   simp [cashPnlModel, cashPnlJudgments]
 
 @[legal_source] def art47 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_023", "2022-04-20", 47, "1"⟩
+  provision := ⟨.registered "cn_03_023", "2022-04-20", 47, "0"⟩
   quotation := "结算参与人在交割过程中违约的，期货结算机构有权对结算参与人的标准仓单等合约标的物权利凭证进行处置。\n交易者在交割过程中违约的，结算参与人有权对交易者的标准仓单等合约标的物权利凭证进行处置。"
 
 @[legal_model] structure DeliveryDefault where

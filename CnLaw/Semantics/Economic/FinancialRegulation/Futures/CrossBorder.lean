@@ -118,7 +118,7 @@ theorem state_council_exception_ok (t : CrossBorderTrading)
   simp [tradingModel, tradingJudgments, h]
 
 @[legal_source] def art121 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_023", "2022-04-20", 121, "1"⟩
+  provision := ⟨.registered "cn_03_023", "2022-04-20", 121, "0"⟩
   quotation := "境外期货交易场所在境内设立代表机构的，应当向国务院期货监督管理机构备案。\n境外期货交易场所代表机构及其工作人员，不得从事或者变相从事任何经营活动。"
 
 @[legal_model] structure RepresentativeOffice where
@@ -163,7 +163,7 @@ theorem no_business_no_violation (r : RepresentativeOffice)
   simp [representativeModel, representativeJudgments, h1, h2]
 
 @[legal_source] def art122 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_023", "2022-04-20", 122, "1"⟩
+  provision := ⟨.registered "cn_03_023", "2022-04-20", 122, "0"⟩
   quotation := "境外机构在境内从事期货市场营销、推介及招揽活动，应当经国务院期货监督管理机构批准，适用本法的相关规定。\n境内机构为境外机构在境内从事期货市场营销、推介及招揽活动，应当经国务院期货监督管理机构批准。\n任何单位或者个人不得从事违反前两款规定的期货市场营销、推介及招揽活动。"
 
 @[legal_model] structure MarketingFacts where
