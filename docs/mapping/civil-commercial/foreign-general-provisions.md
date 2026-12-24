@@ -1,5 +1,7 @@
 ## 涉外民事关系法律适用法第一章：一般规定（`CnLaw/Semantics/CivilCommercial/ForeignRelated/GeneralProvisions.lean`）
 
+模块 `CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions`，命名空间 `CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions`。
+
 依据 `corpus/foreign_related_civil_law.md` 第 2 至 10 条与第 51 条（2010-10-28 通过，2011-04-01 施行；统一法源标识 `cn_03_022`，版别键 `2010-10-28`）。第 1 条为立法目的，不构造判断。最密切联系、法律是否允许选择、是否存在强制性规定、外国法适用是否损害社会公共利益、外国不同区域及其最密切联系区域、外国法能否查明及该国有无规定、新法与旧法是否不一致，以及第 51 条之外已经核定的原适用结果均由外部核定；本模块只固定选择结构、覆盖关系与新旧法适用接口。
 
 **逐项法源关联。** 第 3 至 10 条与第 51 条均按同法同版登记独立精确引文，每一项实质判断本身即是携带其对应法源与解释说明的 `LegalModel`，全称定理直接约束该模型的 `.expected`：
