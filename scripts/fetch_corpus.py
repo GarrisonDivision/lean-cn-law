@@ -2197,30 +2197,6 @@ SPECS.append(CorpusSpec(
     ),
 ))
 
-SPECS.append(CorpusSpec(
-    id="securities_law",
-    department="CivilCommercial",
-    local_file="securities_law.md",
-    lawrefbook_path="",
-    china_law_path="法律/证券法",
-    title_zh="中华人民共和国证券法",
-    title_en="Securities Law of the People's Republic of China",
-    norm_level="nationalLaw",
-    enacted_date="1998-12-29",
-    amended_date="2019-12-28",
-    effective_date="2020-03-01",
-    expected_start_article=1,
-    document_number="中华人民共和国主席令第三十七号（修订）",
-    official_source=OfficialSource(
-        url="http://www.npc.gov.cn/npc/c2/c30834/201912/t20191231_304436.html",
-        body_selector="id:Zoom",
-        start_marker="第一章 总则",
-        start_occurrence=2,
-        end_marker="第二百二十六条 本法自2020年3月1日起施行。",
-        expected_text_sha256="333d1cd97f27760eb0bbfbb0b0d602d7b493bb2ab1d6f2b1179f92dd3cbbcde3",
-    ),
-))
-
 SPECS.extend(pinned_specs(CorpusSpec))
 
 
