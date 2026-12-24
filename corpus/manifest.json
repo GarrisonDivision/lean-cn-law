@@ -490,11 +490,7 @@
       "lines": 111,
       "document_number": "法释〔2025〕12号",
       "commencement_provisions": [
-        {
-          "article": 21,
-          "paragraph": 1,
-          "effect_only": false
-        }
+        { "article": 21, "paragraph": 1, "effect_only": false }
       ]
     },
     {
@@ -2897,24 +2893,24 @@
       "document_number": "中国证券监督管理委员会令第104号"
     },
     {
-      "id": "auction_law",
-      "local_file": "corpus/auction_law.md",
+      "id": "cac_cross_border_flows_2024",
+      "department": "Economic",
+      "local_file": "corpus/cac_cross_border_flows_2024.md",
       "lawrefbook_path": "",
-      "china_law_path": "法律/拍卖法",
-      "source_url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_d43e5c5380444abb9b2e4522e2e6fbcf.html",
-      "title_zh": "中华人民共和国拍卖法",
-      "title_en": "Auction Law of the People's Republic of China",
-      "norm_level": "nationalLaw",
-      "enacted_date": "1996-07-05",
-      "amended_date": "2015-04-24",
-      "effective_date": "2015-04-24",
+      "china_law_path": "",
+      "source_url": "https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm",
+      "title_zh": "促进和规范数据跨境流动规定",
+      "title_en": "Provisions on Promoting and Regulating Cross-Border Data Flows",
+      "norm_level": "departmentalRule",
+      "enacted_date": "2024-03-22",
+      "amended_date": "2024-03-22",
+      "effective_date": "2024-03-22",
       "expected_start_article": 1,
       "parent_law_id": null,
-      "sha256": "806254fd312d9288fa4b82bccbf4a12d59a676a2a3a74e74a8c3dee3adfc3675",
-      "bytes": 13910,
-      "lines": 251,
-      "department": "Economic",
-      "document_number": "中华人民共和国主席令第二十四号（修改决定）"
+      "sha256": "abc89b1b431b0763a362c263bebe9204f7cb54ba8a54bbc50552389b07d55770",
+      "bytes": 5776,
+      "lines": 55,
+      "document_number": "国家互联网信息办公室令第16号"
     }
   ],
   "historical_editions": [
