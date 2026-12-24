@@ -2,6 +2,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel
 import CnLaw.Kernel.LawSource
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentLicenseDisputes
 
 /-!
 # 《中华人民共和国专利法》第 53 至 63 条：强制许可的条件与限制

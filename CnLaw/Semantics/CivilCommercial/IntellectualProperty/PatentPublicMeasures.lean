@@ -2,6 +2,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel
 import CnLaw.Kernel.LawSource
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentLicenseDisputes
 
 /-!
 # 《中华人民共和国专利法》第 49、52、60、62、78 至 80 条：公共利益措施与责任
