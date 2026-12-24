@@ -44,8 +44,6 @@ def edition_civil_criminal_overlap_2025_08_25 : CnLaw.Edition.Reference := ⟨"c
 
 def edition_cn_02_055_2026_03_12 : CnLaw.Edition.Reference := ⟨"cn_02_055", "2026-03-12"⟩
 
-def edition_commercial_bank_law_2015_08_29 : CnLaw.Edition.Reference := ⟨"commercial_bank_law", "2015-08-29"⟩
-
 def edition_company_law_2023_12_29 : CnLaw.Edition.Reference := ⟨"company_law", "2023-12-29"⟩
 
 def edition_construction_contract_interp1_2020_12_25 : CnLaw.Edition.Reference := ⟨"construction_contract_interp1", "2020-12-25"⟩
@@ -84,6 +82,8 @@ def edition_online_consumer_interp1_2022_02_15 : CnLaw.Edition.Reference := ⟨"
 
 def edition_private_fund_regulation_2023_07_03 : CnLaw.Edition.Reference := ⟨"private_fund_regulation", "2023-07-03"⟩
 
+def edition_securities_futures_investment_consulting_1997_12_25 : CnLaw.Edition.Reference := ⟨"securities_futures_investment_consulting", "1997-12-25"⟩
+
 def edition_sme_payment_regulation_2025_03_17 : CnLaw.Edition.Reference := ⟨"sme_payment_regulation", "2025-03-17"⟩
 
 def edition_social_insurance_law_implementation_2011_06_29 : CnLaw.Edition.Reference := ⟨"social_insurance_law_implementation", "2011-06-29"⟩
@@ -105,7 +105,6 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_civil_code_tort_interp1_2023_12_18,
   edition_civil_criminal_overlap_2025_08_25,
   edition_cn_02_055_2026_03_12,
-  edition_commercial_bank_law_2015_08_29,
   edition_company_law_2023_12_29,
   edition_construction_contract_interp1_2020_12_25,
   edition_construction_contract_interp2_2026_03_17,
@@ -125,6 +124,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_network_data_security_regulation_2024_09_24,
   edition_online_consumer_interp1_2022_02_15,
   edition_private_fund_regulation_2023_07_03,
+  edition_securities_futures_investment_consulting_1997_12_25,
   edition_sme_payment_regulation_2025_03_17,
   edition_social_insurance_law_implementation_2011_06_29,
   edition_traffic_accident_interp2_2025_12_23
@@ -173,9 +173,6 @@ def review_civil_criminal_overlap_2025_08_25_24_1 : ReviewedValidity :=
 
 def review_cn_02_055_2026_03_12_65_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_cn_02_055_2026_03_12 ⟨65, 0⟩ "1" "本法自2026年7月1日起施行。"), ⟨[⟨.corpus "cn_02_055", 20260701, .commencement⟩]⟩, true⟩
-
-def review_commercial_bank_law_2015_08_29_95_1 : ReviewedValidity :=
-  ⟨(SourceText.inEdition edition_commercial_bank_law_2015_08_29 ⟨95, 0⟩ "1" "本法自2015年10月1日起施行。"), ⟨[⟨.corpus "commercial_bank_law", 20151001, .commencement⟩]⟩, true⟩
 
 def review_company_law_2023_12_29_266_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_company_law_2023_12_29 ⟨266, 0⟩ "1" "本法自2024年7月1日起施行。"), ⟨[⟨.corpus "company_law", 20240701, .commencement⟩]⟩, true⟩
@@ -234,6 +231,9 @@ def review_online_consumer_interp1_2022_02_15_20_1 : ReviewedValidity :=
 def review_private_fund_regulation_2023_07_03_62_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_private_fund_regulation_2023_07_03 ⟨62, 0⟩ "1" "本条例自2023年9月1日起施行。"), ⟨[⟨.corpus "private_fund_regulation", 20230901, .commencement⟩]⟩, true⟩
 
+def review_securities_futures_investment_consulting_1997_12_25_38_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_securities_futures_investment_consulting_1997_12_25 ⟨38, 0⟩ "1" "本办法自1998年4月1日起施行。"), ⟨[⟨.corpus "securities_futures_investment_consulting", 19980401, .commencement⟩]⟩, true⟩
+
 def review_sme_payment_regulation_2025_03_17_37_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_sme_payment_regulation_2025_03_17 ⟨37, 0⟩ "1" "本条例自2025年6月1日起施行。"), ⟨[⟨.corpus "sme_payment_regulation", 20250601, .commencement⟩]⟩, true⟩
 
@@ -258,7 +258,6 @@ def reviewed : List ReviewedValidity := [
   review_civil_code_tort_interp1_2023_12_18_26_1,
   review_civil_criminal_overlap_2025_08_25_24_1,
   review_cn_02_055_2026_03_12_65_1,
-  review_commercial_bank_law_2015_08_29_95_1,
   review_company_law_2023_12_29_266_1,
   review_construction_contract_interp1_2020_12_25_45_1,
   review_construction_contract_interp2_2026_03_17_23_1,
@@ -278,6 +277,7 @@ def reviewed : List ReviewedValidity := [
   review_network_data_security_regulation_2024_09_24_64_1,
   review_online_consumer_interp1_2022_02_15_20_1,
   review_private_fund_regulation_2023_07_03_62_1,
+  review_securities_futures_investment_consulting_1997_12_25_38_1,
   review_sme_payment_regulation_2025_03_17_37_1,
   review_social_insurance_law_implementation_2011_06_29_30_1,
   review_traffic_accident_interp2_2025_12_23_12_1
@@ -290,6 +290,7 @@ def unresolved : List (SourceText × String) := [
   (SourceText.inEdition ⟨"ecological_punitive_interp", "2026-07-27"⟩ ⟨13, 0⟩ "1" "本规定自2022年1月20日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"ecological_tort_interp", "2026-07-27"⟩ ⟨29, 0⟩ "1" "本解释自2023年9月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"foreign_worker_insurance", "2024-12-23"⟩ ⟨12, 0⟩ "1" "本办法自2011年10月15日起施行。", "exact clause and version commencement metadata disagree"),
+  (SourceText.inEdition ⟨"investor_suitability_measures", "2022-08-12"⟩ ⟨43, 0⟩ "1" "本办法自2017年7月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"labor_contract_law", "2012-12-28"⟩ ⟨98, 0⟩ "1" "本法自2008年1月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"labor_law", "2018-12-29"⟩ ⟨107, 0⟩ "1" "本法自1995年1月1日起施行。", "exact clause and version commencement metadata disagree"),
   (SourceText.inEdition ⟨"legislation_law", "2015-03-15"⟩ ⟨105, 0⟩ "1" "本法自2000年7月1日起施行。", "exact clause and version commencement metadata disagree"),

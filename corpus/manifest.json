@@ -490,11 +490,7 @@
       "lines": 111,
       "document_number": "法释〔2025〕12号",
       "commencement_provisions": [
-        {
-          "article": 21,
-          "paragraph": 1,
-          "effect_only": false
-        }
+        { "article": 21, "paragraph": 1, "effect_only": false }
       ]
     },
     {
@@ -2837,26 +2833,6 @@
       "document_number": "中华人民共和国国务院令第802号"
     },
     {
-      "id": "commercial_bank_law",
-      "local_file": "corpus/commercial_bank_law.md",
-      "lawrefbook_path": "",
-      "china_law_path": "法律/商业银行法",
-      "source_url": "https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126",
-      "title_zh": "中华人民共和国商业银行法",
-      "title_en": "Commercial Bank Law of the People's Republic of China",
-      "norm_level": "nationalLaw",
-      "enacted_date": "1995-05-10",
-      "amended_date": "2015-08-29",
-      "effective_date": "2015-10-01",
-      "expected_start_article": 1,
-      "parent_law_id": null,
-      "sha256": "1474a0fecfa120d4502d131671aaf00836f44bb205c26e1c0b556df55ecb9772",
-      "bytes": 29455,
-      "lines": 469,
-      "department": "CivilCommercial",
-      "document_number": "1995年5月10日第八届全国人民代表大会常务委员会第十三次会议通过"
-    },
-    {
       "id": "network_data_security_regulation",
       "department": "Economic",
       "local_file": "corpus/network_data_security_regulation.md",
@@ -2915,6 +2891,26 @@
       "bytes": 28958,
       "lines": 307,
       "document_number": "中国证券监督管理委员会令第104号"
+    },
+    {
+      "id": "cac_cross_border_flows_2024",
+      "department": "Economic",
+      "local_file": "corpus/cac_cross_border_flows_2024.md",
+      "lawrefbook_path": "",
+      "china_law_path": "",
+      "source_url": "https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm",
+      "title_zh": "促进和规范数据跨境流动规定",
+      "title_en": "Provisions on Promoting and Regulating Cross-Border Data Flows",
+      "norm_level": "departmentalRule",
+      "enacted_date": "2024-03-22",
+      "amended_date": "2024-03-22",
+      "effective_date": "2024-03-22",
+      "expected_start_article": 1,
+      "parent_law_id": null,
+      "sha256": "abc89b1b431b0763a362c263bebe9204f7cb54ba8a54bbc50552389b07d55770",
+      "bytes": 5776,
+      "lines": 55,
+      "document_number": "国家互联网信息办公室令第16号"
     }
   ],
   "historical_editions": [

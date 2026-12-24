@@ -2197,23 +2197,6 @@ SPECS.append(CorpusSpec(
     ),
 ))
 
-SPECS.append(CorpusSpec(
-    id="commercial_bank_law", local_file="commercial_bank_law.md",
-    lawrefbook_path="", china_law_path="法律/商业银行法",
-    title_zh="中华人民共和国商业银行法",
-    title_en="Commercial Bank Law of the People's Republic of China",
-    norm_level="nationalLaw", enacted_date="1995-05-10", amended_date="2015-08-29",
-    department="CivilCommercial",
-    effective_date="2015-10-01", expected_start_article=1,
-    document_number="1995年5月10日第八届全国人民代表大会常务委员会第十三次会议通过",
-    official_source=OfficialSource(
-        url="https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126",
-        body_selector="class:law_bt0",
-        start_marker="第一章 总则", start_occurrence=2, end_marker="第九十五条",
-        expected_text_sha256="0ca18d3ffb20ec5e5a85f87f475e9ae1bb5ee88370ddf0deb6902229caba70e2",
-    ),
-))
-
 SPECS.extend(pinned_specs(CorpusSpec))
 
 
