@@ -99,7 +99,9 @@ theorem settlement_routes32 (p r : FactStatus) (hp : p = .established) (hr : r =
     (directSettlement32.expected p r .negated = .established ∧
       reimbursement32.expected p .negated = .negated) ∧
     (directSettlement32.expected p r .established = .negated ∧
-      reimbursement32.expected p .established = .established) := by
+      reimbursement32.expected p .established = .established) ∧
+    (directSettlement32.expected p r .undetermined = .undetermined ∧
+      reimbursement32.expected p .undetermined = .undetermined) := by
   rw [hp, hr]
   decide
 

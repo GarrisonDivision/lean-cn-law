@@ -96,6 +96,16 @@ theorem duplicateBan13_iff (p b : FactStatus) :
       p = .established ∨ b = .established := by
   simp [duplicateBan13, or_established]
 
+theorem duplicateBan13_negated_iff (p b : FactStatus) :
+    duplicateBan13.expected p b = .negated ↔
+      p = .negated ∧ b = .negated := by
+  cases p <;> cases b <;> decide
+
+theorem duplicateBan13_undetermined_iff (p b : FactStatus) :
+    duplicateBan13.expected p b = .undetermined ↔
+      p ≠ .established ∧ b ≠ .established ∧ (p = .undetermined ∨ b = .undetermined) := by
+  cases p <;> cases b <;> decide
+
 /-! ## 第14条：生育保险参保、缴费与合并建账 -/
 
 @[legal_source] def art14 : LawSource.SourceText where
@@ -146,11 +156,13 @@ theorem payer14_iff (p : MaternityPayer14) :
   ⟨{ source := art14
      methods := [.literal]
      conclusion := "职工应当参加生育保险；生育保险费由用人单位缴纳、职工不缴纳；生育保险费与职工基本医疗保险费统一征缴；生育保险基金与职工基本医疗保险基金合并建账。"
-     scopeNote := "以职工（即用人单位职工）身份成立为触发；统一征缴与合并建账随参保义务一并成立。"
-     assumptions := ["职工身份事实成立时，四项法效果均为肯定；身份否定时均为否定；身份未定时保留未定。"]
+     scopeNote := "以职工（即用人单位职工）身份成立为触发；非职工身份时不触发参保及任何缴费义务，职工个人缴费同样为否定。"
+     assumptions := ["职工身份事实成立时，参保、用人单位缴费、统一征缴与合并建账为肯定，职工个人缴费为否定；身份否定时五项均为否定；身份未定时五项均保留未定。"]
      externalFacts := ["职工身份及劳动关系的认定"] },
-   fun employee =>
-     ⟨employee, employee, employee.not, employee, employee⟩⟩
+   fun
+     | .established => ⟨.established, .established, .negated, .established, .established⟩
+     | .negated => ⟨.negated, .negated, .negated, .negated, .negated⟩
+     | .undetermined => ⟨.undetermined, .undetermined, .undetermined, .undetermined, .undetermined⟩⟩
 
 theorem enrollment14_established :
     enrollment14.expected .established =
@@ -159,7 +171,12 @@ theorem enrollment14_established :
 
 theorem enrollment14_negated :
     enrollment14.expected .negated =
-      ⟨.negated, .negated, .established, .negated, .negated⟩ := by
+      ⟨.negated, .negated, .negated, .negated, .negated⟩ := by
+  rfl
+
+theorem enrollment14_undetermined :
+    enrollment14.expected .undetermined =
+      ⟨.undetermined, .undetermined, .undetermined, .undetermined, .undetermined⟩ := by
   rfl
 
 /-! ## 第15条：生育保险待遇结构与基金来源 -/

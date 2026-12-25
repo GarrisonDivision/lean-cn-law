@@ -38,6 +38,67 @@ private theorem anyStatus_established (xs : List FactStatus) :
       · exact Or.inl hyh
       · exact Or.inr ⟨y, hmem, hyh⟩
 
+@[legal_auxiliary "强 Kleene 析取的否定等价"]
+private theorem or_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "强 Kleene 析取的待核等价"]
+private theorem or_undetermined_iff (a b : FactStatus) :
+    a.or b = .undetermined ↔
+      a ≠ .established ∧ b ≠ .established ∧ (a = .undetermined ∨ b = .undetermined) := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值析取列表聚合的否定刻画"]
+private theorem anyStatus_negated_iff (xs : List FactStatus) :
+    anyStatus xs = .negated ↔ ∀ x ∈ xs, x = .negated := by
+  induction xs with
+  | nil => simp [anyStatus]
+  | cons x xs ih =>
+    rw [anyStatus, or_negated_iff, ih]
+    constructor
+    · rintro ⟨hx, hrest⟩ y hy
+      rcases List.mem_cons.mp hy with rfl | hmem
+      · exact hx
+      · exact hrest y hmem
+    · intro h
+      exact ⟨h x (by simp), fun y hy => h y (by simp [hy])⟩
+
+@[legal_auxiliary "三值析取列表聚合的待核刻画"]
+private theorem anyStatus_undetermined_iff (xs : List FactStatus) :
+    anyStatus xs = .undetermined ↔
+      (∀ x ∈ xs, x ≠ .established) ∧ ∃ x ∈ xs, x = .undetermined := by
+  induction xs with
+  | nil => simp [anyStatus]
+  | cons x xs ih =>
+    have hne : anyStatus xs ≠ .established ↔ ∀ y ∈ xs, y ≠ .established := by
+      rw [ne_eq, anyStatus_established]
+      constructor
+      · intro h y hy hyest
+        exact h ⟨y, hy, hyest⟩
+      · rintro h ⟨y, hy, hyest⟩
+        exact h y hy hyest
+    rw [anyStatus, or_undetermined_iff, ih, hne]
+    constructor
+    · rintro ⟨hx, hrest, hxUnd | ⟨_, ⟨y, hy, hyUnd⟩⟩⟩
+      · refine ⟨?_, ⟨x, by simp, hxUnd⟩⟩
+        intro z hz
+        rcases List.mem_cons.mp hz with rfl | hmem
+        · exact hx
+        · exact hrest z hmem
+      · refine ⟨?_, ⟨y, by simp [hy], hyUnd⟩⟩
+        intro z hz
+        rcases List.mem_cons.mp hz with rfl | hmem
+        · exact hx
+        · exact hrest z hmem
+    · rintro ⟨hAll, ⟨y, hy, hyUnd⟩⟩
+      have hx : x ≠ .established := hAll x (by simp)
+      have hrest : ∀ z ∈ xs, z ≠ .established := fun z hz => hAll z (by simp [hz])
+      refine ⟨hx, hrest, ?_⟩
+      rcases List.mem_cons.mp hy with rfl | hmem
+      · exact Or.inl hyUnd
+      · exact Or.inr ⟨hrest, ⟨y, hmem, hyUnd⟩⟩
+
 /-! ## 第43条、第45条、第53条：辅助与外部引文 -/
 
 @[legal_source] def art43 : LawSource.SourceText where
@@ -118,6 +179,27 @@ theorem trigger46_iff (f : AgencyViolation46 → FactStatus) :
     exact ⟨v, hv, by rw [hfeq, hxest]⟩
   · rintro ⟨v, hv, hf⟩
     exact ⟨f v, List.mem_map.mpr ⟨v, hv, rfl⟩, hf⟩
+
+theorem trigger46_negated_iff (f : AgencyViolation46 → FactStatus) :
+    trigger46.expected f = .negated ↔
+      ∀ v, v ∈ listed46 → f v = .negated := by
+  simp only [trigger46, anyStatus_negated_iff, List.mem_map]
+  constructor
+  · intro h v hv
+    exact h (f v) ⟨v, hv, rfl⟩
+  · rintro h _ ⟨v, hv, rfl⟩
+    exact h v hv
+
+theorem trigger46_undetermined_iff (f : AgencyViolation46 → FactStatus) :
+    trigger46.expected f = .undetermined ↔
+      (∀ v, v ∈ listed46 → f v ≠ .established) ∧
+      ∃ v, v ∈ listed46 ∧ f v = .undetermined := by
+  simp only [trigger46, anyStatus_undetermined_iff, List.mem_map]
+  constructor
+  · rintro ⟨hAll, ⟨_, ⟨v, hv, rfl⟩, hvUnd⟩⟩
+    exact ⟨fun w hw => hAll (f w) ⟨w, hw, rfl⟩, ⟨v, hv, hvUnd⟩⟩
+  · rintro ⟨hAll, ⟨v, hv, hvUnd⟩⟩
+    exact ⟨fun _ ⟨w, hw, hwEq⟩ => hwEq ▸ hAll w hw, ⟨f v, ⟨v, hv, rfl⟩, hvUnd⟩⟩
 
 @[legal_model] structure AgencyOutcome46 where
   orderCorrection : Bool
@@ -468,6 +550,11 @@ theorem managementBan50_iff (v s : FactStatus) :
       v = .established ∧ s = .established := by
   by_cases h : v = .established ∧ s = .established <;> simp [managementBan50, h]
 
+theorem managementBan50_none_iff (v s : FactStatus) :
+    managementBan50.expected v s = none ↔
+      ¬ (v = .established ∧ s = .established) := by
+  by_cases h : v = .established ∧ s = .established <;> simp [managementBan50, h]
+
 /-! ## 第51条：隐匿、转移、侵占、挪用医疗保障基金 -/
 
 @[legal_source] def art51 : LawSource.SourceText where
@@ -518,6 +605,27 @@ theorem trigger51_iff (f : Encroachment51 → FactStatus) :
     exact ⟨v, hv, by rw [hfeq, hxest]⟩
   · rintro ⟨v, hv, hf⟩
     exact ⟨f v, List.mem_map.mpr ⟨v, hv, rfl⟩, hf⟩
+
+theorem trigger51_negated_iff (f : Encroachment51 → FactStatus) :
+    trigger51.expected f = .negated ↔
+      ∀ v, v ∈ listed51 → f v = .negated := by
+  simp only [trigger51, anyStatus_negated_iff, List.mem_map]
+  constructor
+  · intro h v hv
+    exact h (f v) ⟨v, hv, rfl⟩
+  · rintro h _ ⟨v, hv, rfl⟩
+    exact h v hv
+
+theorem trigger51_undetermined_iff (f : Encroachment51 → FactStatus) :
+    trigger51.expected f = .undetermined ↔
+      (∀ v, v ∈ listed51 → f v ≠ .established) ∧
+      ∃ v, v ∈ listed51 ∧ f v = .undetermined := by
+  simp only [trigger51, anyStatus_undetermined_iff, List.mem_map]
+  constructor
+  · rintro ⟨hAll, ⟨_, ⟨v, hv, rfl⟩, hvUnd⟩⟩
+    exact ⟨fun w hw => hAll (f w) ⟨w, hw, rfl⟩, ⟨v, hv, hvUnd⟩⟩
+  · rintro ⟨hAll, ⟨v, hv, hvUnd⟩⟩
+    exact ⟨fun _ ⟨w, hw, hwEq⟩ => hwEq ▸ hAll w hw, ⟨f v, ⟨v, hv, rfl⟩, hvUnd⟩⟩
 
 @[legal_model] structure Recovery51 where
   recoveryAmount : Nat

@@ -132,6 +132,67 @@ private theorem allStatus_map_undetermined_iff {α : Type} (xs : List α)
       · exact Or.inl hyUnd
       · exact Or.inr ⟨hrest, ⟨y, hmem, hyUnd⟩⟩
 
+@[legal_auxiliary "强 Kleene 析取的否定等价"]
+private theorem or_negated_iff (a b : FactStatus) :
+    a.or b = .negated ↔ a = .negated ∧ b = .negated := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "强 Kleene 析取的待核等价"]
+private theorem or_undetermined_iff (a b : FactStatus) :
+    a.or b = .undetermined ↔
+      a ≠ .established ∧ b ≠ .established ∧ (a = .undetermined ∨ b = .undetermined) := by
+  cases a <;> cases b <;> decide
+
+@[legal_auxiliary "三值析取列表聚合的否定刻画"]
+private theorem anyStatus_negated_iff (xs : List FactStatus) :
+    anyStatus xs = .negated ↔ ∀ x ∈ xs, x = .negated := by
+  induction xs with
+  | nil => simp [anyStatus]
+  | cons x xs ih =>
+    rw [anyStatus, or_negated_iff, ih]
+    constructor
+    · rintro ⟨hx, hrest⟩ y hy
+      rcases List.mem_cons.mp hy with rfl | hmem
+      · exact hx
+      · exact hrest y hmem
+    · intro h
+      exact ⟨h x (by simp), fun y hy => h y (by simp [hy])⟩
+
+@[legal_auxiliary "三值析取列表聚合的待核刻画"]
+private theorem anyStatus_undetermined_iff (xs : List FactStatus) :
+    anyStatus xs = .undetermined ↔
+      (∀ x ∈ xs, x ≠ .established) ∧ ∃ x ∈ xs, x = .undetermined := by
+  induction xs with
+  | nil => simp [anyStatus]
+  | cons x xs ih =>
+    have hne : anyStatus xs ≠ .established ↔ ∀ y ∈ xs, y ≠ .established := by
+      rw [ne_eq, anyStatus_established]
+      constructor
+      · intro h y hy hyest
+        exact h ⟨y, hy, hyest⟩
+      · rintro h ⟨y, hy, hyest⟩
+        exact h y hy hyest
+    rw [anyStatus, or_undetermined_iff, ih, hne]
+    constructor
+    · rintro ⟨hx, hrest, hxUnd | ⟨_, ⟨y, hy, hyUnd⟩⟩⟩
+      · refine ⟨?_, ⟨x, by simp, hxUnd⟩⟩
+        intro z hz
+        rcases List.mem_cons.mp hz with rfl | hmem
+        · exact hx
+        · exact hrest z hmem
+      · refine ⟨?_, ⟨y, by simp [hy], hyUnd⟩⟩
+        intro z hz
+        rcases List.mem_cons.mp hz with rfl | hmem
+        · exact hx
+        · exact hrest z hmem
+    · rintro ⟨hAll, ⟨y, hy, hyUnd⟩⟩
+      have hx : x ≠ .established := hAll x (by simp)
+      have hrest : ∀ z ∈ xs, z ≠ .established := fun z hz => hAll z (by simp [hz])
+      refine ⟨hx, hrest, ?_⟩
+      rcases List.mem_cons.mp hy with rfl | hmem
+      · exact Or.inl hyUnd
+      · exact Or.inr ⟨hrest, ⟨y, hmem, hyUnd⟩⟩
+
 /-! ## 第19条：医疗保障基金范围与专款专用 -/
 
 @[legal_source] def art19 : LawSource.SourceText where
@@ -203,6 +264,27 @@ theorem prohibition19_iff (f : FundMisuse19 → FactStatus) :
     exact ⟨v, hv, by rw [hfeq, hxest]⟩
   · rintro ⟨v, hv, hf⟩
     exact ⟨f v, List.mem_map.mpr ⟨v, hv, rfl⟩, hf⟩
+
+theorem prohibition19_negated_iff (f : FundMisuse19 → FactStatus) :
+    prohibition19.expected f = .negated ↔
+      ∀ v, v ∈ misusesList19 → f v = .negated := by
+  simp only [prohibition19, anyStatus_negated_iff, List.mem_map]
+  constructor
+  · intro h v hv
+    exact h (f v) ⟨v, hv, rfl⟩
+  · rintro h _ ⟨v, hv, rfl⟩
+    exact h v hv
+
+theorem prohibition19_undetermined_iff (f : FundMisuse19 → FactStatus) :
+    prohibition19.expected f = .undetermined ↔
+      (∀ v, v ∈ misusesList19 → f v ≠ .established) ∧
+      ∃ v, v ∈ misusesList19 ∧ f v = .undetermined := by
+  simp only [prohibition19, anyStatus_undetermined_iff, List.mem_map]
+  constructor
+  · rintro ⟨hAll, ⟨_, ⟨v, hv, rfl⟩, hvUnd⟩⟩
+    exact ⟨fun w hw => hAll (f w) ⟨w, hw, rfl⟩, ⟨v, hv, hvUnd⟩⟩
+  · rintro ⟨hAll, ⟨v, hv, hvUnd⟩⟩
+    exact ⟨fun _ ⟨w, hw, hwEq⟩ => hwEq ▸ hAll w hw, ⟨f v, ⟨v, hv, rfl⟩, hvUnd⟩⟩
 
 /-! ## 第23条：支付范围制定权限——授权结构 -/
 
@@ -347,6 +429,39 @@ theorem hearing25_iff (d : Department25 → FactStatus) (s : Stakeholder25 → F
       (∀ x, x ∈ departments25.expected → d x = .established) ∧
       (∀ y, y ∈ stakeholders25.expected → s y = .established) := by
   simp only [hearing25, and_established, allStatus_map_iff]
+
+theorem hearing25_negated_iff (d : Department25 → FactStatus) (s : Stakeholder25 → FactStatus) :
+    hearing25.expected d s = .negated ↔
+      (∃ x ∈ departments25.expected, d x = .negated) ∨
+      (∃ y ∈ stakeholders25.expected, s y = .negated) := by
+  simp only [hearing25, and_negated_iff, allStatus_map_negated_iff]
+
+theorem hearing25_undetermined_iff (d : Department25 → FactStatus) (s : Stakeholder25 → FactStatus) :
+    hearing25.expected d s = .undetermined ↔
+      (∀ x ∈ departments25.expected, d x ≠ .negated) ∧
+      (∀ y ∈ stakeholders25.expected, s y ≠ .negated) ∧
+      ((∃ x ∈ departments25.expected, d x = .undetermined) ∨
+       (∃ y ∈ stakeholders25.expected, s y = .undetermined)) := by
+  have hd : allStatus (departments25.expected.map d) ≠ .negated ↔
+      ∀ x ∈ departments25.expected, d x ≠ .negated := by
+    rw [ne_eq, allStatus_map_negated_iff]
+    constructor
+    · intro h x hx hneg; exact h ⟨x, hx, hneg⟩
+    · rintro h ⟨x, hx, hneg⟩; exact h x hx hneg
+  have hs : allStatus (stakeholders25.expected.map s) ≠ .negated ↔
+      ∀ y ∈ stakeholders25.expected, s y ≠ .negated := by
+    rw [ne_eq, allStatus_map_negated_iff]
+    constructor
+    · intro h y hy hneg; exact h ⟨y, hy, hneg⟩
+    · rintro h ⟨y, hy, hneg⟩; exact h y hy hneg
+  simp only [hearing25, and_undetermined_iff, hd, hs, allStatus_map_undetermined_iff]
+  constructor
+  · rintro ⟨hD, hS, ⟨_, hx⟩ | ⟨_, hy⟩⟩
+    · exact ⟨hD, hS, Or.inl hx⟩
+    · exact ⟨hD, hS, Or.inr hy⟩
+  · rintro ⟨hD, hS, hx | hy⟩
+    · exact ⟨hD, hS, Or.inl ⟨hD, hx⟩⟩
+    · exact ⟨hD, hS, Or.inr ⟨hS, hy⟩⟩
 
 /-! ## 第27条：应急支付范围临时调整 -/
 
