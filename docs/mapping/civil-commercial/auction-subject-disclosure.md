@@ -11,7 +11,7 @@
 | 第 6、7 条：委托人所有或依法可以处分，且不属禁止买卖范围 | `subjectRights`, `subjectEligible` | `subjectRights_iff`, `subjectEligible_iff`, `prohibited_subject_ineligible`, `no_right_no_disposal_ineligible` |
 | 第 8 条第 1 款：需审批标的的拍卖前审批；违反为需审批而未批准 | `approvalSatisfied`, `approvalViolation` | `approvalSatisfied_iff`, `approvalViolation_iff` |
 | 第 8 条第 2 款：文物拍卖须经住所地文物行政部门鉴定、许可 | `relicApprovalSatisfied` | `relicApprovalSatisfied_iff` |
-| 第 18、27 条：拍卖人向竞买人说明瑕疵；委托人向拍卖人说明来源与瑕疵 | `auctioneerNondisclosure`, `principalNondisclosure` | `auctioneerNondisclosure_iff`, `principalNondisclosure_iff` |
+| 第 18、27 条：拍卖人向竞买人说明瑕疵；委托人向拍卖人独立说明来源（即使无瑕疵未说明亦违约）与瑕疵 | `auctioneerNondisclosure`, `principalNondisclosure` | `auctioneerNondisclosure_iff`, `principalNondisclosure_iff`, `principal_unexplained_origin_without_defect_breaches` |
 | 第 28 条：国有资产需评估的应经评估机构评估并确定保留价 | `evaluationSatisfied` | `evaluationSatisfied_iff`, `missing_evaluation_fails` |
 | 第 33 条：法律、行政法规有特别条件时竞买人应具备 | `bidderConditionSatisfied` | `bidderConditionSatisfied_iff` |
 | 第 41、42 条：委托人提供身份、权属或处分证明及其他资料；接受委托应签书面合同 | `principalDocuments`, `acceptanceFormalized` | `principalDocuments_iff`, `missing_identity_fails`, `acceptanceFormalized_iff`, `accepted_without_writing_fails` |

@@ -175,16 +175,22 @@ theorem auctioneerNondisclosure_iff (d e : FactStatus) :
   rw [FactStatus.and_eq_established_iff]
   cases e <;> simp [FactStatus.not]
 
-/-- 委托人未向拍卖人说明来源和瑕疵，构成第 27 条的违反。 -/
-@[legal_model] def principalNondisclosure (defect explained : FactStatus) : FactStatus :=
-  defect.and explained.not
+/-- 委托人未向拍卖人说明拍卖标的的来源，或者标的存在瑕疵而未向拍卖人说明，构成第 27 条的违反。 -/
+@[legal_model] def principalNondisclosure
+    (originExplained defect defectExplained : FactStatus) : FactStatus :=
+  originExplained.not.or (defect.and defectExplained.not)
 
-theorem principalNondisclosure_iff (d e : FactStatus) :
-    principalNondisclosure d e = .established ↔
-      d = .established ∧ e = .negated := by
+theorem principalNondisclosure_iff (o d e : FactStatus) :
+    principalNondisclosure o d e = .established ↔
+      o = .negated ∨ (d = .established ∧ e = .negated) := by
   unfold principalNondisclosure
-  rw [FactStatus.and_eq_established_iff]
-  cases e <;> simp [FactStatus.not]
+  cases o <;> cases d <;> cases e <;> decide
+
+/-- 即使拍卖标的不存在瑕疵，委托人未向拍卖人说明来源的，仍构成第 27 条的违反。 -/
+theorem principal_unexplained_origin_without_defect_breaches (e : FactStatus) :
+    principalNondisclosure .negated .negated e = .established := by
+  unfold principalNondisclosure
+  cases e <;> decide
 
 /-! ## 第 28 条 国有资产评估与保留价 -/
 
@@ -392,7 +398,7 @@ theorem anniversary_in_leap_year :
       conclusion := "拍卖标的须为委托人所有或者依法可以处分，且不得为法律、行政法规禁止买卖的标的；需审批才能转让的应在拍卖前办理审批，文物委托拍卖还须经住所地文物行政部门鉴定、许可。拍卖人应向竞买人说明瑕疵，委托人应向拍卖人说明来源和瑕疵；国有资产需评估的应经依法设立的评估机构评估并据以确定保留价。竞买人应具备法律、行政法规对标的规定的特别条件；委托人应提供身份证明、权属或处分证明及其他资料，拍卖人核实后接受委托的应签订书面合同，鉴定结论与合同不符时可要求变更或解除。委托人无权处分的应承担责任，拍卖人明知的承担连带责任；未说明瑕疵造成损害的，买受人可向拍卖人要求赔偿，属委托人责任的拍卖人可追偿；拍卖前声明不能保证真伪或品质的免除瑕疵担保责任，瑕疵赔偿请求权时效为一年。"
       scopeNote := "只判要件组合、期间与责任归属，不裁定赔偿数额、行政处分或产品质量法上的缺陷责任；第 19 条保管义务、第 35 条查阅权等程序性权利不在此判，第 61 条第四款交由产品质量法及其他法律调整。"
       assumptions := ["各项事实按三值输入，缺证保持待定", "一年期间以依法核定的截止日与请求日比较，不使用固定 365 日；周年对应日、月末缺日、法定休假日顺延及中止中断由外部依法核定", "评估、鉴定、审批是否依法由外部事实核定"]
-      externalFacts := ["标的是否为委托人所有或依法可以处分、是否属禁止买卖范围", "是否需审批、是否批准，是否文物及是否经鉴定许可", "是否存在瑕疵、是否说明、是否造成损害及损害数额", "国有资产是否需评估、是否已经评估", "竞买人是否具备特别条件、委托人是否提供材料", "知道或者应当知道权利受到损害之日、依法核定的时效期间截止日与请求日"] }
+      externalFacts := ["标的是否为委托人所有或依法可以处分、是否属禁止买卖范围", "是否需审批、是否批准，是否文物及是否经鉴定许可", "委托人是否说明标的来源、是否存在瑕疵、是否说明瑕疵、是否造成损害及损害数额", "国有资产是否需评估、是否已经评估", "竞买人是否具备特别条件、委托人是否提供材料", "知道或者应当知道权利受到损害之日、依法核定的时效期间截止日与请求日"] }
     moduleJudgments
 
 end CnLaw.Semantics.AuctionSubjectDisclosure

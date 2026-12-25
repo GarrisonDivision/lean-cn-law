@@ -242,6 +242,7 @@ theorem auctionPresided_iff (p : FactStatus) :
   experienceYears : Nat
   goodConduct : FactStatus
   dismissedFromOffice : FactStatus
+  yearsSinceDismissal : Nat
   licenseRevoked : FactStatus
   yearsSinceRevocation : Nat
   intentionalCrimePunished : FactStatus
@@ -255,13 +256,13 @@ theorem experienceMet_iff (y : Nat) :
   unfold experienceMet
   by_cases h : 2 ≤ y <;> simp [h]
 
-/-- 吊销资格证书未满五年的，与“已吊销”同时成立才落入该项禁止。 -/
-@[legal_model] def fiveYearBar (revoked : FactStatus) (yearsSince : Nat) : FactStatus :=
-  revoked.and (if yearsSince < 5 then .established else .negated)
+/-- 被开除公职或者吊销资格证书未满五年的，与对应事实同时成立才落入该项五年禁止。 -/
+@[legal_model] def fiveYearBar (triggered : FactStatus) (yearsSince : Nat) : FactStatus :=
+  triggered.and (if yearsSince < 5 then .established else .negated)
 
-/-- 第 15 条第二款三项禁止事由的合并。 -/
+/-- 第 15 条第二款三项禁止事由的合并：被开除公职未满五年、吊销资格证书未满五年、因故意犯罪受过刑事处罚（无五年期限限制）。 -/
 @[legal_model] def statutoryBar (f : AuctioneerFacts) : FactStatus :=
-  f.dismissedFromOffice.or
+  (fiveYearBar f.dismissedFromOffice f.yearsSinceDismissal).or
     ((fiveYearBar f.licenseRevoked f.yearsSinceRevocation).or f.intentionalCrimePunished)
 
 /-- 学历、拍卖专业知识、从业年限、品行四项条件成立且无禁止事由，才可担任拍卖师。
@@ -329,11 +330,30 @@ theorem intentional_crime_bars (f : AuctioneerFacts)
   rw [hbar]
   exact and_negated_right _
 
-/-- 被开除公职的，直接落入任职禁止。 -/
+/-- 被开除公职未满五年的，落入任职禁止。 -/
 theorem dismissal_bars (f : AuctioneerFacts)
-    (h : f.dismissedFromOffice = .established) :
+    (h : f.dismissedFromOffice = .established) (hy : f.yearsSinceDismissal < 5) :
+    fiveYearBar f.dismissedFromOffice f.yearsSinceDismissal = .established ∧
     statutoryBar f = .established := by
-  simp [statutoryBar, h, or_established_left]
+  have h5 : fiveYearBar f.dismissedFromOffice f.yearsSinceDismissal = .established := by
+    unfold fiveYearBar
+    simp [h, hy, FactStatus.and_established]
+  refine ⟨h5, ?_⟩
+  simp [statutoryBar, h5, or_established_left]
+
+/-- 被开除公职已满五年的，不再落入该项五年禁止；若同时无其他禁止事由，法定禁止合并结果为否定。 -/
+theorem dismissal_five_years_no_bar (f : AuctioneerFacts)
+    (h : f.dismissedFromOffice = .established) (hy : ¬ f.yearsSinceDismissal < 5) :
+    fiveYearBar f.dismissedFromOffice f.yearsSinceDismissal = .negated ∧
+    (fiveYearBar f.licenseRevoked f.yearsSinceRevocation = .negated →
+      f.intentionalCrimePunished = .negated →
+      statutoryBar f = .negated) := by
+  have h5 : fiveYearBar f.dismissedFromOffice f.yearsSinceDismissal = .negated := by
+    unfold fiveYearBar
+    simp [h, hy, FactStatus.and]
+  refine ⟨h5, ?_⟩
+  intro hrev hcrime
+  simp [statutoryBar, h5, hrev, hcrime, FactStatus.or]
 
 /-- 吊销未满五年：同时具备“已吊销”与未满五年事实时，落入禁止。 -/
 theorem revoked_under_five_bars (f : AuctioneerFacts)
@@ -450,13 +470,13 @@ theorem foreign_subject_in_prc_applies (f : FactStatus)
          ⟨art13Text, .relatedProvision, "第十三条对文物拍卖规定一千万元注册资本与专业人员。"⟩,
          ⟨art14Text, .relatedProvision, "第十四条要求拍卖活动由拍卖师主持。"⟩,
          ⟨art15p1Text, .relatedProvision, "第十五条第一款列举拍卖师学历、年限与品行条件。"⟩,
-         ⟨art15p2Text, .relatedProvision, "第十五条第二款规定开除公职、吊销未满五年及故意犯罪处罚的任职禁止。"⟩,
+         ⟨art15p2Text, .relatedProvision, "第十五条第二款规定被开除公职或者吊销证书未满五年及因故意犯罪受刑的任职禁止。"⟩,
          ⟨art16Text, .relatedProvision, "第十六条规定拍卖师资格考核与资格证书。"⟩,
          ⟨art25Text, .relatedProvision, "第二十五条界定委托人。"⟩,
          ⟨art32Text, .relatedProvision, "第三十二条界定竞买人。"⟩,
          ⟨art38Text, .relatedProvision, "第三十八条界定买受人。"⟩,
          ⟨art67Text, .relatedProvision, "第六十七条规定外国主体在境内委托拍卖或参加竞买适用本法。"⟩]
-      conclusion := "本法适用于境内拍卖企业进行的拍卖活动；拍卖是公开竞价并将标的转让给最高应价者的买卖方式。拍卖人须为依本法及公司法设立的企业法人，取得省级主管部门审核批准并具备一百万元注册资本等六项条件；经营文物拍卖另须一千万元注册资本与文物专业知识人员。拍卖由拍卖师主持，拍卖师须具备高等院校专科以上学历、拍卖专业知识、两年以上从业年限与品行条件，且无开除公职、吊销证书未满五年或故意犯罪受刑的禁止事由，资格考核由拍卖行业协会统一组织并发放证书。委托人、竞买人可为公民、法人或其他组织，买受人须为以最高应价购得标的的竞买人；外国主体在境内委托拍卖或参加竞买适用本法。"
+      conclusion := "本法适用于境内拍卖企业进行的拍卖活动；拍卖是公开竞价并将标的转让给最高应价者的买卖方式。拍卖人须为依本法及公司法设立的企业法人，取得省级主管部门审核批准并具备一百万元注册资本等六项条件；经营文物拍卖另须一千万元注册资本与文物专业知识人员。拍卖由拍卖师主持，拍卖师须具备高等院校专科以上学历、拍卖专业知识、两年以上从业年限与品行条件，且无被开除公职或吊销证书未满五年、或因故意犯罪受刑的禁止事由，资格考核由拍卖行业协会统一组织并发放证书。委托人、竞买人可为公民、法人或其他组织，买受人须为以最高应价购得标的的竞买人；外国主体在境内委托拍卖或参加竞买适用本法。"
       scopeNote := "只判资格、条件与身份的组合；第 12 条第六项、第 15 条第三项的兜底或评价性要件按输入事实处理，不自行填充标准。第 5 条行政职责分工、第 17 条行业协会的自律监督不构造可判定谓词。"
       assumptions := ["注册资本按整数元计，门槛含本数", "学历、拍卖专业知识、品行、从业年限与禁止事由由外部事实核定", "拍卖专业知识是与学历并列的独立要件，不并入学历"]
       externalFacts := ["是否在中华人民共和国境内、是否拍卖企业", "是否经省级主管部门审核批准", "注册资本数额与是否符合六项条件", "拍卖师学历、拍卖专业知识、从业年限、品行与任职禁止事由", "主体形态为公民、法人或其他组织，以及是否以最高应价购得标的"] }
