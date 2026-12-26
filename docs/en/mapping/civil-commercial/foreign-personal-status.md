@@ -1,4 +1,4 @@
-## Foreign-related civil relations law, Chapter II: connecting factors for civil subjects (`CnLaw/Semantics/CivilCommercial/ForeignRelated/PersonalStatus.lean`)
+## Foreign-related civil relations law, Chapter II: connecting factors for civil subjects (`CnLaw/Semantics/Procedural/ForeignRelated/PersonalStatus.lean`)
 
 Source: `corpus/foreign_related_civil_law.md`, Articles 11 to 18 (adopted 2010-10-28, in force 2011-04-01). Habitual residence, place of registration, principal place of business, place of act, situs of trust property, seat of the arbitral institution and seat of arbitration are externally determined legal-district inputs. The two connecting factors listed for Articles 17 and 18 when no choice is made are alternatives given in parallel; they are represented as a candidate set without an invented priority order. Articles 19 and 20 are covered by `CnLaw/Semantics/Procedural/ForeignRelated/Succession.lean` and are not duplicated here.
 

@@ -1,6 +1,6 @@
-## 涉外民事关系法律适用法第三章：婚姻家庭的阶梯连结点（`CnLaw/Semantics/CivilCommercial/ForeignRelated/FamilyRelations.lean`）
+## 涉外民事关系法律适用法第三章：婚姻家庭的阶梯连结点（`CnLaw/Semantics/Procedural/ForeignRelated/FamilyRelations.lean`）
 
-模块 `CnLaw.Semantics.CivilCommercial.ForeignRelated.FamilyRelations`，命名空间 `CnLaw.Semantics.CivilCommercial.ForeignRelated.FamilyRelations`。
+模块 `CnLaw.Semantics.Procedural.ForeignRelated.FamilyRelations`，命名空间 `CnLaw.Semantics.Procedural.ForeignRelated.FamilyRelations`。
 
 依据 `corpus/foreign_related_civil_law.md` 第 21 至 30 条（2010-10-28 通过，2011-04-01 施行）。共同经常居所地、共同国籍国、婚姻缔结地、主要财产所在地、办理离婚手续机构所在地、法院地等均为外部核定的法域。第 25、29、30 条「有利于保护弱者/被扶养人/被监护人权益」的比较由外部择一，本模块只承接候选集合或择一结果。第 31 至 35 条继承规则已由 `CnLaw/Semantics/Procedural/ForeignRelated/Succession.lean` 覆盖，此处不重复。
 

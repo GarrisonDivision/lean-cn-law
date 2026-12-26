@@ -22,12 +22,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from corpus_manifest import load_corpus_manifest
 
-MODULE = "CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions"
+MODULE = "CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions"
 CORPUS_ID = "foreign_related_civil_law"
 CORPUS_PATH = ROOT / "corpus" / f"{CORPUS_ID}.md"
 SHARD_PATH = ROOT / "corpus" / "manifest.d" / f"{CORPUS_ID}.json"
 
-LEAN_CONTRACT = r"""import CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions
+LEAN_CONTRACT = r"""import CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions
 
 /-! # 涉外民事关系法律适用法一般规定的法源绑定与第 10 条分支回归
 
@@ -35,7 +35,7 @@ LEAN_CONTRACT = r"""import CnLaw.Semantics.CivilCommercial.ForeignRelated.Genera
 若将任一来源误换为第 2 条，相应来源等式或 `by decide` 不成立，本测试即编译失败。
 -/
 
-namespace CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions
+namespace CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions
 
 open CnLaw CnLaw.LawSource CnLaw.LegalModel
 
@@ -86,7 +86,7 @@ example : lawAfterAscertainment.reading.source = article10Text ∧
     lawAfterAscertainment.reading.source ≠ article2Text :=
   lawAfterAscertainment_source_not_article2
 
-end CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions
+end CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions
 """
 
 

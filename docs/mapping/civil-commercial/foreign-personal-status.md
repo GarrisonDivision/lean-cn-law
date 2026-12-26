@@ -1,6 +1,6 @@
-## 涉外民事关系法律适用法第二章：民事主体的连结点（`CnLaw/Semantics/CivilCommercial/ForeignRelated/PersonalStatus.lean`）
+## 涉外民事关系法律适用法第二章：民事主体的连结点（`CnLaw/Semantics/Procedural/ForeignRelated/PersonalStatus.lean`）
 
-模块 `CnLaw.Semantics.CivilCommercial.ForeignRelated.PersonalStatus`，命名空间 `CnLaw.Semantics.CivilCommercial.ForeignRelated.PersonalStatus`。
+模块 `CnLaw.Semantics.Procedural.ForeignRelated.PersonalStatus`，命名空间 `CnLaw.Semantics.Procedural.ForeignRelated.PersonalStatus`。
 
 依据 `corpus/foreign_related_civil_law.md` 第 11 至 18 条（2010-10-28 通过，2011-04-01 施行）。经常居所地、登记地、主营业地、行为地、信托财产所在地、仲裁机构所在地与仲裁地均为外部核定的法域输入。第 17、18 条未选择时的两个连结点是法律并列给出的候选，以集合表达，不设优先顺位。第 19、20 条已由 `CnLaw/Semantics/Procedural/ForeignRelated/Succession.lean` 覆盖，此处不重复。
 

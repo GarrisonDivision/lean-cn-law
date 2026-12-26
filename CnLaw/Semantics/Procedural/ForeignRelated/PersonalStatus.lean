@@ -26,7 +26,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 `{propext, Classical.choice, Quot.sound}`。
 -/
 
-namespace CnLaw.Semantics.CivilCommercial.ForeignRelated.PersonalStatus
+namespace CnLaw.Semantics.Procedural.ForeignRelated.PersonalStatus
 
 open CnLaw
 open CnLaw.LawSource
@@ -307,4 +307,4 @@ theorem arbitrationCandidates_none_length (a b : Law) :
          "信托财产所在地", "信托关系发生地", "仲裁协议的协议选择", "仲裁机构所在地", "仲裁地"] }
     (@moduleJudgments String)
 
-end CnLaw.Semantics.CivilCommercial.ForeignRelated.PersonalStatus
+end CnLaw.Semantics.Procedural.ForeignRelated.PersonalStatus

@@ -33,7 +33,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 `{propext, Classical.choice, Quot.sound}`。
 -/
 
-namespace CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions
+namespace CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions
 
 open CnLaw
 open CnLaw.LawSource
@@ -471,4 +471,4 @@ theorem laterLawPriority_inconsistent_old_unavailable (t : Option Law) :
      laterLawOverride.expected,
      laterLawPriority.expected)
 
-end CnLaw.Semantics.CivilCommercial.ForeignRelated.GeneralProvisions
+end CnLaw.Semantics.Procedural.ForeignRelated.GeneralProvisions

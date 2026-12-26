@@ -30,7 +30,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 `{propext, Classical.choice, Quot.sound}`。
 -/
 
-namespace CnLaw.Semantics.CivilCommercial.ForeignRelated.PropertyAndObligations
+namespace CnLaw.Semantics.Procedural.ForeignRelated.PropertyAndObligations
 
 open CnLaw
 open CnLaw.LawSource
@@ -486,4 +486,4 @@ theorem ipInfringementLaw_iff (p f : Option Law) (agreed : Bool) (l : Law) :
          "被请求保护地", "知识产权转让许可的协议选择", "侵权行为发生后的法院地协议选择"] }
     (@moduleJudgments String)
 
-end CnLaw.Semantics.CivilCommercial.ForeignRelated.PropertyAndObligations
+end CnLaw.Semantics.Procedural.ForeignRelated.PropertyAndObligations

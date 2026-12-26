@@ -1,4 +1,4 @@
-## Foreign-related civil relations law, Chapter III: stepped connecting factors for marriage and family (`CnLaw/Semantics/CivilCommercial/ForeignRelated/FamilyRelations.lean`)
+## Foreign-related civil relations law, Chapter III: stepped connecting factors for marriage and family (`CnLaw/Semantics/Procedural/ForeignRelated/FamilyRelations.lean`)
 
 Source: `corpus/foreign_related_civil_law.md`, Articles 21 to 30 (adopted 2010-10-28, in force 2011-04-01). Common habitual residence, common nationality, place of celebration, situs of principal property, seat of the divorce-registration office and the forum are externally determined legal-district inputs. The comparison of which law better protects the weaker party, the maintained person or the ward under Articles 25, 29 and 30 is made externally; this module represents the candidate set or the externally chosen result. Articles 31 to 35 on succession are covered by `CnLaw/Semantics/Procedural/ForeignRelated/Succession.lean` and are not duplicated here.
 

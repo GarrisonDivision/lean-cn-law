@@ -26,7 +26,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 `{propext, Classical.choice, Quot.sound}`。
 -/
 
-namespace CnLaw.Semantics.CivilCommercial.ForeignRelated.FamilyRelations
+namespace CnLaw.Semantics.Procedural.ForeignRelated.FamilyRelations
 
 open CnLaw
 open CnLaw.LawSource
@@ -343,7 +343,7 @@ theorem guardianshipLaw_none_iff (f : Option Law) :
 @[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
-      conclusion := "婚姻家庭：结婚条件与夫妻人身关系按共同经常居所地、共同国籍国的阶梯取法，结婚手续三地任一符合即有效；夫妻财产关系与协议离婚先依协议选择，故适用阶梯；父母子女、扶养、监护在候选法域中取有利于弱者的法律；诉讼离婚适用法院地法；收养按条件手续、效力、解除分别取连结点。"
+      conclusion := "婚姻家庭：结婚条件与夫妻人身关系按共同经常居所地、共同国籍国的阶梯取法，结婚手续三地任一符合即有效；夫妻财产关系与协议离婚先依协议选择，再适用阶梯；父母子女、扶养、监护在候选法域中取有利于弱者的法律；诉讼离婚适用法院地法；收养按条件手续、效力、解除分别取连结点。"
       scopeNote := "只建模第三章婚姻家庭连结点的选择结构；弱者权益比较、协议选择的法定范围及是否在一方连结点国缔结婚姻由外部核定，不把并列候选排序。"
       supporting :=
         [⟨art22, .relatedProvision, "第 22 条规定结婚手续的三种准据法任一符合即有效。"⟩,
@@ -369,4 +369,4 @@ theorem guardianshipLaw_none_iff (f : Option Law) :
          "有利于保护被监护人权益的法域"] }
     (@moduleJudgments String)
 
-end CnLaw.Semantics.CivilCommercial.ForeignRelated.FamilyRelations
+end CnLaw.Semantics.Procedural.ForeignRelated.FamilyRelations

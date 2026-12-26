@@ -1,6 +1,6 @@
-## 涉外民事关系法律适用法第五至七章：物权、债权与知识产权（`CnLaw/Semantics/CivilCommercial/ForeignRelated/PropertyAndObligations.lean`）
+## 涉外民事关系法律适用法第五至七章：物权、债权与知识产权（`CnLaw/Semantics/Procedural/ForeignRelated/PropertyAndObligations.lean`）
 
-模块 `CnLaw.Semantics.CivilCommercial.ForeignRelated.PropertyAndObligations`，命名空间 `CnLaw.Semantics.CivilCommercial.ForeignRelated.PropertyAndObligations`。
+模块 `CnLaw.Semantics.Procedural.ForeignRelated.PropertyAndObligations`，命名空间 `CnLaw.Semantics.Procedural.ForeignRelated.PropertyAndObligations`。
 
 依据 `corpus/foreign_related_civil_law.md` 第 36 至 50 条（2010-10-28 通过，2011-04-01 施行）。所有连结点（不动产所在地、动产所在地、运输目的地、权利实现地、质权设立地、当事人经常居所地、最密切联系地、工作地、用人单位主营业地、侵权行为地、被侵权人经常居所地、被请求保护地、法院地等）均为外部核定的法域。第 4、5、8、9 条的一般限制不在本模块重复；第 47 条涵盖不当得利与无因管理两类。第 45 条模型只输出候选法域清单：在通常分支给出被侵权人经常居所地法这一候选，在选择或未经营分支并列给出侵权人主营业地法与损害发生地法两个候选；模型与定理均未把并列候选中的任一法域实证为实际适用法，个案取舍（如有权机关的选法或进一步查明）仍留外部核定。
 
