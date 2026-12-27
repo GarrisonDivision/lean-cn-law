@@ -52,6 +52,7 @@ class CodeownersPolicyTests(unittest.TestCase):
             {
                 "/CnLaw/Kernel/": ["@lean-cn-law/kernel-and-ci"],
                 "/scripts/": ["@lean-cn-law/kernel-and-ci"],
+                "/scripts/norm_verify_registrations/*.json": [],
                 "/.agents/skills/": ["@lean-cn-law/governance"],
                 "/site/": ["@lean-cn-law/site-and-docs"],
                 "/site/assets/wechat-group-qr.png": ["@lean-cn-law/site-and-docs", "@crazywoola"],
@@ -79,7 +80,13 @@ class CodeownersPolicyTests(unittest.TestCase):
             "/site/assets/wechat-group-qr.png",
             "/site/wechat/uplocal/qrcode.png",
         }
+        unowned_overrides = {
+            "/scripts/norm_verify_registrations/*.json",
+        }
         for pattern, owners in self.rules:
+            if not owners:
+                self.assertIn(pattern, unowned_overrides, f"Unexpected unowned rule on {pattern}")
+                continue
             for owner in owners:
                 if "/" in owner:
                     self.assertIn(owner, gate_teams, f"Unexpected team {owner} on {pattern}")
@@ -89,6 +96,10 @@ class CodeownersPolicyTests(unittest.TestCase):
 
     def test_override_routes_follow_parent_rules(self) -> None:
         patterns = [pattern for pattern, _ in self.rules]
+        self.assertGreater(
+            patterns.index("/scripts/norm_verify_registrations/*.json"),
+            patterns.index("/scripts/"),
+        )
         for route in ("/.github/workflows/", "/.github/actions/"):
             self.assertGreater(patterns.index(route), patterns.index("/.github/"))
         for image in ("/site/assets/wechat-group-qr.png", "/site/wechat/uplocal/qrcode.png"):
@@ -2571,6 +2582,51 @@ class RSIGitHubRetryAndBotFilterTests(unittest.TestCase):
         }
         return head, node
 
+    def test_review_queue_ignores_rollups_without_the_current_commit(self) -> None:
+        head, _ = self._review_node()
+        for result in ("SUCCESS", "ACTION_REQUIRED", "MISSING"):
+            for pr_oid, commit_oid in (
+                (head, head), (head, "d" * 40), (head, None), (head, head[:7]), (head[:7], head[:7]),
+            ):
+                with self.subTest(result=result, pr_oid=pr_oid, commit_oid=commit_oid):
+                    _, node = self._review_node()
+                    node.update(headRefOid=pr_oid, isCrossRepository=True)
+                    commit = node["commits"]["nodes"][0]["commit"]
+                    if commit_oid is None:
+                        commit.pop("oid")
+                    else:
+                        commit["oid"] = commit_oid
+                    if result == "MISSING":
+                        commit["statusCheckRollup"] = None
+                    elif result == "ACTION_REQUIRED":
+                        rollup = commit["statusCheckRollup"]
+                        rollup["state"] = "FAILURE"
+                        rollup["contexts"]["nodes"][0]["conclusion"] = result
+                    meta = rsi._review_metadata(node)
+                    current = pr_oid == commit_oid == head
+                    green = current and result == "SUCCESS"
+                    self.assertEqual(meta["checks_detail"], result if current else "UNKNOWN")
+                    self.assertEqual(meta["checks"], "SUCCESS" if green else "RECHECK")
+                    self.assertEqual(rsi.review_stage(meta), "Independent review" if green else "Check CI")
+                    self.assertEqual("head_revised_at" in meta, current)
+                    buckets, _, _ = rsi.classify_backlog_triage(
+                        [{"number": 700, "draft": False, **meta}],
+                        ref_now=datetime(2026, 12, 16, tzinfo=timezone.utc),
+                    )
+                    self.assertEqual(buckets["external_fork_awaiting_ci"], [700] if current and not green else [])
+
+    def test_approval_without_a_full_head_oid_is_historical_only(self) -> None:
+        for oid in (None, "c" * 7, "c" * 40):
+            with self.subTest(oid=oid):
+                _, node = self._review_node(opinions=[{
+                    "state": "APPROVED", "author": {"__typename": "User", "login": "reviewer"},
+                    "commit": {"oid": oid},
+                }])
+                node["headRefOid"] = oid
+                meta = rsi._review_metadata(node)
+                self.assertTrue(meta["approval_seen"])
+                self.assertEqual(meta["approved_head"], oid == "c" * 40)
+
     def test_required_failure_needs_unambiguous_current_head_checks(self) -> None:
         for case in ("failure", "timeout", "queued", "running", "missing", "unknown",
                      "duplicate", "truncated", "optional", "stale", "pending", "approval"):
@@ -2606,7 +2662,71 @@ class RSIGitHubRetryAndBotFilterTests(unittest.TestCase):
                 meta = rsi._review_metadata(node)
                 self.assertEqual(meta["checks"], "RECHECK")
                 expected = "FAILURE" if case in ("failure", "timeout") else "OTHER"
+                if case == "stale":
+                    expected = "UNKNOWN"
                 self.assertEqual(meta["checks_detail"], "ACTION_REQUIRED" if case == "approval" else expected)
+
+    def test_required_success_needs_unambiguous_current_head_checks(self) -> None:
+        # Clean single completed SUCCESS per required check passes, even with duplicate optional checks.
+        _, clean = self._review_node()
+        clean["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["contexts"]["nodes"].extend(
+            [
+                {"name": "optional", "status": "COMPLETED", "conclusion": "SUCCESS"},
+                {"name": "optional", "status": "COMPLETED", "conclusion": "SKIPPED"},
+            ]
+        )
+        clean_meta = rsi._review_metadata(clean)
+        self.assertEqual(clean_meta["checks"], "SUCCESS")
+        self.assertEqual(clean_meta["checks_detail"], "SUCCESS")
+        self.assertEqual(rsi.review_stage(clean_meta), "Independent review")
+
+        # Duplicate or ambiguous required checks must NEVER classify as SUCCESS or advance review_stage.
+        duplicate_cases = (
+            ("verify", {"name": "verify", "status": "COMPLETED", "conclusion": "SKIPPED"}),
+            ("verify", {"name": "verify", "status": "COMPLETED", "conclusion": "NEUTRAL"}),
+            ("verify", {"name": "verify", "status": "COMPLETED", "conclusion": "SUCCESS"}),
+            ("verify", {"name": "verify", "status": "IN_PROGRESS", "conclusion": None}),
+            ("verify", {"name": "verify", "status": "QUEUED", "conclusion": None}),
+            ("verify", {"name": "verify", "status": "COMPLETED", "conclusion": "FAILURE"}),
+            ("verify-national", {"name": "verify-national", "status": "COMPLETED", "conclusion": "SKIPPED"}),
+            ("verify-national", {"name": "verify-national", "status": "COMPLETED", "conclusion": "NEUTRAL"}),
+            ("verify-national", {"name": "verify-national", "status": "COMPLETED", "conclusion": "SUCCESS"}),
+        )
+        for target_name, extra in duplicate_cases:
+            with self.subTest(target=target_name, extra=extra):
+                _, node = self._review_node()
+                contexts = node["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["contexts"]
+                contexts["nodes"].append(extra)
+                self.assertIsNone(rsi._extract_unambiguous_required_checks(contexts["nodes"]))
+                self.assertFalse(rsi._required_checks_passed(contexts["nodes"]))
+                self.assertFalse(rsi._required_checks_failed(contexts["nodes"]))
+                meta = rsi._review_metadata(node)
+                self.assertEqual(meta["checks"], "RECHECK")
+                self.assertEqual(meta["checks_detail"], "OTHER")
+                self.assertEqual(rsi.review_stage(meta), "Check CI")
+
+        # Non-duplicate malformed/incomplete/non-success/action-required cases also fail closed.
+        for case in ("missing", "skipped", "neutral", "truncated", "null_node", "optional_action_required"):
+            with self.subTest(case=case):
+                _, node = self._review_node()
+                contexts = node["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["contexts"]
+                if case == "missing":
+                    contexts["nodes"].pop()
+                elif case == "skipped":
+                    contexts["nodes"][0]["conclusion"] = "SKIPPED"
+                elif case == "neutral":
+                    contexts["nodes"][1]["conclusion"] = "NEUTRAL"
+                elif case == "truncated":
+                    contexts["pageInfo"]["hasNextPage"] = True
+                elif case == "null_node":
+                    contexts["nodes"].append(None)
+                elif case == "optional_action_required":
+                    contexts["nodes"].append({"name": "optional", "status": "COMPLETED", "conclusion": "ACTION_REQUIRED"})
+                meta = rsi._review_metadata(node)
+                self.assertEqual(meta["checks"], "RECHECK")
+                expected = "ACTION_REQUIRED" if case == "optional_action_required" else "OTHER"
+                self.assertEqual(meta["checks_detail"], expected)
+                self.assertEqual(rsi.review_stage(meta), "Check CI")
 
     def test_ignored_bot_reviews_are_excluded_from_human_review_statistics(self) -> None:
         head, _ = self._review_node()
