@@ -302,8 +302,8 @@ theorem art58_neither_invalid :
 @[legal_model] def art59Binding : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art59Text, methods := [.literal]
      conclusion := "当事人一方不履行合同义务或者履行义务不符合约定的，应当依法承担违约责任；不履行与履行不符合约定两项中任一项成立，违约责任即成立。"
-     scopeNote := "只判违约责任的触发要件，两项为或关系；归责原则、违约金调整与损失赔偿范围转致合同法（现为民法典合同编），不在本条明文（interpretiveGap）。"
-     externalFacts := ["当事人一方是否不履行合同义务", "当事人一方履行义务是否符合约定"] },
+     scopeNote := "只判违约责任的触发要件，两项为或关系：第一项为积极事实'是否不履行合同义务'，第二项为积极事实'履行义务是否不符合约定'（非'是否符合约定'）；两项参数与外部事实同向，适当履行即两项均被否定。归责原则、违约金调整与损失赔偿范围转致合同法（现为民法典合同编），不在本条明文（interpretiveGap）。"
+     externalFacts := ["当事人一方是否不履行合同义务", "当事人一方履行义务是否不符合约定"] },
    art59Breach⟩
 
 theorem art59Breach_iff (nonPerformance nonConforming : FactStatus) :
@@ -319,7 +319,7 @@ theorem art59_nonperformance_breach :
 theorem art59_nonconforming_breach :
     art59Breach .negated .established = .established := by decide
 
-/-- 全面履行且符合约定的，不落入第五十九条的违约责任。 -/
+/-- 全面适当履行（不履行被否定、履行不符合约定亦被否定）的，不落入第五十九条的违约责任。 -/
 theorem art59_full_performance_no_breach :
     art59Breach .negated .negated = .negated := by decide
 
@@ -426,45 +426,64 @@ theorem art61_unauthorized_required
 
 /-! ## 第 63 条第二款 承包方造成永久性损害的制止与赔偿 -/
 
-/-- 第六十三条第二款：承包方给承包地造成永久性损害的，发包方有权制止。 -/
-@[legal_model] def art63p2StopRight (permanentDamage : FactStatus) : FactStatus :=
-  permanentDamage
+/-- 第六十三条第二款：承包方给承包地造成永久性损害的，发包方有权制止。
+发包方资格与永久性损害两项同时成立时，制止权成立。 -/
+@[legal_model] def art63p2StopRight
+    (awardee permanentDamage : FactStatus) : FactStatus :=
+  awardee.and permanentDamage
 
-/-- 第六十三条第二款：承包方给承包地造成永久性损害的，发包方有权要求赔偿。 -/
-@[legal_model] def art63p2CompensationRight (permanentDamage : FactStatus) : FactStatus :=
-  permanentDamage
+/-- 第六十三条第二款：承包方给承包地造成永久性损害的，发包方有权要求赔偿由此造成的损失。
+发包方资格、永久性损害与由此造成的损失三项同时成立时，损害赔偿请求权成立。 -/
+@[legal_model] def art63p2CompensationRight
+    (awardee permanentDamage loss : FactStatus) : FactStatus :=
+  awardee.and (permanentDamage.and loss)
 
-@[legal_model] def art63p2StopBinding : LegalModel (FactStatus → FactStatus) :=
+@[legal_model] def art63p2StopBinding : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art63p2Text, methods := [.literal]
-     conclusion := "承包方给承包地造成永久性损害的，发包方有权制止；永久性损害事实成立时，发包方的制止权成立。"
-     scopeNote := "只判发包方制止权的触发；'永久性损害'的认定标准不在本条明文（interpretiveGap）。第一款针对违法非农建设的行政处罚属外部行政裁量，本模块不构造谓词。"
+     conclusion := "承包方给承包地造成永久性损害的，发包方有权制止；本发包方主体资格与永久性损害事实两项同时成立时，发包方的制止权成立，非发包方第三人不享有本条制止权。"
+     scopeNote := "只判发包方制止权：要件为本发包方资格与承包方给承包地造成永久性损害两项，二者合取；'永久性损害'的认定标准不在本条明文（interpretiveGap）。第一款针对违法非农建设的行政处罚属外部行政裁量，本模块不构造谓词。"
      externalFacts := ["是否为本发包方", "承包方是否给承包地造成永久性损害"] },
    art63p2StopRight⟩
 
-@[legal_model] def art63p2CompensationBinding : LegalModel (FactStatus → FactStatus) :=
+@[legal_model] def art63p2CompensationBinding :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art63p2Text, methods := [.literal]
-     conclusion := "承包方给承包地造成永久性损害的，发包方有权要求赔偿由此造成的损失；永久性损害事实成立时，发包方的损害赔偿请求权成立。"
-     scopeNote := "只判发包方损害赔偿请求权的触发；'永久性损害'的认定标准与赔偿数额的计算不在本条明文（interpretiveGap）。"
-     externalFacts := ["是否为本发包方", "承包方是否给承包地造成永久性损害", "损失的范围与数额"] },
+     conclusion := "承包方给承包地造成永久性损害的，发包方有权要求赔偿由此造成的损失；本发包方主体资格、承包方造成永久性损害、由此造成损失三项同时成立时，发包方的损害赔偿请求权成立，非发包方第三人或者未造成损失的不成立。"
+     scopeNote := "只判发包方损害赔偿请求权：要件为本发包方资格、承包方给承包地造成永久性损害、由此造成损失三项，合取；'永久性损害'的认定标准与赔偿数额的计算不在本条明文（interpretiveGap），损失的范围与数额作为损失是否存在的核定内容，不改变本判断的三项要件结构。"
+     externalFacts := ["是否为本发包方", "承包方是否给承包地造成永久性损害", "是否由此造成损失（损失的范围与数额）"] },
    art63p2CompensationRight⟩
 
-theorem art63p2StopRight_iff (permanentDamage : FactStatus) :
-    art63p2StopRight permanentDamage = .established ↔
-      permanentDamage = .established := Iff.rfl
+theorem art63p2StopRight_iff (awardee permanentDamage : FactStatus) :
+    art63p2StopRight awardee permanentDamage = .established ↔
+      awardee = .established ∧ permanentDamage = .established := by
+  simp [art63p2StopRight, FactStatus.and_eq_established_iff]
 
-theorem art63p2CompensationRight_iff (permanentDamage : FactStatus) :
-    art63p2CompensationRight permanentDamage = .established ↔
-      permanentDamage = .established := Iff.rfl
+theorem art63p2CompensationRight_iff (awardee permanentDamage loss : FactStatus) :
+    art63p2CompensationRight awardee permanentDamage loss = .established ↔
+      awardee = .established ∧ permanentDamage = .established ∧ loss = .established := by
+  simp [art63p2CompensationRight, FactStatus.and_eq_established_iff]
 
 /-- 未造成永久性损害的，发包方不享有第六十三条第二款的制止与赔偿请求权。 -/
-theorem art63p2_no_damage_no_remedy :
-    art63p2StopRight .negated = .negated ∧
-      art63p2CompensationRight .negated = .negated := by decide
+theorem art63p2_no_damage_no_remedy (awardee loss : FactStatus) :
+    art63p2StopRight awardee .negated = .negated ∧
+      art63p2CompensationRight awardee .negated loss = .negated := by
+  cases awardee <;> cases loss <;> decide
 
-/-- 承包方造成永久性损害的，发包方同时享有制止权与损害赔偿请求权。 -/
+/-- 非发包方第三人即使面对永久性损害，也不享有第六十三条第二款的制止权与赔偿请求权。 -/
+theorem art63p2_non_awardee_no_remedy (permanentDamage loss : FactStatus) :
+    art63p2StopRight .negated permanentDamage = .negated ∧
+      art63p2CompensationRight .negated permanentDamage loss = .negated := by
+  cases permanentDamage <;> cases loss <;> decide
+
+/-- 承包方造成永久性损害且由此造成损失的，发包方同时享有制止权与损害赔偿请求权。 -/
 theorem art63p2_permanent_damage_remedies :
-    art63p2StopRight .established = .established ∧
-      art63p2CompensationRight .established = .established := by decide
+    art63p2StopRight .established .established = .established ∧
+      art63p2CompensationRight .established .established .established = .established := by decide
+
+/-- 有永久性损害但未由此造成损失的，发包方仍有权制止，但损害赔偿请求权不成立。 -/
+theorem art63p2_damage_without_loss_stop_only :
+    art63p2StopRight .established .established = .established ∧
+      art63p2CompensationRight .established .established .negated = .negated := by decide
 
 /-! ## 法源与模型登记 -/
 
@@ -501,6 +520,8 @@ theorem art63p2_permanent_damage_remedies :
       conclusion := "本模块核验农村土地承包法第四章与第五章第 56 至 61 条及第 63 条第二款：任何组织和个人侵害土地承包经营权、土地经营权的，承担民事责任；发包方有干涉生产经营自主权、违法收回调整承包地、强迫或阻碍互换转让流转、假借少数服从多数强迫放弃或变更承包经营权、以划分口粮田责任田等为由收回承包地搞招标承包、收回承包地抵顶欠款、剥夺侵害妇女承包经营权及其他侵害行为八类之一的，承担停止侵害、排除妨碍、消除危险、返还财产、恢复原状、赔偿损失等民事责任。承包合同中违背承包方意愿或者违反法律、行政法规有关不得收回、调整承包地等强制性规定的约定无效；一方不履行合同义务或者履行义务不符合约定的，依法承担违约责任；任何组织和个人强迫进行土地承包经营权互换、转让或者土地经营权流转的，该互换、转让或者流转无效；擅自截留、扣缴互换、转让或者土地经营权流转收益的，应当退还。承包方给承包地造成永久性损害的，发包方有权制止，并有权要求赔偿由此造成的损失。"
       scopeNote := "覆盖第 55 至 65、68 至 70 条共 14 条（跳过已在 TransferRemedies 建模的第 64 条）；其中第 56 至 61 条与第 63 条第二款共 7 条建模。第 55 条为争议解决途径宣示，第 62、65 条为刑事责任与处分等 external 条款，第 68、69 条为 delegation 授权条款，第 70 条为施行日期，均只登记法源；第 63 条第一款行政处罚属 external，不构造谓词。规范空白（interpretiveGap）包括：民事责任归责原则与损失计算、第 57 条兜底责任范围与并用、第 58 条违背意愿与强制性规定范围的认定、第 59 条违约责任转致合同法、第 60 条强迫的认定与无效后果、第 61 条擅自的认定与退还范围、第 63 条第二款永久性损害的认定与赔偿计算；均以外部事实或解释填补，不据此登记立法缺陷。"
       assumptions := ["事实状态采用三值逻辑：成立、否定、待定，待定绝不推定为成立或否定",
+        "第 59 条第二项外部事实为'履行义务是否不符合约定'，与参数 nonConforming 同向；适当履行时两项均被否定",
+        "第 63 条第二款以本发包方资格为要件，赔偿请求权另须由此造成损失；非发包方第三人不享有制止权与赔偿请求权",
         "第 58、59 条的并列要件采用强 Kleene 析取：任一项成立即成立，均否定才否定，待定保持待定",
         "第 57 条八类行为与六项民事责任形式按原文列举，第八类行为为兜底，六项责任后的'等'不在清单中另行臆造",
         "第 56、60、61 条的主体为任何组织和个人，三值输入只标识主体与行为要件是否成立",
@@ -508,10 +529,10 @@ theorem art63p2_permanent_damage_remedies :
       externalFacts := ["是否存在侵害土地承包经营权、土地经营权的事实及侵害主体",
         "发包方是否存在第五十七条列举的八类行为之一",
         "合同约定是否违背承包方意愿、是否违反不得收回调整承包地等强制性规定",
-        "当事人一方是否不履行合同义务或者履行义务不符合约定",
+        "当事人一方是否不履行合同义务、履行义务是否不符合约定",
         "是否存在强迫互换、转让或者土地经营权流转的组织或个人及强迫事实",
         "是否存在擅自截留、扣缴互换、转让或者土地经营权流转收益的组织或个人及截留扣缴事实",
-        "承包方是否给承包地造成永久性损害、损失的范围与数额",
+        "是否为本发包方、承包方是否给承包地造成永久性损害、是否由此造成损失（损失的范围与数额）",
         "争议解决途径的选择、外部刑事与行政法律责任的认定、地方实施办法与成员身份确认标准"] }
     moduleJudgments
 

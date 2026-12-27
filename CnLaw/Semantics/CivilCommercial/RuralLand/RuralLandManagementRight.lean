@@ -19,7 +19,9 @@ import CnLaw.Kernel.Organization
 - 第 36 条：承包方可以自主决定依法采取出租（转包）、入股或者其他方式向他人流转土地经营权，
   并向发包方备案；自主决定、依法与流转方式三者共同构成流转权限，备案义务单独判断，未备案不
   回溯否定流转权限。
-- 第 37 条：土地经营权人在合同约定期限内占有农村土地、自主开展农业生产经营并取得收益。
+- 第 37 条：土地经营权人有权在合同约定期限内占有农村土地、自主开展农业生产经营并取得收益；
+  权利成立以土地经营权人身份与在合同约定期限内为要件，占有、自主经营、取得收益为权利内容，
+  不是权利成立的前提。
 - 第 38 条：流转五项原则——依法、自愿、有偿且不得强迫或阻碍；不得改变土地所有权性质和
   农业用途、不得破坏农业综合生产能力和农业生态环境；流转期限不得超过承包期剩余期限（期限
   数值比较）；受让方须有农业经营能力或者资质；同等条件下本集体经济组织成员享有优先权。
@@ -27,14 +29,14 @@ import CnLaw.Kernel.Organization
 - 第 40 条：流转应签订书面流转合同；合同一般包括八项条款；承包方将土地交由他人代耕不超过
   一年的，可以不签订书面合同。
 - 第 41 条：流转期限五年以上的可以申请土地经营权登记；未登记不得对抗善意第三人。
-- 第 43 条：经受让方投资改良土壤、建设农业生产附属配套设施须经承包方同意并依法进行；
-  按照合同约定对其投资部分获得合理补偿。
+- 第 43 条：经承包方同意，受让方可以依法投资改良土壤，建设农业生产附属、配套设施；
+  并按照合同约定对其投资部分获得合理补偿。
 - 第 44 条：承包方流转土地经营权的，其与发包方的承包关系不变。
 - 第 45 条：县级以上地方人民政府应当建立工商企业等社会资本流转取得土地经营权的资格审查、
   项目审核和风险防范制度；本集体经济组织可以收取适量管理费用；具体办法由国务院主管部门规定。
   主体为授权条款，本模块只把制度要件与收费权限纳入判断，具体办法不建模。
 - 第 47 条：承包方以承包地的土地经营权向金融机构融资担保的，向发包方备案；受让方以流转
-  取得的土地经营权融资担保的，须经承包方书面同意并向发包方备案；担保物权自融资担保合同
+  取得的土地经营权向金融机构融资担保的，须经承包方书面同意并向发包方备案；担保物权自融资担保合同
   生效时设立，可申请登记，未登记不得对抗善意第三人；实现担保物权时担保物权人就土地经营权
   优先受偿；具体办法由国务院有关部门规定。
 
@@ -223,34 +225,77 @@ theorem art36_filing_separate_from_permission :
 
 /-! ## 第 37 条 土地经营权人的权利内容 -/
 
-/-- 第三十七条：土地经营权人在合同约定期限内占有农村土地、自主开展农业生产经营并取得收益。 -/
-@[legal_model] def art37Rights
-    (withinAgreedTerm possession autonomousFarming obtainsIncome : FactStatus) : FactStatus :=
-  withinAgreedTerm.and (possession.and (autonomousFarming.and obtainsIncome))
+/-- 第三十七条的三项法定权利内容：占有农村土地、自主开展农业生产经营、取得收益。 -/
+@[legal_auxiliary "第三十七条三项法定权利内容（占有、自主经营、取得收益）的分类标签"]
+inductive Art37Content where
+  | possession
+  | autonomousFarming
+  | income
+  deriving DecidableEq, Repr
+
+/-- 第三十七条：权利成立仅以土地经营权人身份与在合同约定期限内为要件。占有农村土地、
+自主开展农业生产经营并取得收益是权利的内容（权能），不是权利成立的前提；受灾零收益或者
+占有受第三人阻挠不消灭权利本身。 -/
+@[legal_model] def art37Rights (holder withinAgreedTerm : FactStatus) : FactStatus :=
+  holder.and withinAgreedTerm
+
+/-- 第三十七条各项权利内容是否受法律保护：权利成立时，占有、自主经营、取得收益三项权能
+均受保护；各项权能实际能否实现（是否实际占有、是否取得收益）不影响权能本身的享有。 -/
+@[legal_model] def art37ContentProtected
+    (holder withinAgreedTerm : FactStatus) : Art37Content → FactStatus
+  | .possession => art37Rights holder withinAgreedTerm
+  | .autonomousFarming => art37Rights holder withinAgreedTerm
+  | .income => art37Rights holder withinAgreedTerm
 
 @[legal_model] def art37Binding :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
+    LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art37Text, methods := [.literal]
-     conclusion := "土地经营权人有权在合同约定的期限内占有农村土地，自主开展农业生产经营并取得收益；约定期限内、占有、自主开展农业生产经营、取得收益四项同时成立时权利成立。"
-     scopeNote := "只判权利的四项构成要件；'合同约定的期限'由流转合同确定并由外部核定，土地经营权人对土地所有权的限制、登记对抗与融资担保另由其他条文判断。"
-     externalFacts := ["是否处于合同约定的期限内", "是否占有农村土地", "是否自主开展农业生产经营", "是否取得收益"] },
+     conclusion := "土地经营权人有权在合同约定的期限内占有农村土地，自主开展农业生产经营并取得收益；权利成立以土地经营权人身份与在合同约定期限内为要件，占有、自主经营、取得收益为权利内容，不是权利成立的前提。"
+     scopeNote := "只判第三十七条权利本身的成立：主体为土地经营权人且在合同约定期限内。'合同约定的期限'由流转合同确定并由外部核定；占有、自主经营、取得收益是权利的三项内容，其实际实现状态（如受灾减产零收益、果树未挂果、占有被无权占有人阻挠）不否定权利或权能本身，仅关系权能实现与侵权救济，救济另由其他规范调整。土地经营权人对土地所有权的限制、登记对抗与融资担保另由其他条文判断。"
+     externalFacts := ["是否为土地经营权人", "是否在合同约定的期限内"] },
    art37Rights⟩
 
-theorem art37Rights_iff (withinAgreedTerm possession autonomousFarming obtainsIncome : FactStatus) :
-    art37Rights withinAgreedTerm possession autonomousFarming obtainsIncome = .established ↔
-      withinAgreedTerm = .established ∧ possession = .established ∧
-        autonomousFarming = .established ∧ obtainsIncome = .established := by
+theorem art37Rights_iff (holder withinAgreedTerm : FactStatus) :
+    art37Rights holder withinAgreedTerm = .established ↔
+      holder = .established ∧ withinAgreedTerm = .established := by
   simp [art37Rights, FactStatus.and_eq_established_iff]
 
-/-- 合同约定期限届满的，土地经营权人不再享有第三十七条的占有、经营与收益权。 -/
-theorem art37_rights_require_term (possession autonomousFarming obtainsIncome : FactStatus) :
-    art37Rights .negated possession autonomousFarming obtainsIncome = .negated := rfl
+/-- 合同约定期限届满的，土地经营权人不再享有第三十七条的权利。 -/
+theorem art37_rights_require_term (holder : FactStatus) :
+    art37Rights holder .negated = .negated := by
+  cases holder <;> rfl
 
-/-- 未能取得收益的，四要件不齐备，第三十七条的权利不成立。 -/
-theorem art37_no_income_no_right
-    (withinAgreedTerm possession autonomousFarming : FactStatus) :
-    art37Rights withinAgreedTerm possession autonomousFarming .negated = .negated := by
-  cases withinAgreedTerm <;> cases possession <;> cases autonomousFarming <;> rfl
+/-- 非土地经营权人的，不享有第三十七条的权利。 -/
+theorem art37_rights_require_holder (withinAgreedTerm : FactStatus) :
+    art37Rights .negated withinAgreedTerm = .negated := rfl
+
+theorem art37ContentProtected_iff
+    (holder withinAgreedTerm : FactStatus) (content : Art37Content) :
+    art37ContentProtected holder withinAgreedTerm content = .established ↔
+      holder = .established ∧ withinAgreedTerm = .established := by
+  cases content <;> simp [art37ContentProtected, art37Rights, FactStatus.and_eq_established_iff]
+
+/-- 在约定期限内的土地经营权人，即使因灾零收益（取得收益未实现），仍享有第三十七条的权利，
+取得收益的权能本身也仍受保护。 -/
+theorem art37_rights_persist_without_income :
+    art37Rights .established .established = .established ∧
+      art37ContentProtected .established .established .income = .established := by decide
+
+/-- 在约定期限内的土地经营权人，即使占有被无权占有人阻挠，仍享有第三十七条的权利，
+占有的权能本身也仍受保护。 -/
+theorem art37_rights_persist_under_obstruction :
+    art37Rights .established .established = .established ∧
+      art37ContentProtected .established .established .possession = .established := by decide
+
+/-- 全称定理：只要在合同约定期限内持有土地经营权，对任意实际占有、经营与收益实现状态，
+权利本身与三项权能均成立；实现受阻不转而否定权利。 -/
+theorem art37_rights_independent_of_enjoyment
+    (holder withinAgreedTerm : FactStatus) (_enjoyed : Art37Content → FactStatus)
+    (hHolder : holder = .established) (hTerm : withinAgreedTerm = .established) :
+    art37Rights holder withinAgreedTerm = .established ∧
+      ∀ content, art37ContentProtected holder withinAgreedTerm content = .established := by
+  rw [hHolder, hTerm]
+  exact ⟨rfl, fun content => by cases content <;> rfl⟩
 
 /-! ## 第 38 条 土地经营权流转五项原则 -/
 
@@ -268,16 +313,17 @@ theorem art37_no_income_no_right
    art38p1⟩
 
 /-- 第三十八条第（二）项：不得改变土地所有权性质和农业用途，不得破坏农业综合生产能力和
-农业生态环境。 -/
+农业生态环境。四个参数均为“是否发生相应改变或破坏”的违法事实；对四项违法事实取否定后
+合取，四项均未发生的才合规。 -/
 @[legal_model] def art38p2
     (ownershipNature agriUse capacity ecology : FactStatus) : FactStatus :=
-  ownershipNature.and (agriUse.and (capacity.and ecology))
+  ownershipNature.not.and (agriUse.not.and (capacity.not.and ecology.not))
 
 @[legal_model] def art38p2Binding :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art38Text, methods := [.literal]
-     conclusion := "土地经营权流转不得改变土地所有权的性质和土地的农业用途，不得破坏农业综合生产能力和农业生态环境；四项均未改变的，符合本项。"
-     scopeNote := "只判四项禁止性效果是否发生；土地所有权性质、农业用途、农业综合生产能力与农业生态环境的认定由外部核定。本项与第十一条'未经依法批准不得用于非农建设'分属不同条文。"
+     conclusion := "土地经营权流转不得改变土地所有权的性质和土地的农业用途，不得破坏农业综合生产能力和农业生态环境；四项改变或破坏事实均未发生的，符合本项；任一项发生的，不符合本项。"
+     scopeNote := "只判四项禁止性效果是否发生；四个输入事实均为正向的违法事实（是否改变土地所有权性质、是否改变土地农业用途、是否破坏农业综合生产能力、是否破坏农业生态环境），对其取否定后再合取：四项均被否定为合规，任一项成立即违规，无一项成立但存在待定时为待定。土地所有权性质、农业用途、农业综合生产能力与农业生态环境的认定由外部核定。本项与第十一条'未经依法批准不得用于非农建设'分属不同条文。"
      externalFacts := ["是否改变土地所有权性质", "是否改变土地农业用途", "是否破坏农业综合生产能力", "是否破坏农业生态环境"] },
    art38p2⟩
 
@@ -328,14 +374,45 @@ theorem art38p1_forced_prohibited (lawful voluntary compensated obstructed : Fac
 
 theorem art38p2_iff (ownershipNature agriUse capacity ecology : FactStatus) :
     art38p2 ownershipNature agriUse capacity ecology = .established ↔
-      ownershipNature = .established ∧ agriUse = .established ∧
-        capacity = .established ∧ ecology = .established := by
-  simp [art38p2, FactStatus.and_eq_established_iff]
+      ownershipNature = .negated ∧ agriUse = .negated ∧
+        capacity = .negated ∧ ecology = .negated := by
+  simp [art38p2, FactStatus.and_eq_established_iff, fs_not_established_iff]
 
-/-- 改变农业用途的，不符合第三十八条第（二）项。 -/
+/-- 四项改变或破坏事实均未发生的，符合第三十八条第（二）项（合规流转的正面边界）。 -/
+theorem art38p2_all_compliant :
+    art38p2 .negated .negated .negated .negated = .established := by decide
+
+/-- 四项改变或破坏事实全部发生的，不符合第三十八条第（二）项（四项全违规的反面边界）。 -/
+theorem art38p2_all_violations :
+    art38p2 .established .established .established .established = .negated := by decide
+
+/-- 全称定理：四项违法事实中任一项成立的，第三十八条第（二）项即不成立。 -/
+theorem art38p2_negated_of_any_violation
+    (ownershipNature agriUse capacity ecology : FactStatus)
+    (h : ownershipNature = .established ∨ agriUse = .established ∨
+      capacity = .established ∨ ecology = .established) :
+    art38p2 ownershipNature agriUse capacity ecology = .negated := by
+  rcases h with h | h | h | h <;> rw [h] <;>
+    simp [art38p2, fs_not_established, fs_and_left_negated, fs_and_right_negated]
+
+/-- 全称定理：无一项违法事实成立、但至少有一项待定的，是否合规同样待定。 -/
+theorem art38p2_undetermined_iff
+    (ownershipNature agriUse capacity ecology : FactStatus) :
+    art38p2 ownershipNature agriUse capacity ecology = .undetermined ↔
+      ownershipNature ≠ .established ∧ agriUse ≠ .established ∧
+        capacity ≠ .established ∧ ecology ≠ .established ∧
+        (ownershipNature = .undetermined ∨ agriUse = .undetermined ∨
+          capacity = .undetermined ∨ ecology = .undetermined) := by
+  cases ownershipNature <;> cases agriUse <;> cases capacity <;> cases ecology <;> decide
+
+/-- 无一项违法事实成立、仅一项待定且其余均被否定的，是否合规待定（边界例）。 -/
+theorem art38p2_pending_boundary :
+    art38p2 .negated .undetermined .negated .negated = .undetermined := by decide
+
+/-- 改变农业用途的（第二项违法事实成立），不符合第三十八条第（二）项。 -/
 theorem art38p2_agri_use_change_not_allowed (ownershipNature capacity ecology : FactStatus) :
-    art38p2 ownershipNature .negated capacity ecology = .negated := by
-  cases ownershipNature <;> cases capacity <;> cases ecology <;> rfl
+    art38p2 ownershipNature .established capacity ecology = .negated := by
+  cases ownershipNature <;> cases capacity <;> cases ecology <;> decide
 
 theorem art38TermWithin_iff (term remaining : Nat) :
     art38TermWithin term remaining = true ↔ term ≤ remaining := by
@@ -679,32 +756,34 @@ theorem art45_fee_without_acquisition_not_permitted (feeAssessed : FactStatus) :
 
 /-! ## 第 47 条 土地经营权融资担保 -/
 
-/-- 第四十七条第一款前段：承包方以承包地的土地经营权向金融机构融资担保，并向发包方
-备案。 -/
+/-- 第四十七条第一款前段：承包方以承包地的土地经营权向金融机构融资担保，并向发包方备案。
+承包方、承包地的土地经营权、向金融机构融资担保、已向发包方备案四项同时成立时，落入本条
+允许的融资担保路径。 -/
 @[legal_model] def art47ContractorFinancing
-    (contractor contractorLand filed : FactStatus) : FactStatus :=
-  contractor.and (contractorLand.and filed)
+    (contractor contractorLand toFinancialInstitution filed : FactStatus) : FactStatus :=
+  contractor.and (contractorLand.and (toFinancialInstitution.and filed))
 
 @[legal_model] def art47ContractorBinding :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art47p1Text, methods := [.literal]
-     conclusion := "承包方可以用承包地的土地经营权向金融机构融资担保，并向发包方备案；承包方、承包地的土地经营权、已向发包方备案三项同时成立时，承包方融资担保权限成立。"
-     scopeNote := "只判承包方以承包地的土地经营权融资担保的权限；承包方以该权限向金融机构融资担保，无须承包方以外的书面同意（其为土地经营权人），但须备案；金融机构的审查义务由金融规范与第四十五条第一款审查制度调整。"
-     externalFacts := ["是否为承包方", "标的是否为承包地的土地经营权", "是否已向发包方备案"] },
+     conclusion := "承包方可以用承包地的土地经营权向金融机构融资担保，并向发包方备案；承包方、承包地的土地经营权、向金融机构融资担保、已向发包方备案四项同时成立时，承包方融资担保路径成立。"
+     scopeNote := "只判承包方向金融机构融资担保的法定路径：相对方须为金融机构，向非金融机构（如民间出借人）融资担保不落入本条允许路径；承包方以该路径融资担保无须承包方以外的书面同意（其为土地经营权人），但须向发包方备案。备案与其余要件在本判断中合取核对，不作分列；未备案的后果由其他规范调整。金融机构的审查义务由金融规范与第四十五条第一款审查制度调整。"
+     externalFacts := ["是否为承包方", "标的是否为承包地的土地经营权", "是否向金融机构融资担保", "是否已向发包方备案"] },
    art47ContractorFinancing⟩
 
-/-- 第四十七条第一款后段：受让方以通过流转取得的土地经营权融资担保的，须经承包方
-书面同意并向发包方备案。 -/
+/-- 第四十七条第一款后段：受让方以通过流转取得的土地经营权向金融机构融资担保的，须经承包方
+书面同意并向发包方备案。通过流转取得、承包方书面同意、向金融机构融资担保、已向发包方备案
+四项同时成立时，落入本条允许的融资担保路径。 -/
 @[legal_model] def art47TransfereeFinancing
-    (acquiredByTransfer writtenConsent filed : FactStatus) : FactStatus :=
-  acquiredByTransfer.and (writtenConsent.and filed)
+    (acquiredByTransfer writtenConsent toFinancialInstitution filed : FactStatus) : FactStatus :=
+  acquiredByTransfer.and (writtenConsent.and (toFinancialInstitution.and filed))
 
 @[legal_model] def art47TransfereeBinding :
-    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art47p1Text, methods := [.literal]
-     conclusion := "受让方通过流转取得的土地经营权，经承包方书面同意并向发包方备案，可以向金融机构融资担保；通过流转取得、承包方书面同意、已向发包方备案三项同时成立时受让方融资担保权限成立。"
-     scopeNote := "只判受让方融资担保权限的三项要件；'书面同意'区别于第三十六条承包方的自主决定，受让方为土地经营权人，其融资担保须经承包方书面同意；备案与权限分列判断。"
-     externalFacts := ["是否通过流转取得土地经营权", "是否取得承包方书面同意", "是否已向发包方备案"] },
+     conclusion := "受让方通过流转取得的土地经营权，经承包方书面同意并向发包方备案，可以向金融机构融资担保；通过流转取得、承包方书面同意、向金融机构融资担保、已向发包方备案四项同时成立时，受让方融资担保路径成立。"
+     scopeNote := "只判受让方向金融机构融资担保的法定路径：相对方须为金融机构，向非金融机构融资担保不落入本条允许路径；'书面同意'区别于第三十六条承包方的自主决定，受让方为土地经营权人，其向金融机构融资担保须经承包方书面同意并向发包方备案。四项要件在本判断中合取核对，不作分列；未取得书面同意或未备案的后果由其他规范调整。"
+     externalFacts := ["是否通过流转取得土地经营权", "是否取得承包方书面同意", "是否向金融机构融资担保", "是否已向发包方备案"] },
    art47TransfereeFinancing⟩
 
 /-- 第四十七条第二款：担保物权自融资担保合同生效时设立；当事人可以申请登记；
@@ -742,33 +821,65 @@ theorem art45_fee_without_acquisition_not_permitted (feeAssessed : FactStatus) :
      externalFacts := ["是否实现担保物权", "担保物权是否已设立"] },
    art47PriorityPayment⟩
 
-theorem art47ContractorFinancing_iff (contractor contractorLand filed : FactStatus) :
-    art47ContractorFinancing contractor contractorLand filed = .established ↔
-      contractor = .established ∧ contractorLand = .established ∧ filed = .established := by
+theorem art47ContractorFinancing_iff
+    (contractor contractorLand toFinancialInstitution filed : FactStatus) :
+    art47ContractorFinancing contractor contractorLand toFinancialInstitution filed = .established ↔
+      contractor = .established ∧ contractorLand = .established ∧
+        toFinancialInstitution = .established ∧ filed = .established := by
   simp [art47ContractorFinancing, FactStatus.and_eq_established_iff]
 
-/-- 承包方融资担保须向发包方备案。 -/
-theorem art47_contractor_financing_requires_filing (contractor contractorLand : FactStatus) :
-    art47ContractorFinancing contractor contractorLand .negated = .negated := by
-  cases contractor <;> cases contractorLand <;> rfl
+/-- 承包方融资担保须向发包方备案：未备案的不落入本款允许路径。 -/
+theorem art47_contractor_financing_requires_filing
+    (contractor contractorLand toFinancialInstitution : FactStatus) :
+    art47ContractorFinancing contractor contractorLand toFinancialInstitution .negated = .negated := by
+  cases contractor <;> cases contractorLand <;> cases toFinancialInstitution <;> rfl
+
+/-- 承包方向非金融机构融资担保的，不落入第四十七条第一款的允许路径。 -/
+theorem art47_contractor_financing_requires_financial_institution
+    (contractor contractorLand filed : FactStatus) :
+    art47ContractorFinancing contractor contractorLand .negated filed = .negated := by
+  cases contractor <;> cases contractorLand <;> cases filed <;> rfl
+
+/-- 承包方以承包地的土地经营权向金融机构融资担保并已备案的，融资担保路径成立。 -/
+theorem art47_contractor_financing_lawful :
+    art47ContractorFinancing .established .established .established .established = .established := by
+  decide
 
 theorem art47TransfereeFinancing_iff
-    (acquiredByTransfer writtenConsent filed : FactStatus) :
-    art47TransfereeFinancing acquiredByTransfer writtenConsent filed = .established ↔
+    (acquiredByTransfer writtenConsent toFinancialInstitution filed : FactStatus) :
+    art47TransfereeFinancing acquiredByTransfer writtenConsent toFinancialInstitution filed =
+        .established ↔
       acquiredByTransfer = .established ∧ writtenConsent = .established ∧
-        filed = .established := by
+        toFinancialInstitution = .established ∧ filed = .established := by
   simp [art47TransfereeFinancing, FactStatus.and_eq_established_iff]
 
-/-- 受让方融资担保未经承包方书面同意的，权限不成立。 -/
+/-- 受让方融资担保未经承包方书面同意的，不落入本款允许路径。 -/
 theorem art47_transferee_financing_requires_written_consent
-    (acquiredByTransfer filed : FactStatus) :
-    art47TransfereeFinancing acquiredByTransfer .negated filed = .negated := by
-  cases acquiredByTransfer <;> cases filed <;> rfl
+    (acquiredByTransfer toFinancialInstitution filed : FactStatus) :
+    art47TransfereeFinancing acquiredByTransfer .negated toFinancialInstitution filed = .negated := by
+  cases acquiredByTransfer <;> cases toFinancialInstitution <;> cases filed <;> rfl
 
-/-- 承包方与受让方的融资担保要件不同：承包方只需备案，受让方须书面同意并备案。 -/
+/-- 受让方向非金融机构融资担保的，不落入第四十七条第一款的允许路径。 -/
+theorem art47_transferee_financing_requires_financial_institution
+    (acquiredByTransfer writtenConsent filed : FactStatus) :
+    art47TransfereeFinancing acquiredByTransfer writtenConsent .negated filed = .negated := by
+  cases acquiredByTransfer <;> cases writtenConsent <;> cases filed <;> rfl
+
+/-- 受让方须向发包方备案：未备案的不落入本款允许路径。 -/
+theorem art47_transferee_financing_requires_filing
+    (acquiredByTransfer writtenConsent toFinancialInstitution : FactStatus) :
+    art47TransfereeFinancing acquiredByTransfer writtenConsent toFinancialInstitution .negated =
+      .negated := by
+  cases acquiredByTransfer <;> cases writtenConsent <;> cases toFinancialInstitution <;> rfl
+
+/-- 承包方与受让方的融资担保要件不同：承包方只需向金融机构担保并备案，受让方还须承包方
+书面同意；两者向非金融机构担保均不落入本款允许路径。 -/
 theorem art47_contractor_vs_transferee_consent :
-    art47ContractorFinancing .established .established .established = .established ∧
-      art47TransfereeFinancing .established .negated .established = .negated := by decide
+    art47ContractorFinancing .established .established .established .established = .established ∧
+      art47TransfereeFinancing .established .negated .established .established = .negated ∧
+      art47ContractorFinancing .established .established .negated .established = .negated ∧
+      art47TransfereeFinancing .established .established .negated .established = .negated := by
+  decide
 
 theorem art47SecurityEstablished_iff (contractEffective : FactStatus) :
     art47SecurityEstablished contractEffective = .established ↔
@@ -801,7 +912,7 @@ theorem art47_priority_on_realization :
 
 /-- 本模块全部实质判断的统一登记，把法源、解释与判断闭合于同一模型。 -/
 @[legal_model] def moduleJudgments :=
-  (art36TransferPermitted, art36FilingMet, art37Rights,
+  (art36TransferPermitted, art36FilingMet, art37Rights, art37ContentProtected,
    art38p1, art38p2, art38TermWithin, art38p4, art38p5,
    art39PriceAgreed, art39Proceeds,
    writtenTransferFormOk, transferClauses, transferClausesSatisfied, art40WritingRequired,
@@ -817,14 +928,14 @@ theorem art47_priority_on_realization :
   LegalModel.mk
     { source := art36Text, methods := [.literal, .systematic, .purposive]
       supporting :=
-        [⟨art37Text, .relatedProvision, "第三十七条规定土地经营权人在约定期限内占有、自主经营并取得收益的权利。"⟩,
+        [⟨art37Text, .relatedProvision, "第三十七条规定土地经营权人有权在合同约定期限内占有农村土地、自主开展农业生产经营并取得收益，三项内容为权利内容。"⟩,
          ⟨art38Text, .relatedProvision, "第三十八条规定土地经营权流转应当遵循的五项原则。"⟩,
          ⟨art39Text, .relatedProvision, "第三十九条规定流转价款协商确定、收益归承包方所有及禁止截留扣缴。"⟩,
          ⟨art40p1Text, .relatedProvision, "第四十条第一款规定流转应当签订书面流转合同。"⟩,
          ⟨art40p2Text, .relatedProvision, "第四十条第二款规定流转合同一般包括的八项条款。"⟩,
          ⟨art40p3Text, .relatedProvision, "第四十条第三款规定代耕不超过一年可以不签订书面合同。"⟩,
          ⟨art41Text, .relatedProvision, "第四十一条规定五年以上流转可申请登记及未登记不得对抗善意第三人。"⟩,
-         ⟨art43Text, .relatedProvision, "第四十三条规定经受让方投资改良土壤、建设附属设施及按约获得合理补偿。"⟩,
+         ⟨art43Text, .relatedProvision, "第四十三条规定经承包方同意，受让方可以依法投资改良土壤、建设农业生产附属、配套设施，并按照合同约定就其投资部分获得合理补偿。"⟩,
          ⟨art44Text, .relatedProvision, "第四十四条规定流转土地经营权不改变承包方与发包方的承包关系。"⟩,
          ⟨art45p1Text, .relatedProvision, "第四十五条第一款规定县级以上地方人民政府建立资格审查、项目审核和风险防范制度。"⟩,
          ⟨art45p2Text, .relatedProvision, "第四十五条第二款规定本集体经济组织可以收取适量管理费用。"⟩,
@@ -833,17 +944,19 @@ theorem art47_priority_on_realization :
          ⟨art47p2Text, .relatedProvision, "第四十七条第二款规定担保物权自合同生效时设立、登记与对抗规则。"⟩,
          ⟨art47p3Text, .relatedProvision, "第四十七条第三款规定实现担保物权时担保物权人就土地经营权优先受偿。"⟩,
          ⟨art47p4Text, .relatedProvision, "第四十七条第四款规定融资担保办法由国务院有关部门规定。"⟩]
-      conclusion := "本模块核验农村土地承包法第二章第五节第 36 至 47 条中可判定规则（第 42、46 条已由 TransferRemedies 建模，不重复）：承包方可以自主决定依法以出租（转包）、入股或者其他方式流转土地经营权并向发包方备案；土地经营权人在合同约定期限内占有农村土地、自主开展农业生产经营并取得收益。流转应遵循依法、自愿、有偿，不得强迫或阻碍；不得改变土地所有权性质和农业用途、不得破坏农业综合生产能力和农业生态环境；流转期限不得超过承包期剩余期限；受让方须有农业经营能力或者资质；同等条件下本集体经济组织成员享有优先权。流转价款由双方协商确定，收益归承包方所有，禁止擅自截留、扣缴。流转应签订书面合同，一般包括八项条款；代耕不超过一年可以不签订书面合同。流转期限五年以上的可以申请登记，未登记不得对抗善意第三人。经受让方投资改良土壤、建设附属设施须经承包方同意并依法进行，按照合同约定获得合理补偿；流转土地经营权不改变承包方与发包方的承包关系；县级以上地方人民政府建立社会资本流转的资格审查、项目审核和风险防范制度，集体经济组织可以收取适量管理费用；承包方以承包地土地经营权融资担保须向发包方备案，受让方须经承包方书面同意并备案，担保物权自融资担保合同生效时设立，可申请登记，未登记不得对抗善意第三人，实现担保物权时担保物权人就土地经营权优先受偿。"
-      scopeNote := "覆盖第 36 至 47 条中 10 条（36、37、38、39、40、41、43、44、45、47），第 42、46 条已由 TransferRemedies 模块建模，不重复。第 45 条第三款、第 47 条第四款的授权国务院部门规定具体办法属 delegation 与混合授权，本模块只建模主规则的可判定要件，具体办法不建模。规范空白（interpretiveGap）：第 38 条第（四）项农业经营能力或者资质的认定标准、第（五）项同等条件的比较项目与优先权行使程序、第 39 条价款协商僵局、第 43 条合理补偿的计算标准、第 45 条适量管理费用的量化标准；均以外部事实或解释填补，不据此登记立法缺陷。第 40 条第二款'一般包括'的八项属示范性条款，缺项不直接判为无效。全模块未登记 legislativeDefect。"
+      conclusion := "本模块核验农村土地承包法第二章第五节第 36 至 47 条中可判定规则（第 42、46 条已由 TransferRemedies 建模，不重复）：承包方可以自主决定依法以出租（转包）、入股或者其他方式流转土地经营权并向发包方备案；土地经营权人有权在合同约定期限内占有农村土地、自主开展农业生产经营并取得收益，权利成立以土地经营权人身份与约定期限为要件，占有、自主经营、取得收益为权利内容而非成立前提。流转应遵循依法、自愿、有偿，不得强迫或阻碍；不得改变土地所有权性质和农业用途、不得破坏农业综合生产能力和农业生态环境；流转期限不得超过承包期剩余期限；受让方须有农业经营能力或者资质；同等条件下本集体经济组织成员享有优先权。流转价款由双方协商确定，收益归承包方所有，禁止擅自截留、扣缴。流转应签订书面合同，一般包括八项条款；代耕不超过一年可以不签订书面合同。流转期限五年以上的可以申请登记，未登记不得对抗善意第三人。经承包方同意，受让方可以依法投资改良土壤，建设农业附属、配套设施，并按照合同约定就其投资部分获得合理补偿；流转土地经营权不改变承包方与发包方的承包关系；县级以上地方人民政府建立社会资本流转的资格审查、项目审核和风险防范制度，集体经济组织可以收取适量管理费用；承包方以承包地土地经营权向金融机构融资担保须向发包方备案，受让方以流转取得的土地经营权向金融机构融资担保须经承包方书面同意并向发包方备案，担保物权自融资担保合同生效时设立，可申请登记，未登记不得对抗善意第三人，实现担保物权时担保物权人就土地经营权优先受偿。"
+      scopeNote := "覆盖第 36 至 47 条中 10 条（36、37、38、39、40、41、43、44、45、47），第 42、46 条已由 TransferRemedies 模块建模，不重复；主干既有 FirstTransfer 模块对第 36、38、40、41、44 条另有按日界点的建模，本模块按整数年口径独立核验，方向一致，不相互替代，补录覆盖台账时避免重复登记。第 45 条第三款、第 47 条第四款的授权国务院部门规定具体办法属授权立法与混合授权，本模块只建模主规则的可判定要件，具体办法不建模。规范空白（待补解释空白）：第 38 条第（四）项农业经营能力或者资质的认定标准、第（五）项同等条件的比较项目与优先权行使程序、第 39 条价款协商僵局、第 43 条合理补偿的计算标准、第 45 条适量管理费用的量化标准；均以外部事实或解释填补，不据此登记立法缺陷。第 37 条三项内容为权利内容，实际收益未实现或占有受阻不否定权利；第 38 条第（二）项四项输入为违法事实，取否定后合取；第 47 条第一款以向金融机构融资担保为要件，备案与其余要件合取核对。第 40 条第二款'一般包括'的八项属示范性条款，缺项不直接判为无效。全模块未登记立法技术瑕疵。"
       assumptions := ["事实状态采用三值逻辑：成立、否定、待定，待定绝不推定为成立或否定",
+        "第 37 条以土地经营权人身份与在合同约定期限内为权利成立要件，占有、自主经营、取得收益为权利内容而非成立前提",
+        "第 38 条第（二）项四个输入事实均为违法事实（改变或破坏），取否定后合取；四项均否定为合规，任一成立为违规",
         "第 38 条第（三）项期限比较按年数直比，流转期限不超过承包期剩余期限为合法，恰好相等亦为不超过",
         "第 40 条第三款代耕'不超过一年'按年数计，第 41 条'五年以上'含五年本数",
         "第 40 条第二款八项条款为示范性内容，只核对是否具备，不直接判断合同效力",
         "第 47 条担保物权采合同生效设立主义，登记不影响设立但影响对抗善意第三人",
         "'其他方式'、'农业经营能力或者资质'、'同等条件'、'合理补偿'、'适量管理费用'的实体标准由外部事实或下位法核定"]
       externalFacts := ["承包方是否自主决定、依法流转及流转方式", "流转是否已向发包方备案",
-        "是否在合同约定期限内、是否占有、是否自主经营、是否取得收益",
-        "流转是否依法、自愿、有偿、有无强迫或阻碍；是否改变所有权性质、农业用途、破坏生产能力或生态环境",
+        "是否为土地经营权人、是否在合同约定期限内；占有、自主经营、取得收益为权利内容，实际实现状态不影响权利成立",
+        "流转是否依法、自愿、有偿、有无强迫或阻碍；是否改变所有权性质、农业用途、破坏生产能力或生态环境（四项均为违法事实）",
         "流转期限与承包期剩余期限的年数；受让方的农业经营能力与资质；是否同等条件、是否本集体经济组织成员",
         "流转价款是否经双方协商一致；收益是否归承包方、是否被擅自截留或扣缴",
         "流转合同是否采用书面形式、是否载明八项条款、是否为代耕及代耕年数",
@@ -851,7 +964,7 @@ theorem art47_priority_on_realization :
         "是否经承包方同意、是否依法投资、是否按合同约定、补偿是否合理",
         "是否流转土地经营权、承包关系是否保持不变",
         "社会资本是否通过流转取得土地经营权、三项制度是否建立、管理费用是否适量",
-        "承包方或受让方的融资担保条件、是否书面同意、是否备案、融资担保合同是否生效、是否登记、第三人是否善意、是否实现担保物权"] }
+        "承包方或受让方的融资担保条件、是否向金融机构融资担保、是否书面同意、是否备案、融资担保合同是否生效、是否登记、第三人是否善意、是否实现担保物权"] }
     moduleJudgments
 
 end CnLaw.Semantics.RuralLand.ManagementRight

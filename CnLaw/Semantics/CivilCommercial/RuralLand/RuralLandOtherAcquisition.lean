@@ -6,7 +6,7 @@ import CnLaw.Kernel.Organization
 # 农村土地的其他方式承包与过渡规则
 
 《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日施行；
-原文取自 `corpus/rural_land_contract_law.md`）第二章第三节与第五章。
+原文取自 `corpus/rural_land_contract_law.md`）第三章与第五章。
 
 ## 覆盖条号
 
@@ -617,21 +617,23 @@ theorem art66_longer_term_continues :
   decide (0 < total) && decide (current < proposed) &&
     decide (100 * proposed ≤ 5 * total) && !art67BelowFivePercent total current
 
-/-- 第六十七条第二款：实施前未留机动地的，实施后不得再留机动地。 -/
-@[legal_model] def art67NoReserveAfter (reservedBefore : Bool) : Bool :=
-  reservedBefore
+/-- 第六十七条第二款并结合第一款：实施前未留机动地的，实施后不得再留机动地；实施前已预留
+机动地的，实施后也不得再新留或者增加机动地，其存量保留仅受第一款百分之五上限约束。
+本函数判断“实施后新留、再留或者新增机动地是否允许”，对是否已预留两种情形一律为否（false）。 -/
+@[legal_model] def art67NoReserveAfter (_reservedBefore : Bool) : Bool :=
+  false
 
 @[legal_model] def art67Binding : LegalModel (Nat → Nat → Bool) :=
   ⟨{ source := art67p1Text, methods := [.literal]
      conclusion := "本法实施前已经预留机动地的，机动地面积不得超过本集体经济组织耕地总面积的百分之五；不足百分之五的，不得再增加机动地。机动地面积与耕地总面积以整数面积单位表示时，机动地面积乘以一百不超过耕地总面积乘以五为上限。"
-     scopeNote := "只判机动地面积是否不超过耕地总面积的百分之五以及能否再增加；面积的计算基准、核定方式与土地面积单位换算不在本条明文（interpretiveGap）。本法实施前未留机动地的情形由 art67NoReserveAfter 单独判断。"
+     scopeNote := "只判既有预留机动地面积是否不超过耕地总面积的百分之五以及能否再增加；面积的计算基准、核定方式与土地面积单位换算不在本条明文（interpretiveGap）。本法实施前未留机动地的情形，以及已预留机动地者实施后能否新留，由 art67NoReserveAfter 单独判断。"
      externalFacts := ["本集体经济组织耕地总面积", "本法实施前已预留机动地的面积", "拟增加的机动地面积"] },
    art67WithinFivePercent⟩
 
 @[legal_model] def art67NoReserveBinding : LegalModel (Bool → Bool) :=
   ⟨{ source := art67p2Text, methods := [.literal]
-     conclusion := "本法实施前未留机动地的，本法实施后不得再留机动地；是否在实施前预留机动地决定实施后能否新留。"
-     scopeNote := "只判实施前是否已留机动地与实施后能否新留；不涉及已有预留机动地的面积上限，该上限由第一款单独判断。"
+     conclusion := "本法实施前未留机动地的，本法实施后不得再留机动地；本法实施前已预留机动地的，实施后不得再新留或者增加机动地，其存量保留不得超过第一款百分之五的上限且不足百分之五的不得再增加。因此无论实施前是否已预留机动地，实施后新留、再留或者新增机动地一律不获允许。"
+     scopeNote := "只判实施后新留、再留或者新增机动地是否允许，对实施前未留（false）与已预留（true）两种情形均输出不得新留（false）；是否在实施前预留不影响实施后不得新留的结论，仅影响存量保留是否受第一款百分之五上限约束。已有预留机动地的存量合规性与增加禁止另由 art67WithinFivePercent、art67BelowFivePercent、art67AdditionPermitted 判断。"
      externalFacts := ["本法实施前是否已留机动地"] },
    art67NoReserveAfter⟩
 
@@ -664,12 +666,33 @@ theorem art67_addition_at_cap_impossible :
 theorem art67_addition_from_below_impossible :
     art67AdditionPermitted 100 4 5 = false := by decide
 
-theorem art67NoReserveAfter_iff (reservedBefore : Bool) :
-    art67NoReserveAfter reservedBefore = true ↔ reservedBefore = true := Iff.rfl
+/-- 全称定理：对任意耕地总面积、现有机动地面积与拟增加面积，第六十七条第一款后段均不允许
+实际增加机动地（在已有存量的基础上使面积增加的任何方案一律不获允许）。 -/
+theorem art67_addition_never_permitted (total current proposed : Nat) :
+    art67AdditionPermitted total current proposed = false := by
+  unfold art67AdditionPermitted art67BelowFivePercent
+  by_cases h1 : 0 < total
+  · by_cases h2 : current < proposed
+    · by_cases h3 : 100 * proposed ≤ 5 * total
+      · have h4 : 100 * current < 5 * total := by omega
+        simp [h1, h2, h3, h4]
+      · simp [h1, h2, h3]
+    · simp [h1, h2]
+  · simp [h1]
 
-/-- 实施前未留机动地的，实施后不得再留机动地。 -/
+/-- 第六十七条第二款：实施前未留机动地的，实施后不得再留机动地。 -/
 theorem art67_no_reservation_after_absence :
     art67NoReserveAfter false = false := rfl
+
+/-- 第六十七条第一、二款的边界定理：实施前已预留机动地的（如已留百分之三），实施后
+同样不得再新留或者增加机动地。 -/
+theorem art67_no_new_reservation_after_existing :
+    art67NoReserveAfter true = false := rfl
+
+/-- 对实施前是否已预留机动地的两种情形，实施后新留、再留或者新增机动地均不获允许。 -/
+theorem art67NoReserveAfter_eq_false (reservedBefore : Bool) :
+    art67NoReserveAfter reservedBefore = false := by
+  cases reservedBefore <;> rfl
 
 /-! ## 法源与模型登记 -/
 
@@ -703,13 +726,14 @@ theorem art67_no_reservation_after_absence :
          ⟨art54Text, .relatedProvision, "第五十四条规定其他方式承包的承包收益继承与继承人继续承包。"⟩,
          ⟨art66Text, .relatedProvision, "第六十六条规定实施前既有承包继续有效、不得重新承包与补发证书。"⟩,
          ⟨art67p1Text, .relatedProvision, "第六十七条第一款规定机动地不得超过耕地总面积百分之五、不足百分之五不得增加。"⟩,
-         ⟨art67p2Text, .relatedProvision, "第六十七条第二款规定实施前未留机动地的，实施后不得再留。"⟩]
-      conclusion := "本模块核验农村土地承包法第二章第三节与第五章第 49 至 54、66、67 条：以其他方式承包农村土地应签订承包合同，承包方取得土地经营权，权利义务与承包期限由双方协商确定，招标、拍卖的承包费通过公开竞标、竞价确定，公开协商等方式的承包费由双方议定。四荒可直接承包，也可将土地经营权折股分给本集体成员后再承包经营或股份合作经营，并应遵守法律法规、防止水土流失、保护生态环境；同等条件下本集体成员优先承包。发包给本集体以外的单位或个人须经三分之二以上成员或者三分之二以上村民代表同意并报乡（镇）人民政府批准，且应审查承包方资信情况和经营能力后再签订合同。其他方式承包经依法登记取得权属证书后可依法采取出租、入股、抵押或者其他方式流转土地经营权。承包人死亡的，应得承包收益依照继承法继承，承包期内继承人可以继续承包。本法实施前既有承包继续有效，包括承包期限长于本法规定的情形，不得重新承包土地，未颁证的应补发证书。实施前已预留机动地的，面积不得超过耕地总面积的百分之五，不足百分之五的不得再增加；实施前未留机动地的，实施后不得再留。"
-      scopeNote := "覆盖第 48 至 54、66、67 条共 9 条；第 49 至 54、66、67 条共 8 条建模，第 48 条为适用范围界定，只登记法源。规范空白（interpretiveGap）包括：协商确定期限与权利义务僵局的处理、折股程序与成员份额、集体外承包方资信与经营能力审查标准、流转登记类型与未登记效力、继承人继续承包的行权程序、补发证书程序与机动地面积计算基准；均以外部事实或解释填补，不据此登记立法缺陷。第 50 条股份合作的政策性安排与第 48 条的适用范围援引不作缺陷登记。"
+         ⟨art67p2Text, .relatedProvision, "第六十七条第二款规定实施前未留机动地的，实施后不得再留；结合第一款，实施前已预留机动地的，实施后也不得再新留或者增加。"⟩]
+      conclusion := "本模块核验农村土地承包法第三章与第五章第 49 至 54、66、67 条：以其他方式承包农村土地应签订承包合同，承包方取得土地经营权，权利义务与承包期限由双方协商确定，招标、拍卖的承包费通过公开竞标、竞价确定，公开协商等方式的承包费由双方议定。四荒可直接承包，也可将土地经营权折股分给本集体成员后再承包经营或股份合作经营，并应遵守法律法规、防止水土流失、保护生态环境；同等条件下本集体成员优先承包。发包给本集体以外的单位或个人须经三分之二以上成员或者三分之二以上村民代表同意并报乡（镇）人民政府批准，且应审查承包方资信情况和经营能力后再签订合同。其他方式承包经依法登记取得权属证书后可依法采取出租、入股、抵押或者其他方式流转土地经营权。承包人死亡的，应得承包收益依照继承法继承，承包期内继承人可以继续承包。本法实施前既有承包继续有效，包括承包期限长于本法规定的情形，不得重新承包土地，未颁证的应补发证书。实施前已预留机动地的，存量面积不得超过耕地总面积的百分之五，不足百分之五的不得再增加，且实施后不得再新留或者增加机动地；实施前未留机动地的，实施后不得再留。"
+      scopeNote := "覆盖第 48 至 54、66、67 条共 9 条；第 49 至 54、66、67 条共 8 条建模，第 48 条为适用范围界定，只登记法源。第 67 条第一款下任何实际增加机动地的方案均不获允许（全称恒假）；第二款结合第一款，实施前未留的不得再留，已预留的存量保留受百分之五上限约束且不得再新留或增加。规范空白（待补解释空白）包括：协商确定期限与权利义务僵局的处理、折股程序与成员份额、集体外承包方资信与经营能力审查标准、流转登记类型与未登记效力、继承人继续承包的行权程序、补发证书程序与机动地面积计算基准；均以外部事实或解释填补，不据此登记立法缺陷。第 50 条股份合作的政策性安排与第 48 条的适用范围援引不作缺陷登记。"
       assumptions := ["事实状态采用三值逻辑：成立、否定、待定，待定绝不推定为成立或否定",
         "第 52 条三分之二门槛以精确整数交叉比较 2 × 应到人数 ≤ 3 × 同意人数，恰好三分之二为通过",
         "第 52 条同意门槛的成员会议与村民代表会议为或关系，任一达到三分之二即满足同意要件",
         "第 67 条机动地与耕地总面积以同一整数面积单位表示，百分之五上限比较 100 × 机动地 ≤ 5 × 耕地总面积",
+        "第 67 条第一款不足百分之五不得再增加与上限约束共同推出任何实际增加均不获允许（全称恒假），实施后新留、再留或新增一律为否，不因实施前是否已预留而不同",
         "第 54 条继承规则转致继承法（现为民法典继承编），本模块只判承包收益继承的触发与继承人继续承包的资格",
         "第 66 条承包期限长于本法规定的情形仍按实施前承包继续有效，不因期限较长而否定效力"]
       externalFacts := ["其他方式承包的合同签订、承包方式、承包期限与权利义务协商",
@@ -719,7 +743,7 @@ theorem art67_no_reservation_after_absence :
         "是否依法登记、是否取得权属证书、流转是否依法、流转方式",
         "承包人是否死亡、是否有应得承包收益、继承法是否适用、是否在承包期内、是否存在继承人",
         "本法实施前是否已按国家规定承包、期限是否长于本法、是否重新承包、是否已颁发权属证书",
-        "耕地总面积、实施前预留机动地面积、是否在实施前预留机动地、拟增加或新留的机动地面积"] }
+        "耕地总面积、实施前预留机动地面积、是否在实施前预留机动地、现有机动地面积、拟增加或新留的机动地面积"] }
     moduleJudgments
 
 end CnLaw.Semantics.RuralLand.OtherAcquisition

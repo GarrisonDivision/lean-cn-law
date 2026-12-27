@@ -491,10 +491,12 @@ theorem designatedUseLawful_iff (s : AdjustmentLandSource) (d : AdjustmentDestin
     (inTerm voluntary written notice : FactStatus) : FactStatus :=
   inTerm.and (voluntary.and (written.and notice))
 
-/-- 自愿交回承包地的，可以获得合理补偿：以合法自愿交回与补偿合理两项事实为准。 -/
+/-- 第三十条合理补偿请求权：承包期内自愿交回承包地并提前半年以书面形式通知发包方的，
+承包方即享有获得合理补偿的请求权。请求权成立不以发包方实际支付或者拟支付的补偿是否合理
+为前提；补偿是否实际支付、是否合理属补偿义务履行与数额确定问题。 -/
 @[legal_model] def returnCompensationEntitled
-    (lawfulReturn reasonableCompensation : FactStatus) : FactStatus :=
-  lawfulReturn.and reasonableCompensation
+    (inTerm voluntary written notice : FactStatus) : FactStatus :=
+  voluntaryReturnLawful inTerm voluntary written notice
 
 /-- 承包期内交回承包地后，在承包期内再要求承包土地的，落入第三十条禁止。 -/
 @[legal_model] def reRequestBarred
@@ -504,9 +506,9 @@ theorem designatedUseLawful_iff (s : AdjustmentLandSource) (d : AdjustmentDestin
 @[legal_model] def art30Binding : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art30Text, methods := [.literal]
-     conclusion := "承包期内，承包方可以自愿将承包地交回发包方；自愿交回的可以获得合理补偿，但应当提前半年以书面形式通知发包方；承包期内交回承包地的，在承包期内不得再要求承包土地。承包期内、自愿、书面、提前半年通知四项同时具备时，交回落入本条许可路径。"
-     scopeNote := "只判交回的许可路径、补偿资格与再要求限制；'合理补偿'的数额标准与'半年'期间的起止计算未由本条明确（interpretiveGap），以外部事实核定。提前通知以月数输入，半年按六个月计，月历起算点由外部核定。"
-     externalFacts := ["是否处于承包期内", "是否自愿交回", "是否采用书面形式", "提前通知的月数", "补偿是否合理", "是否在承包期内交回后又要求承包土地"] },
+     conclusion := "承包期内，承包方可以自愿将承包地交回发包方；自愿交回的可以获得合理补偿，但应当提前半年以书面形式通知发包方；承包期内交回承包地的，在承包期内不得再要求承包土地。承包期内、自愿、书面、提前半年通知四项同时具备时，交回落入本条许可路径，承包方取得合理补偿请求权；发包方是否实际支付或者补偿是否合理不影响请求权成立。"
+     scopeNote := "只判交回的许可路径、补偿请求权与再要求限制；'合理补偿'的数额标准与'半年'期间的起止计算未由本条明确（interpretiveGap），以外部事实核定。提前通知以月数输入，半年按六个月计，月历起算点由外部核定。补偿请求权仅以合法自愿交回为要件；发包方拒付、少付或者拟付补偿是否合理，属补偿义务履行与数额确定问题，不以之否定请求权本身。"
+     externalFacts := ["是否处于承包期内", "是否自愿交回", "是否采用书面形式", "是否提前半年通知（提前通知的月数）", "是否在承包期内交回后又要求承包土地"] },
    voluntaryReturnLawful⟩
 
 theorem halfYearMonths_eq : halfYearMonths = 6 := rfl
@@ -545,15 +547,34 @@ theorem return_requires_advance_notice (inTerm voluntary written : FactStatus) :
   simp [voluntaryReturnLawful, fs_and_right_negated]
 
 theorem returnCompensationEntitled_iff
-    (lawfulReturn reasonableCompensation : FactStatus) :
-    returnCompensationEntitled lawfulReturn reasonableCompensation = .established ↔
-      lawfulReturn = .established ∧ reasonableCompensation = .established := by
-  simp [returnCompensationEntitled, FactStatus.and_eq_established_iff]
+    (inTerm voluntary written notice : FactStatus) :
+    returnCompensationEntitled inTerm voluntary written notice = .established ↔
+      inTerm = .established ∧ voluntary = .established ∧
+        written = .established ∧ notice = .established := by
+  simp [returnCompensationEntitled, voluntaryReturnLawful, FactStatus.and_eq_established_iff]
+
+/-- 全称定理：补偿请求权只取决于合法自愿交回，其成立与否不取决于发包方实际支付或者
+拟支付的补偿是否合理（补偿是否合理不进入请求权判断）。 -/
+theorem art30_compensation_claim_independent_of_payment
+    (inTerm voluntary written notice : FactStatus) :
+    returnCompensationEntitled inTerm voluntary written notice =
+      voluntaryReturnLawful inTerm voluntary written notice := rfl
+
+/-- 反例边界：承包方在承包期内自愿交回并提前半年书面通知（四项均成立）的，即使发包方拒付
+或者仅提出不合理补偿，承包方的合理补偿请求权仍成立。 -/
+theorem art30_claim_survives_refusal_or_unreasonable_payment :
+    returnCompensationEntitled .established .established .established .established = .established := by
+  decide
 
 /-- 非自愿交回的，不享有第三十条的补偿资格。 -/
-theorem no_lawful_return_no_compensation (reasonableCompensation : FactStatus) :
-    returnCompensationEntitled .negated reasonableCompensation = .negated := by
-  simp [returnCompensationEntitled, fs_and_left_negated]
+theorem no_lawful_return_no_compensation (inTerm written notice : FactStatus) :
+    returnCompensationEntitled inTerm .negated written notice = .negated := by
+  simp [returnCompensationEntitled, voluntaryReturnLawful, fs_and_left_negated,
+    fs_and_right_negated]
+
+/-- 未在承包期内交回的，不享有第三十条的补偿资格。 -/
+theorem no_in_term_return_no_compensation (voluntary written notice : FactStatus) :
+    returnCompensationEntitled .negated voluntary written notice = .negated := rfl
 
 theorem reRequestBarred_iff (inTerm returnedInTerm reRequest : FactStatus) :
     reRequestBarred inTerm returnedInTerm reRequest = .established ↔
@@ -587,16 +608,16 @@ theorem reRequestBarred_requires_return (reRequest : FactStatus) :
     (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art31Text, methods := [.literal, .purposive]
      conclusion := "承包期内妇女结婚，在新居住地未取得承包地的，发包方不得收回其原承包地；承包期内、妇女、结婚、新居住地未取得承包地四项同时成立时，收回落入禁止。"
-     scopeNote := "只判结婚情形下原承包地保护的构成要件；'新居住地未取得承包地'以外部事实核定，'妇女'身份与婚姻事实亦由外部核定。本条是第 27 条第一款禁止在妇女权益上的具体化，不以妇女是否仍在本集体生活为条件。"
-     externalFacts := ["是否处于承包期内", "承包方是否为妇女", "是否结婚", "在新居住地是否未取得承包地"] },
+     scopeNote := "只判结婚情形下原承包地保护的构成要件；输入事实为'在新居住地是否已取得承包地'，未取得的即该事实被否定，由外部核定；'妇女'身份与婚姻事实亦由外部核定。本条是第 27 条第一款禁止在妇女权益上的具体化，不以妇女是否仍在本集体生活为条件。"
+     externalFacts := ["是否处于承包期内", "承包方是否为妇女", "是否结婚", "在新居住地是否已取得承包地"] },
    womanMarriageReclaimProhibited⟩
 
 @[legal_model] def art31DivorceWidowBinding : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art31Text, methods := [.literal, .purposive]
      conclusion := "承包期内妇女离婚或者丧偶，仍在原居住地生活，或者不在原居住地生活但在新居住地未取得承包地的，发包方不得收回其原承包地；两组条件任一成立即落入禁止。"
-     scopeNote := "只判离婚或丧偶情形下原承包地保护的构成要件；'仍在原居住地生活'与'在新居住地未取得承包地'由外部事实核定。离婚与丧偶适用同一规则，不另作区分判断。"
-     externalFacts := ["是否处于承包期内", "承包方是否为妇女", "是否离婚或者丧偶", "是否仍在原居住地生活", "在新居住地是否未取得承包地"] },
+     scopeNote := "只判离婚或丧偶情形下原承包地保护的构成要件；'仍在原居住地生活'与'在新居住地是否已取得承包地'由外部事实核定，未取得即该事实被否定。离婚与丧偶适用同一规则，不另作区分判断。"
+     externalFacts := ["是否处于承包期内", "承包方是否为妇女", "是否离婚或者丧偶", "是否仍在原居住地生活", "在新居住地是否已取得承包地"] },
    womanDivorceWidowReclaimProhibited⟩
 
 theorem womanMarriageReclaimProhibited_iff
@@ -978,7 +999,7 @@ theorem pending_registration_good_faith :
          ⟨art34Text, .relatedProvision, "第三十四条规定经发包方同意的转让与新承包关系的设立。"⟩,
          ⟨art35Text, .relatedProvision, "第三十五条规定互换、转让的登记与对善意第三人的对抗规则。"⟩]
       conclusion := "本模块核验农村土地承包法第二章第四节第 27 至 35 条：承包期内发包方不得收回承包地，亦不得以退出土地承包经营权作为农户进城落户条件；进城落户农户可按自愿有偿原则依法在本集体经济组织内转让或交回，交回或依法收回时对提高土地生产能力的投入有权获得补偿。承包期内不得调整承包地；自然灾害严重毁损等特殊情形下对个别农户之间承包的耕地、草地作适当调整，须经村民会议三分之二以上成员或者三分之二以上村民代表同意，并报乡（镇）人民政府与县级人民政府主管部门批准，合同约定不得调整的依其约定；林地不在可调整之列。依法预留的机动地、依法开垦等方式增加的、依法收回和自愿交回的三类土地应当用于调整承包土地或者承包给新增人口。承包方可以自愿交回承包地，可以获得合理补偿，但应提前半年以书面形式通知发包方，承包期内交回后承包期内不得再要求承包土地。妇女结婚在新居住地未取得承包地的、离婚或丧偶仍在原居住地生活或者在新居住地未取得承包地的，发包方不得收回其原承包地。承包人应得的承包收益依照继承法继承；林地承包的承包人死亡，其继承人可以在承包期内继续承包。承包方之间为方便耕种或者各自需要对同一集体经济组织的土地承包经营权可以互换并备案；经发包方同意可以将全部或部分土地承包经营权转让给本集体经济组织其他农户，受让农户同发包方确立新承包关系、原承包关系即行终止。互换、转让可申请登记，未经登记不得对抗善意第三人。"
-      scopeNote := "覆盖第 27 至 35 条共 9 条，全部建模。第 27 条第二款只以是否设置「以退出土地承包经营权作为进城落户的条件」为判断，落户结果独立记录、不随其结果改变本款判断。第 27 条第三款的引导支持、鼓励属政策性表述（constructiveLeave），不作缺陷登记。规范空白（interpretiveGap）包括：'依法收回'的合法性基准、'合理补偿'的计算标准、林地继承人继续承包的行权程序、互换备案的效力后果；均以外部事实或解释填补，不据此登记立法缺陷。第 33 条互换与第 34 条转让依其各自要件分别判断，互换不要求发包方同意，转让以同意为要件；与 TransferRemedies 模块的第 42、46、64 条土地经营权流转解除、再流转规则分属不同条文，不重复建模。"
+      scopeNote := "覆盖第 27 至 35 条共 9 条，全部建模。第 27 条第二款只以是否设置「以退出土地承包经营权作为进城落户的条件」为判断，落户结果独立记录、不随其结果改变本款判断。第 27 条第三款的引导支持、鼓励属政策性表述（立法有意留白），不作缺陷登记。第 30 条补偿请求权仅以承包期内自愿交回并提前半年书面通知为要件，发包方是否实际支付或者补偿是否合理不进入请求权判断。第 31 条关于新居住地的事实输入统一为「是否已取得承包地」，模型对其取否定，未取得的即该事实被否定。规范空白（待补解释空白）包括：'依法收回'的合法性基准、'合理补偿'的计算标准、林地继承人继续承包的行权程序、互换备案的效力后果；均以外部事实或解释填补，不据此登记立法缺陷。第 33 条互换与第 34 条转让依其各自要件分别判断，互换不要求发包方同意，转让以同意为要件；与 TransferRemedies 模块的第 42、46、64 条土地经营权流转解除、再流转规则分属不同条文，不重复建模。主干既有 FirstTransfer 模块对第 34 条另有按日界点的建模，本模块按相应门槛独立核验，方向一致，不相互替代，补录覆盖台账时避免重复登记。"
       assumptions := ["事实状态采用三值逻辑：成立、否定、待定，待定绝不推定为成立或否定",
         "第 27 条第二款以是否设置退地条件为本款判断，落户结果独立记录、对全部落户结果判断不变；条件为否或待定时结论相应保留为否或待定",
         "第 28 条同意门槛以精确整数交叉比较 2 × 应到人数 ≤ 3 × 同意人数，恰好三分之二为通过",
@@ -990,7 +1011,7 @@ theorem pending_registration_good_faith :
         "承包地类别（耕地、草地、林地）、自然灾害严重毁损等特殊情形、个别农户之间、适当调整",
         "村民会议成员与村民代表的总人数与同意人数、主管部门批准、承包合同是否约定不得调整",
         "土地来源是否属于三类之一、土地用途是否为调整承包土地或者承包给新增人口",
-        "提前通知的月数、是否采用书面形式、补偿是否合理",
+        "提前通知的月数、是否采用书面形式；补偿是否实际支付及是否合理不进入补偿请求权判断",
         "妇女的婚姻状况、居住地、在新居住地是否取得承包地",
         "承包人是否死亡、是否存在继承人、继承法是否适用于承包收益",
         "互换双方是否为承包方、土地所属集体经济组织、互换目的、是否备案",

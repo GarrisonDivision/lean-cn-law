@@ -2,7 +2,7 @@
 
 模块 `CnLaw.Semantics.CivilCommercial.RuralLand.RuralLandOtherAcquisition` · 命名空间 `CnLaw.Semantics.RuralLand.OtherAcquisition`。
 
-《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日施行）第二章第三节与第五章第 48 至 54、66、67 条。第 48 条为适用范围界定，只登记法源；第 49 至 54、66、67 条建模。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandOtherAcquisition.lean`](../../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandOtherAcquisition.lean)。
+《中华人民共和国农村土地承包法》（2018 年 12 月 29 日第二次修正，2019 年 1 月 1 日施行）第三章与第五章第 48 至 54、66、67 条。第 48 条为适用范围界定，只登记法源；第 49 至 54、66、67 条建模。原文取自仓库语料 `corpus/rural_land_contract_law.md`。模型位于 [`RuralLandOtherAcquisition.lean`](../../../CnLaw/Semantics/CivilCommercial/RuralLand/RuralLandOtherAcquisition.lean)。
 
 | 条文 | 核验要点 | 代表定理 |
 |---|---|---|
@@ -14,7 +14,7 @@
 | 第 53 条 | 通过招标、拍卖、公开协商等方式承包，经依法登记取得权属证书后，可以依法采取出租、入股、抵押或者其他方式流转土地经营权；登记、权属证书与依法流转三项同时成立。 | `art53ModePermitted_iff`、`art53RegistrationPrerequisite_iff`、`art53_transfer_requires_registration`、`art53_transfer_requires_certificate`、`art53_transfer_requires_lawfulness`、`art53TransferAvailable_iff` |
 | 第 54 条 | 通过其他方式取得土地经营权的承包人死亡，应得承包收益依照继承法继承；承包期内其继承人可以继续承包。 | `art54IncomeInherited_iff`、`art54_no_death_no_inheritance`、`art54HeirContinue_iff`、`art54_heir_outside_term_no_continue`、`art54_heir_missing_no_continue`、`art54_heir_in_term_continues` |
 | 第 66 条 | 本法实施前按国家有关农村土地承包规定承包的，包括承包期限长于本法规定的情形，实施后继续有效，不得重新承包土地；未颁发权属证书的应补发证书。承包期限较长不改变继续有效的结论。 | `art66ContinuesValid_iff`、`art66RecontractProhibited_iff`、`art66_recontract_after_prior_prohibited`、`art66SupplementCertificate_iff`、`art66_certificate_issued_no_supplement`、`art66_certificate_missing_supplement_required`、`art66TermLongerStillValid_iff`、`art66_longer_term_continues` |
-| 第 67 条 | 实施前已预留机动地的，面积不得超过耕地总面积的百分之五，不足百分之五的不得再增加；实施前未留机动地的，实施后不得再留。以整数面积单位比较 100 × 机动地 ≤ 5 × 耕地总面积，给出百亩五亩恰好达标、六亩超限等边界。 | `art67WithinFivePercent_iff`、`art67BelowFivePercent_iff`、`art67_five_percent_boundary`、`art67_zero_total_not_within`、`art67_below_five_percent_example`、`art67_addition_at_cap_impossible`、`art67_addition_from_below_impossible`、`art67NoReserveAfter_iff`、`art67_no_reservation_after_absence` |
+| 第 67 条 | 实施前已预留机动地的，存量面积不得超过耕地总面积的百分之五，不足百分之五的不得再增加，且实施后不得再新留或者增加机动地；实施前未留机动地的，实施后不得再留。因此无论实施前是否已预留，实施后新留、再留或者新增机动地一律不获允许（新留函数对两种情形均输出否；增加函数全称恒假）。以整数面积单位比较 100 × 机动地 ≤ 5 × 耕地总面积，给出百亩五亩恰好达标、六亩超限，以及不足百分之五时即使增至百分之五也不获允许等边界。 | `art67WithinFivePercent_iff`、`art67BelowFivePercent_iff`、`art67_five_percent_boundary`、`art67_zero_total_not_within`、`art67_below_five_percent_example`、`art67_addition_at_cap_impossible`、`art67_addition_from_below_impossible`、`art67_addition_never_permitted`、`art67NoReserveAfter_eq_false`、`art67_no_reservation_after_absence`、`art67_no_new_reservation_after_existing` |
 
 **实施口径与解释空白。** 规范空白（待补解释空白）为：第 49 条协商确定期限与权利义务僵局的处理、第 50 条折股程序与成员份额、第 52 条资信情况与经营能力审查标准、第 53 条登记类型与未登记流转的效力、第 54 条继承人继续承包的行权程序、第 66 条补发证书程序与第 67 条机动地面积计算基准。第 48 条适用范围界定、第 50 条股份合作的政策性安排均不作缺陷登记。全模块未登记立法技术瑕疵，未发现条文自相矛盾意义上的缺陷。
 
