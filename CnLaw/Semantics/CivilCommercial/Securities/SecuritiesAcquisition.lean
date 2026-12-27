@@ -187,17 +187,30 @@ theorem fivePercentReported_iff (r p n a : Bool) :
       (r = false ∨ (p = true ∧ n = true ∧ a = true)) := by
   cases r <;> cases p <;> cases n <;> cases a <;> simp [fivePercentReported]
 
-/-- 自事实发生之日起三日内作出报告、通知、公告；在上述期限内不得再行买卖。 -/
+/-- 第 63 条第一款：自事实发生之日起三日内作出报告、通知、公告；在上述期限内不得再行
+买卖。`factDay` 为持股变动事实发生之日，`actDay` 为报告、通知、公告作出之日；三日期限含
+第三日，自事实发生日起算，故事前行为（`actDay < factDay`）不属于按期履行。 -/
 @[legal_model] def withinThreeDays (factDay actDay : Nat) : Bool :=
-  decide (actDay ≤ factDay + 3)
+  decide (factDay ≤ actDay ∧ actDay ≤ factDay + 3)
 
 theorem withinThreeDays_iff (f a : Nat) :
-    withinThreeDays f a = true ↔ a ≤ f + 3 := by
+    withinThreeDays f a = true ↔ f ≤ a ∧ a ≤ f + 3 := by
   simp [withinThreeDays, decide_eq_true_eq]
+
+/-- 起算日下界：事实发生日以前作出的“报告、通知、公告”不能算作事实发生后的三日内履行。 -/
+theorem withinThreeDays_before_fact_false (f a : Nat) (h : a < f) :
+    withinThreeDays f a = false := by
+  unfold withinThreeDays
+  have hnot : ¬ (f ≤ a ∧ a ≤ f + 3) := by omega
+  simp [hnot]
 
 theorem three_day_boundary (f : Nat) :
     withinThreeDays f (f + 3) = true ∧ withinThreeDays f (f + 4) = false := by
   simp [withinThreeDays]
+
+theorem three_day_boundary_witness :
+    withinThreeDays 10 10 = true ∧ withinThreeDays 10 13 = true ∧
+    withinThreeDays 10 14 = false ∧ withinThreeDays 10 9 = false := by decide
 
 /-- 报告公告期限内不得再行买卖该公司股票。 -/
 @[legal_model] def tradingBanDuringReport (inPeriod : Bool) (traded : Bool) : Bool :=
@@ -346,58 +359,82 @@ theorem mandatoryOfferRequired_iff (r c : Bool) :
     mandatoryOfferRequired r c = true ↔ r = true ∧ c = true := by
   simp [mandatoryOfferRequired]
 
-/-- 第 65 条第二款：部分股份要约下，承诺出售数量超过预定数量的，按比例收购。
-`planned` 为预定收购数量，`tendered` 为某一股东承诺出售数量，`totalTendered` 为
-承诺出售股份总数。模型以整数交叉相乘比例 `planned * tendered / totalTendered`
-向下取整计算该股东可获分配的整数股份；非整除时零碎尾股如何分配，法条未规定，
-不在本模型裁断范围，详见 `proRata_floor_bounds` 与 `proRata_non_divisible_boundary`。 -/
+/-- 第 65 条第二款：部分股份要约下，承诺出售的股份数额超过预定收购的股份数额的，
+收购人按比例收购；未超过预定数量的，收购人应按要约条件收购股东承诺出售的全部股份。
+`planned` 为预定收购数量，`tendered` 为某一股东承诺出售数量，`totalTendered` 为承诺
+出售股份总数。模型分两支：
+- 未超额（`0 < totalTendered ≤ planned`）：收购人全部收购，分配额等于该股东承诺出售数
+  `tendered`（`proRata_non_oversubscribed_exact`）；
+- 超额（`0 < planned < totalTendered`）：按整数交叉相乘比例
+  `planned * tendered / totalTendered` 向下取整计算该股东可获分配的整数股份；非整除时
+  零碎尾股如何分配，法条未规定，不在本模型裁断范围（`proRata_floor_bounds` 与
+  `proRata_non_divisible_boundary` 均带 `planned < totalTendered` 前提）。 -/
 @[legal_model] def proRataAllocation (planned tendered totalTendered : Nat) : Nat :=
-  if totalTendered = 0 then 0 else planned * tendered / totalTendered
+  if totalTendered = 0 then 0
+  else if totalTendered ≤ planned then tendered
+  else planned * tendered / totalTendered
 
 theorem proRata_le_planned (planned tendered total : Nat) (hT : 0 < total)
     (h : tendered ≤ total) : proRataAllocation planned tendered total ≤ planned := by
   have hne : total ≠ 0 := by omega
   unfold proRataAllocation
-  simp [hne]
-  have hm : planned * tendered ≤ total * planned := by
-    rw [Nat.mul_comm total planned]
-    exact Nat.mul_le_mul_left planned h
-  exact Nat.div_le_of_le_mul hm
+  rw [ite_eq_right hne]
+  by_cases hle : total ≤ planned
+  · rw [ite_eq_left hle]
+    omega
+  · rw [ite_eq_right hle]
+    have hm : planned * tendered ≤ total * planned := by
+      rw [Nat.mul_comm total planned]
+      exact Nat.mul_le_mul_left planned h
+    exact Nat.div_le_of_le_mul hm
+
+/-- 第 65 条第二款未超额分支：承诺出售总数不超过预定收购数量的，该股东承诺出售的股份
+全额获收购，分配额精确等于其承诺量 `tendered`。 -/
+theorem proRata_non_oversubscribed_exact (planned tendered total : Nat)
+    (hT : 0 < total) (h : total ≤ planned) :
+    proRataAllocation planned tendered total = tendered := by
+  have hne : total ≠ 0 := by omega
+  unfold proRataAllocation
+  rw [ite_eq_right hne, ite_eq_left h]
 
 theorem proRata_ge_tendered_when_not_oversubscribed (planned tendered total : Nat)
     (hT : 0 < total) (h : total ≤ planned) :
     tendered ≤ proRataAllocation planned tendered total := by
-  have hne : total ≠ 0 := by omega
-  unfold proRataAllocation
-  simp [hne]
-  rw [Nat.le_div_iff_mul_le hT]
-  have hm : tendered * total ≤ planned * tendered := by
-    rw [Nat.mul_comm planned tendered]
-    exact Nat.mul_le_mul_left tendered h
-  exact hm
+  rw [proRata_non_oversubscribed_exact planned tendered total hT h]
+  exact Nat.le_refl tendered
 
 theorem proRata_zero_total (planned tendered : Nat) :
     proRataAllocation planned tendered 0 = 0 := rfl
 
-/-- 整数向下取整的普适边界：分配额乘总量不超过预定量乘承诺量，
-且预定量乘承诺量严格小于（分配额 + 1）乘总量。 -/
-theorem proRata_floor_bounds (planned tendered total : Nat) (hT : 0 < total) :
+/-- 评审所举未超额算例：预定收购 100 股、承诺出售总数 50 股、该股东承诺 20 股，
+分配额为 20 股（全额收购其承诺量，而非 `100 * 20 / 50 = 40`）。 -/
+theorem proRata_not_oversubscribed_example :
+    proRataAllocation 100 20 50 = 20 := by decide
+
+theorem proRata_all_tendered_example :
+    proRataAllocation 100 100 100 = 100 := by decide
+
+/-- 超额承诺分支（`0 < planned < total`）整数向下取整的普适边界：分配额乘总量不超过预定
+量乘承诺量，且预定量乘承诺量严格小于（分配额 + 1）乘总量。 -/
+theorem proRata_floor_bounds (planned tendered total : Nat) (hT : 0 < total)
+    (hov : planned < total) :
     proRataAllocation planned tendered total * total ≤ planned * tendered ∧
     planned * tendered < total * (proRataAllocation planned tendered total + 1) := by
   have hne : total ≠ 0 := by omega
-  unfold proRataAllocation
-  rw [ite_eq_right hne]
+  have hle : ¬ total ≤ planned := by omega
+  simp only [proRataAllocation, ite_eq_right hne, ite_eq_right hle]
   constructor
   · exact Nat.div_mul_le_self (planned * tendered) total
   · exact Nat.lt_mul_div_succ (planned * tendered) hT
 
-/-- 带余除法恒等式：分配额乘总量加余数等于预定量乘承诺量；余数小于总量。 -/
-theorem proRata_division_algorithm (planned tendered total : Nat) (hT : 0 < total) :
+/-- 超额承诺分支的带余除法恒等式：分配额乘总量加余数等于预定量乘承诺量；余数小于总量。 -/
+theorem proRata_division_algorithm (planned tendered total : Nat) (hT : 0 < total)
+    (hov : planned < total) :
     proRataAllocation planned tendered total * total + (planned * tendered) % total =
       planned * tendered := by
   have hne : total ≠ 0 := by omega
-  unfold proRataAllocation
-  rw [ite_eq_right hne]
+  have hle : ¬ total ≤ planned := by omega
+  simp only [proRataAllocation, ite_eq_right hne, ite_eq_right hle]
   rw [Nat.mul_comm ((planned * tendered) / total) total]
   exact Nat.div_add_mod (planned * tendered) total
 
@@ -408,19 +445,19 @@ theorem proRata_oversubscribed_exact (planned tendered total : Nat)
     (hdiv : total ∣ planned * tendered) :
     proRataAllocation planned tendered total * total = planned * tendered := by
   have hne : total ≠ 0 := by omega
-  unfold proRataAllocation
-  rw [ite_eq_right hne]
+  have hle : ¬ total ≤ planned := by omega
+  simp only [proRataAllocation, ite_eq_right hne, ite_eq_right hle]
   exact Nat.div_mul_cancel hdiv
 
 /-- 第 65 条第二款超额承诺分支的非整除边界：整数分配额向下取整，
 分配额乘总量严格小于预定量乘承诺量，并严格小于向上取整一档的上界；
 差额即余数股份的处理留作模型外边界，法条未规定尾股分配方法。 -/
 theorem proRata_non_divisible_boundary (planned tendered total : Nat)
-    (hT : 0 < total) (hnd : ¬ total ∣ planned * tendered) :
+    (hT : 0 < total) (hov : planned < total) (hnd : ¬ total ∣ planned * tendered) :
     proRataAllocation planned tendered total * total < planned * tendered ∧
     planned * tendered < total * (proRataAllocation planned tendered total + 1) := by
   have hne : total ≠ 0 := by omega
-  have hdecomp := proRata_division_algorithm planned tendered total hT
+  have hdecomp := proRata_division_algorithm planned tendered total hT hov
   have hmodlt : (planned * tendered) % total < total := Nat.mod_lt _ hT
   have hmodne : (planned * tendered) % total ≠ 0 := by
     intro h0
@@ -428,7 +465,7 @@ theorem proRata_non_divisible_boundary (planned tendered total : Nat)
   have hpos : 0 < (planned * tendered) % total := Nat.pos_of_ne_zero hmodne
   constructor
   · omega
-  · exact (proRata_floor_bounds planned tendered total hT).2
+  · exact (proRata_floor_bounds planned tendered total hT hov).2
 
 /-- 评审所举算例：预定 60、承诺总量 120、该股东承诺 40，应得 20，
 且 `20 * 120 = 60 * 40`。 -/
@@ -563,18 +600,31 @@ theorem acquisitionLockupValid_iff (m : Nat) :
 theorem acquisition_lockup_boundaries :
     acquisitionLockupValid 18 = false ∧ acquisitionLockupValid 19 = true := by decide
 
-/-- 第 76 条第二款：收购行为完成后，收购人应当在十五日内报告并公告。 -/
+/-- 第 76 条第二款：收购行为完成后，收购人应当在十五日内将收购情况报告并公告。
+`completionDay` 为收购行为完成之日，`reportDay` 为报告、公告作出之日；十五日期限自
+收购完成之日起算，事后报告不含事前行为（`reportDay < completionDay` 不合格）。 -/
 @[legal_model] def completionReportTimely (completionDay reportDay : Nat) : Bool :=
-  decide (reportDay ≤ completionDay + 15)
+  decide (completionDay ≤ reportDay ∧ reportDay ≤ completionDay + 15)
 
 theorem completionReportTimely_iff (c r : Nat) :
-    completionReportTimely c r = true ↔ r ≤ c + 15 := by
+    completionReportTimely c r = true ↔ c ≤ r ∧ r ≤ c + 15 := by
   simp [completionReportTimely, decide_eq_true_eq]
+
+/-- 起算日下界：收购完成日以前作出的报告、公告不能算作收购完成后的十五日内履行。 -/
+theorem completion_report_before_completion_false (c r : Nat) (h : r < c) :
+    completionReportTimely c r = false := by
+  unfold completionReportTimely
+  have hnot : ¬ (c ≤ r ∧ r ≤ c + 15) := by omega
+  simp [hnot]
 
 theorem completion_report_15_day_boundary (c : Nat) :
     completionReportTimely c (c + 15) = true ∧
     completionReportTimely c (c + 16) = false := by
   simp [completionReportTimely]
+
+theorem completion_report_boundary_witness :
+    completionReportTimely 10 25 = true ∧ completionReportTimely 10 26 = false ∧
+    completionReportTimely 10 5 = false := by decide
 
 /-! ## 法源与模型登记 -/
 
@@ -616,14 +666,14 @@ theorem completion_report_15_day_boundary (c : Nat) :
         [⟨art63p1, .relatedProvision, "第六十三条第一款：持有已发行有表决权股份达到 5% 的报告公告义务。"⟩,
          ⟨art63p2, .relatedProvision, "第六十三条第二款：每增减 5% 的报告公告义务。"⟩,
          ⟨art63p3, .relatedProvision, "第六十三条第三款：达到 5% 后每增减 1%，应当在事实发生的次日通知并公告。“次日”按文义取事实发生日的下一日（通知日 = 事实日 + 1），事前与当日通知不合格。"⟩,
-         ⟨art65p2, .relatedProvision, "第六十五条第二款：部分要约承诺出售的股份数额超过预定收购的股份数额的，收购人按比例进行收购；整除时分配额乘总量等于预定量乘承诺量，非整除按整数向下取整并保留尾股边界。"⟩,
+         ⟨art65p2, .relatedProvision, "第六十五条第二款：部分要约承诺出售的股份数额超过预定收购的股份数额的，收购人按比例进行收购；整除时分配额乘总量等于预定量乘承诺量，非整除按整数向下取整并保留尾股边界；承诺出售总数未超过预定收购数量的，收购人全额收购，分配额等于该股东承诺出售数量。"⟩,
          ⟨art67, .relatedProvision, "第六十七条：收购期限三十日至六十日。"⟩,
          ⟨art73p1, .relatedProvision, "第七十三条：协议收购达到 30% 后继续收购同样触发要约义务。"⟩]
-      conclusion := "持股达到 5% 后每增减 1% 的，应当在事实发生的次日通知该上市公司并公告（通知日等于事实日的下一日，事前通知不合格）；通过证券交易所的证券交易持有已发行有表决权股份达到 30% 继续收购的，应当依法向所有股东发出收购全部或者部分股份的要约；部分要约承诺出售超过预定数量的，按比例收购，整除时分配额乘总量等于预定量乘承诺量，非整除向下取整、尾股分配不在本模型裁断范围。"
-      scopeNote := "本模型登记两类不同适用范围：第 63 条第 3 款只适用于持股达到 5% 后每增加或者减少 1% 的次日通知与公告（notifiedNextDay 是次日相等，不是期限上限）；第 65 条只适用于要约收购触发与部分要约承诺超额时的按比例收购算术（proRataAllocation）。二者适用条件不同，第 65 条的比例分配不减免第 63 条第 3 款的次日通知义务；模型不判断持股比例、交易日与公告效力的事实认定。"
+      conclusion := "持股达到 5% 后每增减 1% 的，应当在事实发生的次日通知该上市公司并公告（通知日等于事实日的下一日，事前通知不合格）；达到 5% 后三日内报告、通知、公告的期限自事实发生之日起算，收购完成后十五日内报告、公告的期限自收购完成之日起算，事前行为均不合格；通过证券交易所的证券交易持有已发行有表决权股份达到 30% 继续收购的，应当依法向所有股东发出收购全部或者部分股份的要约；部分要约承诺出售超过预定数量的，按比例收购，整除时分配额乘总量等于预定量乘承诺量，非整除向下取整、尾股分配不在本模型裁断范围；承诺出售总数未超过预定收购数量的，按要约条件全额收购该股东承诺出售的股份。"
+      scopeNote := "本模型登记两类不同适用范围：第 63 条第 3 款只适用于持股达到 5% 后每增加或者减少 1% 的次日通知与公告（notifiedNextDay 是次日相等，不是期限上限）；第 65 条只适用于要约收购触发与部分要约承诺的收购数量分配（proRataAllocation：未超额分支全额收购 tendered，超额分支按比例向下取整）。二者适用条件不同，第 65 条的比例分配不减免第 63 条第 3 款的次日通知义务；模型不判断持股比例、交易日与公告效力的事实认定。"
       assumptions := ["持股数量与已发行有表决权股份总数作为外部事实输入；比例以整数交叉相乘比较。",
-        "通知日与事实发生日按整数日输入；第 63 条第三款按文义取次日相等（通知日 = 事实日 + 1）。",
-        "第 65 条超额承诺按比例分配以整数向下取整；非整除余数（尾股）的分配法条未规定，不在本模型裁断范围。"]
+        "通知日与事实发生日按整数日输入；第 63 条第三款按文义取次日相等（通知日 = 事实日 + 1）；第 63 条第一款三日期间、第 76 条第二款十五日期间均自各该事实发生或行为完成之日起算，含最后一日，事前行为不合格。",
+        "第 65 条第二款：承诺出售总数不超过预定收购数量时全额收购、分配额等于股东承诺出售数量；超过预定数量时按比例分配以整数向下取整，非整除余数（尾股）的分配法条未规定，不在本模型裁断范围。"]
       externalFacts := ["实际持股数量、已发行有表决权股份总数、是否继续收购。",
         "第 63 条第三款的事实发生日、通知日。",
         "第 65 条第二款的预定收购数量、承诺出售总数、各股东承诺出售数量及尾股分配规则。"] }

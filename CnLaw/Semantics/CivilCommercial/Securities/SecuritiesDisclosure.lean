@@ -206,14 +206,42 @@ theorem majorAssetEncumbrance_iff (a v : Nat) :
     majorAssetEncumbrance a v = true ↔ 30 * v < 100 * a := by
   simp [majorAssetEncumbrance, decide_eq_true_eq]
 
-/-- 第 80 条第二款第（七）项：董事、三分之一以上监事或者经理发生变动。 -/
+/-- 第 80 条第二款第（七）项：董事、三分之一以上监事或者经理发生变动。
+`changedDirectors` 为变动董事人数，`changedSupervisors` 为变动监事人数，
+`totalSupervisors` 为监事总数。任一董事变动即触发；监事变动须达到监事总数的三分之一
+以上（含本数）方触发。依 2023 年修订《公司法》第 121 条不设监事会、由董事会审计委员会
+行使监事会职权的公司，`totalSupervisors = 0` 为真实可达情形；此时不存在“三分之一以上
+监事”，监事分支须以 `0 < totalSupervisors` 为非空守卫，不得因 `3 * 0 ≥ 0` 而零值误触发。 -/
 @[legal_model] def directorChangeDisclosureThreshold (changedDirectors changedSupervisors totalSupervisors : Nat) : Bool :=
-  decide (0 < changedDirectors) || decide (3 * changedSupervisors ≥ totalSupervisors)
+  decide (0 < changedDirectors) ||
+    (decide (0 < totalSupervisors) && decide (totalSupervisors ≤ 3 * changedSupervisors))
 
 theorem directorChangeDisclosureThreshold_iff (d s t : Nat) :
     directorChangeDisclosureThreshold d s t = true ↔
-      0 < d ∨ t ≤ 3 * s := by
-  simp [directorChangeDisclosureThreshold, decide_eq_true_eq]
+      0 < d ∨ (0 < t ∧ t ≤ 3 * s) := by
+  simp [directorChangeDisclosureThreshold, decide_eq_true_eq, Bool.or_eq_true, Bool.and_eq_true]
+
+/-- 第 80 条第 2 款第（七）项零监事、零变动不触发临时报告义务（2023 年《公司法》第 121 条
+审计委员会结构下 `totalSupervisors = 0` 的可达输入）。 -/
+theorem directorChange_zero_supervisors_no_change_false :
+    directorChangeDisclosureThreshold 0 0 0 = false := by decide
+
+/-- 边界对照：无监事会、仅 1 名监事变动（`totalSupervisors = 0`）不因监事分支触发；
+设 3 名监事时 1 名变动（三分之一）触发，设 4 名监事时 1 名变动（不足三分之一）不触发；
+任一董事变动（`changedDirectors > 0`）触发；零监事零变动不触发。 -/
+theorem directorChangeDisclosureThreshold_boundaries :
+    directorChangeDisclosureThreshold 0 1 0 = false ∧
+    directorChangeDisclosureThreshold 0 1 3 = true ∧
+    directorChangeDisclosureThreshold 0 1 4 = false ∧
+    directorChangeDisclosureThreshold 0 0 3 = false ∧
+    directorChangeDisclosureThreshold 1 0 3 = true ∧
+    directorChangeDisclosureThreshold 0 0 0 = false := by decide
+
+/-- 监事总数恒为零（不设监事会）时，无论多少名监事变动（总数本身为零的退化输入），
+监事分支均不触发。 -/
+theorem directorChange_supervisor_branch_zero_false (s : Nat) :
+    directorChangeDisclosureThreshold 0 s 0 = false := by
+  simp [directorChangeDisclosureThreshold]
 
 @[legal_auxiliary "第 80 条第二款十二项重大事件的完整列举，用于计数与完备性核验"]
 def art80EventNames : List String :=

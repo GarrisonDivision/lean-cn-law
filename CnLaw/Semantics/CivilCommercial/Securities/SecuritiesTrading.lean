@@ -286,13 +286,24 @@ theorem holdingProhibited_iff (p : RestrictedPerson) (d : Bool) :
     holdingProhibited p d = true ↔ d = true := by
   simp [holdingProhibited]
 
-/-- 成为所列人员时，原已持有的股票或者其他股权性质证券必须依法转让。 -/
+/-- 第 40 条第二款：任何人成为前款所列人员时，其原已持有的股票或者其他具有股权性质的
+证券必须依法转让。`becomesListed` 为成为所列人员的事实，`held` 为成为时原已持有该类证券
+的事实；两项同时成立时，强制转让义务被触发（返回 `true`）。 -/
 @[legal_model] def mustTransferOnJoining (becomesListed held : Bool) : Bool :=
-  !becomesListed || !held
+  becomesListed && held
 
 theorem mustTransferOnJoining_iff (b h : Bool) :
-    mustTransferOnJoining b h = true ↔ (b = true → h = false) := by
+    mustTransferOnJoining b h = true ↔ b = true ∧ h = true := by
   cases b <;> cases h <;> simp [mustTransferOnJoining]
+
+/-- 反向对照：未成为所列人员、或成为时并未持有该类证券的，不触发强制转让义务。 -/
+theorem mustTransferOnJoining_false_iff (b h : Bool) :
+    mustTransferOnJoining b h = false ↔ b = false ∨ h = false := by
+  cases b <;> cases h <;> simp [mustTransferOnJoining]
+
+theorem mustTransferOnJoining_witness :
+    mustTransferOnJoining true true = true ∧
+    mustTransferOnJoining false false = false := by decide
 
 /-- 第 40 条第三款：股权激励或员工持股计划的证券公司从业人员可依证监会规定持有、卖出本公司股票。 -/
 @[legal_model] def esopExemption (brokerEmployee esopPlan compliant : Bool) : Bool :=
@@ -393,17 +404,27 @@ theorem shortSwingExempt_iff (u o : Bool) :
     shortSwingExempt u o = true ↔ u = true ∨ o = true := by
   simp [shortSwingExempt]
 
-/-- 董事会收到请求后三十日内执行；未执行的，股东有权为公司利益以自己名义起诉。 -/
+/-- 第 44 条第三款：公司董事会不按第一款规定执行的，股东有权要求董事会在三十日内执行。
+`requestDay` 为股东提出请求之日，`boardDay` 为董事会实际执行之日；三十日期限自收到请求之
+日起算，故事前执行（`boardDay < requestDay`）不属于按期履行。 -/
 @[legal_model] def boardExecutionTimely (requestDay boardDay : Nat) : Bool :=
-  decide (boardDay ≤ requestDay + 30)
+  decide (requestDay ≤ boardDay ∧ boardDay ≤ requestDay + 30)
 
 theorem boardExecutionTimely_iff (r b : Nat) :
-    boardExecutionTimely r b = true ↔ b ≤ r + 30 := by
+    boardExecutionTimely r b = true ↔ r ≤ b ∧ b ≤ r + 30 := by
   simp [boardExecutionTimely, decide_eq_true_eq]
+
+/-- 起算日下界：在收到请求之日以前发生的“执行”不能算作收到请求后的三十日内执行。 -/
+theorem board_execution_before_request_false (r b : Nat) (h : b < r) :
+    boardExecutionTimely r b = false := by
+  unfold boardExecutionTimely
+  have hnot : ¬ (r ≤ b ∧ b ≤ r + 30) := by omega
+  simp [hnot]
 
 theorem board_30_day_boundary (r : Nat) :
     boardExecutionTimely r (r + 30) = true ∧
-    boardExecutionTimely r (r + 31) = false := by
+    boardExecutionTimely r (r + 31) = false ∧
+    boardExecutionTimely r r = true := by
   simp [boardExecutionTimely]
 
 /-- 第 44 条第三款：股东要求董事会执行，董事会三十日内未执行的，
@@ -611,9 +632,31 @@ theorem clientHarmCategories_length : clientHarmCategories.length = 5 := by deci
 theorem clientHarmCategories_complete (k : ClientHarmKind) : k ∈ clientHarmCategories := by
   cases k <;> simp [clientHarmCategories]
 
-/-- 违反第 57 条给客户造成损失的，依法承担赔偿责任。 -/
-@[legal_auxiliary "列举完备性与计数的辅助定理，用于核验法定枚举"]
-theorem clientHarmLiability (loss : Nat) : loss = loss := rfl
+/-- 第 57 条第二款：证券公司及其从业人员违反前款规定（实施第一款所列五类损害客户利益
+行为之一），给客户造成损失的，应当依法承担赔偿责任。`kind` 为所实施的损害行为类型，
+`violated` 为违反第一款的违法事实，`loss` 为客户实际损失金额；违法行为与损失同时成立时
+赔偿责任被触发（返回 `true`）。 -/
+@[legal_model] def clientHarmLiability (kind : ClientHarmKind) (violated : Bool) (loss : Nat) : Bool :=
+  violated && clientHarmForbidden kind && decide (0 < loss)
+
+theorem clientHarmLiability_iff (k : ClientHarmKind) (v : Bool) (loss : Nat) :
+    clientHarmLiability k v loss = true ↔ v = true ∧ 0 < loss := by
+  cases k <;> cases v <;> simp [clientHarmLiability, clientHarmForbidden, decide_eq_true_eq]
+
+/-- 无违法事实即无赔偿责任：未违反第一款的，不承担第二款赔偿责任。 -/
+theorem clientHarmLiability_false_of_lawful (k : ClientHarmKind) (loss : Nat) :
+    clientHarmLiability k false loss = false := by
+  cases k <;> simp [clientHarmLiability]
+
+/-- 无损失即无赔偿责任：虽违反第一款但未给客户造成损失（`loss = 0`）的，不触发赔偿责任。 -/
+theorem clientHarmLiability_false_of_no_loss (k : ClientHarmKind) (v : Bool) :
+    clientHarmLiability k v 0 = false := by
+  cases k <;> cases v <;> simp [clientHarmLiability]
+
+theorem clientHarmLiability_witness :
+    clientHarmLiability .betrayalOfEntrustment true 1 = true ∧
+    clientHarmLiability .betrayalOfEntrustment false 100 = false ∧
+    clientHarmLiability .churningForCommission true 0 = false := by decide
 
 /-! ## 第 58、59、61 条 账户、资金与报告 -/
 
@@ -625,13 +668,24 @@ theorem accountUseLawful_iff (l b : Bool) :
     accountUseLawful l b = true ↔ l = false ∧ b = false := by
   cases l <;> cases b <;> simp [accountUseLawful]
 
-/-- 第 59 条第二款：禁止投资者违规利用财政资金、银行信贷资金买卖证券。 -/
+/-- 第 59 条第二款：禁止投资者违规利用财政资金、银行信贷资金买卖证券。
+`fiscalOrCreditFunds` 为违规利用财政资金或银行信贷资金买卖证券的事实；该事实成立时
+行为被禁止（返回 `true`），与同文件 `holdingProhibited` 的“触发即禁止”极性一致。 -/
 @[legal_model] def publicFundsTradingProhibited (fiscalOrCreditFunds : Bool) : Bool :=
-  !fiscalOrCreditFunds
+  fiscalOrCreditFunds
 
 theorem publicFundsTradingProhibited_iff (f : Bool) :
-    publicFundsTradingProhibited f = true ↔ f = false := by
+    publicFundsTradingProhibited f = true ↔ f = true := by
   cases f <;> simp [publicFundsTradingProhibited]
+
+/-- 反向对照：未利用财政资金或银行信贷资金买卖证券的，不属于本款禁止情形。 -/
+theorem publicFundsTradingProhibited_false_iff (f : Bool) :
+    publicFundsTradingProhibited f = false ↔ f = false := by
+  cases f <;> simp [publicFundsTradingProhibited]
+
+theorem publicFundsTradingProhibited_witness :
+    publicFundsTradingProhibited true = true ∧
+    publicFundsTradingProhibited false = false := by decide
 
 /-- 第 61 条：发现禁止的交易行为，应当及时向证券监督管理机构报告。 -/
 @[legal_model] def reportDuty (found : Bool) (reported : Bool) : Bool :=
@@ -674,6 +728,7 @@ theorem reportDuty_iff (f r : Bool) :
    falseInformationLawful,
    mediaConflictTrade,
    clientHarmForbidden,
+   clientHarmLiability,
    accountUseLawful,
    publicFundsTradingProhibited,
    reportDuty)

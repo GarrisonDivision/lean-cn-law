@@ -152,7 +152,7 @@ theorem public_offering_201 :
 theorem employee_plan_excluded (ec : Nat) :
     isPublicOffering false (200 + ec) ec false = false ∧
     isPublicOffering false (201 + ec) ec false = true := by
-  constructor <;> simp [isPublicOffering, decide_eq_true_eq, decide_eq_false_iff_not] <;> omega
+  constructor <;> simp [isPublicOffering] <;> omega
 
 theorem isPublicOffering_mono (u o : Bool) (sp sp' ec : Nat) (hsp : sp ≤ sp')
     (h : isPublicOffering u sp ec o = true) : isPublicOffering u sp' ec o = true := by
@@ -309,7 +309,7 @@ theorem profitCoversInterest_iff (total interest : Nat) :
 
 theorem bond_profit_boundary (i : Nat) (hi : 0 < i) :
     profitCoversInterest (3 * i) i = true ∧ profitCoversInterest (3 * i - 1) i = false := by
-  simp [profitCoversInterest, decide_eq_true_eq]
+  simp [profitCoversInterest]
   omega
 
 /-- 第 15 条第一款三项条件。 -/
@@ -467,7 +467,11 @@ theorem refund_exceeds_price (p i : Nat) (hi : 0 < i) : p < refundAmount p i := 
   simp [refundAmount]
   omega
 
-/-- 发行人不能证明自己没有过错的，控股股东、实际控制人及保荐人与发行人承担连带责任。 -/
+/-- 第 24 条第一款：已经发行尚未上市的，撤销发行注册决定，发行人应当按照发行价并加算
+银行同期存款利息返还证券持有人；发行人的控股股东、实际控制人以及保荐人，应当与发行人
+承担连带责任，但是能够证明自己没有过错的除外。无过错免责仅适用于控股股东、实际控制人
+以及保荐人，不适用于发行人的返还责任。`noFaultProven` 为连带责任主体证明自己没有过错
+的事实；未证明无过错的，连带责任成立（返回 `true`）。 -/
 @[legal_model] def jointLiability (noFaultProven : Bool) : Bool :=
   !noFaultProven
 
