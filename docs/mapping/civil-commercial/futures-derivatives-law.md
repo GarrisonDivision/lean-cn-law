@@ -2,7 +2,7 @@
 
 ## 期货和衍生品法 · 交易结构、交易规则、结算交割、机构监管、投资者保护与法律责任
 
-[《中华人民共和国期货和衍生品法》](https://jdjc.mof.gov.cn/fgzd/202205/t20220518_3811215.htm)（2022-04-20 第十三届全国人民代表大会常务委员会第三十四次会议通过，2022-08-01 施行）。语料 `corpus/futures_derivatives_law.md`（155 条）。国语法源 `cn_03_023`（`CnLawNational.S.CivilCommercial.S023`），版别 `2022-04-20`。以下 8 个模块共覆盖 53 条。
+[《中华人民共和国期货和衍生品法》](https://jdjc.mof.gov.cn/fgzd/202205/t20220518_3811215.htm)（2022-04-20 第十三届全国人民代表大会常务委员会第三十四次会议通过，2022-08-01 施行）。全国法条语料 `corpus/national/cn_03_023/articles`（155 条）。国语法源 `cn_03_023`（`CnLawNational.S.CivilCommercial.S023`；完整正文登记 `scripts/norm_verify_registrations/cn_03_023.json`），版别 `2022-04-20`。以下 8 个模块共覆盖 53 条；逐条 NormVerify 原文映射见同目录 `NormVerifySupplement*.lean` 补充模块。
 
 模块 `CnLaw.Semantics.Economic.FinancialRegulation.Futures.MarketStructure`、`CnLaw.Semantics.Economic.FinancialRegulation.Futures.TradingRules`、`CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery`、`CnLaw.Semantics.Economic.FinancialRegulation.Futures.InstitutionPrudential`、`CnLaw.Semantics.Economic.FinancialRegulation.Futures.InvestorProtection`、`CnLaw.Semantics.Economic.FinancialRegulation.Futures.SupervisionLimits`、`CnLaw.Semantics.Economic.FinancialRegulation.Futures.LiabilityBands`、`CnLaw.Semantics.Economic.FinancialRegulation.Futures.CrossBorder`，命名空间 `CnLaw.Semantics.FuturesDerivatives`、`CnLaw.Semantics.FuturesDerivatives.TradingRules`、`CnLaw.Semantics.FuturesDerivatives.SettlementDelivery`、`CnLaw.Semantics.FuturesDerivatives.InstitutionPrudential`、`CnLaw.Semantics.FuturesDerivatives.InvestorProtection`、`CnLaw.Semantics.FuturesDerivatives.SupervisionLimits`、`CnLaw.Semantics.FuturesDerivatives.LiabilityBands`、`CnLaw.Semantics.FuturesDerivatives.CrossBorder`。
 
