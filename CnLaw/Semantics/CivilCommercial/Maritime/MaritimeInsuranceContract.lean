@@ -42,7 +42,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 
 ## 五、其余条文
 
-合同订立（第246条）、格式条款提示说明（第249条）、订约时已知标的损失或不可能损失
+合同订立（第246条）、格式条款提示说明（第249条：提示义务以重大利害关系为判据、依请求说明另算，第二款仅建模被保险人的主张资格）、订约时已知标的损失或不可能损失
 （第250条）、重复保险（第251条，沿用与《保险法》第五十六条相同的比例分摊判据）、解除与
 转让（第252至258条）、预约保险（第257至259条）、保险费支付（第260条）、减损义务
 （第262条）。
@@ -566,35 +566,142 @@ theorem rescission_right_extinguished_after_thirty_days :
 
 /-! ## 十一、第二百四十九条：格式条款的提示与说明义务 -/
 
-/-- 第二百四十九条第一款：采用保险人提供的格式条款，免除或者减轻保险人责任等与被保险人
-    有重大利害关系的条款，订约时应当作出足以引起被保险人注意的提示，被保险人要求说明的
-    应当明确说明。`clausePromptDutyTriggered` 记录触发提示说明义务的条款类型。 -/
+/-- 第二百四十九条第一款前句：采用保险人提供的格式条款，免除或者减轻保险人责任等与被保险人
+    有重大利害关系的条款，保险人在订立合同时应当作出足以引起被保险人注意的提示。
+    「免除或者减轻保险人责任」是「与被保险人有重大利害关系」的法定典型例示，而非穷尽列举：
+    提示义务以重大利害关系为判据，非免责但与被保险人有重大利害关系的格式条款同样应当提示；
+    免责、减轻责任条款本身即属重大利害条款，故只要具备其一即触发。`exemptsOrReducesInsurerLiability`
+    记录前者，`majorInterest` 记录后者。 -/
 @[legal_model]
 def clausePromptDutyTriggered (exemptsOrReducesInsurerLiability : Bool)
     (majorInterest : Bool) : Bool :=
-  exemptsOrReducesInsurerLiability && majorInterest
+  exemptsOrReducesInsurerLiability || majorInterest
 
-/-- 第二百四十九条第二款：未履行提示或者说明义务，致使被保险人没有注意或者理解重大利害
-    关系条款的，被保险人可以主张该条款不成为合同的内容，但被保险人知道或者应当知道该条款
-    内容的除外。`standardClauseBecomesPart` 为条款是否成为合同内容。 -/
+/-- 第二百四十九条第一款后句：对被保险人有重大利害关系的格式条款，被保险人要求说明的，
+    保险人应当对该条款予以明确说明。「依请求说明」独立于提示义务：以重大利害关系与要求说明
+    的合取为触发；普通条款即使被保险人要求说明，也不落入本款的特别说明义务。 -/
 @[legal_model]
-def standardClauseBecomesPart (prompted : Bool) (explanationRequested : Bool)
-    (explained : Bool) (insuredKnewOrOught : Bool) : Bool :=
-  (prompted && (!explanationRequested || explained)) || insuredKnewOrOught
+def clauseExplanationDutyTriggered (majorInterest explanationRequested : Bool) : Bool :=
+  majorInterest && explanationRequested
 
-/-- 提示说明义务的触发：只在免除或者减轻保险人责任且与被保险人有重大利害关系时触发。 -/
+/-- 提示义务的违反：应当提示而未作出足以引起注意的提示。 -/
+@[legal_model]
+def clausePromptDutyBreached (exemptsOrReducesInsurerLiability majorInterest prompted : Bool) : Bool :=
+  clausePromptDutyTriggered exemptsOrReducesInsurerLiability majorInterest && !prompted
+
+/-- 说明义务的违反：被保险人对重大利害条款要求说明而未明确说明。 -/
+@[legal_model]
+def clauseExplanationDutyBreached (majorInterest explanationRequested explained : Bool) : Bool :=
+  clauseExplanationDutyTriggered majorInterest explanationRequested && !explained
+
+/-- 保险人是否违反前款（提示或者说明）义务：提示义务违反与说明义务违反的析取。 -/
+@[legal_model]
+def clauseDisclosureBreached (exemptsOrReducesInsurerLiability majorInterest prompted
+    explanationRequested explained : Bool) : Bool :=
+  clausePromptDutyBreached exemptsOrReducesInsurerLiability majorInterest prompted ||
+    clauseExplanationDutyBreached majorInterest explanationRequested explained
+
+/-- 第二百四十九条第二款：保险人未依照前款规定履行提示或者说明义务，致使被保险人没有注意或者
+    理解与其有重大利害关系的条款的，被保险人可以主张该条款不成为合同内容，但是被保险人知道
+    或者应当知道该条款内容的除外。本函数判断的是「被保险人可否主张该条款不成为合同内容」的
+    主张资格，不直接断言条款最终不成为合同内容（最终效果取决于被保险人是否行使主张权以及
+    裁判认定）。`failedToNoticeOrUnderstand` 以布尔项承载未履行义务与未注意、未理解之间的
+    因果结果；仅有义务违反而并未致未注意、未理解的，不满足本款要件。 -/
+@[legal_model]
+def insuredMayAssertClauseNotPart (exemptsOrReducesInsurerLiability majorInterest prompted
+    explanationRequested explained failedToNoticeOrUnderstand insuredKnewOrOught : Bool) : Bool :=
+  clausePromptDutyTriggered exemptsOrReducesInsurerLiability majorInterest &&
+    clauseDisclosureBreached exemptsOrReducesInsurerLiability majorInterest prompted
+      explanationRequested explained &&
+    failedToNoticeOrUnderstand && !insuredKnewOrOught
+
+/-- 提示义务触发的全体对照：免责或者减责、非免责但与被保险人有重大利害关系均触发；
+    两者皆无的普通条款不触发。 -/
 theorem standard_clause_prompt_duty_trigger :
-    clausePromptDutyTriggered true true = true ∧
-      clausePromptDutyTriggered true false = false := by
+    clausePromptDutyTriggered false true = true ∧
+      clausePromptDutyTriggered true false = true ∧
+      clausePromptDutyTriggered true true = true ∧
+      clausePromptDutyTriggered false false = false := by
   decide
 
-/-- 条款是否成为合同内容的三种情形：未提示且不知情的不成为合同内容；已提示的成为合同
-    内容；虽未提示但被保险人知道或者应当知道的，成为合同内容。 -/
-theorem standard_clause_effect_cases :
-    standardClauseBecomesPart false false false false = false ∧
-      standardClauseBecomesPart true false false false = true ∧
-      standardClauseBecomesPart false false false true = true := by
+/-- 提示义务触发的全称刻画：恰在格式条款免除或者减轻保险人责任，或者与被保险人有重大利害
+    关系时为真。 -/
+theorem standard_clause_prompt_duty_iff
+    (exemptsOrReducesInsurerLiability majorInterest : Bool) :
+    clausePromptDutyTriggered exemptsOrReducesInsurerLiability majorInterest = true ↔
+      exemptsOrReducesInsurerLiability = true ∨ majorInterest = true := by
+  cases exemptsOrReducesInsurerLiability <;> cases majorInterest <;> decide
+
+/-- 依请求说明义务的对照：重大利害条款经被保险人要求说明时触发；重大利害条款未要求说明的
+    不触发依请求说明义务（提示义务仍可能已由重大利害关系触发）；普通条款即使要求说明亦不
+    触发本款的特别说明义务。 -/
+theorem standard_clause_explanation_duty_cases :
+    clauseExplanationDutyTriggered true true = true ∧
+      clauseExplanationDutyTriggered true false = false ∧
+      clauseExplanationDutyTriggered false true = false ∧
+      clauseExplanationDutyTriggered false false = false := by
   decide
+
+/-- 依请求说明义务的全称刻画：以重大利害关系与要求说明的合取为触发。 -/
+theorem standard_clause_explanation_duty_iff (majorInterest explanationRequested : Bool) :
+    clauseExplanationDutyTriggered majorInterest explanationRequested = true ↔
+      majorInterest = true ∧ explanationRequested = true := by
+  cases majorInterest <;> cases explanationRequested <;> decide
+
+/-- 未提示非免责但重大的格式条款、致被保险人没有注意且被保险人不知情：被保险人有主张
+    该条款不成为合同内容的主体资格。 -/
+theorem non_exemption_major_clause_breach_supports_claim :
+    insuredMayAssertClauseNotPart false true false false false true false = true := by
+  decide
+
+/-- 普通条款且无重大利害关系：即使未提示、请求说明未说明且被保险人未注意，也不触发提示
+    或者说明义务，被保险人无本条主张资格。 -/
+theorem ordinary_clause_without_major_interest_no_claim :
+    insuredMayAssertClauseNotPart false false false true false true false = false := by
+  decide
+
+/-- 已作提示但被保险人要求说明而未明确说明、致未理解且被保险人不知情：被保险人有主张资格。 -/
+theorem requested_explanation_not_given_supports_claim :
+    insuredMayAssertClauseNotPart true true true true false true false = true := by
+  decide
+
+/-- 知道或者应当知道条款内容的例外：即使违反提示或者说明义务致未注意、未理解，被保险人
+    知道或者应当知道该条款内容的，不得主张该条款不成为合同内容。 -/
+theorem knowing_insured_cannot_assert_clause_not_part
+    (exemptsOrReducesInsurerLiability majorInterest prompted explanationRequested explained
+      failedToNoticeOrUnderstand : Bool) :
+    insuredMayAssertClauseNotPart exemptsOrReducesInsurerLiability majorInterest prompted
+      explanationRequested explained failedToNoticeOrUnderstand true = false := by
+  unfold insuredMayAssertClauseNotPart
+  simp
+
+/-- 知道或者应当知道例外的具体对照：非免责但重大的条款未提示、致未注意，但被保险人知道
+    或者应当知道该条款内容的，不得主张。 -/
+theorem knowing_insured_exception :
+    insuredMayAssertClauseNotPart false true false false false true true = false := by
+  decide
+
+/-- 无义务违反（已依法提示、应说明时已明确说明）的，被保险人不具备主张资格。 -/
+theorem compliant_disclosure_no_claim :
+    insuredMayAssertClauseNotPart true true true false false false false = false ∧
+      insuredMayAssertClauseNotPart true true true true true false false = false := by
+  decide
+
+/-- 全称刻画：被保险人具备主张资格，当且仅当条款触发提示义务、保险人违反提示或者说明义务、
+    未履行义务致被保险人没有注意或者理解该条款，且被保险人并非知道或者应当知道。 -/
+theorem insured_may_assert_clause_not_part_iff
+    (exemptsOrReducesInsurerLiability majorInterest prompted explanationRequested explained
+      failedToNoticeOrUnderstand insuredKnewOrOught : Bool) :
+    insuredMayAssertClauseNotPart exemptsOrReducesInsurerLiability majorInterest prompted
+        explanationRequested explained failedToNoticeOrUnderstand insuredKnewOrOught = true ↔
+      (clausePromptDutyTriggered exemptsOrReducesInsurerLiability majorInterest = true ∧
+        clauseDisclosureBreached exemptsOrReducesInsurerLiability majorInterest prompted
+          explanationRequested explained = true ∧
+        failedToNoticeOrUnderstand = true ∧ insuredKnewOrOught = false) := by
+  unfold insuredMayAssertClauseNotPart
+  cases exemptsOrReducesInsurerLiability <;> cases majorInterest <;> cases prompted <;>
+    cases explanationRequested <;> cases explained <;> cases failedToNoticeOrUnderstand <;>
+    cases insuredKnewOrOught <;> decide
 
 /-! ## 十二、第二百五十条：订约时保险标的已经损失或者不可能损失 -/
 
@@ -1103,7 +1210,9 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
    effectiveInsuredAmount, voidExcess, constructionInsuranceWithinChapter, contractFormed,
    policyIssuanceDuty, disclosureDuty, insurerMayDemandAdditionalPremium,
    premiumRefundableOnRescission, insurerLiableBeforeRescission, rescissionRightAlive,
-   clausePromptDutyTriggered, standardClauseBecomesPart, insurerLiableWhenSubjectAlreadyLost,
+   clausePromptDutyTriggered, clauseExplanationDutyTriggered, clausePromptDutyBreached,
+   clauseExplanationDutyBreached, clauseDisclosureBreached, insuredMayAssertClauseNotPart,
+   insurerLiableWhenSubjectAlreadyLost,
    insurerMayKeepPremiumOnKnownLoss, insurerKnewSubjectImpossibleToLose, highestInsurableValue,
    statutoryDenominator, statutoryShares, maritimeDoubleInsurance, maritimeAggregateIndemnity, excessPaidOverShare,
    maritimeDoubleCompensationValue, beforeCoverageRescissionRefund, beforeCoverageHandlingFee,
@@ -1122,8 +1231,8 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 @[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
-      conclusion := "本模块核验海商法第十三章前半海上保险合同（第二百四十至二百六十二条）：第二百四十条海上保险事故包括与海上航行有关的内河、陆上事故；第二百四十一条八项合同内容封闭列举；第二百四十二条七类可保标的封闭列举，再保险时原被保险人原则上不享有再保险利益；第二百四十三条保险价值约定优先，未约定时船舶、货物、运费、其他标的各按法定公式计算且均含保险费；第二百四十四条保险金额不得超过保险价值，超过部分无效，有效保险金额取保险金额与保险价值的较小者；第二百四十六条合同成立的三个要件；第二百四十七条订立前对被保险人知道或者应当知道的重要情况的如实告知义务，保险人已知且未询问的无需告知；第二百四十八条故意不告知的保险人可解除合同、不退保费、解除前损失不赔，非故意不告知的可解除合同或者要求相应增加保险费，责任开始前解除退全部保费、开始后解除退未到期保费但航次保险可不退，解除前损失原则赔偿但未告知情况对事故发生有影响的除外，解除权超过三十日不行使消灭；第二百四十九条格式条款提示说明义务与条款不成为合同内容的后果；第二百五十条订约时已知标的损失或者不可能损失的双向后果；第二百五十一条重复保险按最高保险价值认定、赔偿总和以受损价值为限、各保险人按保险金额比例分摊、超付保险人有追偿权；第二百五十二至二百五十八条保险责任开始前后的解除规则、货运保险单转让与未付保费连带责任、船舶保险合同转让须保险人同意、预约保险书面形式与分批保险单证优先；第二百五十九至二百六十条预约保险申报义务及保险费支付；第二百六十一条保证条款违反的时间切分责任与书面解除通知；第二百六十二条通知、减损义务与扩大损失不赔"
-      scopeNote := "覆盖第二百四十至二百六十二条共 23 条。金额以分为单位的 Nat 整数记录，不引入舍入；第二百五十一条重复保险沿用与《保险法》第五十六条相同的 Cover、isDoubleInsurance、statutoryShares 等判据与比例分摊守恒（判据层内联于本模块，不依赖其它法律模块），并以 highestInsurableValue 承载海商法第五百五十一条特有的最高保险价值口径（原文为第二百五十一条第三款）。保险合同当事人的主观状态（故意、知道或者应当知道、重要情况是否影响事故发生）、保险责任是否开始、是否属于航次保险、是否书面约定保险价值、是否同意转让、是否约定不同规则等属外部事实，只以 Bool 输入承载。保险合同的变更、解除与转让只建法定后果结构，不展开保险单证签发、背书转让与追偿权的行使程序"
+      conclusion := "本模块核验海商法第十三章前半海上保险合同（第二百四十至二百六十二条）：第二百四十条海上保险事故包括与海上航行有关的内河、陆上事故；第二百四十一条八项合同内容封闭列举；第二百四十二条七类可保标的封闭列举，再保险时原被保险人原则上不享有再保险利益；第二百四十三条保险价值约定优先，未约定时船舶、货物、运费、其他标的各按法定公式计算且均含保险费；第二百四十四条保险金额不得超过保险价值，超过部分无效，有效保险金额取保险金额与保险价值的较小者；第二百四十六条合同成立的三个要件；第二百四十七条订立前对被保险人知道或者应当知道的重要情况的如实告知义务，保险人已知且未询问的无需告知；第二百四十八条故意不告知的保险人可解除合同、不退保费、解除前损失不赔，非故意不告知的可解除合同或者要求相应增加保险费，责任开始前解除退全部保费、开始后解除退未到期保费但航次保险可不退，解除前损失原则赔偿但未告知情况对事故发生有影响的除外，解除权超过三十日不行使消灭；第二百四十九条格式条款提示义务以与被保险人有重大利害关系为判据（免除、减轻保险人责任为法定例示而非穷尽），被保险人要求说明的另负明确说明义务；未履行提示或者说明义务致被保险人没有注意或者理解重大利害条款的，被保险人可以主张该条款不成为合同内容，但被保险人知道或者应当知道的除外（仅建模主张资格）；第二百五十条订约时已知标的损失或者不可能损失的双向后果；第二百五十一条重复保险按最高保险价值认定、赔偿总和以受损价值为限、各保险人按保险金额比例分摊、超付保险人有追偿权；第二百五十二至二百五十八条保险责任开始前后的解除规则、货运保险单转让与未付保费连带责任、船舶保险合同转让须保险人同意、预约保险书面形式与分批保险单证优先；第二百五十九至二百六十条预约保险申报义务及保险费支付；第二百六十一条保证条款违反的时间切分责任与书面解除通知；第二百六十二条通知、减损义务与扩大损失不赔"
+      scopeNote := "覆盖第二百四十至二百六十二条共 23 条。金额以分为单位的 Nat 整数记录，不引入舍入；第二百五十一条重复保险沿用与《保险法》第五十六条相同的 Cover、isDoubleInsurance、statutoryShares 等判据与比例分摊守恒（判据层内联于本模块，不依赖其它法律模块），并以 highestInsurableValue 承载海商法第二百五十一条特有的最高保险价值口径（第三款）。保险合同当事人的主观状态（故意、知道或者应当知道、重要情况是否影响事故发生）、保险责任是否开始、是否属于航次保险、是否书面约定保险价值、是否同意转让、是否约定不同规则等属外部事实，只以 Bool 输入承载。保险合同的变更、解除与转让只建法定后果结构，不展开保险单证签发、背书转让与追偿权的行使程序"
       supporting :=
         [⟨statuteText240, .relatedProvision, "第二百四十条提供海上保险合同与海上保险事故的定义"⟩,
          ⟨statuteText241, .relatedProvision, "第二百四十一条提供八项合同内容"⟩,
@@ -1147,8 +1256,8 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
          ⟨statuteText260, .relatedProvision, "第二百六十条提供保险费立即支付与拒绝签发保险单证"⟩,
          ⟨statuteText261, .relatedProvision, "第二百六十一条提供保证条款违反的时间切分责任"⟩,
          ⟨statuteText262, .relatedProvision, "第二百六十二条提供通知、减损义务与扩大损失不赔"⟩]
-      assumptions := ["金额与保险价值、保险费、受损额以「分」为单位的 Nat 整数记录，不设舍入", "第二百五十九条第三款「保险人有权依据本法第二百四十三条第二款规定的保险价值为赔偿计算标准」以 openCoverUsesStatutoryValueOnNegligentMisdeclaration 记录为真，不具体展开保险价值的数值换算", "第二百六十一条的时间切分以 WarrantyStage 的三种阶段承载；解除通知到达后的责任按合同解除的后果记为不承担保险责任，条文未单独明示该阶段", "第251条重复保险构成要件沿用与《保险法》第五十六条相同的 isDoubleInsurance 判据（本地判据层，不依赖其它法律模块），但保险价值改按各合同最高保险价值认定", "第243条第一款「书面约定」不作形式效力上的展开，只以 Option Nat 的有无约定区分"]
-      externalFacts := ["保险合同是否就海上保险事故的范围作出约定，事故是否发生于内河或者陆上且与海上航行有关", "被保险人是否知道或者应当知道影响保险费率或者承保决定的重要情况", "保险人是否知道或者应当知道有关情况且未询问", "未如实告知是否出于故意，以及未告知情况是否对保险事故发生有影响", "保险人知道或者应当知道解除事由的时点与是否超过三十日", "格式条款是否免除或者减轻保险人责任、是否与被保险人有重大利害关系、是否作出提示与说明、被保险人是否知道或者应当知道条款内容", "订立合同时保险标的是否已经损失或者是否已经不可能损失", "是否存在两个以上保险人对同一保险标的、同一保险利益、同一海上保险事故重复订立合同", "各保险合同的最高保险价值、保险金额总和与受损价值", "保险责任是否已经开始、是否为航次保险、合同是否另有约定或者法律另有规定", "船舶转让是否取得保险人同意、转让是否发生在航次之中", "被保险人是否故意未申报或者错误申报运输货物", "被保险人是否违反保证条款、违反是否对事故发生有影响、是否已经纠正违反行为", "保险事故发生后被保险人是否立即通知、是否采取合理措施、是否按照保险人的特别通知处理", "责任人之间各自的承保保险金额与已支付赔偿金额"]
+      assumptions := ["金额与保险价值、保险费、受损额以「分」为单位的 Nat 整数记录，不设舍入", "第249条第一款提示义务以与被保险人有重大利害关系为判据，免除或者减轻保险人责任为法定例示而非穷尽；依被保险人请求的明确说明义务另算；第二款只建模被保险人可以主张该条款不成为合同内容的主体资格，不直接断言条款最终不成为合同内容；违反义务与未注意、未理解之间的因果以致未注意或者未理解的布尔结果承载", "第二百五十九条第三款「保险人有权依据本法第二百四十三条第二款规定的保险价值为赔偿计算标准」以 openCoverUsesStatutoryValueOnNegligentMisdeclaration 记录为真，不具体展开保险价值的数值换算", "第二百六十一条的时间切分以 WarrantyStage 的三种阶段承载；解除通知到达后的责任按合同解除的后果记为不承担保险责任，条文未单独明示该阶段", "第251条重复保险构成要件沿用与《保险法》第五十六条相同的 isDoubleInsurance 判据（本地判据层，不依赖其它法律模块），但保险价值改按各合同最高保险价值认定", "第243条第一款「书面约定」不作形式效力上的展开，只以 Option Nat 的有无约定区分"]
+      externalFacts := ["保险合同是否就海上保险事故的范围作出约定，事故是否发生于内河或者陆上且与海上航行有关", "被保险人是否知道或者应当知道影响保险费率或者承保决定的重要情况", "保险人是否知道或者应当知道有关情况且未询问", "未如实告知是否出于故意，以及未告知情况是否对保险事故发生有影响", "保险人知道或者应当知道解除事由的时点与是否超过三十日", "格式条款是否免除或者减轻保险人责任、是否与被保险人有重大利害关系、是否作出足以引起注意的提示、被保险人是否要求说明以及保险人是否明确说明、被保险人是否因未履行义务而没有注意或者理解该条款、被保险人是否知道或者应当知道条款内容", "订立合同时保险标的是否已经损失或者是否已经不可能损失", "是否存在两个以上保险人对同一保险标的、同一保险利益、同一海上保险事故重复订立合同", "各保险合同的最高保险价值、保险金额总和与受损价值", "保险责任是否已经开始、是否为航次保险、合同是否另有约定或者法律另有规定", "船舶转让是否取得保险人同意、转让是否发生在航次之中", "被保险人是否故意未申报或者错误申报运输货物", "被保险人是否违反保证条款、违反是否对事故发生有影响、是否已经纠正违反行为", "保险事故发生后被保险人是否立即通知、是否采取合理措施、是否按照保险人的特别通知处理", "责任人之间各自的承保保险金额与已支付赔偿金额"]
       }
     MaritimeInsuranceContract.moduleJudgments
 

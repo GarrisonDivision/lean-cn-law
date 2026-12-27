@@ -45,7 +45,10 @@ import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore
    `shipSacrificeUnrepaired`（牺牲造成的合理贬值，但不得超过估计的修理费，即
    `min 合理贬值 估计修理费`）；`shipSacrificeTotalLoss`（完好状态估计价值 − 不属于
    共同海损损坏的估计修理费 − 受损后的价值）。
-2. **货物**：`cargoSacrificeLost`（装船时价值 + 保险费 + 运费 − 由于牺牲无需支付的运费）；
+2. **货物**：`cargoSacrificeLost`（装船时价值 + 保险费 + 总运费 − 由于牺牲无需支付的运费）。
+   总运费与因牺牲免付的运费分开输入：已预付且不可退的运费不因牺牲免付，不得与总运费相减抵销。
+   仅当免付运费不超过总运费时返回 `some` 金额；免付运费超过总运费属越界输入，返回 `none` 拒绝，
+   不以自然数截断掩盖。
    `cargoSacrificeDamagedSold`（装船时价值 + 保险费 + 运费 − 出售净得）。
 3. **运费**：`freightSacrifice`（运费损失金额 − 为取得该项运费本应支付但因牺牲无需支付的
    营运费用）。
@@ -103,6 +106,7 @@ import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore
 
 1. 金额以自然数记录，不指定单位；比例为整数百分比之外的除法为 `Nat` 整除；
    分摊守恒另给分子层面的精确等式与整除情形下的分摊额守恒式。
+   第二百零七条货物灭失的牺牲金额以 `Option Nat` 承载：合法输入返回 `some`，越界输入返回 `none`。
 2. 「共同危险」「合理」「有意」「直接造成」「受益」等事实与价值判断属外部事实，
    以布尔项或者外部输入记录。
 3. 共同海损的构成以第二百零二条六要件合取，排除以三项析取，二者与 `allowable`
@@ -340,10 +344,18 @@ def shipSacrificeUnrepaired (reasonableDepreciation estimatedRepair : Nat) : Nat
 def shipSacrificeTotalLoss (soundValue nonGARepair damagedValue : Nat) : Nat :=
   soundValue - nonGARepair - damagedValue
 
-/-- 货物灭失：装船时价值加保险费加运费，减由于牺牲无需支付的运费。 -/
+/-- 第二百零七条第（二）项：货物灭失，共同海损牺牲金额为装船时价值加保险费加运费，
+    减除由于牺牲无需支付的运费。`totalFreight` 是货物项下应付的总运费，`savedFreight` 是
+    因牺牲无需支付、依法应予减除的运费；二者分开输入，不相互抵销。已预付且不可退的运费
+    属于总运费，因牺牲并未免付（`savedFreight` 不含该部分），故仍计入牺牲金额。
+    仅在有效域 `savedFreight ≤ totalFreight` 返回 `some` 金额；`savedFreight > totalFreight`
+    属非法输入（免付运费超过总运费），返回 `none` 拒绝，不以自然数截断为下限。 -/
 @[legal_model]
-def cargoSacrificeLost (shippedValue insurance freight : Nat) : Nat :=
-  shippedValue + insurance + freight - freight
+def cargoSacrificeLost (shippedValue insurance totalFreight savedFreight : Nat) : Option Nat :=
+  if savedFreight ≤ totalFreight then
+    some (shippedValue + insurance + (totalFreight - savedFreight))
+  else
+    none
 
 /-- 货物损坏并在就损坏程度达成协议前售出：装船时价值加保险费加运费与出售净得的差额。 -/
 @[legal_model]
@@ -373,11 +385,74 @@ theorem ship_sacrifice_total_loss_le_sound_value
   unfold shipSacrificeTotalLoss
   omega
 
-/-- 货物灭失的牺牲金额等于装船时价值加保险费。 -/
-theorem cargo_sacrifice_lost_formula (shippedValue insurance freight : Nat) :
-    cargoSacrificeLost shippedValue insurance freight = shippedValue + insurance := by
+/-- 有效域上的完整公式：免付运费不超过总运费时，货物灭失的牺牲金额为
+    装船时价值 + 保险费 + 总运费 − 因牺牲免付的运费。 -/
+theorem cargo_sacrifice_lost_formula (shippedValue insurance totalFreight savedFreight : Nat)
+    (h : savedFreight ≤ totalFreight) :
+    cargoSacrificeLost shippedValue insurance totalFreight savedFreight =
+      some (shippedValue + insurance + (totalFreight - savedFreight)) := by
   unfold cargoSacrificeLost
+  rw [if_pos h]
+
+/-- 越界输入处理：因牺牲免付的运费超过总运费的，函数返回 `none` 拒绝，而非截断为下限。 -/
+theorem cargo_sacrifice_lost_rejects_excess (shippedValue insurance totalFreight savedFreight : Nat)
+    (h : totalFreight < savedFreight) :
+    cargoSacrificeLost shippedValue insurance totalFreight savedFreight = none := by
+  unfold cargoSacrificeLost
+  rw [if_neg (by omega : ¬ savedFreight ≤ totalFreight)]
+
+/-- 边界：因牺牲免付运费为零（全部运费已预付且不可退）时，牺牲金额为
+    装船时价值 + 保险费 + 总运费。 -/
+theorem cargo_sacrifice_lost_no_saved_freight (shippedValue insurance totalFreight : Nat) :
+    cargoSacrificeLost shippedValue insurance totalFreight 0 =
+      some (shippedValue + insurance + totalFreight) := by
+  unfold cargoSacrificeLost
+  rw [if_pos (Nat.zero_le totalFreight)]
+  simp
+
+/-- 边界：因牺牲免付运费等于总运费（运费全部免付）时，牺牲金额为装船时价值 + 保险费。 -/
+theorem cargo_sacrifice_lost_all_freight_saved (shippedValue insurance totalFreight : Nat) :
+    cargoSacrificeLost shippedValue insurance totalFreight totalFreight =
+      some (shippedValue + insurance) := by
+  unfold cargoSacrificeLost
+  simp
+
+/-- 有效域内的值域界：返回值既不小于装船时价值加保险费，也不超过装船时价值加保险费加总运费。 -/
+theorem cargo_sacrifice_lost_amount_range (shippedValue insurance totalFreight savedFreight : Nat)
+    (h : savedFreight ≤ totalFreight) :
+    ∃ value, cargoSacrificeLost shippedValue insurance totalFreight savedFreight = some value ∧
+      shippedValue + insurance ≤ value ∧
+        value ≤ shippedValue + insurance + totalFreight := by
+  refine ⟨shippedValue + insurance + (totalFreight - savedFreight),
+    cargo_sacrifice_lost_formula shippedValue insurance totalFreight savedFreight h, ?_, ?_⟩
+  · omega
+  · omega
+
+/-- 有效域内的单调性：在合法范围内免付运费越多，牺牲金额不增。 -/
+theorem cargo_sacrifice_lost_antitone (shippedValue insurance totalFreight savedLess savedMore : Nat)
+    (h₁ : savedLess ≤ savedMore) (h₂ : savedMore ≤ totalFreight) :
+    ∃ valueLess valueMore,
+      cargoSacrificeLost shippedValue insurance totalFreight savedLess = some valueLess ∧
+        cargoSacrificeLost shippedValue insurance totalFreight savedMore = some valueMore ∧
+          valueMore ≤ valueLess := by
+  refine ⟨_, _, cargo_sacrifice_lost_formula shippedValue insurance totalFreight savedLess
+      (Nat.le_trans h₁ h₂),
+    cargo_sacrifice_lost_formula shippedValue insurance totalFreight savedMore h₂, ?_⟩
   omega
+
+/-- 三组对照：装船价 1000、保险费 50、总运费 100（已预付不可退）时，因牺牲免付 0、40、100
+    分别得 1150、1110、1050。 -/
+theorem cargo_sacrifice_lost_examples :
+    cargoSacrificeLost 1000 50 100 0 = some 1150 ∧
+      cargoSacrificeLost 1000 50 100 40 = some 1110 ∧
+      cargoSacrificeLost 1000 50 100 100 = some 1050 := by
+  decide
+
+/-- 越界对照：上例中免付 101 或者 1000 均超过总运费 100，返回 `none` 而非截断。 -/
+theorem cargo_sacrifice_lost_excess_examples :
+    cargoSacrificeLost 1000 50 100 101 = none ∧
+      cargoSacrificeLost 1000 50 100 1000 = none := by
+  decide
 
 /-- 货物损坏售出的牺牲金额不超过装船时价值加保险费加运费。 -/
 theorem cargo_sacrifice_damaged_sold_le_gross
@@ -694,7 +769,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 @[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
-      conclusion := "本模块核验海商法第十章共同海损（第二百零二至二百一十二条）：共同海损的六项构成要件与迟延、间接损失、污染物损失费用排除，allowable 谓词，避难港费用三要件与四项费用，代替费用不超过被代替特殊费用（min 上限），提出分摊请求一方的举证责任，过错不影响分摊请求权但可就过错请求赔偿或者抗辩，船舶、货物、运费三套共同海损牺牲金额公式，船舶、货物、运费三套分摊价值公式与旅客行李、私人物品不分摊，各分摊方按分摊价值占分摊价值总额比例分摊且分子之和等于牺牲总额乘分摊价值总额，分摊价值总额整除牺牲总额时分摊额之和恰等于牺牲总额，未申报、谎报、不正当低报货物的分摊与牺牲计算，共同海损牺牲与垫付费用的利息，共同海损担保与保证金不影响最终分摊责任，合同约定理算规则优先、无约定适用本章"
+      conclusion := "本模块核验海商法第十章共同海损（第二百零二至二百一十二条）：共同海损的六项构成要件与迟延、间接损失、污染物损失费用排除，allowable 谓词，避难港费用三要件与四项费用，代替费用不超过被代替特殊费用（min 上限），提出分摊请求一方的举证责任，过错不影响分摊请求权但可就过错请求赔偿或者抗辩，船舶、货物、运费三套共同海损牺牲金额公式（货物灭失分开输入总运费与因牺牲免付的运费，牺牲金额为装船时价值加保险费加总运费减因牺牲免付的运费；免付不得超过总运费，越界返回 none 拒绝，三组对照 1150、1110、1050），船舶、货物、运费三套分摊价值公式与旅客行李、私人物品不分摊，各分摊方按分摊价值占分摊价值总额比例分摊且分子之和等于牺牲总额乘分摊价值总额，分摊价值总额整除牺牲总额时分摊额之和恰等于牺牲总额，未申报、谎报、不正当低报货物的分摊与牺牲计算，共同海损牺牲与垫付费用的利息，共同海损担保与保证金不影响最终分摊责任，合同约定理算规则优先、无约定适用本章"
       scopeNote := "覆盖第二百零二至二百一十二条共 11 条。第207条三套牺牲金额与第208条三套分摊价值分别建模；第208条「受益方」是否以获救为分摊前提登记为解释空白（nonSalvedCargoContributes 二读法）；第207条以新换旧扣减额、第210条利率与计息期间、第209条认定与举证、第203条其他特殊情况外延均属外部事实或者解释空白"
       supporting :=
         [⟨statuteText203, .relatedProvision, "第二百零三条提供避难港额外费用三要件与四项费用"⟩,
@@ -707,8 +782,8 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
          ⟨statuteText210, .relatedProvision, "第二百一十条提供共同海损特殊牺牲和垫付费用的利息"⟩,
          ⟨statuteText211, .relatedProvision, "第二百一十一条提供共同海损担保、保证金存管与不影响最终分摊责任"⟩,
          ⟨statuteText212, .relatedProvision, "第二百一十二条提供合同约定理算规则优先与本章补充适用"⟩]
-      assumptions := ["金额以同一计量单位的自然数记录，比例为整数百分比，除法为 Nat 整除", "第202条六项构成要件以布尔合取建模，迟延、间接损失、污染物损失费用以三项析取排除", "第204条代替费用上限取 min 额外费用 被代替特殊费用", "第208条分摊比例的分母是分摊价值总额（totalWeight 的和），分子是牺牲总额乘各分摊价值；整除时各分摊额之和等于牺牲总额", "第208条「受益方」与未获救货物的关系保留两种读法，登记为解释空白", "第210条只记录应当计息，不建利率与计息期间公式"]
-      externalFacts := ["是否同一海上航程、是否遭遇共同危险、是否为了共同安全、是否有意且合理地采取措施、是否直接造成特殊牺牲或者特殊费用", "是否属于迟延损失、船期损失、行市损失、其他间接损失、污染物造成的损失或者费用", "船舶是否因意外、牺牲或者其他特殊情况损坏、是否为了安全完成本航程、是否进行必要修理", "实际支付额外费用与被代替共同海损特殊费用的数额、被代替费用是否可以列为共同海损", "提出分摊请求的一方是否证明其损失应当列入共同海损", "事故是否可能由航程中一方的过错造成、是否存在非过错方与过错方的赔偿请求或者抗辩", "实际支付的合理修理费、以新换旧的合理扣减额、合理贬值、估计修理费、完好状态估计价值、不属于共同海损损坏的估计修理费、受损后的价值", "装船时价值、保险费、运费、出售货物净得、运费损失金额与本应支付但因牺牲无需支付的营运费用", "航程终止时的完好价值、不属于共同海损的损失金额、实际价值、共同海损牺牲金额、承运人承担风险的运费", "货物是否在抵达目的港以前售出、出售净得金额、旅客行李与私人物品", "是否未申报、是否谎报、是否不正当低报、申报价值与实际价值", "利害关系人是否要求担保、是否以保证金方式提供、是否存入银行、最终分摊责任", "合同是否约定理算规则"]
+      assumptions := ["金额以同一计量单位的自然数记录，比例为整数百分比，除法为 Nat 整除", "第202条六项构成要件以布尔合取建模，迟延、间接损失、污染物损失费用以三项析取排除", "第204条代替费用上限取 min 额外费用 被代替特殊费用", "第207条货物灭失牺牲金额分开输入总运费与因牺牲免付的运费，不将二者相减抵销；因牺牲免付的运费不得超过总运费，越界返回 none 拒绝而非截断", "第208条分摊比例的分母是分摊价值总额（totalWeight 的和），分子是牺牲总额乘各分摊价值；整除时各分摊额之和等于牺牲总额", "第208条「受益方」与未获救货物的关系保留两种读法，登记为解释空白", "第210条只记录应当计息，不建利率与计息期间公式"]
+      externalFacts := ["是否同一海上航程、是否遭遇共同危险、是否为了共同安全、是否有意且合理地采取措施、是否直接造成特殊牺牲或者特殊费用", "是否属于迟延损失、船期损失、行市损失、其他间接损失、污染物造成的损失或者费用", "船舶是否因意外、牺牲或者其他特殊情况损坏、是否为了安全完成本航程、是否进行必要修理", "实际支付额外费用与被代替共同海损特殊费用的数额、被代替费用是否可以列为共同海损", "提出分摊请求的一方是否证明其损失应当列入共同海损", "事故是否可能由航程中一方的过错造成、是否存在非过错方与过错方的赔偿请求或者抗辩", "实际支付的合理修理费、以新换旧的合理扣减额、合理贬值、估计修理费、完好状态估计价值、不属于共同海损损坏的估计修理费、受损后的价值", "装船时价值、保险费、总运费、因牺牲无需支付（免付）的运费、已预付且不可退的运费归属、出售货物净得、运费损失金额与本应支付但因牺牲无需支付的营运费用", "航程终止时的完好价值、不属于共同海损的损失金额、实际价值、共同海损牺牲金额、承运人承担风险的运费", "货物是否在抵达目的港以前售出、出售净得金额、旅客行李与私人物品", "是否未申报、是否谎报、是否不正当低报、申报价值与实际价值", "利害关系人是否要求担保、是否以保证金方式提供、是否存入银行、最终分摊责任", "合同是否约定理算规则"]
       }
     moduleJudgments
 

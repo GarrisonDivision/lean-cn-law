@@ -2,7 +2,7 @@
 
 模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceContract`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeInsuranceContract`。
 
-第十三章前半（第二百四十至二百六十二条，23 条）落地 `MaritimeInsuranceContract.lean`（52 条定理），覆盖全部 23 条。本模块覆盖第一节一般规定（第 240 至 245 条）、第二节合同的订立、解除和转让（第 246 至 259 条）、第三节被保险人的义务（第 260 至 262 条）；第十三章第四节保险人的责任自第 263 条起，不在本模块范围内。
+第十三章前半（第二百四十至二百六十二条，23 条）落地 `MaritimeInsuranceContract.lean`（66 条定理），覆盖全部 23 条。本模块覆盖第一节一般规定（第 240 至 245 条）、第二节合同的订立、解除和转让（第 246 至 259 条）、第三节被保险人的义务（第 260 至 262 条）；第十三章第四节保险人的责任自第 263 条起，不在本模块范围内。
 
 ### 合同定义、内容与保险标的（第 240 至 242 条）
 
@@ -37,7 +37,7 @@
 
 ### 格式条款的提示说明义务（第 249 条）
 
-`clausePromptDutyTriggered` 以「免除或者减轻保险人责任」与「与被保险人有重大利害关系」的合取为触发；`standard_clause_prompt_duty_trigger` 给出触发判定。`standardClauseBecomesPart` 承载第二款的后果：`standard_clause_effect_cases` 证明未提示且被保险人不知情时条款不成为合同内容，已提示时成为合同内容，虽未提示但被保险人知道或者应当知道的仍成为合同内容。
+`clausePromptDutyTriggered` 以「与被保险人有重大利害关系」为判据：格式条款免除或者减轻保险人责任是该判据的法定典型例示而非穷尽列举，两者取析取——`standard_clause_prompt_duty_trigger` 给定对照（非免责但重大的 `(false,true)` 为真、普通条款 `(false,false)` 为假、免责或者减责的 `(true,false)` 与 `(true,true)` 为真），`standard_clause_prompt_duty_iff` 证明全称刻画。依被保险人请求的明确说明义务另算：`clauseExplanationDutyTriggered` 以重大利害关系与要求说明的合取为触发（`standard_clause_explanation_duty_cases`、`standard_clause_explanation_duty_iff`：重大利害条款经请求说明为真，未请求、普通条款即使请求均为假）。第二款只建模被保险人的主张资格，不直接断言条款最终不成为合同内容：`clausePromptDutyBreached`、`clauseExplanationDutyBreached`、`clauseDisclosureBreached` 刻画违反提示或者说明义务；`insuredMayAssertClauseNotPart` 在条款触发提示义务、保险人违反提示或者说明义务、致被保险人没有注意或者理解该条款（`failedToNoticeOrUnderstand`）且被保险人并非知道或者应当知道时为真。`non_exemption_major_clause_breach_supports_claim` 给出非免责但重大条款未提示、致未注意且被保险人不知情时可主张；`ordinary_clause_without_major_interest_no_claim` 给出普通条款不可主张；`requested_explanation_not_given_supports_claim` 给出已提示但应请求未说明时可主张；`compliant_disclosure_no_claim` 给出无义务违反时不可主张；`knowing_insured_cannot_assert_clause_not_part` 与 `knowing_insured_exception` 证明知道或者应当知道条款内容的例外下不得主张；`insured_may_assert_clause_not_part_iff` 给出全称充要刻画。
 
 ### 订约时已知标的损失或者不可能损失（第 250 条）
 
@@ -95,7 +95,7 @@
 | 保险价值：约定优先与四套法定公式（第 243 条） | `compensation_value_basis_agreed_or_statutory`、`ship_and_cargo_values_formula`、`freight_and_other_values_formula` |
 | 保险金额上限与超过部分无效（第 244 条） | `effective_amount_equals_insured_when_within`、`effective_amount_equals_value_when_excess`、`excess_part_void`、`excess_zero_when_within` |
 | 告知义务与分层后果（第 247、248 条） | `disclosure_duty_scope`、`insurer_known_unasked_or_after_conclusion_no_duty`、`intentional_nondisclosure_consequences`、`negligent_nondisclosure_additional_premium`、`premium_refund_rules_after_rescission`、`negligent_nondisclosure_liability`、`rescission_right_extinguished_after_thirty_days` |
-| 格式条款的提示说明义务（第 249 条） | `standard_clause_prompt_duty_trigger`、`standard_clause_effect_cases` |
+| 格式条款的提示说明义务（第 249 条） | `standard_clause_prompt_duty_trigger`、`standard_clause_prompt_duty_iff`、`standard_clause_explanation_duty_cases`、`standard_clause_explanation_duty_iff`、`non_exemption_major_clause_breach_supports_claim`、`ordinary_clause_without_major_interest_no_claim`、`requested_explanation_not_given_supports_claim`、`knowing_insured_cannot_assert_clause_not_part`、`knowing_insured_exception`、`compliant_disclosure_no_claim`、`insured_may_assert_clause_not_part_iff` |
 | 订约时已知标的损失或者不可能损失（第 250 条） | `known_loss_at_conclusion_and_impossible_loss` |
 | 重复保险（第 251 条） | `shares_conserve_payable`、`highest_insurable_value_dominates`、`maritime_double_uses_highest_contract_value`、`maritime_double_requires_sum_exceeds_highest_value`、`maritime_double_aggregate_capped`、`maritime_double_shares_conserve`、`excess_paid_insurer_recovers_from_others` |
 | 解除、转让与预约保险（第 252 至 259 条） | `insured_may_rescind_before_coverage`、`after_coverage_rescission_rules`、`rescission_premium_conserves`、`cargo_voyage_insurance_no_rescission_after_start`、`cargo_insurance_transfer_effects`、`ship_insurance_transfer_consent_and_timing`、`ship_transfer_rescission_premium_refund`、`open_cover_written_form_required`、`separate_policy_controls_on_inconsistency`、`open_cover_intentional_nondisclosure`、`open_cover_negligent_correction_and_default_rule` |
@@ -106,6 +106,6 @@
 
 | 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
 |---|---|---|---|---|
-| `MaritimeInsuranceContract.lean` | `maritime_law` | 2025-10-28 | 第 240 至 262 条 | 52 |
+| `MaritimeInsuranceContract.lean` | `maritime_law` | 2025-10-28 | 第 240 至 262 条 | 66 |
 
-主法源取第二百四十三条（保险价值的约定与四套法定公式），其余二十二条以 `relatedProvision` 登记于 `statuteModel.supporting`；`moduleJudgments` 登记 55 项实质判断（全部 55 个 `@[legal_model]` 定义均在元组中），模型值即该元组，故法源与判断闭合于同一依赖闭包。`statuteText` 等 23 段引文逐字取自 `corpus/maritime_law.md`。
+主法源取第二百四十三条（保险价值的约定与四套法定公式），其余二十二条以 `relatedProvision` 登记于 `statuteModel.supporting`；`moduleJudgments` 登记 61 项实质判断，模型值即该元组，故法源与判断闭合于同一依赖闭包。另有 7 个 `@[legal_model]` 定义（`totalSumInsured`、`sameSubjectMatter`、`sameInsurableInterest`、`sameInsuredEvent`、`multipleInsurers`、`exceedsInsuredValue`、`isDoubleInsurance`）是第 251 条重复保险的内联判据层，作为 `maritimeDoubleInsurance` 等判断的构成部分，不单列于 `moduleJudgments`。`statuteText` 等 23 段引文逐字取自 `corpus/maritime_law.md`。

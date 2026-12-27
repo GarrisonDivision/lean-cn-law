@@ -2,7 +2,7 @@
 
 Module `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeGeneralAverage`, namespace `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeGeneralAverage`.
 
-Chapter 10 (Articles 202–212, 11 articles) is formalised in `MaritimeGeneralAverage.lean` (50 theorems), covering all 11 articles.
+Chapter 10 (Articles 202–212, 11 articles) is formalised in `MaritimeGeneralAverage.lean` (57 theorems), covering all 11 articles.
 
 ### Elements and exclusions (Article 202)
 
@@ -23,7 +23,7 @@ The Article 204 cap is `substitutedExpense additional original = min additional 
 ### Three formulas for general average sacrifice (Article 207)
 
 - Ship: `shipSacrificeByRepair repairCost newForOldDeduction = repairCost - newForOldDeduction` (reasonable repair cost less reasonable new-for-old deduction; `ship_sacrifice_repair_le_cost`); `shipSacrificeUnrepaired reasonableDepreciation estimatedRepair = min reasonableDepreciation estimatedRepair` (unrepaired: reasonable depreciation, capped by estimated repair cost; `ship_sacrifice_unrepaired_le_estimated_repair`); `shipSacrificeTotalLoss soundValue nonGARepair damagedValue = soundValue - nonGARepair - damagedValue` (actual total loss or repair cost exceeding repaired value; `ship_sacrifice_total_loss_le_sound_value`).
-- Cargo: `cargoSacrificeLost shippedValue insurance freight = shippedValue + insurance + freight - freight`; `cargo_sacrifice_lost_formula` simplifies it to shipped value plus insurance; `cargoSacrificeDamagedSold shippedValue insurance freight netProceeds = shippedValue + insurance + freight - netProceeds` (damaged cargo sold before agreement on the degree of damage; `cargo_sacrifice_damaged_sold_le_gross`).
+- Cargo: `cargoSacrificeLost shippedValue insurance totalFreight savedFreight` returns `Option Nat`, with total freight `totalFreight` and freight saved by the sacrifice `savedFreight` as separate inputs: only where `savedFreight ≤ totalFreight` does it return `some (shippedValue + insurance + (totalFreight - savedFreight))`. `cargo_sacrifice_lost_formula` proves the formula over the whole valid domain; `cargo_sacrifice_lost_no_saved_freight` (nothing saved: shipped value plus insurance plus total freight) and `cargo_sacrifice_lost_all_freight_saved` (all freight saved: shipped value plus insurance) give the two boundary cases; `cargo_sacrifice_lost_amount_range` gives the range bounds and `cargo_sacrifice_lost_antitone` proves non-increase as the saved freight rises within the valid domain. `savedFreight > totalFreight` is out of domain (saved freight exceeds total freight) and returns `none` (`cargo_sacrifice_lost_rejects_excess`), never truncated by natural-number subtraction. Prepaid non-refundable freight belongs to total freight and is not saved by the sacrifice; it is not set off against total freight. Examples: with shipped value 1000, insurance 50 and total freight 100, saved freight 0, 40 and 100 gives 1150, 1110 and 1050 respectively (`cargo_sacrifice_lost_examples`); saved freight 101 or 1000 gives `none` (`cargo_sacrifice_lost_excess_examples`). `cargoSacrificeDamagedSold shippedValue insurance freight netProceeds = shippedValue + insurance + freight - netProceeds` (damaged cargo sold before agreement on the degree of damage; `cargo_sacrifice_damaged_sold_le_gross`).
 - Freight: `freightSacrifice freightLost operatingExpensesSaved = freightLost - operatingExpensesSaved` (`freight_sacrifice_le_freight_lost`); it is zero when the operating expenses cover the lost freight (`freight_sacrifice_zero_when_expenses_cover`).
 
 ### Three formulas for contributory value and conservation of contribution (Article 208)
@@ -57,7 +57,7 @@ Article 210: `interestBearing isSpecialSacrifice isAdvance = isSpecialSacrifice 
 | Elements and exclusions (Article 202) | `general_average_requires_all_elements`, `general_average_without_common_danger`, `general_average_without_direct_loss`, `delay_loss_excluded`, `indirect_loss_excluded`, `pollution_loss_excluded`, `allowable_all_elements`, `excluded_loss_not_allowable` |
 | Port-of-refuge expenses and substituted expenses (Articles 203, 204) | `port_of_refuge_expenses_allowable`, `port_of_refuge_requires_safe_completion`, `port_of_refuge_requires_repair`, `port_of_refuge_items_count`, `substituted_expense_le_original`, `substituted_expense_le_additional`, `substituted_expense_within_original_keeps_additional`, `substituted_expense_exceeds_original_capped`, `substitution_requires_allowable_original` |
 | Burden of proof and fault (Articles 205, 206) | `claimant_bears_burden`, `unproven_claim_not_allowable`, `contribution_right_survives_fault`, `fault_defence_available` |
-| Three formulas for general average sacrifice (Article 207) | `ship_sacrifice_repair_le_cost`, `ship_sacrifice_unrepaired_le_estimated_repair`, `ship_sacrifice_total_loss_le_sound_value`, `cargo_sacrifice_lost_formula`, `cargo_sacrifice_damaged_sold_le_gross`, `freight_sacrifice_le_freight_lost`, `freight_sacrifice_zero_when_expenses_cover` |
+| Three formulas for general average sacrifice (Article 207) | `ship_sacrifice_repair_le_cost`, `ship_sacrifice_unrepaired_le_estimated_repair`, `ship_sacrifice_total_loss_le_sound_value`, `cargo_sacrifice_lost_formula`, `cargo_sacrifice_lost_rejects_excess`, `cargo_sacrifice_lost_no_saved_freight`, `cargo_sacrifice_lost_all_freight_saved`, `cargo_sacrifice_lost_amount_range`, `cargo_sacrifice_lost_antitone`, `cargo_sacrifice_lost_examples`, `cargo_sacrifice_lost_excess_examples`, `cargo_sacrifice_damaged_sold_le_gross`, `freight_sacrifice_le_freight_lost`, `freight_sacrifice_zero_when_expenses_cover` |
 | Three formulas for contributory value and conservation of contribution (Article 208) | `ship_contributory_sound_le_sound`, `ship_contributory_actual_at_least_actual`, `cargo_contributory_shipped_le_gross`, `passenger_luggage_not_contributory`, `contribution_numerators_sum`, `contribution_sum_eq_sacrifice_of_divides` |
 | Undeclared, misdeclared and under-declared cargo (Article 209) | `undeclared_cargo_participates`, `undeclared_cargo_sacrifice_excluded`, `underdeclared_actual_and_declared_basis` |
 | Interest, security and adjustment rules (Articles 210–212) | `special_sacrifice_bears_interest`, `advance_bears_interest`, `security_required_on_request`, `deposit_in_adjuster_name`, `security_does_not_change_final_liability`, `contract_rule_prevails`, `chapter_rule_without_contract`, `contract_rule_excludes_chapter` |
@@ -67,7 +67,7 @@ Article 210: `interestBearing isSpecialSacrifice isAdvance = isSpecialSacrifice 
 
 | Module | Source ID | Edition | Registered articles | Theorems |
 |---|---|---|---|---|
-| `MaritimeGeneralAverage.lean` | `maritime_law` | 2025-10-28 | Articles 202–212 | 50 |
+| `MaritimeGeneralAverage.lean` | `maritime_law` | 2025-10-28 | Articles 202–212 | 57 |
 
 The main source is Article 202 (definition and exclusions), the other ten articles are registered through `supporting`; `moduleJudgments` registers 39 substantive judgments, and the value of `statuteModel` is that tuple, so source and judgments close over the same dependency closure. Conservation reuses `MaritimeCore.proRataNumerator` and `numerator_conserve`.
 

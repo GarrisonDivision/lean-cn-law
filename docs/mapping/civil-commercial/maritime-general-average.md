@@ -2,7 +2,7 @@
 
 模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeGeneralAverage`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeGeneralAverage`。
 
-第十章（第二百零二至二百一十二条，11 条）落地 `MaritimeGeneralAverage.lean`（50 条定理），覆盖全部 11 条。
+第十章（第二百零二至二百一十二条，11 条）落地 `MaritimeGeneralAverage.lean`（57 条定理），覆盖全部 11 条。
 
 ### 共同海损的构成与排除（第二百零二条）
 
@@ -23,7 +23,7 @@
 ### 三套共同海损牺牲金额公式（第二百零七条）
 
 - 船舶：`shipSacrificeByRepair repairCost newForOldDeduction = repairCost - newForOldDeduction`（实际支付的合理修理费减合理以新换旧的扣减额，`ship_sacrifice_repair_le_cost` 证明不超过修理费）；`shipSacrificeUnrepaired reasonableDepreciation estimatedRepair = min reasonableDepreciation estimatedRepair`（未修理的按合理贬值且不超过估计修理费，`ship_sacrifice_unrepaired_le_estimated_repair`）；`shipSacrificeTotalLoss soundValue nonGARepair damagedValue = soundValue - nonGARepair - damagedValue`（实际全损或者修理费超过修复后价值的余额法，`ship_sacrifice_total_loss_le_sound_value`）。
-- 货物：`cargoSacrificeLost shippedValue insurance freight = shippedValue + insurance + freight - freight`，`cargo_sacrifice_lost_formula` 化简为装船时价值加保险费；`cargoSacrificeDamagedSold shippedValue insurance freight netProceeds = shippedValue + insurance + freight - netProceeds`（损坏并于协议前售出的差额法，`cargo_sacrifice_damaged_sold_le_gross` 证明不超过毛值）。
+- 货物：`cargoSacrificeLost shippedValue insurance totalFreight savedFreight` 返回 `Option Nat`，把总运费 `totalFreight` 与因牺牲免付的运费 `savedFreight` 分开输入：仅当 `savedFreight ≤ totalFreight` 时返回 `some (shippedValue + insurance + (totalFreight - savedFreight))`。`cargo_sacrifice_lost_formula` 证明整个有效域上的公式；`cargo_sacrifice_lost_no_saved_freight`（免付为 0，得装船价加保险费加总运费）与 `cargo_sacrifice_lost_all_freight_saved`（免付等于总运费，得装船价加保险费）给出两端边界；`cargo_sacrifice_lost_amount_range` 给出值域界，`cargo_sacrifice_lost_antitone` 证明合法范围内随免付运费增加而不增。`savedFreight > totalFreight` 是越界输入（免付运费超过总运费），返回 `none` 拒绝（`cargo_sacrifice_lost_rejects_excess`），不以自然数截断掩盖。已预付且不可退的运费属于总运费，不因牺牲免付，不得与总运费抵销。算例：装船价 1000、保险费 50、总运费 100 时，免付 0、40、100 分别得 1150、1110、1050（`cargo_sacrifice_lost_examples`）；免付 101 或 1000 均得 `none`（`cargo_sacrifice_lost_excess_examples`）。`cargoSacrificeDamagedSold shippedValue insurance freight netProceeds = shippedValue + insurance + freight - netProceeds`（损坏并于协议前售出的差额法，`cargo_sacrifice_damaged_sold_le_gross` 证明不超过毛值）。
 - 运费：`freightSacrifice freightLost operatingExpensesSaved = freightLost - operatingExpensesSaved`（`freight_sacrifice_le_freight_lost` 证明不超过运费损失；营运费用覆盖损失时为零，`freight_sacrifice_zero_when_expenses_cover`）。
 
 ### 三套共同海损分摊价值公式与分摊守恒（第二百零八条）
@@ -57,7 +57,7 @@
 | 共同海损的构成与排除（第二百零二条） | `general_average_requires_all_elements`、`general_average_without_common_danger`、`general_average_without_direct_loss`、`delay_loss_excluded`、`indirect_loss_excluded`、`pollution_loss_excluded`、`allowable_all_elements`、`excluded_loss_not_allowable` |
 | 避难港费用与代替费用（第二百零三条、第二百零四条） | `port_of_refuge_expenses_allowable`、`port_of_refuge_requires_safe_completion`、`port_of_refuge_requires_repair`、`port_of_refuge_items_count`、`substituted_expense_le_original`、`substituted_expense_le_additional`、`substituted_expense_within_original_keeps_additional`、`substituted_expense_exceeds_original_capped`、`substitution_requires_allowable_original` |
 | 举证责任与过失（第二百零五条、第二百零六条） | `claimant_bears_burden`、`unproven_claim_not_allowable`、`contribution_right_survives_fault`、`fault_defence_available` |
-| 三套共同海损牺牲金额公式（第二百零七条） | `ship_sacrifice_repair_le_cost`、`ship_sacrifice_unrepaired_le_estimated_repair`、`ship_sacrifice_total_loss_le_sound_value`、`cargo_sacrifice_lost_formula`、`cargo_sacrifice_damaged_sold_le_gross`、`freight_sacrifice_le_freight_lost`、`freight_sacrifice_zero_when_expenses_cover` |
+| 三套共同海损牺牲金额公式（第二百零七条） | `ship_sacrifice_repair_le_cost`、`ship_sacrifice_unrepaired_le_estimated_repair`、`ship_sacrifice_total_loss_le_sound_value`、`cargo_sacrifice_lost_formula`、`cargo_sacrifice_lost_rejects_excess`、`cargo_sacrifice_lost_no_saved_freight`、`cargo_sacrifice_lost_all_freight_saved`、`cargo_sacrifice_lost_amount_range`、`cargo_sacrifice_lost_antitone`、`cargo_sacrifice_lost_examples`、`cargo_sacrifice_lost_excess_examples`、`cargo_sacrifice_damaged_sold_le_gross`、`freight_sacrifice_le_freight_lost`、`freight_sacrifice_zero_when_expenses_cover` |
 | 三套共同海损分摊价值公式与分摊守恒（第二百零八条） | `ship_contributory_sound_le_sound`、`ship_contributory_actual_at_least_actual`、`cargo_contributory_shipped_le_gross`、`passenger_luggage_not_contributory`、`contribution_numerators_sum`、`contribution_sum_eq_sacrifice_of_divides` |
 | 未申报、谎报与低报（第二百零九条） | `undeclared_cargo_participates`、`undeclared_cargo_sacrifice_excluded`、`underdeclared_actual_and_declared_basis` |
 | 利息、担保与理算规则（第二百一十至二百一十二条） | `special_sacrifice_bears_interest`、`advance_bears_interest`、`security_required_on_request`、`deposit_in_adjuster_name`、`security_does_not_change_final_liability`、`contract_rule_prevails`、`chapter_rule_without_contract`、`contract_rule_excludes_chapter` |
@@ -67,7 +67,7 @@
 
 | 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
 |---|---|---|---|---|
-| `MaritimeGeneralAverage.lean` | `maritime_law` | 2025-10-28 | 第 202 至 212 条 | 50 |
+| `MaritimeGeneralAverage.lean` | `maritime_law` | 2025-10-28 | 第 202 至 212 条 | 57 |
 
 主法源取第二百零二条（共同海损定义与排除），其余十条以 `supporting` 登记；`moduleJudgments` 登记 39 项实质判断，`statuteModel` 的模型值即该元组，故法源与判断闭合于同一依赖闭包。分摊守恒复用 `MaritimeCore.proRataNumerator` 与 `numerator_conserve`。
 
