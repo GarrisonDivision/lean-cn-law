@@ -1,15 +1,28 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LawSource
+import CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankFines
 
 /-!
-# 《中华人民共和国商业银行法》第三章、第八章、第九章：民事责任、纪律处分、行政救济与附则
+# 《中华人民共和国商业银行法》民事责任、行政救济与附则（非重叠部分）
 
-本模块补全第一批模块未覆盖的 model 条文，形式化第 73 条第 1 款（迟延履行利息及其他民事责任）、
-第 84 至 90 条（工作人员受贿、贪污挪用、玩忽职守、泄露秘密、强令发放贷款的责任结构，任职资格取消
-与银行业禁业，行政处罚的司法救济）以及第 92 至 95 条（外资银行、信用合作社、邮政企业的适用与施行
-日期）。第 73 条第 2 款与第 79 条已由 `CommercialBankFines` 覆盖，本模块不重复建模。
-所有事实认定（是否构成犯罪、损失数额、情节轻重、是否尚不构成犯罪）由司法机关或主管机关认定，
-不在本模块数值结论范围内。第 89 条第二款罚款幅度按含本数读取，与既有罚款模块口径一致。
+本模块只保留主干第一批模块未深度覆盖的条文与款，形式化第 73 条第 1 款（迟延履行利息
+及其他民事责任）、第 88 条（单位或个人强令发放贷款、提供担保的责任，以及工作人员未予拒绝
+的纪律处分与相应赔偿责任）、第 89 条（取消任职资格直至终身、禁止从事银行业工作直至终身、
+警告与罚款幅度）、第 90 条（行政处罚的司法救济）以及第 92 至 95 条（外资银行、信用合作社、
+邮政企业的适用与施行日期）。
+
+金额字段单位均为“分”：第 89 条第二款“五万元以上五十万元以下”即 5,000,000 分至
+50,000,000 分，含上下端点。
+
+范围划分（不重复登记）：
+- 第 73 条第 2 款、第 79 条由 `CommercialBankFines` 核验；本模块只核第 73 条第 1 款。
+- 第 84 至 87 条（工作人员受贿、贪污挪用、玩忽职守与泄露秘密的责任）由主干 `Liability`
+  深度核验，本模块不再建模、不再登记。
+- 第 82、83 条由主干 `Liability` 核验；第 74 至 78、80、81 条由本专题
+  `CommercialBankSupervision` 核验，本模块不重复。
+
+所有事实认定（是否构成犯罪、损失数额、情节轻重、是否尚不构成犯罪）由司法机关或主管机关
+认定，不在本模块数值结论范围内。
 -/
 
 namespace CnLaw.Semantics.CommercialBankAccountability
@@ -26,22 +39,6 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   delayInterestApplies : Bool
   otherCivilLiabilityPreserved : Bool
   delayInterest : Nat → Nat → Nat
-  -- 第 84 条
-  briberyCriminalLiability : Bool
-  briberyDisciplineIfNotCrime : Bool
-  briberyLossCompensation : Bool
-  -- 第 85 条
-  embezzlementCriminalLiability : Bool
-  embezzlementDisciplineIfNotCrime : Bool
-  protectedFundOwners : Nat
-  -- 第 86 条
-  derelictionDiscipline : Bool
-  derelictionCriminalIfCrime : Bool
-  favoritismLossCompensation : Bool
-  -- 第 87 条
-  leakDiscipline : Bool
-  leakCriminalIfCrime : Bool
-  leakedSecretTypes : Nat
   -- 第 88 条
   coercionDiscipline : Bool
   coercionCompensationOnLoss : Bool
@@ -81,18 +78,6 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   delayInterestApplies := true
   otherCivilLiabilityPreserved := true
   delayInterest := fun days rate => days * rate
-  briberyCriminalLiability := true
-  briberyDisciplineIfNotCrime := true
-  briberyLossCompensation := true
-  embezzlementCriminalLiability := true
-  embezzlementDisciplineIfNotCrime := true
-  protectedFundOwners := 2
-  derelictionDiscipline := true
-  derelictionCriminalIfCrime := true
-  favoritismLossCompensation := true
-  leakDiscipline := true
-  leakCriminalIfCrime := true
-  leakedSecretTypes := 2
   coercionDiscipline := true
   coercionCompensationOnLoss := true
   failureToRefuseDiscipline := true
@@ -101,9 +86,9 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   bankingBanAllowed := true
   lifetimeBanAllowed := true
   warningAllowed := true
-  fineMinimum := 50_000
-  fineMaximum := 500_000
-  fineInRange := fun amount => decide (50_000 ≤ amount ∧ amount ≤ 500_000)
+  fineMinimum := 5_000_000
+  fineMaximum := 50_000_000
+  fineInRange := fun amount => decide (5_000_000 ≤ amount ∧ amount ≤ 50_000_000)
   judicialReviewAvailable := true
   bankMaySue := true
   staffMaySue := true
@@ -122,8 +107,8 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 
 @[legal_model] def statuteModel : LegalModel AccountabilityJudgments :=
   ⟨{ source := statuteText, methods := [.literal, .systematic]
-     conclusion := "商业银行及其工作人员对国务院银行业监督管理机构、中国人民银行的处罚决定不服的可依法向人民法院提起诉讼；第 89 条罚款幅度为五万元以上五十万元以下，可取消任职资格直至终身、禁止从事银行业工作直至终身；外资银行、信用合作社、邮政企业适用本法有关规定；本法自 2015 年 10 月 1 日起施行。"
-     scopeNote := "仅建模第 73 条第 1 款、第 84 至 90 条与第 92 至 95 条的责任路径、罚款幅度、适用主体与施行日期结构；第 73 条第 2 款与第 79 条由 CommercialBankFines 另行覆盖，本模块不重复。"
+     conclusion := "商业银行及其工作人员对国务院银行业监督管理机构、中国人民银行的处罚决定不服的可依法向人民法院提起诉讼；第 89 条罚款幅度为五万元以上五十万元以下（以分为单位即 5,000,000 至 50,000,000 分），可取消任职资格直至终身、禁止从事银行业工作直至终身；第 88 条规定强令放贷、担保及工作人员未予拒绝的纪律处分与赔偿责任；外资银行、信用合作社、邮政企业适用本法有关规定；本法自 2015 年 10 月 1 日起施行。"
+     scopeNote := "仅建模第 73 条第 1 款、第 88 至 90 条与第 92 至 95 条的责任路径、罚款幅度（单位：分）、适用主体与施行日期结构；第 73 条第 2 款、第 79 条由 CommercialBankFines 核验，第 84 至 87 条由主干 Liability 核验，第 82、83 条亦由 Liability 核验，本模块均不重复。"
      externalFacts := ["是否构成犯罪、违法所得与损失数额、情节轻重、尚不构成犯罪时的纪律处分与具体裁量、实际适用的特别规定。"] },
    moduleJudgments⟩
 
@@ -152,43 +137,7 @@ theorem article73_civil_liability_axes :
     moduleJudgments.otherCivilLiabilityPreserved = true := by
   decide
 
-/-! ## 第 84 条：受贿、回扣、手续费的刑事责任、纪律处分与赔偿责任 -/
-
-theorem bribery_liability_routes :
-    moduleJudgments.briberyCriminalLiability = true ∧
-    moduleJudgments.briberyDisciplineIfNotCrime = true := by
-  decide
-
-theorem bribery_loss_compensation : moduleJudgments.briberyLossCompensation = true := rfl
-
-/-! ## 第 85 条：贪污、挪用、侵占本行或客户资金的责任 -/
-
-theorem embezzlement_liability_routes :
-    moduleJudgments.embezzlementCriminalLiability = true ∧
-    moduleJudgments.embezzlementDisciplineIfNotCrime = true := by
-  decide
-
-theorem protected_fund_owners_count : moduleJudgments.protectedFundOwners = 2 := rfl
-
-/-! ## 第 86 条：玩忽职守与徇私发放贷款、提供担保的责任 -/
-
-theorem dereliction_liability_routes :
-    moduleJudgments.derelictionDiscipline = true ∧
-    moduleJudgments.derelictionCriminalIfCrime = true := by
-  decide
-
-theorem favoritism_loss_compensation : moduleJudgments.favoritismLossCompensation = true := rfl
-
-/-! ## 第 87 条：泄露国家秘密、商业秘密的责任 -/
-
-theorem leak_liability_routes :
-    moduleJudgments.leakDiscipline = true ∧
-    moduleJudgments.leakCriminalIfCrime = true := by
-  decide
-
-theorem leaked_secret_type_count : moduleJudgments.leakedSecretTypes = 2 := rfl
-
-/-! ## 第 88 条：强令发放贷款、提供担保的责任 -/
+/-! ## 第 88 条：强令发放贷款、提供担保的责任与工作人员未予拒绝的责任 -/
 
 theorem coercion_liability :
     moduleJudgments.coercionDiscipline = true ∧
@@ -200,7 +149,7 @@ theorem failure_to_refuse_liability :
     moduleJudgments.failureToRefuseCompensation = true := by
   decide
 
-/-! ## 第 89 条：任职资格取消、银行业禁业与罚款幅度 -/
+/-! ## 第 89 条：任职资格取消、银行业禁业与罚款幅度（单位：分） -/
 
 theorem qualification_sanctions_allowed :
     moduleJudgments.qualificationCancellationAllowed = true ∧
@@ -210,14 +159,14 @@ theorem qualification_sanctions_allowed :
 
 theorem fine_range_iff (amount : Nat) :
     moduleJudgments.fineInRange amount = true ↔
-      50_000 ≤ amount ∧ amount ≤ 500_000 := by
+      5_000_000 ≤ amount ∧ amount ≤ 50_000_000 := by
   simp [moduleJudgments]
 
 theorem fine_range_boundary :
-    moduleJudgments.fineInRange 50_000 = true ∧
-    moduleJudgments.fineInRange 49_999 = false ∧
-    moduleJudgments.fineInRange 500_000 = true ∧
-    moduleJudgments.fineInRange 500_001 = false := by
+    moduleJudgments.fineInRange 5_000_000 = true ∧
+    moduleJudgments.fineInRange 4_999_999 = false ∧
+    moduleJudgments.fineInRange 50_000_000 = true ∧
+    moduleJudgments.fineInRange 50_000_001 = false := by
   decide
 
 theorem fine_range_nonempty :
@@ -226,8 +175,8 @@ theorem fine_range_nonempty :
 
 theorem article89_warning_and_fine :
     moduleJudgments.warningAllowed = true ∧
-    moduleJudgments.fineMinimum = 50_000 ∧
-    moduleJudgments.fineMaximum = 500_000 := by
+    moduleJudgments.fineMinimum = 5_000_000 ∧
+    moduleJudgments.fineMaximum = 50_000_000 := by
   decide
 
 /-! ## 第 90 条：行政处罚的司法救济 -/

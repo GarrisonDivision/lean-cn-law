@@ -9,6 +9,13 @@ import CnLaw.Kernel.LawSource
 存款准备金与备付金、存款本息支付义务、年度报告三个月期限与公历会计年度。
 存款利率上下限数值、准备金比例、是否具备法定例外均由主管机关规定或事实认定，
 本模块只刻画规则结构与精确边界。
+
+- 第 30 条对单位存款分别建模查询、冻结、扣划三类措施：查询的例外为“法律、行政法规”，
+  冻结与扣划的例外仅为“法律”。`unit_query_exception_strictly_wider_than_freeze`
+  证明两类冻结/扣划例外均包含于查询例外，并在同一事实（无法律、有行政法规）上严格分离。
+- 第 32 条的准备金达标判定按精确比例交叉相乘 `deposits * percent ≤ paid * 100`，
+  不使用整数除法截断；金额与比例口径由外部核定，判定不因向下取整放行不足额缴存。
+- 第 56、58 条由本模块单独核验，其他模块不重复登记。
 -/
 
 namespace CnLaw.Semantics.CommercialBankDeposits
@@ -44,8 +51,12 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   personalDeductAllowed : Bool → Bool
   unitQueryAllowed : Bool → Bool → Bool
   unitFreezeAllowed : Bool → Bool
-  reserveFor : Nat → Nat → Nat
-  reserveOk : Nat → Nat → Bool
+  /-- 第 30 条单位存款扣划：仅法律另有规定时允许。 -/
+  unitDeductAllowed : Bool → Bool
+  /-- 应缴准备金的精确分子（实际金额乘以 100 后的整数，未作除法截断）。 -/
+  reserveRequiredScaled : Nat → Nat → Nat
+  /-- 第 32 条达标判据：`deposits * percent ≤ paid * 100`，按精确比例比较。 -/
+  reserveOk : Nat → Nat → Nat → Bool
   fullyPaid : Nat → Nat → Bool
   reportWithin : Nat → Bool
 
@@ -74,16 +85,17 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   personalDeductAllowed := fun legal => legal
   unitQueryAllowed := fun law regulation => law || regulation
   unitFreezeAllowed := fun law => law
-  reserveFor := fun deposits percent => deposits * percent / 100
-  reserveOk := fun required paid => decide (required ≤ paid)
+  unitDeductAllowed := fun law => law
+  reserveRequiredScaled := fun deposits percent => deposits * percent
+  reserveOk := fun deposits percent paid => decide (deposits * percent ≤ paid * 100)
   fullyPaid := fun owed paid => decide (owed ≤ paid)
   reportWithin := fun month => decide (month ≤ 3)
 
 @[legal_model] def statuteModel : LegalModel DepositJudgments :=
   ⟨{ source := statuteText, methods := [.literal, .systematic]
-     conclusion := "个人储蓄存款遵循存款自愿、取款自由、存款有息、为存款人保密；除法律另有规定外，商业银行有权拒绝任何单位或个人查询、冻结、扣划个人储蓄存款。"
-     scopeNote := "仅建模第 29、30、31、32、33、56、58 条的存款保护与报告期间结构；利率、准备金比例与例外事实由外部核定。"
-     externalFacts := ["是否存在法律或行政法规规定的例外、中国人民银行规定的利率上下限与准备金比例、存款本息数额、各年度实际闰年情况。"] },
+     conclusion := "个人储蓄存款遵循存款自愿、取款自由、存款有息、为存款人保密；除法律另有规定外，商业银行有权拒绝任何单位或个人查询、冻结、扣划个人储蓄存款；对单位存款的查询以法律、行政法规为例外，冻结、扣划仅以法律为例外；应按人民银行规定交存准备金并按精确比例达标。"
+     scopeNote := "仅建模第 29、30、31、32、33、56、58 条的存款保护、准备金与报告期间结构；利率、准备金比例与例外事实由外部核定。第 30 条分别定义单位查询、冻结、扣划三类允许谓词，扣划与冻结同样仅以法律为例外。第 32 条以整数交叉相乘精确判定达标，不作除法截断。"
+     externalFacts := ["是否存在法律或行政法规规定的例外、中国人民银行规定的利率上下限与准备金比例、存款金额与实缴准备金金额、存款本息数额、各年度实际闰年情况。"] },
    moduleJudgments⟩
 
 /-! ## 第 29 条：个人储蓄四项原则 -/
@@ -140,6 +152,10 @@ theorem unit_query_neither :
     moduleJudgments.unitQueryAllowed false false = false := by
   decide
 
+theorem unit_freeze_iff (law : Bool) :
+    moduleJudgments.unitFreezeAllowed law = true ↔ law = true := by
+  cases law <;> decide
+
 theorem unit_freeze_needs_law (law : Bool) :
     moduleJudgments.unitFreezeAllowed law = law := by
   cases law <;> rfl
@@ -148,10 +164,40 @@ theorem unit_no_law_no_freeze :
     moduleJudgments.unitFreezeAllowed false = false := by
   decide
 
-theorem unit_query_exception_strictly_wider_than_freeze :
-    moduleJudgments.unitQueryAllowed false true = true ∧
-    moduleJudgments.unitFreezeAllowed true = true := by
+theorem unit_deduct_iff (law : Bool) :
+    moduleJudgments.unitDeductAllowed law = true ↔ law = true := by
+  cases law <;> decide
+
+theorem unit_deduct_needs_law (law : Bool) :
+    moduleJudgments.unitDeductAllowed law = law := by
+  cases law <;> rfl
+
+theorem unit_no_law_no_deduct :
+    moduleJudgments.unitDeductAllowed false = false := by
   decide
+
+theorem unit_deduct_by_law :
+    moduleJudgments.unitDeductAllowed true = true := by
+  decide
+
+/-- 单位查询的例外严格宽于冻结与扣划：凡冻结或扣划允许者查询必允许；
+并在同一事实（无法律、有行政法规）上查询允许而冻结、扣划均不允许。 -/
+theorem unit_query_exception_strictly_wider_than_freeze :
+    (∀ law regulation, moduleJudgments.unitFreezeAllowed law = true →
+      moduleJudgments.unitQueryAllowed law regulation = true) ∧
+    (∀ law regulation, moduleJudgments.unitDeductAllowed law = true →
+      moduleJudgments.unitQueryAllowed law regulation = true) ∧
+    moduleJudgments.unitQueryAllowed false true = true ∧
+    moduleJudgments.unitFreezeAllowed false = false ∧
+    moduleJudgments.unitDeductAllowed false = false := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro law regulation h
+    cases law <;> cases regulation <;> simp_all [moduleJudgments]
+  · intro law regulation h
+    cases law <;> cases regulation <;> simp_all [moduleJudgments]
+  · decide
+  · decide
+  · decide
 
 /-! ## 第 31 条：存款利率须落在人民银行规定上下限内 -/
 
@@ -191,38 +237,50 @@ theorem rate_witnesses :
     moduleJudgments.rateInBounds 10 20 21 = false := by
   decide
 
-/-! ## 第 32 条：存款准备金与备付金 -/
+/-! ## 第 32 条：存款准备金与备付金（精确比例、不截断） -/
 
 theorem reserve_required_directive : moduleJudgments.reserveRequired = true := rfl
 
-theorem reserve_formula (deposits percent : Nat) :
-    moduleJudgments.reserveFor deposits percent = deposits * percent / 100 := rfl
+theorem reserve_required_scaled_formula (deposits percent : Nat) :
+    moduleJudgments.reserveRequiredScaled deposits percent = deposits * percent := rfl
 
-theorem reserve_witnesses :
-    moduleJudgments.reserveFor 1_000_000 10 = 100_000 ∧
-    moduleJudgments.reserveFor 999 10 = 99 ∧
-    moduleJudgments.reserveFor 0 10 = 0 := by
-  decide
-
-theorem reserve_monotone_deposits (a b percent : Nat) (h : a ≤ b) :
-    moduleJudgments.reserveFor a percent ≤ moduleJudgments.reserveFor b percent := by
-  simp only [moduleJudgments, DepositJudgments.reserveFor]
-  exact Nat.div_le_div_right (Nat.mul_le_mul_right percent h)
-
-theorem reserve_ok_iff (required paid : Nat) :
-    moduleJudgments.reserveOk required paid = true ↔ required ≤ paid := by
+theorem reserve_ok_iff (deposits percent paid : Nat) :
+    moduleJudgments.reserveOk deposits percent paid = true ↔
+      deposits * percent ≤ paid * 100 := by
   simp [moduleJudgments]
 
-theorem reserve_ok_monotone (required paid paid' : Nat) (h : paid ≤ paid')
-    (hok : moduleJudgments.reserveOk required paid = true) :
-    moduleJudgments.reserveOk required paid' = true := by
-  have h1 : required ≤ paid := (reserve_ok_iff required paid).1 hok
-  exact (reserve_ok_iff required paid').2 (Nat.le_trans h1 h)
+theorem reserve_ok_monotone_paid (deposits percent paid paid' : Nat) (h : paid ≤ paid')
+    (hok : moduleJudgments.reserveOk deposits percent paid = true) :
+    moduleJudgments.reserveOk deposits percent paid' = true := by
+  have h1 : deposits * percent ≤ paid * 100 := (reserve_ok_iff deposits percent paid).1 hok
+  exact (reserve_ok_iff deposits percent paid').2
+    (Nat.le_trans h1 (Nat.mul_le_mul_right 100 h))
 
-theorem reserve_shortfall_rejected (required paid : Nat) (h : paid < required) :
-    moduleJudgments.reserveOk required paid = false := by
-  have hn : ¬ required ≤ paid := Nat.not_le.mpr h
-  simpa [moduleJudgments, hn]
+theorem reserve_monotone_deposits (a b percent paid : Nat) (h : a ≤ b)
+    (hok : moduleJudgments.reserveOk b percent paid = true) :
+    moduleJudgments.reserveOk a percent paid = true := by
+  have h1 : b * percent ≤ paid * 100 := (reserve_ok_iff b percent paid).1 hok
+  exact (reserve_ok_iff a percent paid).2
+    (Nat.le_trans (Nat.mul_le_mul_right percent h) h1)
+
+theorem reserve_shortfall_rejected (deposits percent paid : Nat)
+    (h : paid * 100 < deposits * percent) :
+    moduleJudgments.reserveOk deposits percent paid = false := by
+  have hn : ¬ deposits * percent ≤ paid * 100 := Nat.not_le.mpr h
+  simp [moduleJudgments, hn]
+
+/-- 精确边界：按 10% 比例，999 的应缴额为 99.9，实缴 99 不足额被拒绝，实缴 100 达标。 -/
+theorem reserve_boundary_witnesses :
+    moduleJudgments.reserveOk 1_000_000 10 100_000 = true ∧
+    moduleJudgments.reserveOk 999 10 99 = false ∧
+    moduleJudgments.reserveOk 999 10 100 = true ∧
+    moduleJudgments.reserveOk 0 10 0 = true := by
+  decide
+
+/-- 评审反例：999 按 10% 的准备金不得因向下取整以实缴 99 放行。 -/
+theorem reserve_999_10_99_rejected :
+    moduleJudgments.reserveOk 999 10 99 = false := by
+  decide
 
 /-! ## 第 33 条：存款本息支付义务 -/
 
