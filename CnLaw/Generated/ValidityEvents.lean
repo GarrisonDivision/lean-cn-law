@@ -58,6 +58,14 @@ def edition_facial_recognition_rules_2021_06_08 : CnLaw.Edition.Reference := ⟨
 
 def edition_foreign_related_civil_law_2010_10_28 : CnLaw.Edition.Reference := ⟨"foreign_related_civil_law", "2010-10-28"⟩
 
+def edition_gov_procurement_non_tender_measures_2013_12_19 : CnLaw.Edition.Reference := ⟨"gov_procurement_non_tender_measures", "2013-12-19"⟩
+
+def edition_government_procurement_framework_measures_2022_01_14 : CnLaw.Edition.Reference := ⟨"government_procurement_framework_measures", "2022-01-14"⟩
+
+def edition_government_procurement_innovation_measures_2024_04_24 : CnLaw.Edition.Reference := ⟨"government_procurement_innovation_measures", "2024-04-24"⟩
+
+def edition_government_procurement_regulation_2015_01_30 : CnLaw.Edition.Reference := ⟨"government_procurement_regulation", "2015-01-30"⟩
+
 def edition_income_tax_impl_2018_12_18 : CnLaw.Edition.Reference := ⟨"income_tax_impl", "2018-12-18"⟩
 
 def edition_ip_punitive_interp_2026_04_07 : CnLaw.Edition.Reference := ⟨"ip_punitive_interp", "2026-04-07"⟩
@@ -118,6 +126,10 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_consumer_protection_impl_2024_03_15,
   edition_facial_recognition_rules_2021_06_08,
   edition_foreign_related_civil_law_2010_10_28,
+  edition_gov_procurement_non_tender_measures_2013_12_19,
+  edition_government_procurement_framework_measures_2022_01_14,
+  edition_government_procurement_innovation_measures_2024_04_24,
+  edition_government_procurement_regulation_2015_01_30,
   edition_income_tax_impl_2018_12_18,
   edition_ip_punitive_interp_2026_04_07,
   edition_labor_arbitration_law_2007_12_29,
@@ -204,6 +216,18 @@ def review_facial_recognition_rules_2021_06_08_16_1 : ReviewedValidity :=
 def review_foreign_related_civil_law_2010_10_28_52_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_foreign_related_civil_law_2010_10_28 ⟨52, 0⟩ "1" "本法自2011年4月1日起施行。"), ⟨[⟨.corpus "foreign_related_civil_law", 20110401, .commencement⟩]⟩, true⟩
 
+def review_gov_procurement_non_tender_measures_2013_12_19_62_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_gov_procurement_non_tender_measures_2013_12_19 ⟨62, 0⟩ "1" "本办法自2014年2月1日起施行。"), ⟨[⟨.corpus "gov_procurement_non_tender_measures", 20140201, .commencement⟩]⟩, true⟩
+
+def review_government_procurement_framework_measures_2022_01_14_52_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_government_procurement_framework_measures_2022_01_14 ⟨52, 0⟩ "1" "本办法自2022年3月1日起施行。"), ⟨[⟨.corpus "government_procurement_framework_measures", 20220301, .commencement⟩]⟩, true⟩
+
+def review_government_procurement_innovation_measures_2024_04_24_42_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_government_procurement_innovation_measures_2024_04_24 ⟨42, 0⟩ "1" "本办法自2024年6月1日起施行。"), ⟨[⟨.corpus "government_procurement_innovation_measures", 20240601, .commencement⟩]⟩, true⟩
+
+def review_government_procurement_regulation_2015_01_30_79_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_government_procurement_regulation_2015_01_30 ⟨79, 0⟩ "1" "本条例自2015年3月1日起施行。"), ⟨[⟨.corpus "government_procurement_regulation", 20150301, .commencement⟩]⟩, true⟩
+
 def review_income_tax_impl_2018_12_18_36_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_income_tax_impl_2018_12_18 ⟨36, 0⟩ "1" "本条例自2019年1月1日起施行。"), ⟨[⟨.corpus "income_tax_impl", 20190101, .commencement⟩]⟩, true⟩
 
@@ -283,6 +307,10 @@ def reviewed : List ReviewedValidity := [
   review_consumer_protection_impl_2024_03_15_53_1,
   review_facial_recognition_rules_2021_06_08_16_1,
   review_foreign_related_civil_law_2010_10_28_52_1,
+  review_gov_procurement_non_tender_measures_2013_12_19_62_1,
+  review_government_procurement_framework_measures_2022_01_14_52_1,
+  review_government_procurement_innovation_measures_2024_04_24_42_1,
+  review_government_procurement_regulation_2015_01_30_79_1,
   review_income_tax_impl_2018_12_18_36_1,
   review_ip_punitive_interp_2026_04_07_14_1,
   review_labor_arbitration_law_2007_12_29_54_1,

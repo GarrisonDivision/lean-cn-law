@@ -40,6 +40,7 @@ def editionVersion_civil_criminal_overlap : Version := ⟨"civil_criminal_overla
 def editionVersion_civil_limitation_interp : Version := ⟨"civil_limitation_interp", "civil_limitation_interp", "3999c2a6b624318f98c23c98725edaac16b99185c16bc968ff37342e1953634b", 20210101, none⟩
 def editionVersion_collective_contract_rules : Version := ⟨"collective_contract_rules", "collective_contract_rules", "4a6fb5c1c1e67380dfd4e45a45f88b337d14f0a28fb51dec0fa0751897e3e595", 20040501, none⟩
 def editionVersion_company_law : Version := ⟨"company_law", "company_law", "9eb5d5fff2cb4f6afddb839bd5b3bd69c84c263916029c4f635455d5bac1d22f", 20240701, none⟩
+def editionVersion_competitive_consultation_measures : Version := ⟨"competitive_consultation_measures", "competitive_consultation_measures", "e2a6acb7b3801ae4abcbc84ccd0efc0c43bd1c7a8c1f815ab7f601e0ad52175c", 20141231, none⟩
 def editionVersion_condominium_ownership_interp : Version := ⟨"condominium_ownership_interp", "condominium_ownership_interp", "4b2dbee689e84c6254e16eea2b50b01093fac7c99a71d315fa013637e9098474", 20210101, none⟩
 def editionVersion_construction_contract_interp1 : Version := ⟨"construction_contract_interp1", "construction_contract_interp1", "f931bdc3dea05a5df7cd33adf525a679a7fe77bcb280df835502595cda9a2060", 20210101, none⟩
 def editionVersion_construction_contract_interp2 : Version := ⟨"construction_contract_interp2", "construction_contract_interp2", "fe236bbf8ee16b72054937e93dc93fa8721e4e0cbe58bc28bf1db2caaf005243", 20260630, none⟩
@@ -59,6 +60,15 @@ def editionVersion_facial_recognition_rules : Version := ⟨"facial_recognition_
 def editionVersion_flexible_retirement_interim_measures : Version := ⟨"flexible_retirement_interim_measures", "flexible_retirement_interim_measures", "a148c332bfca31683da69259cbd6a62b3c61a2d592917d25594a36cc7872ad55", 20250101, none⟩
 def editionVersion_foreign_related_civil_law : Version := ⟨"foreign_related_civil_law", "foreign_related_civil_law", "854748b8a6d93e48c6bf88e4207cb7adeda061be8d1cffb351dc4e204979fda9", 20110401, none⟩
 def editionVersion_foreign_worker_insurance : Version := ⟨"foreign_worker_insurance", "foreign_worker_insurance", "8aea8ce64a761580035ce934c79ae1ce0d02dba87ce12e7d0b5c8afa27beffdc", 20241223, none⟩
+def editionVersion_gov_procurement_non_tender_measures : Version := ⟨"gov_procurement_non_tender_measures", "gov_procurement_non_tender_measures", "5de24fac53a48e61f0f5ae34f3f2c24478589b55f9d2192a0f899d7822585e50", 20140201, none⟩
+def editionVersion_government_procurement_agency_measures : Version := ⟨"government_procurement_agency_measures", "government_procurement_agency_measures", "51905743f1153cbdb58ec6b48fa5a49a37b0520914b99236f561e96861bcf822", 20180301, none⟩
+def editionVersion_government_procurement_bidding_measures : Version := ⟨"government_procurement_bidding_measures", "government_procurement_bidding_measures", "d9109db6aad654e473b5756ee7d12904d5e4826b08a3a036e0504d320eef1543", 20171001, none⟩
+def editionVersion_government_procurement_expert_measures : Version := ⟨"government_procurement_expert_measures", "government_procurement_expert_measures", "daf90877881fa6820b7b24ba809234007990dc44b53a0f88106bc2fb7d709e5a", 20170101, none⟩
+def editionVersion_government_procurement_framework_measures : Version := ⟨"government_procurement_framework_measures", "government_procurement_framework_measures", "90347f617386e531888521643c09ea6b97b5ae812e2ce4e1a28da979d3ad7a4e", 20220301, none⟩
+def editionVersion_government_procurement_info_release_measures : Version := ⟨"government_procurement_info_release_measures", "government_procurement_info_release_measures", "6f2c0503b2a9d18b9c025e73538adaa2a5f4712a8b179785c098cd6290906563", 20200301, none⟩
+def editionVersion_government_procurement_innovation_measures : Version := ⟨"government_procurement_innovation_measures", "government_procurement_innovation_measures", "3e41f4419652933f5e0c3fdd90c0c86719dd4961611f9416e42f26fd7e94ce4d", 20240601, none⟩
+def editionVersion_government_procurement_query_complaint_measures : Version := ⟨"government_procurement_query_complaint_measures", "government_procurement_query_complaint_measures", "4eb604a017fa8309fe58e7d0bb151f1b5efb4e6ed05825cf8a184b16c8cd83f8", 20180301, none⟩
+def editionVersion_government_procurement_regulation : Version := ⟨"government_procurement_regulation", "government_procurement_regulation", "54a88edc94c7d719752ca966726ccdcb8edd23b23ee9e8e7ec5d84a07471801b", 20150301, none⟩
 def editionVersion_gradual_retirement_decision : Version := ⟨"gradual_retirement_decision", "gradual_retirement_decision", "6329e98d80b0f91a3ce0ac2b235acdc88633dddb7bf767a5029da7152e59540f", 20250101, none⟩
 def editionVersion_heat_prevention_measures : Version := ⟨"heat_prevention_measures", "heat_prevention_measures", "31936bc6750db090f456b7654a114ca02148a7fa964ed3a219e54250a03645f9", 20120629, none⟩
 def editionVersion_iit_transition_notice : Version := ⟨"iit_transition_notice", "iit_transition_notice", "0507edc23dae7ba9acdf9219229a9ef35e0ec310d40a58cc36909396f67acb3e", 20190101, none⟩
@@ -189,6 +199,7 @@ def versions : List Version := [
   editionVersion_civil_limitation_interp,
   editionVersion_collective_contract_rules,
   editionVersion_company_law,
+  editionVersion_competitive_consultation_measures,
   editionVersion_condominium_ownership_interp,
   editionVersion_construction_contract_interp1,
   editionVersion_construction_contract_interp2,
@@ -208,6 +219,15 @@ def versions : List Version := [
   editionVersion_flexible_retirement_interim_measures,
   editionVersion_foreign_related_civil_law,
   editionVersion_foreign_worker_insurance,
+  editionVersion_gov_procurement_non_tender_measures,
+  editionVersion_government_procurement_agency_measures,
+  editionVersion_government_procurement_bidding_measures,
+  editionVersion_government_procurement_expert_measures,
+  editionVersion_government_procurement_framework_measures,
+  editionVersion_government_procurement_info_release_measures,
+  editionVersion_government_procurement_innovation_measures,
+  editionVersion_government_procurement_query_complaint_measures,
+  editionVersion_government_procurement_regulation,
   editionVersion_gradual_retirement_decision,
   editionVersion_heat_prevention_measures,
   editionVersion_iit_transition_notice,
