@@ -283,18 +283,31 @@ theorem cdrEligible_iff (c : IpoConditions) (o : Bool) :
 
 /-! ## 第 14 条 募集资金用途 -/
 
-/-- 擅自改变用途未纠正、或未经股东大会认可的，不得公开发行新股。 -/
+/-- 擅自改变用途未纠正、或者未经股东大会认可的，不得公开发行新股。
+    因而在发生擅自改变用途时，纠正与股东大会认可必须同时具备；没有擅自改变用途时，
+    本条禁止条件不成立。 -/
 @[legal_model] def mayIssueNewShares (unauthorizedChange corrected shareholdersApproved : Bool) : Bool :=
-  !(unauthorizedChange && !corrected && !shareholdersApproved)
+  !(unauthorizedChange && !(corrected && shareholdersApproved))
 
 theorem mayIssueNewShares_iff (u c a : Bool) :
     mayIssueNewShares u c a = true ↔
-      (u = false ∨ c = true ∨ a = true) := by
+      (u = false ∨ (c = true ∧ a = true)) := by
   cases u <;> cases c <;> cases a <;> simp [mayIssueNewShares]
 
+/-- 在擅自改变用途的适用域内，只有已纠正且已获股东大会认可才可发行新股。 -/
+theorem unauthorized_change_allowed_iff (c a : Bool) :
+    mayIssueNewShares true c a = true ↔ c = true ∧ a = true := by
+  cases c <;> cases a <;> simp [mayIssueNewShares]
+
+/-- 擅自改变用途且未纠正时，无论是否获股东大会认可均不得发行新股。 -/
 theorem unauthorized_uncorrected_bars (a : Bool) :
-    mayIssueNewShares true false a = a := by
+    mayIssueNewShares true false a = false := by
   cases a <;> rfl
+
+/-- 擅自改变用途且未经股东大会认可时，无论是否纠正均不得发行新股。 -/
+theorem unauthorized_unapproved_bars (c : Bool) :
+    mayIssueNewShares true c false = false := by
+  cases c <;> rfl
 
 /-! ## 第 15 条 公开发行公司债券的条件与用途 -/
 

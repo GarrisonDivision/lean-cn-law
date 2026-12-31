@@ -339,22 +339,53 @@ theorem boardAndSupervisorConfirm_iff (d s ds ss : Bool) :
   cases d <;> cases s <;> cases ds <;> cases ss <;>
     simp [boardAndSupervisorConfirm, confirmationSigned]
 
-/-- 第 82 条第四款：无法保证内容真实性、准确性、完整性或者有异议的，
-应当在书面确认意见中发表意见并陈述理由，发行人应当披露。 -/
-@[legal_model] def objectionDisclosed (objection : Bool) (disclosed : Bool) : Bool :=
-  !objection || disclosed
+/-! 第 82 条第四款的触发事实是“无法保证……或者有异议”的析取。
+    两个入口均接受该合成事实；调用处应先用 `unableToGuaranteeOrObjection` 组合两项事实，
+    不得把“有异议”单独当作本款的全部适用范围。 -/
 
-theorem objectionDisclosed_iff (o d : Bool) :
-    objectionDisclosed o d = true ↔ (o = true → d = true) := by
-  cases o <;> cases d <;> simp [objectionDisclosed]
+/-- 第 82 条第四款：“无法保证”或者“有异议”任一成立即进入书面意见程序。 -/
+@[legal_model] def unableToGuaranteeOrObjection (unableToGuarantee hasObjection : Bool) : Bool :=
+  unableToGuarantee || hasObjection
 
-/-- 发行人不予披露的，董事、监事和高级管理人员可以直接申请披露。 -/
-@[legal_model] def directDisclosureApplicationAllowed (objection : Bool) (issuerRefused : Bool) : Bool :=
-  objection && issuerRefused
+theorem unableToGuaranteeOrObjection_iff (u o : Bool) :
+    unableToGuaranteeOrObjection u o = true ↔ u = true ∨ o = true := by
+  simp [unableToGuaranteeOrObjection]
 
-theorem directDisclosureApplicationAllowed_iff (o r : Bool) :
-    directDisclosureApplicationAllowed o r = true ↔ o = true ∧ r = true := by
+/-- 第 82 条第四款：无论触发事实来自无法保证还是有异议，发行人均应披露已提出的书面意见。 -/
+@[legal_model] def objectionDisclosed (unableOrObjection : Bool) (disclosed : Bool) : Bool :=
+  !unableOrObjection || disclosed
+
+theorem objectionDisclosed_iff (unableOrObjection d : Bool) :
+    objectionDisclosed unableOrObjection d = true ↔
+      (unableOrObjection = true → d = true) := by
+  cases unableOrObjection <;> cases d <;> simp [objectionDisclosed]
+
+/-- 发行人不予披露已提出的书面意见时，触发事实成立者可以直接申请披露。 -/
+@[legal_model] def directDisclosureApplicationAllowed
+    (unableOrObjection issuerRefused : Bool) : Bool :=
+  unableOrObjection && issuerRefused
+
+theorem directDisclosureApplicationAllowed_iff (unableOrObjection r : Bool) :
+    directDisclosureApplicationAllowed unableOrObjection r = true ↔
+      unableOrObjection = true ∧ r = true := by
   simp [directDisclosureApplicationAllowed]
+
+/-- 将无法保证与有异议分别取值后，三组触发事实在发行人拒绝披露和正常披露两种情形下
+    同时核验书面意见披露义务与直接申请权限：仅无法保证、仅有异议、两者均无。 -/
+theorem art82p4_trigger_groups :
+    (objectionDisclosed (unableToGuaranteeOrObjection true false) false = false ∧
+      directDisclosureApplicationAllowed (unableToGuaranteeOrObjection true false) true = true) ∧
+    (objectionDisclosed (unableToGuaranteeOrObjection true false) true = true ∧
+      directDisclosureApplicationAllowed (unableToGuaranteeOrObjection true false) false = false) ∧
+    (objectionDisclosed (unableToGuaranteeOrObjection false true) false = false ∧
+      directDisclosureApplicationAllowed (unableToGuaranteeOrObjection false true) true = true) ∧
+    (objectionDisclosed (unableToGuaranteeOrObjection false true) true = true ∧
+      directDisclosureApplicationAllowed (unableToGuaranteeOrObjection false true) false = false) ∧
+    (objectionDisclosed (unableToGuaranteeOrObjection false false) false = true ∧
+      directDisclosureApplicationAllowed (unableToGuaranteeOrObjection false false) true = false) ∧
+    (objectionDisclosed (unableToGuaranteeOrObjection false false) true = true ∧
+      directDisclosureApplicationAllowed (unableToGuaranteeOrObjection false false) false = false) := by
+  decide
 
 /-! ## 第 83 条 公平披露与保密 -/
 
@@ -493,34 +524,35 @@ theorem exchangeDisclosureSupervision_iff (o s : Bool) :
 
 @[legal_model] def moduleJudgments :=
   (
-   disclosureQualityOk,
-   simultaneousDomesticDisclosure,
-   annualReportTimely,
-   interimReportTimely,
-   annualReportAudited,
-   temporaryReportRequired,
-   majorAssetTransaction,
-   majorAssetEncumbrance,
-   directorChangeDisclosureThreshold,
-   controllerNotifyDuty,
-   borrowingOrGuaranteeThreshold,
-   waiverThreshold,
-   majorLossThreshold,
-   bondMajorEventReportRequired,
-   confirmationSigned,
-   boardAndSupervisorConfirm,
-   objectionDisclosed,
-   directDisclosureApplicationAllowed,
-   equalAccessDisclosure,
-   advanceRecipientConfidential,
-   voluntaryDisclosurePermitted,
-   publicCommitmentDisclosed,
-   commitmentBreachLiability,
-   disclosureViolation,
-   jointDisclosureLiability,
-   disclosureLiabilityAttaches,
-   disclosureChannelLawful,
-   exchangeDisclosureSupervision)
+    disclosureQualityOk,
+    simultaneousDomesticDisclosure,
+    annualReportTimely,
+    interimReportTimely,
+    annualReportAudited,
+    temporaryReportRequired,
+    majorAssetTransaction,
+    majorAssetEncumbrance,
+    directorChangeDisclosureThreshold,
+    controllerNotifyDuty,
+    borrowingOrGuaranteeThreshold,
+    waiverThreshold,
+    majorLossThreshold,
+    bondMajorEventReportRequired,
+    confirmationSigned,
+    boardAndSupervisorConfirm,
+    unableToGuaranteeOrObjection,
+    objectionDisclosed,
+    directDisclosureApplicationAllowed,
+    equalAccessDisclosure,
+    advanceRecipientConfidential,
+    voluntaryDisclosurePermitted,
+    publicCommitmentDisclosed,
+    commitmentBreachLiability,
+    disclosureViolation,
+    jointDisclosureLiability,
+    disclosureLiabilityAttaches,
+    disclosureChannelLawful,
+    exchangeDisclosureSupervision)
 
 @[legal_model] def statuteModel :=
   LegalModel.mk

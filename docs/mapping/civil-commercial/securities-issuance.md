@@ -15,7 +15,7 @@
 | 第 10 条：依法承销的股票、可转债或依法实行保荐制度的其他证券应聘请保荐人 | `requiresSponsor` | `requiresSponsor_iff`, `stock_public_underwritten_needs_sponsor`, `bond_public_not_underwritten_no_sponsor` |
 | 第 11、16 条：报送文件清单及保荐时的保荐书 | `allSubmitted`, `art11Complete`, `art16Complete` | `allSubmitted_iff`, `allSubmitted_append`, `allSubmitted_false_cons`, `art11Complete_iff`, `art16Complete_iff` |
 | 第 12 条第 1 款：首次公开发行新股五项条件；第 3 款：存托凭证附加条件 | `IpoConditions`, `ipoEligible`, `cdrEligible` | `ipoEligible_iff`, `ipoEligible_imp`, `ipo_not_eligible_of_missing`, `cdrEligible_iff` |
-| 第 14 条：擅自改变募集资金用途未纠正或未经股东大会认可的不得发行新股 | `mayIssueNewShares` | `mayIssueNewShares_iff`, `unauthorized_uncorrected_bars` |
+| 第 14 条：擅自改变募集资金用途未纠正或者未经股东大会认可的不得发行新股；在擅自改变用途的适用域内，纠正与股东大会认可须同时具备 | `mayIssueNewShares` | `mayIssueNewShares_iff`, `unauthorized_change_allowed_iff`, `unauthorized_uncorrected_bars`, `unauthorized_unapproved_bars` |
 | 第 15 条：公司债券三项条件；最近三年平均可分配利润覆盖一年利息；募集资金用途规则 | `profitCoversInterest`, `BondConditions`, `bondEligible`, `bondFundUseLawful` | `profitCoversInterest_iff`, `bond_profit_boundary`, `bondEligible_iff`, `bondFundUseLawful_iff` |
 | 第 17 条：违约或延迟支付本息继续状态、违规改变募集资金用途的再发行禁止 | `reofferingBarred` | `reofferingBarred_iff`, `reofferingAllowed_iff` |
 | 第 19、20 条：申请文件真实、准确、完整披露 | `issueDisclosureGood` | `issueDisclosureGood_iff` |
