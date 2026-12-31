@@ -2,7 +2,7 @@
 
 模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeSalvage`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeSalvage`。
 
-第九章（第一百八十至二百零一条，22 条）落地 `MaritimeSalvage.lean`（143 条定理），覆盖全部 22 条。
+第九章（第一百八十至二百零一条，22 条）落地 `MaritimeSalvage.lean`（146 条定理），覆盖全部 22 条。
 
 ### 适用范围、用语与排除（第一百八十至一百八十三条）
 
@@ -44,7 +44,15 @@
 
 ### 人命救助、无报酬事由与过失（第一百九十四至一百九十六条）
 
-第一百九十四条：人命救助方对获救人员不得请求酬金（`lifeSalvageFromRescuedPersons = 0`），但可以取得救助款项的合理份额，份额不超过该项救助款项（`lifeSalvageShare`、`life_salvage_share_capped_by_pool`），总额与份额为正时份额为正（`life_salvage_share_positive`）。第一百九十五条：正常履行拖航或者其他服务合同义务的救助无权获得款项，特殊劳务除外（`salvageEligibleByServiceBasis`）；不顾明确、合理拒绝仍救助的无权获得（`salvageEligibleAgainstRefusal`）。第一百九十六条：因救助方过失致救助作业成为必需或者更加困难，或者有欺诈和其他不诚实行为的，应当取消或者减少向救助方支付的救助款项。模型把事由与外部处理决定分开：`SalvageMisconductDecision` 枚举取消与减额（`cancel`/`reduce`），`salvagePaymentAfterSalvorMisconduct misconduct amount decision` 返回 `Option Nat`：无该事由的不减，无论外部决定为何均得原额（`no_salvor_misconduct_payment_intact`）；有该事由且外部决定取消的归零（`salvor_misconduct_cancel_zero`）；有该事由且外部合法减额的得原额减减额（`salvor_misconduct_partial_reduction`），部分减少且减额小于原额时余额为正（`salvor_misconduct_partial_reduction_leaves_balance`）；减额超过原额的无效决定返回 `none` 拒绝而非截断（`salvor_misconduct_excess_reduction_rejected`）；`salvor_misconduct_decision_cases` 汇总有该事由时取消、合法减额与越界拒绝三种情形。算例：原款 1000，过失致救助更困难，外部决定仅减 300 的得 700，外部决定取消的得 0，无事由的维持 1000（`salvor_misconduct_1000_700_0_example`）。本条依第一百八十条第三款属补充性规定（`article_196_default_only`）。
+第一百九十四条：人命救助方对获救人员不得请求酬金（`lifeSalvageFromRescuedPersons = 0`），但可以取得救助款项的合理份额，份额不超过该项救助款项（`lifeSalvageShare`、`life_salvage_share_capped_by_pool`），总额与份额为正时份额为正（`life_salvage_share_positive`）。第一百九十五条：正常履行拖航或者其他服务合同义务的救助无权获得款项，特殊劳务除外（`salvageEligibleByServiceBasis`）；不顾明确、合理拒绝仍救助的无权获得（`salvageEligibleAgainstRefusal`）。
+
+第一百九十六条：因救助方过失致救助作业成为必需或更加困难，或者救助方有欺诈或其他不诚实行为的，应当取消或减少救助款项。本条依第一百八十条第三款属补充性规定（`article_196_default_only`）。`salvagePaymentAfterSalvorMisconduct` 将事由与外部决定 `SalvageMisconductDecision` 分开。无事由时，任何决定均返回 `some amount`（`no_salvor_misconduct_payment_intact`）。有事由时，`salvor_misconduct_decision_cases` 区分以下情形：
+
+- 取消（`.cancel`）返回 `some 0`（`salvor_misconduct_cancel_zero`）。
+- 减少（`.reduce reduction`）要求 `0 < reduction ≤ amount`，返回 `some (amount - reduction)`（`salvor_misconduct_partial_reduction`）。正减额小于原款时仍有余额（`salvor_misconduct_partial_reduction_leaves_balance`）。
+- 零减额和超额减额均返回 `none`（`salvor_misconduct_zero_reduction_rejected`、`salvor_misconduct_excess_reduction_rejected`）。
+
+`salvor_misconduct_payment_strictly_decreases` 证明：事由成立且原款为正时，任何有效结果均严格小于原款。原款 1000 时，减 300 得 700，取消得 0，无事由维持 1000（`salvor_misconduct_1000_700_0_example`）。有事由时，减 0 或 1001 无效，减 1000 得 0（`salvor_misconduct_reduction_boundaries`）。
 
 ### 担保、先行支付与拍卖（第一百九十七至一百九十九条）
 
@@ -75,7 +83,7 @@
 | 获救价值的扣除与排除（第一百九十条） | `salved_value_le_gross`、`more_deductions_less_salved_value` |
 | 特别补偿（第一百九十一条） | `base_special_comp_equals_expense`、`court_maximum_is_twice_expense`、`base_within_environment_effect`、`environment_effect_within_court_maximum`、`special_comp_tier_example`、`special_comp_only_when_exceeds_reward`、`special_comp_payment_is_difference`、`special_comp_payment_le_special`、`total_payment_equals_max_with_effect`、`effective_payment_at_least_reward`、`no_effect_payment_only_special`、`environmental_salvage_no_effect_pays_expense`、`salvor_fault_may_reduce_special_comp`、`salvor_fault_may_forfeit_all_special_comp`、`no_fault_special_comp_intact`、`owner_keeps_recourse_right` |
 | 报酬的承担与多个救助方（第一百九十二、一百九十三条） | `apportion_by_value_conserves`、`value_share_200_of_1000`、`value_share_800_of_1000`、`value_shares_sum_to_reward`、`agreed_multi_salvor_reward_controls`、`no_agreement_court_or_arbitration` |
-| 人命救助、无报酬事由与过失（第一百九十四至一百九十六条） | `life_salvage_share_capped_by_pool`、`life_salvage_share_positive`、`article_196_default_only`、`no_salvor_misconduct_payment_intact`、`salvor_misconduct_cancel_zero`、`salvor_misconduct_partial_reduction`、`salvor_misconduct_partial_reduction_leaves_balance`、`salvor_misconduct_excess_reduction_rejected`、`salvor_misconduct_decision_cases`、`salvor_misconduct_1000_700_0_example` |
+| 人命救助、无报酬事由与过失（第一百九十四至一百九十六条） | `life_salvage_share_capped_by_pool`、`life_salvage_share_positive`、`article_196_default_only`、`no_salvor_misconduct_payment_intact`、`salvor_misconduct_cancel_zero`、`salvor_misconduct_zero_reduction_rejected`、`salvor_misconduct_partial_reduction`、`salvor_misconduct_partial_reduction_leaves_balance`、`salvor_misconduct_excess_reduction_rejected`、`salvor_misconduct_decision_cases`、`salvor_misconduct_payment_strictly_decreases`、`salvor_misconduct_reduction_boundaries`、`salvor_misconduct_1000_700_0_example` |
 | 担保、先行支付与拍卖（第一百九十七至一百九十九条） | `removal_without_security_or_consent_prohibited`、`removal_with_security_allowed`、`removal_with_consent_allowed`、`interim_payment_reduces_security`、`more_interim_payment_less_security`、`auction_not_before_ninety_days`、`auction_at_ninety_days`、`no_auction_after_payment_or_security`、`auction_proceeds_conserved`、`surplus_refunded_to_salvee`、`salvor_recovers_shortfall`、`no_shortfall_when_proceeds_sufficient`、`escheat_not_before_one_year`、`escheat_after_one_year_unclaimed`、`claimed_property_not_escheated` |
 | 同一所有人的船舶与国家主管机关（第二百、二百零一条） | `same_owner_ships_salvage_covered`、`different_owner_ships_salvage_covered`、`state_authority_salvage_covered`、`non_state_authority_operation_outside_article_201` |
 | 发现的待补解释空白（均不作立法技术瑕疵） | `cap_readings_differ`、`apportion_rounding_shortfall`、`auction_start_date_readings_differ`、`special_service_classification_changes_eligibility` |
@@ -84,7 +92,7 @@
 
 | 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
 |---|---|---|---|---|
-| `MaritimeSalvage.lean` | `maritime_law` | 2025-10-28 | 第 180 至 201 条 | 143 |
+| `MaritimeSalvage.lean` | `maritime_law` | 2025-10-28 | 第 180 至 201 条 | 146 |
 
 主法源取第一百八十八条（无效果无报酬），其余二十一条以 `supporting` 登记；`moduleJudgments` 登记 56 项实质判断，`statuteModel` 的模型值即该元组，故法源与判断闭合于同一依赖闭包。
 

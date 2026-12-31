@@ -51,7 +51,7 @@ import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore
 3. **过失与不诚实（第一百九十六条）**：有该条事由的，应当取消或者减少向救助方支付的救助款项
    （`salvagePaymentAfterSalvorMisconduct`）。模型把「事由」（过失、欺诈或者其他不诚实行为）
    与「外部处理决定」（取消或者合法减额）分开：无该事由的不减；有该事由的，外部决定取消的归零，
-   决定部分减少的保留余额，减额超过原款属无效决定并以 `none` 拒绝；外部决定不由本条固定数额。
+   减额须为正且不超过原款，零减额或超额减额均返回 `none`；本条不规定固定减额。
    依第一百八十条第三款，本条不属于第一百八十五至第一百八十七条的强制例外，仅在救助合同没有约定
    或者没有不同约定时适用。
 
@@ -85,7 +85,7 @@ import CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore
 ## 六、建模口径
 
 1. 金额以自然数记录，不指定单位；比例为整数百分比，除法为 `Nat` 整除并按条文保留基础与上限档。
-   第一百九十六条的救助款项以 `Option Nat` 承载：合法处理决定返回 `some`，减额超过原款的无效决定返回 `none`。
+   第一百九十六条的救助款项以 `Option Nat` 承载：有事由时，零减额或超额减额返回 `none`，其余情形返回 `some`。
 2. 「有效果」「危险」「生态环境损害危险」「显失公平」「明显过高或者过低」「合理」等事实与价值判断
    属外部事实，以布尔项或者外部输入记录。
 3. 第 189 条第二款的报酬上限只约束「救助报酬」，不约束第 191 条的「特别补偿」；后者以获救价值
@@ -876,7 +876,7 @@ theorem special_service_classification_changes_eligibility :
 inductive SalvageMisconductDecision where
   /-- 取消向救助方支付的救助款项。 -/
   | cancel
-  /-- 减少向救助方支付的救助款项，减额为外部处理决定确定的数额。 -/
+  /-- 外部决定的减额；适用第一百九十六条时由支付函数核验减额为正且不超过原款。 -/
   | reduce (amount : Nat)
   deriving DecidableEq, Repr
 
@@ -885,8 +885,8 @@ inductive SalvageMisconductDecision where
     （过失、欺诈或者其他不诚实行为）是否成立；取消还是减少、减少多少，是外部处理决定
     `decision`，由法院或者仲裁机构依法作出，本条不指定固定减额或者固定比例。
     无该事由的，不减救助款项（无论外部决定为何，返回 `some amount`）。有该事由的：
-    外部决定取消的归零；外部决定减少的，减额不超过原额的返还有效余额；减额超过原额属无效
-    处理决定，返回 `none` 拒绝，不以自然数截断为 0。本条依第一百八十条第三款属补充性规定，
+    外部决定取消的归零；外部决定减少的，减额须为正且不超过原额。零减额不能落实减少，
+    超额减额会导致自然数减法截断，二者均返回 `none`。本条依第一百八十条第三款属补充性规定，
     仅在救助合同没有约定或者没有不同约定时适用（`chapterRuleEffective`）。 -/
 @[legal_model]
 def salvagePaymentAfterSalvorMisconduct (misconduct : Bool) (amount : Nat)
@@ -895,7 +895,7 @@ def salvagePaymentAfterSalvorMisconduct (misconduct : Bool) (amount : Nat)
     match decision with
     | .cancel => some 0
     | .reduce reduction =>
-        if reduction ≤ amount then some (amount - reduction) else none
+        if 0 < reduction ∧ reduction ≤ amount then some (amount - reduction) else none
   else
     some amount
 
@@ -918,20 +918,26 @@ theorem salvor_misconduct_cancel_zero (amount : Nat) :
   unfold salvagePaymentAfterSalvorMisconduct
   simp
 
-/-- 有该条事由且外部决定在合法范围内减少的，余款为原额减减额。 -/
-theorem salvor_misconduct_partial_reduction (amount reduction : Nat) (h : reduction ≤ amount) :
+/-- 有该条事由时，零减额不能落实减少，对任何原额均无效。 -/
+theorem salvor_misconduct_zero_reduction_rejected (amount : Nat) :
+    salvagePaymentAfterSalvorMisconduct true amount (.reduce 0) = none := by
+  simp [salvagePaymentAfterSalvorMisconduct]
+
+/-- 有该条事由时，正减额不超过原额的，余款为原额扣除减额后的数额。 -/
+theorem salvor_misconduct_partial_reduction (amount reduction : Nat)
+    (hpos : 0 < reduction) (hle : reduction ≤ amount) :
     salvagePaymentAfterSalvorMisconduct true amount (.reduce reduction) =
       some (amount - reduction) := by
-  unfold salvagePaymentAfterSalvorMisconduct
-  simp [h]
+  simp [salvagePaymentAfterSalvorMisconduct, hpos, hle]
 
-/-- 有该条事由且外部决定部分减少、减额小于原额的，余额为正（仍有余额）。 -/
+/-- 有该条事由且正减额小于原额的，余额为正。 -/
 theorem salvor_misconduct_partial_reduction_leaves_balance (amount reduction : Nat)
-    (h : reduction ≤ amount) (hpos : reduction < amount) :
+    (hpos : 0 < reduction) (hlt : reduction < amount) :
     ∃ remaining, salvagePaymentAfterSalvorMisconduct true amount (.reduce reduction) =
         some remaining ∧ 0 < remaining := by
-  refine ⟨amount - reduction, salvor_misconduct_partial_reduction amount reduction h, ?_⟩
-  omega
+  exact ⟨amount - reduction,
+    salvor_misconduct_partial_reduction amount reduction hpos (Nat.le_of_lt hlt),
+    Nat.sub_pos_of_lt hlt⟩
 
 /-- 减额超过原额的，属无效外部处理决定，模型返回 `none` 拒绝，而非截断为 0。 -/
 theorem salvor_misconduct_excess_reduction_rejected (amount reduction : Nat)
@@ -941,17 +947,42 @@ theorem salvor_misconduct_excess_reduction_rejected (amount reduction : Nat)
   have h' : ¬ reduction ≤ amount := by omega
   simp [h']
 
-/-- 有该条事由时外部处理决定的全体情形：取消归零；合法减额得原额减减额；越界减额拒绝。 -/
+/-- 有该条事由时，取消归零；减额为零或超过原额均拒绝，其余减额按实扣减。 -/
 theorem salvor_misconduct_decision_cases (amount : Nat) :
     salvagePaymentAfterSalvorMisconduct true amount .cancel = some 0 ∧
-      (∀ reduction, reduction ≤ amount →
+      salvagePaymentAfterSalvorMisconduct true amount (.reduce 0) = none ∧
+      (∀ reduction, 0 < reduction → reduction ≤ amount →
         salvagePaymentAfterSalvorMisconduct true amount (.reduce reduction) =
           some (amount - reduction)) ∧
       (∀ reduction, amount < reduction →
         salvagePaymentAfterSalvorMisconduct true amount (.reduce reduction) = none) :=
-  ⟨salvor_misconduct_cancel_zero amount,
-    fun _ h => salvor_misconduct_partial_reduction amount _ h,
-    fun _ h => salvor_misconduct_excess_reduction_rejected amount _ h⟩
+  ⟨salvor_misconduct_cancel_zero amount, salvor_misconduct_zero_reduction_rejected amount,
+    salvor_misconduct_partial_reduction amount, salvor_misconduct_excess_reduction_rejected amount⟩
+
+/-- 有该条事由且原款为正时，取消或减少所得的任何有效支付结果均严格小于原款。 -/
+theorem salvor_misconduct_payment_strictly_decreases (amount remaining : Nat)
+    (decision : SalvageMisconductDecision) (hpos : 0 < amount)
+    (h : salvagePaymentAfterSalvorMisconduct true amount decision = some remaining) :
+    remaining < amount := by
+  cases decision with
+  | cancel =>
+      rw [salvor_misconduct_cancel_zero] at h
+      cases h
+      exact hpos
+  | reduce reduction =>
+      by_cases hv : 0 < reduction ∧ reduction ≤ amount
+      · rw [salvor_misconduct_partial_reduction amount reduction hv.1 hv.2] at h
+        cases h
+        exact Nat.sub_lt hpos hv.1
+      · simp [salvagePaymentAfterSalvorMisconduct, hv] at h
+
+/-- 原款 1000 时对照零减额、全额扣减及超额减额；无事由时零减额也不改变原款。 -/
+theorem salvor_misconduct_reduction_boundaries :
+    salvagePaymentAfterSalvorMisconduct true 1000 (.reduce 0) = none ∧
+      salvagePaymentAfterSalvorMisconduct true 1000 (.reduce 1000) = some 0 ∧
+      salvagePaymentAfterSalvorMisconduct true 1000 (.reduce 1001) = none ∧
+      salvagePaymentAfterSalvorMisconduct false 1000 (.reduce 0) = some 1000 := by
+  decide
 
 /-- 评审算例：原款 1000，过失致救助更困难；外部依法决定仅减 300 的余 700，决定取消的归零；
     无该事由的不减，维持 1000（1000、700、0 三个结果由此区分）。 -/
@@ -1300,7 +1331,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
 @[legal_model] def statuteModel :=
   LegalModel.mk
     { source := statuteText, methods := [.literal, .systematic]
-      conclusion := "本模块核验海商法第九章海难救助（第一百八十至二百零一条）：适用水域与非军事非政府公务船艇的扩展，强制条款与补充性条款的区分，财产与救助款项的定义，平台排除，船长人命救助义务，救助合同成立与代表权限，撤销变更事由，救助方与被救助方义务，无效果无报酬（effectAchieved 以获救价值为正为判据），十项报酬因素与 reward ≤ salvedValue，获救价值扣除与排除，特别补偿三档（100%/130%/200%）及其差额支付，按获救价值比例承担，多救助方协商，人命救助份额，无报酬事由，过失或者不诚实事由成立时由外部处理决定取消或者减少救助款项（取消归零、部分减少保留余额、减额超过原额以 none 拒绝、无该事由不减；原款 1000 时减 300 得 700、取消得 0、无事由维持 1000；依第180条第3款为补充性规定），担保与不移走，先行支付扣减担保，九十日强制拍卖与一年无人认领归国家所有，同一所有人船舶救助与国家主管机关救助作业的适用"
+      conclusion := "本模块核验海商法第九章海难救助（第一百八十至二百零一条）：适用水域与非军事非政府公务船艇的扩展，强制条款与补充性条款的区分，财产与救助款项的定义，平台排除，船长人命救助义务，救助合同成立与代表权限，撤销变更事由，救助方与被救助方义务，无效果无报酬（effectAchieved 以获救价值为正为判据），十项报酬因素与 reward ≤ salvedValue，获救价值扣除与排除，特别补偿三档（100%/130%/200%）及其差额支付，按获救价值比例承担，多救助方协商，人命救助份额，无报酬事由，过失或者不诚实事由成立时由外部处理决定取消或者减少救助款项（取消归零、零减额或超额减额以 none 拒绝、原款为正时有效结果严格小于原款、无该事由不减；原款 1000 时减 300 得 700、取消得 0、无事由维持 1000；依第180条第3款为补充性规定），担保与不移走，先行支付扣减担保，九十日强制拍卖与一年无人认领归国家所有，同一所有人船舶救助与国家主管机关救助作业的适用"
       scopeNote := "覆盖第一百八十至二百零一条共 22 条。第一百八十二条排除已就位的海底矿物资源作业平台与移动式近海钻井装置；第一百八十九条的报酬上限只约束救助报酬，不约束第一百九十一条的特别补偿；第 199 条一年的期间以 365 日近似；救助作业的危险、效果、生态环境损害危险、显失公平、明显过高或者过低与合理份额等属外部事实"
       supporting :=
         [⟨statuteText180, .relatedProvision, "第一百八十条提供适用水域、非军事非政府公务船艇扩展与补充性规定"⟩,
@@ -1324,7 +1355,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
          ⟨statuteText199, .relatedProvision, "第一百九十九条提供九十日强制拍卖、提前拍卖、价款分配、退还、无人认领归国家所有与不足追偿"⟩,
          ⟨statuteText200, .relatedProvision, "第二百条提供同一船舶所有人的船舶之间救助适用本章"⟩,
          ⟨statuteText201, .relatedProvision, "第二百零一条提供国家有关主管机关从事或者控制的救助作业适用本章"⟩]
-      assumptions := ["金额以同一计量单位的自然数记录，比例为整数百分比，除法为 Nat 整除", "effectAchieved 以获救价值大于零为判据，全部获救与部分获救均属取得效果", "第 196 条把救助方过失、欺诈或者其他不诚实行为的事由与外部处理决定（取消或者合法减额）分开；减额超过原款属无效决定，返回 none 拒绝而非截断；该条依第 180 条第三款属补充性规定", "第 191 条「增加部分不得超过救助费用的百分之一百」采用总上限 200% 的读法，另一读法（合计 230%）登记为解释争议", "第 199 条的一年以 365 日近似，九十日期间起算点保留为解释空白", "第 189 条第二款的报酬上限只约束救助报酬，不约束第 191 条的特别补偿", "第 191 条第二款的裁量增加需由法院或者仲裁机构认为适当，本模型只记录三档上限"]
+      assumptions := ["金额以同一计量单位的自然数记录，比例为整数百分比，除法为 Nat 整除", "effectAchieved 以获救价值大于零为判据，全部获救与部分获救均属取得效果", "第 196 条把救助方过失、欺诈或者其他不诚实行为的事由与外部处理决定（取消或者合法减额）分开；有事由时减额须为正且不超过原款，否则返回 none；该条依第 180 条第三款属补充性规定", "第 191 条「增加部分不得超过救助费用的百分之一百」采用总上限 200% 的读法，另一读法（合计 230%）登记为解释争议", "第 199 条的一年以 365 日近似，九十日期间起算点保留为解释空白", "第 189 条第二款的报酬上限只约束救助报酬，不约束第 191 条的特别补偿", "第 191 条第二款的裁量增加需由法院或者仲裁机构认为适当，本模型只记录三档上限"]
       externalFacts := ["是否在海上或者与海相通的可航水域内、是否对遇险的船舶或者其他财产进行救助", "船艇是否用于军事或者政府公务", "财产是否永久地或者有意地依附于岸线、是否有风险的运费", "平台或者移动式近海钻井装置是否已经就位、是否从事海底矿物资源勘探、开发或者生产", "是否严重危及本船和船上人员安全", "是否达成救助协议、行为人为船长还是船舶所有人", "是否存在胁迫或者危险影响、条款是否显失公平、救助款项是否明显过高或者过低", "各项救助义务是否履行、被救助方的要求是否合理", "是否取得效果、获救价值与各项获救价值、各所有人身份", "十项报酬因素的具体事实与救助费用数额", "是否构成生态环境损害危险、是否取得防止或者减少生态环境损害的效果", "救助方是否有过失、是否有欺诈或者其他不诚实行为，以及法院或者仲裁机构对外部处理决定的裁量（取消或者减少多少）", "救助合同是否有约定或者不同约定", "是否属于正常履行拖航或者其他服务合同义务、是否提供特殊劳务", "是否明确、合理地拒绝救助", "是否提出担保要求、是否提供满意担保、是否同意移走", "是否裁定先行支付及金额", "获救是否满九十日、是否支付或者提供担保、是否无法保管、不易保管或者保管费用可能超过价值", "拍卖费用、拍卖所得价款、是否退还、是否无人认领满一年", "船舶是否属于同一所有人、是否由国家有关主管机关从事或者控制"]
       }
     moduleJudgments

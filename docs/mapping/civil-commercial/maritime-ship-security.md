@@ -2,7 +2,14 @@
 
 模块 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore`、`CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity`，命名空间 `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore`、`CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity`。
 
-第十一章之外，海商法对同一船舶上竞合的担保物权给了三条各自独立的顺位规则：第十九条给抵押权内部的三段秩序，第二十三条给优先权内部的两层秩序，第三十条第三款只给一句相对位次。三条拼起来才是完整的受偿序。本批落地 `MaritimeCore.lean`（共享内核，30 条定理）与 `MaritimeShipSecurity.lean`（船舶物权，73 条定理）。
+第十一章之外，海商法对同一船舶上竞合的担保物权给了三条各自独立的顺位规则：第十九条给抵押权内部的三段秩序，第二十三条给优先权内部的两层秩序，第三十条第三款只给一句相对位次。三条拼起来才是完整的受偿序。本批落地 `MaritimeCore.lean`（共享内核，30 条定理）与 `MaritimeShipSecurity.lean`（船舶物权，77 条定理）。
+
+### 共有船舶设立抵押权的同意门槛（第 16 条）
+
+共有人没有另行约定时，`mortgageConsentOk` 按共有形态选用门槛。按份共有看同意份额，共同共有看同意人数。同为三人中两人同意，若三人等份持有，按份共有达标，共同共有未达标（`by_shares_need_not_be_unanimous`）。
+
+- 按份共有：`bySharesConsentOk` 要求 `0 < approvedDen` 且 `2 * approvedDen ≤ 3 * approvedNum`（`by_shares_consent_iff`）。同意份额为三分之一或二分之一均不通过，恰好三分之二通过。分母为零时，无论分子为何均返回 `false`（`by_shares_zero_denominator_fails`）。
+- 共同共有：`jointConsentOk` 要求 `0 < total` 且 `approved = total`（`joint_consent_iff`）。全体同意才通过，少一人即不通过。总人数为零时无法确认全体同意，返回 `false`（`joint_no_owner_fails`）。
 
 ### 四类担保物权的受偿全序
 
@@ -54,6 +61,7 @@
 
 | 专题节 | 定理 |
 |---|---|
+| 共有船舶设立抵押权的同意门槛（第 16 条） | `by_shares_consent_iff`、`by_shares_zero_denominator_fails`、`one_third_approval_fails`、`exactly_two_thirds_passes`、`half_fails`、`joint_consent_iff`、`joint_no_owner_fails`、`joint_requires_all`、`joint_missing_one_fails`、`by_shares_need_not_be_unanimous` |
 | 四类担保物权的受偿全序 | `security_precedes_irrefl`、`security_precedes_asymm`、`security_precedes_trans`、`security_precedes_total`、`security_comparable`、`security_strict_total`、`four_kind_order`、`maritime_lien_first`、`ship_lien_between`、`registered_before_unregistered_kind` |
 | 第四类不是排序，是同顺位内的比例分配 | `unregistered_no_priority`、`unregistered_shares_ignore_time` |
 | 层内还要再排序：秩 × 时间 | `key_class_dominates_time`、`key_same_class_uses_time`、`key_precedes_total` |
@@ -68,7 +76,7 @@
 | 模块 | 法源编号 | 版本 | 登记条文 | 定理数 |
 |---|---|---|---|---|
 | `MaritimeCore.lean` | `maritime_law` | 2025-10-28 | 第 19、23、28、30、306 条 | 30 |
-| `MaritimeShipSecurity.lean` | `maritime_law` | 2025-10-28 | 第 12、16、17、18、19、20、22、23、24、25、27、28、30、31、32 条 | 73 |
+| `MaritimeShipSecurity.lean` | `maritime_law` | 2025-10-28 | 第 12、16、17、18、19、20、22、23、24、25、27、28、30、31、32 条 | 77 |
 
 `MaritimeCore` 以第三百零六条为主法源，第 19、23、28、30 条以 `supporting` 登记；`MaritimeShipSecurity` 以第十九条为主法源，其余十四条以 `supporting` 登记。两个模块的 `moduleJudgments` 分别登记 9 项与 34 项实质判断，`statuteModel` 的模型值就是该元组，故法源与判断闭合于同一依赖闭包。
 

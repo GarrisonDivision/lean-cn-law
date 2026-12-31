@@ -2,7 +2,14 @@
 
 Modules `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore` and `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity`, namespaces `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeCore` and `CnLaw.Semantics.CivilCommercial.Maritime.MaritimeShipSecurity`.
 
-Apart from Chapter XI, the Maritime Law gives three independent ranking rules for security interests competing over one ship: Article 19 for mortgages, Article 23 for maritime liens, and Article 30(3) for possessory liens. Only the three together yield the complete order of payment. This batch lands `MaritimeCore.lean` (shared kernel, 30 theorems) and `MaritimeShipSecurity.lean` (ship security interests, 73 theorems).
+Apart from Chapter XI, the Maritime Law gives three independent ranking rules for security interests competing over one ship: Article 19 for mortgages, Article 23 for maritime liens, and Article 30(3) for possessory liens. Only the three together yield the complete order of payment. This batch lands `MaritimeCore.lean` (shared kernel, 30 theorems) and `MaritimeShipSecurity.lean` (ship security interests, 77 theorems).
+
+### Consent to mortgage a co-owned ship (Article 16)
+
+Unless the co-owners agree otherwise, `mortgageConsentOk` selects the threshold by form of ownership. If two of three owners consent, they meet the threshold for ownership in equal shares but fall short of unanimity for joint ownership (`by_shares_need_not_be_unanimous`).
+
+- Ownership by shares: `bySharesConsentOk` requires `0 < approvedDen` and `2 * approvedDen ≤ 3 * approvedNum` (`by_shares_consent_iff`). One third and one half fall short; exactly two thirds suffices. A zero denominator returns `false` for every numerator (`by_shares_zero_denominator_fails`).
+- Joint ownership: `jointConsentOk` requires `0 < total` and `approved = total` (`joint_consent_iff`). All owners must consent; one missing consent defeats the application. A count of zero owners cannot establish unanimity and returns `false` (`joint_no_owner_fails`).
 
 ### Total order over the four kinds of security interest
 
@@ -54,6 +61,7 @@ The most substantive period result is `bar_on_suspension_is_effective`: were sus
 
 | Section | Theorems |
 |---|---|
+| Consent to mortgage a co-owned ship (Article 16) | `by_shares_consent_iff`, `by_shares_zero_denominator_fails`, `one_third_approval_fails`, `exactly_two_thirds_passes`, `half_fails`, `joint_consent_iff`, `joint_no_owner_fails`, `joint_requires_all`, `joint_missing_one_fails`, `by_shares_need_not_be_unanimous` |
 | Total order over the four kinds of security interest | `security_precedes_irrefl`, `security_precedes_asymm`, `security_precedes_trans`, `security_precedes_total`, `security_comparable`, `security_strict_total`, `four_kind_order`, `maritime_lien_first`, `ship_lien_between`, `registered_before_unregistered_kind` |
 | The fourth kind is not ranked; it shares pro rata | `unregistered_no_priority`, `unregistered_shares_ignore_time` |
 | Within a layer, time orders again | `key_class_dominates_time`, `key_same_class_uses_time`, `key_precedes_total` |
@@ -68,7 +76,7 @@ The most substantive period result is `bar_on_suspension_is_effective`: were sus
 | Module | Law identity | Edition | Registered provisions | Theorems |
 |---|---|---|---|---|
 | `MaritimeCore.lean` | `maritime_law` | 2025-10-28 | Articles 19, 23, 28, 30, 306 | 30 |
-| `MaritimeShipSecurity.lean` | `maritime_law` | 2025-10-28 | Articles 12, 16, 17, 18, 19, 20, 22, 23, 24, 25, 27, 28, 30, 31, 32 | 73 |
+| `MaritimeShipSecurity.lean` | `maritime_law` | 2025-10-28 | Articles 12, 16, 17, 18, 19, 20, 22, 23, 24, 25, 27, 28, 30, 31, 32 | 77 |
 
 `MaritimeCore` takes Article 306 as primary source and Articles 19, 23, 28, 30 as `supporting`; `MaritimeShipSecurity` takes Article 19 as primary and the other fourteen as `supporting`. Their `moduleJudgments` register 9 and 34 substantive judgments respectively, and the model value of `statuteModel` is exactly that tuple, so source and judgments close over one dependency closure.
 

@@ -118,15 +118,25 @@ theorem subrogation_partial (i c : Nat) : subrogatedProceeds i c 0 = i + c := by
 
 /-! ### 共有船舶抵押的表决门槛（第十六条） -/
 
-/-- 第十六条第一项：按份共有的船舶设立抵押权，须取得持有三分之二以上份额的共有人
-同意。「三分之二以上」含三分之二本身，用交叉相乘避免分数。 -/
+/-- 第十六条第一项：共有人无另行约定时，按份共有的船舶设立抵押权，须取得持有三分之二
+以上份额的共有人同意。分母为正才可交叉相乘判断；零分母无法确认达标，返回 `false`。 -/
 @[legal_model]
 def bySharesConsentOk (approvedNum approvedDen : Nat) : Bool :=
-  decide (2 * approvedDen ≤ 3 * approvedNum)
+  decide (0 < approvedDen ∧ 2 * approvedDen ≤ 3 * approvedNum)
 
-/-- 恰好三分之一反对即不足三分之二：反对份额为 1/3 时不通过。 -/
-theorem one_third_opposition_fails : bySharesConsentOk 2 3 = true := by
-  unfold bySharesConsentOk
+/-- 按份共有的判据：分母为正且同意份额达到三分之二。 -/
+theorem by_shares_consent_iff (approvedNum approvedDen : Nat) :
+    bySharesConsentOk approvedNum approvedDen = true ↔
+      0 < approvedDen ∧ 2 * approvedDen ≤ 3 * approvedNum := by
+  simp [bySharesConsentOk]
+
+/-- 分母为零时，无论同意份额的分子为何，均不能认定达标。 -/
+theorem by_shares_zero_denominator_fails (approvedNum : Nat) :
+    bySharesConsentOk approvedNum 0 = false := by
+  simp [bySharesConsentOk]
+
+/-- 同意份额仅为三分之一，低于三分之二的门槛。 -/
+theorem one_third_approval_fails : bySharesConsentOk 1 3 = false := by
   decide
 
 /-- 恰好三分之二同意即通过：门槛是「三分之二以上」而不是「超过三分之二」。 -/
@@ -139,21 +149,28 @@ theorem half_fails : bySharesConsentOk 1 2 = false := by
   unfold bySharesConsentOk
   decide
 
-/-- 第十六条第二项：共同共有的船舶设立抵押权，须取得全体共有人同意。 -/
+/-- 第十六条第二项：共有人无另行约定时，共同共有的船舶设立抵押权，须取得全体共有人
+同意。共有人总数为零时无法确认全体同意，返回 `false`。 -/
 @[legal_model]
-def jointConsentOk (approved total : Nat) : Bool := decide (approved = total)
+def jointConsentOk (approved total : Nat) : Bool := decide (0 < total ∧ approved = total)
 
-/-- 全体同意才通过。 -/
-theorem joint_requires_all (total : Nat) : jointConsentOk total total = true := by
-  unfold jointConsentOk
-  exact decide_eq_true rfl
+/-- 共同共有的判据：共有人总数为正且同意人数等于总数。 -/
+theorem joint_consent_iff (approved total : Nat) :
+    jointConsentOk approved total = true ↔ 0 < total ∧ approved = total := by
+  simp [jointConsentOk]
+
+/-- 零共有人时，即使记录的同意人数也为零，仍不能认定全体同意。 -/
+theorem joint_no_owner_fails (approved : Nat) : jointConsentOk approved 0 = false := by
+  simp [jointConsentOk]
+
+/-- 共有人总数为正时，全体同意即通过。 -/
+theorem joint_requires_all (total : Nat) (h : 0 < total) : jointConsentOk total total = true :=
+  (joint_consent_iff total total).2 ⟨h, rfl⟩
 
 /-- 缺一名共有人同意即不通过：共同共有没有多数决。 -/
 theorem joint_missing_one_fails (total : Nat) (h : 0 < total) :
     jointConsentOk (total - 1) total = false := by
-  unfold jointConsentOk
-  rw [decide_eq_false_iff_not]
-  omega
+  simp [jointConsentOk, h, show total - 1 ≠ total by omega]
 
 /-- 第十六条的两种共有形态共用一条判据：按份共有按份额门槛，共同共有按人数门槛。 -/
 @[legal_model]
@@ -185,8 +202,7 @@ def mortgagePriority (a b : MortgageState) : Bool :=
 
 /-- 没有抵押权先于自己。 -/
 theorem mortgage_priority_irrefl (a : MortgageState) : mortgagePriority a a = false := by
-  unfold mortgagePriority
-  cases ha : a.registered <;> simp [ha, Nat.lt_irrefl]
+  simp [mortgagePriority, Nat.lt_irrefl]
 
 /-- 「先于受偿」是反对称的。 -/
 theorem mortgage_priority_asymm (a b : MortgageState) (h : mortgagePriority a b = true) :
@@ -257,7 +273,7 @@ def unregisteredMortgageNumerator (poolFen amountFen : Nat) : Nat := poolFen * a
 /-- 未登记抵押权之间按债权比例分配，与登记时间无关：同一组债权的分子不因登记时间
 不同而改变。 -/
 theorem unregistered_shares_ignore_time (poolFen t₁ t₂ : Nat) (a b : MortgageState)
-    (ha : a.registeredAt = t₁) (hb : b.registeredAt = t₂) :
+    (_ha : a.registeredAt = t₁) (_hb : b.registeredAt = t₂) :
     unregisteredMortgageNumerator poolFen a.amountFen +
         unregisteredMortgageNumerator poolFen b.amountFen =
       poolFen * (a.amountFen + b.amountFen) := by
@@ -915,7 +931,7 @@ open CnLaw CnLaw.LegalModel CnLaw.LawSource
          ⟨statuteText30, .relatedProvision, "第三十条提供留置权的定义、占有消灭与位次"⟩,
          ⟨statuteText31, .relatedProvision, "第三十一条提供留置满六十日的处置条件"⟩,
          ⟨statuteText32, .relatedProvision, "第三十二条提供留置权在司法拍卖中的存续"⟩]
-      assumptions := ["金额一律以「分」为单位的自然数记录", "比例以分子／分母保存精确整数，不做除法", "时间以整数序数记录先后，不绑定日历", "登记时间相同的情形按解释空白登记，不预设先后"]
+      assumptions := ["金额一律以「分」为单位的自然数记录", "比例以分子／分母保存精确整数，不做除法", "第十六条采用共有人无另行约定时的门槛；按份共有分母为零或共同共有人数为零均无法确认达标，返回 false", "时间以整数序数记录先后，不绑定日历", "登记时间相同的情形按解释空白登记，不预设先后"]
       externalFacts := ["各抵押权的登记状态与登记时间", "各担保债权的数额", "各项海事请求的发生时点", "船舶是否被法院扣押、拍卖或者变卖", "船舶是否已取得民事责任保险或者相应财务保证", "共有船舶的份额分布与共有人同意情况"] }
     moduleJudgments
 
