@@ -190,6 +190,12 @@ theorem pre_tax_only_for_employer_contribution :
       preTaxDeductible .memberDues = false := by
   decide
 
+/-- 对五项经费来源逐项刻画：税前列支当且仅为第二项拨缴经费。
+    本接口只接收已核定属于企业、事业单位或社会组织的场景；不裁断其他税法依据。 -/
+theorem preTaxDeductible_iff (s : FundingSource) :
+    preTaxDeductible s = true ↔ s = .employerTwoPercent := by
+  cases s <;> decide
+
 /-! ## 五、第四十五条：经费管理的四要件 -/
 
 /-- 第四十五条要求的四项制度要件。 -/

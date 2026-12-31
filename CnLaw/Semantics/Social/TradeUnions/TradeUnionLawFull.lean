@@ -233,6 +233,15 @@ def fullTimeChairAllowed (staff : Nat) (unionEstablished : Bool) : Prop :=
 /-- 恰满二百人且已建会时，规模条件成立。 -/
 theorem chair_at_200 : fullTimeChairAllowed 200 true := ⟨rfl, by decide⟩
 
+/-- 对任意职工人数与建会状态，第十四条的授权恰由已建会且职工数达到二百人构成。 -/
+theorem full_time_chair_allowed_iff (staff : Nat) (established : Bool) :
+    fullTimeChairAllowed staff established ↔ established = true ∧ 200 ≤ staff := by
+  simp [fullTimeChairAllowed, fullTimeChairStaffThreshold]
+
+/-- 二百零一名职工且已建会时同样达标，说明二百人以上没有上界。 -/
+theorem chair_at_201 : fullTimeChairAllowed 201 true := by
+  exact (full_time_chair_allowed_iff 201 true).2 ⟨rfl, by decide⟩
+
 /-- 一百九十九人不满足规模条件。 -/
 theorem chair_not_at_199 : ¬ fullTimeChairAllowed 199 true := by
   intro h

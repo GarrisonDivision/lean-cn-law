@@ -19,13 +19,13 @@
 | `Remedies.lean` | 第 53 条第（一）（二）项（责令恢复工作与年收入二倍赔偿） |
 | 本模块 | 第 14、16、17、18 条第 2 款、19、38、41、51、55 条及全法结构 |
 
-上述五个模块只导入 `CnLaw.Kernel.Basic`，条号此前仅由文件头注释声明。本模块用骨架的款数与项数把定位钉成可核验事实：第 11 条五款且带裁量标记（`committee_module_article_shape`）、第 18 与 52 条各两款（`transfer_module_article_shape`）、第 43 条三款且第一款下五项（`funds_module_article_shape`）、第 44 条单款带裁量标记（`payment_order_module_article_shape`）、第 53 条单款下两项（`remedies_module_article_shape`）。六个被覆盖条号分处第二、五、六章（`covered_articles_chapters`），其余 52 条尚无专题语义模型（`uncovered_article_count`）。
+这五个模块的导入情况并不相同：`Committee.lean`、`Funds.lean` 导入 `CnLaw.Kernel.Basic`，`Remedies.lean` 导入 `Std`，`Transfer.lean`、`PaymentOrder.lean` 没有导入语句。条号此前仅由文件头注释声明。本模块用骨架的款数与项数把定位钉成可核验事实：第 11 条五款且带裁量标记（`committee_module_article_shape`）、第 18 与 52 条各两款（`transfer_module_article_shape`）、第 43 条三款且第一款下五项（`funds_module_article_shape`）、第 44 条单款带裁量标记（`payment_order_module_article_shape`）、第 53 条单款下两项（`remedies_module_article_shape`）。六个被覆盖条号分处第二、五、六章（`covered_articles_chapters`），其余 52 条指本专题已登记覆盖范围之外的条文，尚无专题语义模型（`uncovered_article_count`）。
 
 ### 两处基数不可互换
 
 第 11 条的门槛基数是**会员人数**（二十五人），第 14 条的门槛基数是**职工人数**（二百人）。会员是职工中自愿加入的部分，职工二百人并不推出会员二十五人；第 14 条的原文是"职工二百人以上的企业、事业单位、社会组织的**工会**，可以设专职工会主席"，前提是该单位已建立工会，未建会时该条不适用。
 
-因此"职工二百人、会员二十四人"这一组合同时成立：第 14 条的规模条件满足，第 11 条的"应当建立基层工会委员会"义务却未触发（`two_hundred_staff_twenty_four_members`、`member_base_is_not_staff_base`）。第 11 条以独立常数 `committeeMemberThreshold`（25）对实际输出 `committeeOutput` 计算，并证明对任意 `n` 的全称等价：必设当且仅当 `n ≥ 25`（`committee_output_required_iff`、`committee_required_iff`），可选当且仅当 `n < 25`（`committee_output_optional_iff`、`committee_optional_iff`）。因此二十六人也必然归入必设（`committee_required_at_26`、`committee_not_optional_at_26`）；两个分支互斥且穷尽（`committee_regime_exhaustive`、`committee_regime_exclusive`），二十四人不触发义务（`committee_not_required_at_24`）而在可选区间内（`committee_optional_at_24`），二十五人触发（`committee_required_at_25`）。可选只表示不足二十五人时法条给的是"可以单独建立、可以联合建立、也可以选举组织员一人"三种并列选择，不是义务，也不是不得组建。第 14 条的"可以"是授权而非义务，一百九十九人不满足规模条件（`chair_not_at_199`），未建会时规模再大也不触发（`chair_requires_union`）。
+因此"职工二百人、会员二十四人"这一组合同时成立：第 14 条的规模条件满足，第 11 条的"应当建立基层工会委员会"义务却未触发（`two_hundred_staff_twenty_four_members`、`member_base_is_not_staff_base`）。第 11 条以独立常数 `committeeMemberThreshold`（25）对实际输出 `committeeOutput` 计算，并证明对任意 `n` 的全称等价：必设当且仅当 `n ≥ 25`（`committee_output_required_iff`、`committee_required_iff`），可选当且仅当 `n < 25`（`committee_output_optional_iff`、`committee_optional_iff`）。因此二十六人也必然归入必设（`committee_required_at_26`、`committee_not_optional_at_26`）；两个分支互斥且穷尽（`committee_regime_exhaustive`、`committee_regime_exclusive`），二十四人不触发义务（`committee_not_required_at_24`）而在可选区间内（`committee_optional_at_24`），二十五人触发（`committee_required_at_25`）。可选只表示不足二十五人时法条给的是"可以单独建立、可以联合建立、也可以选举组织员一人"三种并列选择，不是义务，也不是不得组建。第 14 条的"可以"是授权而非义务；全称刻画表明对任意职工人数和建会状态，成立当且仅当已建会且职工数达到二百人（`full_time_chair_allowed_iff`），二百零一人仍然达标（`chair_at_201`）；一百九十九人不满足规模条件（`chair_not_at_199`），未建会时规模再大也不触发（`chair_requires_union`）。
 
 ### 任期、提议与罢免的门槛算术
 
@@ -68,7 +68,7 @@
 
 ### 监督与经费
 
-`UnionSupervisionFinance.lean`：第 20 条的纠正权以存在违反职工代表大会制度为前提（`no_violation_no_correction_right`），第二款的办理义务以法律、法规有规定为前提，法律未规定时不施加义务（`no_statute_no_duty`）。第 24 条的"同时设计、同时施工、同时投产使用"三环节缺一不可（`missing_link_fails`），且对工会意见的回应要求书面通知；第 25 条只要求"及时研究答复"，书面义务不见于该条（`written_notice_only_in_art24`），但危及职工生命安全时义务升为"必须及时作出处理决定"（`imminent_danger_imposes_stronger_duty`）。第 43 条的五项经费来源构成穷尽列举（`funding_sources_exhaustive`），税前列支只适用于用人单位按工资总额百分之二拨缴的部分（`pre_tax_only_for_employer_contribution`）。第 45 条的经费独立、预算、决算、经费审查委员会四要件缺一不可（`missing_any_requirement_unlawful`）。第 47 条的侵占、挪用、任意调拨三类禁止构成穷尽列举（`interference_types_exhaustive`）。
+`UnionSupervisionFinance.lean`：第 20 条的纠正权以存在违反职工代表大会制度为前提（`no_violation_no_correction_right`），第二款的办理义务以法律、法规有规定为前提，法律未规定时不施加义务（`no_statute_no_duty`）。第 24 条的"同时设计、同时施工、同时投产使用"三环节缺一不可（`missing_link_fails`），且对工会意见的回应要求书面通知；第 25 条只要求"及时研究答复"，书面义务不见于该条（`written_notice_only_in_art24`），但危及职工生命安全时义务升为"必须及时作出处理决定"（`imminent_danger_imposes_stronger_duty`）。第 43 条的五项经费来源构成穷尽列举（`funding_sources_exhaustive`），税前列支只适用于用人单位按工资总额百分之二拨缴的部分（`pre_tax_only_for_employer_contribution`、`preTaxDeductible_iff`）；这里限于已核定属于企业、事业单位或社会组织的场景，未对机关等其他主体作全量主体判断，也不裁断其他税法依据。第 45 条的经费独立、预算、决算、经费审查委员会四要件缺一不可（`missing_any_requirement_unlawful`）。第 47 条的侵占、挪用、任意调拨三类禁止构成穷尽列举（`interference_types_exhaustive`）。
 
 ### 跨条援引与其余可计算条款
 
