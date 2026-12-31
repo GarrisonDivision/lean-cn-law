@@ -13,7 +13,7 @@ For a positive total, there are two cases:
 
 For an oversubscribed offer with inexact division, `allocation * totalTendered < planned * tendered < (allocation + 1) * totalTendered` (`proRata_non_divisible_boundary`). With 60 shares planned, 130 tendered in total and 40 tendered by one shareholder, the division identity (`proRata_division_algorithm`) gives `60 * 40 = 2400 = 18 * 130 + 60`. The integer remainder of 60 represents `60/130` of a share, or `6/13` of a share. The shareholder's exact pro rata allocation is 18 and 6/13 shares (`18 + 60/130` shares), which rounds down to 18 shares (`proRata_non_divisible_example`). Article 65(2) does not specify how to allocate fractional shares, so the model leaves that step open.
 
-| Provision and boundary | Executable definitions | Universal theorems |
+| Provision and boundary | Executable definitions | Theorems and boundary examples |
 |---|---|---|
 | Art. 62: tender offer, agreement acquisition and other lawful acquisition methods | `AcquisitionMethod`, `acquisitionMethodLawful` | `acquisitionMethodLawful_total`, `acquisitionMethods_length` |
 | Art. 63(1): reporting, notification and announcement on reaching 5%, within three days from the date the fact occurs (third day included; acts before the fact fail); no trading during the period | `atLeastPercent`, `atLeastFivePercent`, `fivePercentReported`, `withinThreeDays`, `tradingBanDuringReport` | `atLeastPercent_iff`, `atLeastFivePercent_iff`, `five_percent_exact`, `fivePercentReported_iff`, `withinThreeDays_iff`, `withinThreeDays_before_fact_false`, `three_day_boundary`, `three_day_boundary_witness`, `tradingBanDuringReport_iff` |

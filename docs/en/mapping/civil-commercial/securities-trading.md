@@ -1,6 +1,6 @@
 ## Securities Law: securities trading — trading conditions, short-swing transactions and prohibited conduct (`CnLaw/Semantics/CivilCommercial/Securities/SecuritiesTrading.lean`)
 
-Module `CnLaw.Semantics.SecuritiesTrading`, namespace `CnLaw.Semantics.SecuritiesTrading`.
+Module `CnLaw.Semantics.CivilCommercial.Securities.SecuritiesTrading`, namespace `CnLaw.Semantics.SecuritiesTrading`.
 
 Source: `corpus/securities_law.md`, Articles 35–61 (second revision on 2019-12-28, effective 2020-03-01). The module registers sources for all 27 articles and provides independent checks for 19 of them. Articles 39, 41, 43, 46, 47, 48, 49 and 60 have source entries only. The table lists all 57 public theorems by provision, including boundary examples and proofs that the lists of categories are complete.
 
@@ -8,7 +8,7 @@ The model takes facts such as a person's status, conduct, disclosure of informat
 
 Article 44 covers shareholders holding at least 5%, directors, supervisors and senior managers of listed companies and companies whose shares trade on other national trading venues approved by the State Council. The model checks the trading interval, recovery of profits and statutory exceptions separately. The recovery function tests only whether the person is covered and whether they bought then sold or sold then bought. The interval and exceptions require separate checks.
 
-| Provision and boundary | Executable definitions | Universal theorems |
+| Provision and boundary | Executable definitions | Theorems and boundary examples |
 |---|---|---|
 | Art. 35: securities must have been lawfully issued and delivered. Delivery alone cannot make unlawfully issued securities tradable | `tradableSecurity` | `tradableSecurity_iff`, `unlawfullyIssued_not_tradable` |
 | Art. 36(1): where the law restricts the timing of transfers, no transfer is permitted during the restricted period | `transferPermitted` | `transferPermitted_iff` |

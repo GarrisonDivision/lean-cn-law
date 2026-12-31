@@ -1,6 +1,6 @@
 ## 《证券法》上市公司收购：5% 与 1% 权益变动披露、30% 要约义务与按比例收购（`CnLaw/Semantics/CivilCommercial/Securities/SecuritiesAcquisition.lean`）
 
-模块 `CnLaw.Semantics.SecuritiesAcquisition`，命名空间 `CnLaw.Semantics.SecuritiesAcquisition`。
+模块 `CnLaw.Semantics.CivilCommercial.Securities.SecuritiesAcquisition`，命名空间 `CnLaw.Semantics.SecuritiesAcquisition`。
 
 依据 `corpus/securities_law.md` 第 62 至 77 条（2019-12-28 第二次修订，2020-03-01 施行）。收购方式、5% 与 1% 权益变动披露、要约收购触发与期限、要约变更禁止、协议收购、30% 要约义务、收购后锁定与报告由外部布尔、整数或事实输入，本模块只判条件组合、日期边界与比例分配算术。第 66、72、77 条等载明事项与程序性规定未另设判断谓词。
 
@@ -15,7 +15,7 @@
 
 超额且不能整除时，`分配额 * 总量 < 预定量 * 承诺量 < (分配额 + 1) * 总量`（`proRata_non_divisible_boundary`）。按带余除法恒等式（`proRata_division_algorithm`），预定 60 股、承诺总量 130 股、甲承诺 40 股时，`60 * 40 = 2400 = 18 * 130 + 60`。整数余数 60 对应 `60/130` 股，即 `6/13` 股。甲的精确比例份额为 18 又 6/13 股（`18 + 60/130` 股），向下取整得 18 股（`proRata_non_divisible_example`）。第 65 条第 2 款未规定尾股最终如何分配，本模型不作裁断。
 
-| 条款与边界 | 可执行定义 | 全称定理 |
+| 条款与边界 | 可执行定义 | 定理与边界算例 |
 |---|---|---|
 | 第 62 条：要约收购、协议收购及其他合法方式 | `AcquisitionMethod`, `acquisitionMethodLawful` | `acquisitionMethodLawful_total`, `acquisitionMethods_length` |
 | 第 63 条第 1 款：持股达到 5% 的报告、通知、公告义务；自事实发生之日起三日内（含第三日，事前行为不合格）；期限内不得买卖 | `atLeastPercent`, `atLeastFivePercent`, `fivePercentReported`, `withinThreeDays`, `tradingBanDuringReport` | `atLeastPercent_iff`, `atLeastFivePercent_iff`, `five_percent_exact`, `fivePercentReported_iff`, `withinThreeDays_iff`, `withinThreeDays_before_fact_false`, `three_day_boundary`, `three_day_boundary_witness`, `tradingBanDuringReport_iff` |

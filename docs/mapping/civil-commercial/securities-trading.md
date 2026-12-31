@@ -1,6 +1,6 @@
 ## 《证券法》证券交易：交易条件、短线交易与禁止的交易行为（`CnLaw/Semantics/CivilCommercial/Securities/SecuritiesTrading.lean`）
 
-模块 `CnLaw.Semantics.SecuritiesTrading`，命名空间 `CnLaw.Semantics.SecuritiesTrading`。
+模块 `CnLaw.Semantics.CivilCommercial.Securities.SecuritiesTrading`，命名空间 `CnLaw.Semantics.SecuritiesTrading`。
 
 依据 `corpus/securities_law.md` 第 35 至 61 条（2019-12-28 第二次修订，2020-03-01 施行）。本模块已登记全部 27 个条号的法源，其中 19 个条号有独立判断。第 39、41、43、46、47、48、49、60 条仅登记法源，未设独立判断。下表按条款列出 57 个公开定理，包括边界算例和列举完整性证明。
 
@@ -8,7 +8,7 @@
 
 第 44 条适用于上市公司及股票在国务院批准的其他全国性证券交易场所交易的公司的持股 5% 以上股东、董事、监事和高级管理人员。模型分别判断交易间隔、收益归入和法定例外。收益归入函数只检查主体是否适用，以及是否先买后卖或先卖后买；交易间隔和例外须另行核对。
 
-| 条款与边界 | 可执行定义 | 全称定理 |
+| 条款与边界 | 可执行定义 | 定理与边界算例 |
 |---|---|---|
 | 第 35 条：证券须依法发行并交付；未经依法发行，即使已交付也不得买卖 | `tradableSecurity` | `tradableSecurity_iff`、`unlawfullyIssued_not_tradable` |
 | 第 36 条第 1 款：法律限制转让期限的，在限期内不得转让 | `transferPermitted` | `transferPermitted_iff` |
