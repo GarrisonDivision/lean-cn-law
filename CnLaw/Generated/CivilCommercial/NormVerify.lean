@@ -23,17 +23,24 @@ import CnLaw.Semantics.CivilCommercial.Contracts.LeaseHazard
 import CnLaw.Semantics.CivilCommercial.Contracts.LoanExtension
 import CnLaw.Semantics.CivilCommercial.Contracts.LoanProvision
 import CnLaw.Semantics.CivilCommercial.Contracts.MandateLoss
+import CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod
 import CnLaw.Semantics.CivilCommercial.Contracts.PropertyFeeCollection
 import CnLaw.Semantics.CivilCommercial.Contracts.SaleTitleDefense
 import CnLaw.Semantics.CivilCommercial.Contracts.SampleSale
+import CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseLoss
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseUrgency
 import CnLaw.Semantics.CivilCommercial.Contracts.WorkRemedies
+import CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch
 import CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties
+import CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses
+import CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording
 import CnLaw.Semantics.CivilCommercial.Succession.HeirShareFactors
 import CnLaw.Semantics.CivilCommercial.Succession.LastLetter
 import CnLaw.Semantics.CivilCommercial.Succession.NonHeirClaim
+import CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency
 import CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief
+import CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback
 import CnLaw.Semantics.CivilCommercial.Succession.WillPriority
 import CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack
 import CnLawNational.N.CivilCommercial.S001
@@ -99,6 +106,14 @@ def NormSemanticsPilot.civilCode : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",295,0,"1","不动产权利人挖掘土地、建造建筑物、铺设管线以及安装设备等，不得危及相邻不动产的安全。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,28],[29,41]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",296,0,"1","不动产权利人因用水、排水、通行、铺设管线等利用相邻不动产的，应当尽量避免对相邻的不动产权利人造成损害。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,29],[30,50]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",574,0,"1","但是，债权人对债务人负有到期债务的，在债权人未履行债务或者提供担保之前，提存部门根据债务人的要求应当拒绝其领取提存物。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod"],"spans":[[0,58]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",574,0,"1","债权人可以随时领取提存物。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod"],"spans":[[0,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",574,0,"2","但是，债权人未履行对债务人的到期债务，或者债权人向提存部门书面表示放弃领取提存物权利的，债务人负担提存费用后有权取回提存物。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod"],"spans":[[0,61]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",574,0,"2","债权人领取提存物的权利，自提存之日起五年内不行使而消灭，提存物扣除提存费用后归国家所有。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod"],"spans":[[0,43]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",612,0,"1","出卖人就交付的标的物，负有保证第三人对该标的物不享有任何权利的义务，但是法律另有规定的除外。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.SaleTitleDefense"],"spans":[[0,10],[11,33],[34,45]],"unmappedClauses":[]}
 
@@ -268,6 +283,46 @@ def NormSemanticsPilot.civilCode : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",962,0,"2","并应当承担赔偿责任。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.BrokerReport"],"spans":[[0,9]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",979,0,"1","管理人因管理事务受到损失的，可以请求受益人给予适当补偿。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",979,0,"1","管理人没有法定的或者约定的义务，为避免他人利益受损失而管理他人事务的，可以请求受益人偿还因管理事务而支出的必要费用；"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,58]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",979,0,"1","管理人没有法定的或者约定的义务，为避免他人利益受损失而管理他人事务的，可以请求受益人偿还因管理事务而支出的必要费用；管理人因管理事务受到损失的，可以请求受益人给予适当补偿。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,86]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",979,0,"2","管理事务不符合受益人真实意思的，管理人不享有前款规定的权利；但是，受益人的真实意思违反法律或者违背公序良俗的除外。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,57]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",980,0,"1","管理人管理事务不属于前条规定的情形，但是受益人享有管理利益的，受益人应当在其获得的利益范围内向管理人承担前条第一款规定的义务。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,63]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",981,0,"1","中断管理对受益人不利的，无正当理由不得中断。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",981,0,"1","管理人管理他人事务，应当采取有利于受益人的方法。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",981,0,"1","管理人管理他人事务，应当采取有利于受益人的方法。中断管理对受益人不利的，无正当理由不得中断。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,46]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",982,0,"1","管理人管理他人事务，能够通知受益人的，应当及时通知受益人。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,29]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",982,0,"1","管理人管理他人事务，能够通知受益人的，应当及时通知受益人。管理的事务不需要紧急处理的，应当等待受益人的指示。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,54]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",982,0,"1","管理的事务不需要紧急处理的，应当等待受益人的指示。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",983,0,"1","管理人管理事务取得的财产，应当及时转交给受益人。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",983,0,"1","管理结束后，管理人应当向受益人报告管理事务的情况。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",983,0,"1","管理结束后，管理人应当向受益人报告管理事务的情况。管理人管理事务取得的财产，应当及时转交给受益人。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,49]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",984,0,"1","管理人管理事务经受益人事后追认的，从管理事务开始时起，适用委托合同的有关规定，但是管理人另有意思表示的除外。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,54]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1009,0,"1","不得危害人体健康"],"owners":["CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch"],"spans":[[0,8]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1009,0,"1","不得损害公共利益"],"owners":["CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch"],"spans":[[0,8]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1009,0,"1","不得违背伦理道德"],"owners":["CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch"],"spans":[[0,8]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1009,0,"1","从事与人体基因、人体胚胎等有关的医学和科研活动，应当遵守法律、行政法规和国家有关规定"],"owners":["CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch"],"spans":[[0,42]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1009,0,"1","从事与人体基因、人体胚胎等有关的医学和科研活动，应当遵守法律、行政法规和国家有关规定，不得危害人体健康，不得违背伦理道德，不得损害公共利益。"],"owners":["CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch"],"spans":[[0,42],[43,51],[52,60],[61,69]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1128,0,"1","被继承人的子女先于被继承人死亡的，由被继承人的子女的直系晚辈血亲代位继承。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief"],"spans":[[0,16],[17,36]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1128,0,"2","被继承人的兄弟姐妹先于被继承人死亡的，由被继承人的兄弟姐妹的子女代位继承。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief"],"spans":[[0,18],[19,36]],"unmappedClauses":[]}
@@ -290,11 +345,25 @@ def NormSemanticsPilot.civilCode : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1134,0,"1","自书遗嘱由遗嘱人亲笔书写，签名，注明年、月、日。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.LastLetter"],"spans":[[0,12],[13,15],[16,23]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1135,0,"1","代书遗嘱应当有两个以上见证人在场见证，由其中一人代书，并由遗嘱人、代书人和其他见证人签名，注明年、月、日。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses"],"spans":[[0,18],[19,26],[27,44],[45,52]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1137,0,"1","以录音录像形式立的遗嘱，应当有两个以上见证人在场见证。遗嘱人和见证人应当在录音录像中记录其姓名或者肖像，以及年、月、日。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording"],"spans":[[0,11],[12,26],[27,51],[52,59]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1138,0,"1","危急情况消除后，遗嘱人能够以书面或者录音录像形式立遗嘱的，所立的口头遗嘱无效。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency"],"spans":[[0,38]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1138,0,"1","口头遗嘱应当有两个以上见证人在场见证。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency"],"spans":[[0,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1138,0,"1","遗嘱人在危急情况下，可以立口头遗嘱。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency"],"spans":[[0,17]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1138,0,"1","遗嘱人在危急情况下，可以立口头遗嘱。口头遗嘱应当有两个以上见证人在场见证。危急情况消除后，遗嘱人能够以书面或者录音录像形式立遗嘱的，所立的口头遗嘱无效。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency"],"spans":[[0,17],[18,36],[37,75]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1142,0,"1","遗嘱人可以撤回、变更自己所立的遗嘱。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.WillPriority"],"spans":[[0,17]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1142,0,"2","立遗嘱后，遗嘱人实施与遗嘱内容相反的民事法律行为的，视为对遗嘱相关内容的撤回。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.WillPriority"],"spans":[[0,4],[5,25],[26,38]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1142,0,"3","立有数份遗嘱，内容相抵触的，以最后的遗嘱为准。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.WillPriority"],"spans":[[0,13],[14,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1154,0,"1","有下列情形之一的，遗产中的有关部分按照法定继承办理：\n（一）遗嘱继承人放弃继承或者受遗赠人放弃受遗赠；\n（二）遗嘱继承人丧失继承权或者受遗赠人丧失受遗赠权；\n（三）遗嘱继承人、受遗赠人先于遗嘱人死亡或者终止；\n（四）遗嘱无效部分所涉及的遗产；\n（五）遗嘱未处分的遗产。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback"],"spans":[[0,50],[52,77],[79,103],[105,120],[122,133]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1199,0,"1","无民事行为能力人在幼儿园、学校或者其他教育机构学习、生活期间受到人身损害的，幼儿园、学校或者其他教育机构应当承担侵权责任；但是，能够证明尽到教育、管理职责的，不承担侵权责任。"],"owners":["CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack"],"spans":[[0,37],[38,60],[61,63],[64,78],[79,86]],"unmappedClauses":[]}
 
@@ -869,6 +938,38 @@ end
     CnLaw.Semantics.MandateLoss.art929P1PaidProjection
     NormSemanticsPilot.civilCode)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod","key":["cn_03_001","2020-05-28",574,0,"2","债权人领取提存物的权利，自提存之日起五年内不行使而消灭，提存物扣除提存费用后归国家所有。","List CnLaw.Semantics.PerformanceDepositExactPeriod.Article574Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P2ExtinctionClauses
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P2ExtinctionProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod","key":["cn_03_001","2020-05-28",574,0,"1","债权人可以随时领取提存物。","List CnLaw.Semantics.PerformanceDepositExactPeriod.Article574Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1ClaimClauses
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1ClaimProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod","key":["cn_03_001","2020-05-28",574,0,"1","但是，债权人对债务人负有到期债务的，在债权人未履行债务或者提供担保之前，提存部门根据债务人的要求应当拒绝其领取提存物。","List CnLaw.Semantics.PerformanceDepositExactPeriod.Article574Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1RefusalClauses
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1RefusalProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod","key":["cn_03_001","2020-05-28",574,0,"2","但是，债权人未履行对债务人的到期债务，或者债权人向提存部门书面表示放弃领取提存物权利的，债务人负担提存费用后有权取回提存物。","List CnLaw.Semantics.PerformanceDepositExactPeriod.Article574Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P2RetrievalClauses
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P2RetrievalProjection
+    NormSemanticsPilot.civilCode)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PropertyDelegation","key":["cn_03_001","2020-05-28",942,0,"1","物业服务人应当按照约定和物业的使用性质，妥善维修、养护、清洁、绿化和经营管理物业服务区域内的业主共有部分，维护物业服务区域内的基本秩序，采取合理措施保护业主的人身、财产安全。","List CnLaw.Semantics.PropertyDelegation.PropertyServiceClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -1013,6 +1114,94 @@ end
     CnLaw.Semantics.SampleSale.art635r0Projection
     NormSemanticsPilot.civilCode)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",981,0,"1","管理人管理他人事务，应当采取有利于受益人的方法。","List CnLaw.Semantics.VoluntaryManagement.Clause981Method","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv981MethodClauses
+    CnLaw.Semantics.VoluntaryManagement.nv981MethodProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",980,0,"1","管理人管理事务不属于前条规定的情形，但是受益人享有管理利益的，受益人应当在其获得的利益范围内向管理人承担前条第一款规定的义务。","List CnLaw.Semantics.VoluntaryManagement.Clause980","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv980Clauses
+    CnLaw.Semantics.VoluntaryManagement.nv980Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",979,0,"1","管理人因管理事务受到损失的，可以请求受益人给予适当补偿。","List CnLaw.Semantics.VoluntaryManagement.Clause979Comp","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv979CompClauses
+    CnLaw.Semantics.VoluntaryManagement.nv979CompProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",979,0,"2","管理事务不符合受益人真实意思的，管理人不享有前款规定的权利；但是，受益人的真实意思违反法律或者违背公序良俗的除外。","List CnLaw.Semantics.VoluntaryManagement.Clause979Exempt","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv979ExemptClauses
+    CnLaw.Semantics.VoluntaryManagement.nv979ExemptProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",982,0,"1","管理人管理他人事务，能够通知受益人的，应当及时通知受益人。","List CnLaw.Semantics.VoluntaryManagement.Clause982Notice","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv982NoticeClauses
+    CnLaw.Semantics.VoluntaryManagement.nv982NoticeProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",983,0,"1","管理人管理事务取得的财产，应当及时转交给受益人。","List CnLaw.Semantics.VoluntaryManagement.Clause983Transfer","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv983TransferClauses
+    CnLaw.Semantics.VoluntaryManagement.nv983TransferProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",984,0,"1","管理人管理事务经受益人事后追认的，从管理事务开始时起，适用委托合同的有关规定，但是管理人另有意思表示的除外。","List CnLaw.Semantics.VoluntaryManagement.Clause984Mandate","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv984MandateClauses
+    CnLaw.Semantics.VoluntaryManagement.nv984MandateProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",982,0,"1","管理的事务不需要紧急处理的，应当等待受益人的指示。","List CnLaw.Semantics.VoluntaryManagement.Clause982Wait","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv982WaitClauses
+    CnLaw.Semantics.VoluntaryManagement.nv982WaitProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",981,0,"1","中断管理对受益人不利的，无正当理由不得中断。","List CnLaw.Semantics.VoluntaryManagement.Clause981Interrupt","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv981InterruptClauses
+    CnLaw.Semantics.VoluntaryManagement.nv981InterruptProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",979,0,"1","管理人没有法定的或者约定的义务，为避免他人利益受损失而管理他人事务的，可以请求受益人偿还因管理事务而支出的必要费用；","List CnLaw.Semantics.VoluntaryManagement.Clause979Cost","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv979CostClauses
+    CnLaw.Semantics.VoluntaryManagement.nv979CostProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",983,0,"1","管理结束后，管理人应当向受益人报告管理事务的情况。","List CnLaw.Semantics.VoluntaryManagement.Clause983Report","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv983ReportClauses
+    CnLaw.Semantics.VoluntaryManagement.nv983ReportProjection
+    NormSemanticsPilot.civilCode)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.WarehouseLoss","key":["cn_03_001","2020-05-28",917,0,"1","储存期内，因保管不善造成仓储物毁损、灭失的，保管人应当承担赔偿责任。","List CnLaw.Semantics.WarehouseLoss.Art917NormClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -1083,6 +1272,38 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.WorkRemedies.art781Clauses
     CnLaw.Semantics.WorkRemedies.art781Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch","key":["cn_03_001","2020-05-28",1009,0,"1","不得违背伦理道德","List CnLaw.Semantics.HumanGeneticResearch.Art1009NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.HumanGeneticResearch.art1009NoViolateEthicsModel
+    CnLaw.Semantics.HumanGeneticResearch.art1009NoViolateEthicsProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch","key":["cn_03_001","2020-05-28",1009,0,"1","不得损害公共利益","List CnLaw.Semantics.HumanGeneticResearch.Art1009NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.HumanGeneticResearch.art1009NoHarmPublicModel
+    CnLaw.Semantics.HumanGeneticResearch.art1009NoHarmPublicProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch","key":["cn_03_001","2020-05-28",1009,0,"1","不得危害人体健康","List CnLaw.Semantics.HumanGeneticResearch.Art1009NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.HumanGeneticResearch.art1009NoHarmModel
+    CnLaw.Semantics.HumanGeneticResearch.art1009NoHarmProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch","key":["cn_03_001","2020-05-28",1009,0,"1","从事与人体基因、人体胚胎等有关的医学和科研活动，应当遵守法律、行政法规和国家有关规定","List CnLaw.Semantics.HumanGeneticResearch.Art1009NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.HumanGeneticResearch.art1009DutyModel
+    CnLaw.Semantics.HumanGeneticResearch.art1009DutyProjection
     NormSemanticsPilot.civilCode)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties","key":["cn_03_001","2020-05-28",296,0,"1","不动产权利人因用水、排水、通行、铺设管线等利用相邻不动产的，应当尽量避免对相邻的不动产权利人造成损害。","List CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.NeighborClause","enumeration"]}
@@ -1157,6 +1378,22 @@ end
     CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art289Projection
     NormSemanticsPilot.civilCode)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses","key":["cn_03_001","2020-05-28",1135,0,"1","代书遗嘱应当有两个以上见证人在场见证，由其中一人代书，并由遗嘱人、代书人和其他见证人签名，注明年、月、日。","List CnLaw.Semantics.ScribedWillWitnesses.Art1135NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.ScribedWillWitnesses.art1135Clauses
+    CnLaw.Semantics.ScribedWillWitnesses.art1135Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording","key":["cn_03_001","2020-05-28",1137,0,"1","以录音录像形式立的遗嘱，应当有两个以上见证人在场见证。遗嘱人和见证人应当在录音录像中记录其姓名或者肖像，以及年、月、日。","List CnLaw.Semantics.AudioVideoWillRecording.Art1137NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.AudioVideoWillRecording.art1137Clauses
+    CnLaw.Semantics.AudioVideoWillRecording.art1137Projection
+    NormSemanticsPilot.civilCode)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.HeirShareFactors","key":["cn_03_001","2020-05-28",1130,0,"4","有扶养能力和有扶养条件的继承人，不尽扶养义务的，分配遗产时，应当不分或者少分。","List CnLaw.Semantics.HeirShareFactors.Art1130NormClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -1213,6 +1450,30 @@ end
     CnLaw.Semantics.Succession.NonHeirClaim.art1131Projection
     NormSemanticsPilot.civilCode)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency","key":["cn_03_001","2020-05-28",1138,0,"1","危急情况消除后，遗嘱人能够以书面或者录音录像形式立遗嘱的，所立的口头遗嘱无效。","List CnLaw.Semantics.OralWillEmergency.Art1138EffectClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.OralWillEmergency.art1138EffectModel
+    CnLaw.Semantics.OralWillEmergency.art1138EffectProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency","key":["cn_03_001","2020-05-28",1138,0,"1","口头遗嘱应当有两个以上见证人在场见证。","List CnLaw.Semantics.OralWillEmergency.Art1138DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.OralWillEmergency.art1138DutyModel
+    CnLaw.Semantics.OralWillEmergency.art1138DutyProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency","key":["cn_03_001","2020-05-28",1138,0,"1","遗嘱人在危急情况下，可以立口头遗嘱。","List CnLaw.Semantics.OralWillEmergency.Art1138PermissionClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.OralWillEmergency.art1138PermissionModel
+    CnLaw.Semantics.OralWillEmergency.art1138PermissionProjection
+    NormSemanticsPilot.civilCode)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief","key":["cn_03_001","2020-05-28",1128,0,"1","被继承人的子女先于被继承人死亡的，由被继承人的子女的直系晚辈血亲代位继承。","List CnLaw.Semantics.Succession.RepresentationRelief.SuccessionRepClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -1243,6 +1504,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Succession.RepresentationRelief.art1129Clauses
     CnLaw.Semantics.Succession.RepresentationRelief.art1129Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback","key":["cn_03_001","2020-05-28",1154,0,"1","有下列情形之一的，遗产中的有关部分按照法定继承办理：","List CnLaw.Semantics.WillIntestateFallback.Art1154NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.WillIntestateFallback.art1154Clauses
+    CnLaw.Semantics.WillIntestateFallback.art1154Projection
     NormSemanticsPilot.civilCode)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.WillPriority","key":["cn_03_001","2020-05-28",1142,0,"1","遗嘱人可以撤回、变更自己所立的遗嘱。","List CnLaw.Semantics.WillPriority.Art1142NormClause","enumeration"]}
