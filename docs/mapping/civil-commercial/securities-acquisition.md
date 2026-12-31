@@ -6,7 +6,14 @@
 
 第 63 条第 3 款与第 65 条第 2 款的适用范围分别登记，互不替代。第 63 条第 3 款适用于持股达到 5% 后每增加或者减少 1% 的情形，义务是在该事实发生的次日通知该上市公司并予公告；`notifiedNextDay` 按文义要求 `noticeDay = factDay + 1`（次日相等），事实发生当日或者更早的通知不合格（事实日 10、通知日 9 为假），晚于次日也不合格（第 12 日为假）；该款写“次日”，与同条前两款“三日内”、第 76 条“十五日内”的期限上限表述不同，故不采用将“次日”解释为期限上限的宽读法。第 63 条第 1 款“自事实发生之日起三日内”的 `withinThreeDays` 与第 76 条第 2 款“收购行为完成后十五日内”的 `completionReportTimely` 均为事后期限：须同时满足起算日不晚于行为日（`factDay ≤ actDay`、`completionDay ≤ reportDay`）与不超上界；事实发生（收购完成）以前的报告、通知、公告不合格，例如 `withinThreeDays 10 9 = false`、`withinThreeDays 10 13 = true`、`withinThreeDays 10 14 = false`、`completionReportTimely 10 5 = false`。第 65 条适用于要约收购触发与部分要约的收购数量分配：承诺出售的股份总额超过预定收购数量时按比例收购；未超过预定数量的，收购人应按要约条件收购该股东承诺出售的全部股份，不适用比例运算。
 
-`proRataAllocation planned tendered totalTendered` 分两支。未超额分支 `0 < totalTendered ≤ planned`：该股东承诺出售的股份全额获收购，分配额精确等于 `tendered`（`proRata_non_oversubscribed_exact`），例如预定 100、承诺总量 50、甲承诺 20 得 20（`proRata_not_oversubscribed_example`），而非按 `100 * 20 / 50` 得 40；全部股东均承诺 100 时得 100（`proRata_all_tendered_example`）。超额承诺分支 `0 < planned < totalTendered`：取 `planned * tendered / totalTendered` 的整数向下取整，若 `totalTendered ∣ planned * tendered`，证明 `分配额 * 总量 = 预定量 * 承诺量`（`proRata_oversubscribed_exact`），例如预定 60、承诺总量 120、甲承诺 40 得 20，且 `20 * 120 = 60 * 40`（`proRata_60_40_120`）；非整除时按整数向下取整，`分配额 * 总量 < 预定量 * 承诺量 < (分配额 + 1) * 总量`（`proRata_floor_bounds`、`proRata_non_divisible_boundary`，二者均带 `planned < totalTendered` 超额前提），带余除法恒等式 `分配额 * 总量 + 预定量 * 承诺量 % 总量 = 预定量 * 承诺量` 见 `proRata_division_algorithm`；余数（尾股）如何分配法条未规定，本模型不作裁断（例：预定 60、承诺总量 130、甲承诺 40，得 18，余 60 股；`18 * 130 = 2340 < 2400 < 2470 = 19 * 130`，`proRata_non_divisible_example`）。总数输入为零时分配额为零（`proRata_zero_total`）；任一分支下分配额均不超过预定量（`proRata_le_planned`）。
+`proRataAllocation planned tendered totalTendered` 的三个参数依次为预定收购量、该股东承诺量和承诺总量。`proRata_le_planned` 证明：当承诺总量为正（`0 < total`）且该股东承诺量不超过承诺总量（`tendered ≤ total`）时，分配额不超过预定量。承诺总量为零时，分配额为零（`proRata_zero_total`）。若该股东承诺量超过承诺总量，输入就不自洽，分配额可能超过预定量，例如 `proRataAllocation 100 101 50 = 101`。
+
+承诺总量为正时，按是否超额确定分配额：
+
+- 未超额（`totalTendered ≤ planned`）：全额收购该股东承诺出售的股份，分配额等于 `tendered`（`proRata_non_oversubscribed_exact`）。例如预定 100 股、承诺总量 50 股、甲承诺 20 股，甲获分配 20 股（`proRata_not_oversubscribed_example`）；三个数量均为 100 股时，甲获分配 100 股（`proRata_all_tendered_example`）。
+- 超额（`planned < totalTendered`）：将 `planned * tendered / totalTendered` 向下取整（`proRata_floor_bounds`）。在预定量为正且该股东承诺量不超过承诺总量的前提下，若能整除，则 `分配额 * 总量 = 预定量 * 承诺量`（`proRata_oversubscribed_exact`）。例如预定 60 股、承诺总量 120 股、甲承诺 40 股，甲获分配 20 股，且 `20 * 120 = 60 * 40`（`proRata_60_40_120`）。
+
+超额且不能整除时，`分配额 * 总量 < 预定量 * 承诺量 < (分配额 + 1) * 总量`（`proRata_non_divisible_boundary`）。按带余除法恒等式（`proRata_division_algorithm`），预定 60 股、承诺总量 130 股、甲承诺 40 股时，`60 * 40 = 2400 = 18 * 130 + 60`。整数余数 60 对应 `60/130` 股，即 `6/13` 股。甲的精确比例份额为 18 又 6/13 股（`18 + 60/130` 股），向下取整得 18 股（`proRata_non_divisible_example`）。第 65 条第 2 款未规定尾股最终如何分配，本模型不作裁断。
 
 | 条款与边界 | 可执行定义 | 全称定理 |
 |---|---|---|
@@ -17,7 +24,7 @@
 | 第 63 条第 4 款：违反前两款买入的超过规定比例部分股份，买入后三十六个月内不得行使表决权 | `votingRightsSuspended`, `excessOverAllowed` | `votingRightsSuspended_iff`, `voting_suspension_36_months_in`, `excessOverAllowed_positive_iff` |
 | 第 64 条：公告应载明四项内容 | `art64ItemNames`, `announcementComplete` | `art64ItemCount`, `announcementComplete_iff` |
 | 第 65 条第 1 款：达到 30% 后继续收购应发出全部或部分股份要约 | `atLeastThirtyPercent`, `mandatoryOfferRequired` | `atLeastThirtyPercent_iff`, `thirty_percent_exact`, `thirty_percent_below`, `mandatoryOfferRequired_iff` |
-| 第 65 条第 2 款：部分要约承诺出售超过预定数量时按比例收购；整除时分配额乘总量等于预定量乘承诺量；非整除向下取整并声明尾股边界（均限 `planned < totalTendered` 超额分支）；未超过预定数量的全额收购，分配额等于该股东承诺量 | `proRataAllocation` | `proRata_le_planned`, `proRata_non_oversubscribed_exact`, `proRata_ge_tendered_when_not_oversubscribed`, `proRata_zero_total`, `proRata_not_oversubscribed_example`, `proRata_all_tendered_example`, `proRata_floor_bounds`, `proRata_division_algorithm`, `proRata_oversubscribed_exact`, `proRata_non_divisible_boundary`, `proRata_60_40_120`, `proRata_non_divisible_example` |
+| 第 65 条第 2 款：部分要约承诺总量为零时分配额为零；总量为正时，未超额则全额收购，超额则按比例收购并向下取整。总量为正且该股东承诺量不超过总量时，分配额不超过预定量 | `proRataAllocation` | `proRata_le_planned`, `proRata_non_oversubscribed_exact`, `proRata_ge_tendered_when_not_oversubscribed`, `proRata_zero_total`, `proRata_not_oversubscribed_example`, `proRata_all_tendered_example`, `proRata_floor_bounds`, `proRata_division_algorithm`, `proRata_oversubscribed_exact`, `proRata_non_divisible_boundary`, `proRata_60_40_120`, `proRata_non_divisible_example` |
 | 第 67 条：收购要约期限不得少于三十日、不得超过六十日 | `offerPeriodValid` | `offerPeriodValid_iff`, `offer_period_boundaries` |
 | 第 68 条：承诺期限内不得撤销要约；变更要约不得降低价格、减少预定股份、缩短期限或存在证监会规定的其他情形 | `OfferChange`, `offerChangeForbidden`, `forbiddenOfferChanges`, `revocationAllowed` | `offerChangeForbidden_total`, `forbiddenOfferChanges_length`, `offerChangeListBarred`, `revocationAllowed_iff` |
 | 第 69 条：要约条件适用于全体股东；不同种类股份可提出不同收购条件 | `offerConditionsEqual` | `offerConditionsEqual_iff` |

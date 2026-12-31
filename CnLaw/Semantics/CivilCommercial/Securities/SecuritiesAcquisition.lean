@@ -449,9 +449,10 @@ theorem proRata_oversubscribed_exact (planned tendered total : Nat)
   simp only [proRataAllocation, ite_eq_right hne, ite_eq_right hle]
   exact Nat.div_mul_cancel hdiv
 
-/-- 第 65 条第二款超额承诺分支的非整除边界：整数分配额向下取整，
-分配额乘总量严格小于预定量乘承诺量，并严格小于向上取整一档的上界；
-差额即余数股份的处理留作模型外边界，法条未规定尾股分配方法。 -/
+/-- 第 65 条第二款超额承诺分支的非整除边界：向下取整后，
+`分配额 * 总量 < 预定量 * 承诺量 < (分配额 + 1) * 总量`。
+预定量乘承诺量与分配额乘总量之差为整数除法余数，除以总量后对应不足一股的比例份额。
+本款未规定尾股最终如何分配，留待模型外确定。 -/
 theorem proRata_non_divisible_boundary (planned tendered total : Nat)
     (hT : 0 < total) (hov : planned < total) (hnd : ¬ total ∣ planned * tendered) :
     proRataAllocation planned tendered total * total < planned * tendered ∧
@@ -473,8 +474,9 @@ theorem proRata_60_40_120 :
     proRataAllocation 60 40 120 = 20 ∧
     proRataAllocation 60 40 120 * 120 = 60 * 40 := by decide
 
-/-- 非整除算例：预定 60、承诺总量 130、该股东承诺 40，向下取整得 18；
-`18 * 130 = 2340 < 2400 = 60 * 40 < 2470 = 130 * 19`，余数 60 股如何分配由模型外规则决定。 -/
+/-- 非整除算例：预定 60 股、承诺总量 130 股、该股东承诺 40 股。
+`60 * 40 = 2400 = 18 * 130 + 60`，整数余数 60 对应 `60/130 = 6/13` 股。
+该股东的精确比例份额为 18 又 6/13 股，向下取整得 18 股。尾股最终如何分配留待模型外确定。 -/
 theorem proRata_non_divisible_example :
     proRataAllocation 60 40 130 = 18 ∧
     proRataAllocation 60 40 130 * 130 = 2340 ∧
