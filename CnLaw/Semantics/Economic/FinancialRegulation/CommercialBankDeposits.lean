@@ -6,15 +6,15 @@ import CnLaw.Kernel.LawSource
 
 本模块形式化第 29、30、31、32、33、56、58 条：储蓄存款四项原则、
 个人储蓄与单位存款的查询／冻结／扣划例外结构、存款利率上下限、
-存款准备金与备付金、存款本息支付义务、年度报告三个月期限与公历会计年度。
+给定比例下的存款准备金交存额、存款本息支付义务、年度报告三个月期限与公历会计年度。
 存款利率上下限数值、准备金比例、是否具备法定例外均由主管机关规定或事实认定，
 本模块只刻画规则结构与精确边界。
 
 - 第 30 条对单位存款分别建模查询、冻结、扣划三类措施：查询的例外为“法律、行政法规”，
   冻结与扣划的例外仅为“法律”。`unit_query_exception_strictly_wider_than_freeze`
   证明两类冻结/扣划例外均包含于查询例外，并在同一事实（无法律、有行政法规）上严格分离。
-- 第 32 条的准备金达标判定按精确比例交叉相乘 `deposits * percent ≤ paid * 100`，
-  不使用整数除法截断；金额与比例口径由外部核定，判定不因向下取整放行不足额缴存。
+- 第 32 条仅核验存款准备金交存额，按给定比例交叉相乘 `deposits * percent ≤ paid * 100`，
+  不使用整数除法截断。留足备付金是另一项要求，本模块未建模，须另行核定。
 - 第 56、58 条由本模块单独核验，其他模块不重复登记。
 -/
 
@@ -55,7 +55,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   unitDeductAllowed : Bool → Bool
   /-- 应缴准备金的精确分子（实际金额乘以 100 后的整数，未作除法截断）。 -/
   reserveRequiredScaled : Nat → Nat → Nat
-  /-- 第 32 条达标判据：`deposits * percent ≤ paid * 100`，按精确比例比较。 -/
+  /-- 第 32 条存款准备金交存额的达标判据：`deposits * percent ≤ paid * 100`。 -/
   reserveOk : Nat → Nat → Nat → Bool
   fullyPaid : Nat → Nat → Bool
   reportWithin : Nat → Bool
@@ -94,7 +94,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def statuteModel : LegalModel DepositJudgments :=
   ⟨{ source := statuteText, methods := [.literal, .systematic]
      conclusion := "个人储蓄存款遵循存款自愿、取款自由、存款有息、为存款人保密；除法律另有规定外，商业银行有权拒绝任何单位或个人查询、冻结、扣划个人储蓄存款；对单位存款的查询以法律、行政法规为例外，冻结、扣划仅以法律为例外；应按人民银行规定交存准备金并按精确比例达标。"
-     scopeNote := "仅建模第 29、30、31、32、33、56、58 条的存款保护、准备金与报告期间结构；利率、准备金比例与例外事实由外部核定。第 30 条分别定义单位查询、冻结、扣划三类允许谓词，扣划与冻结同样仅以法律为例外。第 32 条以整数交叉相乘精确判定达标，不作除法截断。"
+     scopeNote := "仅建模第 29、30、31、32、33、56、58 条的存款保护、准备金与报告期间结构；利率、准备金比例与例外事实由外部核定。第 30 条分别定义单位查询、冻结、扣划三类允许谓词，扣划与冻结同样仅以法律为例外。第 32 条仅按给定比例以整数交叉相乘核验存款准备金交存额，不作除法截断；留足备付金的要求未建模，须另行核定。"
      externalFacts := ["是否存在法律或行政法规规定的例外、中国人民银行规定的利率上下限与准备金比例、存款金额与实缴准备金金额、存款本息数额、各年度实际闰年情况。"] },
    moduleJudgments⟩
 
@@ -237,7 +237,7 @@ theorem rate_witnesses :
     moduleJudgments.rateInBounds 10 20 21 = false := by
   decide
 
-/-! ## 第 32 条：存款准备金与备付金（精确比例、不截断） -/
+/-! ## 第 32 条：仅按给定比例精确核验存款准备金交存额；备付金是否留足另核 -/
 
 theorem reserve_required_directive : moduleJudgments.reserveRequired = true := rfl
 
