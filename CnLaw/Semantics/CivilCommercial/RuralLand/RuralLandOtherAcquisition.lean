@@ -300,20 +300,22 @@ theorem art51_member_equal_conditions_priority :
     (memberTotal memberYes repTotal repYes : Nat) : Bool :=
   art52TwoThirds memberTotal memberYes || art52TwoThirds repTotal repYes
 
-/-- 第五十二条第一款：发包给集体外主体须集体同意并报乡（镇）人民政府批准。 -/
+/-- 第五十二条第一款：发包给集体外主体须事先经集体同意并报乡（镇）人民政府批准。 -/
 @[legal_model] def art52OutsiderApproval
     (outside consent approval : FactStatus) : FactStatus :=
   outside.and (consent.and approval)
 
-/-- 第五十二条第二款：对集体外承包方的资信情况和经营能力进行审查。 -/
+/-- 第五十二条第二款：对集体外承包方的资信情况和经营能力须在签订合同前审查完成。
+第四、第五个参数分别表示签约前已完成资信审查、签约前已完成经营能力审查；它们仍采用
+三值事实状态，因此签后补审为否，已查但签约前顺序不明为待定。 -/
 @[legal_model] def art52OutsiderReview
-    (outside credit capacity : FactStatus) : FactStatus :=
-  outside.and (credit.and capacity)
+    (outside creditBeforeSigning capacityBeforeSigning : FactStatus) : FactStatus :=
+  outside.and (creditBeforeSigning.and capacityBeforeSigning)
 
-/-- 第五十二条整体：向集体外发包须同意、批准、资信审查与经营能力审查四项齐备。 -/
+/-- 第五十二条整体：向集体外发包须事先同意、批准，并在签订合同前完成资信与经营能力审查。 -/
 @[legal_model] def art52OutsiderContracting
-    (outside consent approval credit capacity : FactStatus) : FactStatus :=
-  outside.and (consent.and (approval.and (credit.and capacity)))
+    (outside consent approval creditBeforeSigning capacityBeforeSigning : FactStatus) : FactStatus :=
+  outside.and (consent.and (approval.and (creditBeforeSigning.and capacityBeforeSigning)))
 
 /-- 向集体内成员发包时，不适用第五十二条的集体外发包程序。 -/
 @[legal_model] def art52OutsideProcedureRequired (outside : Bool) : Bool := outside
@@ -321,10 +323,10 @@ theorem art51_member_equal_conditions_priority :
 @[legal_model] def art52Binding : LegalModel
     (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := art52p1Text, methods := [.literal, .systematic]
-     supporting := [⟨art52p2Text, .relatedProvision, "第五十二条第二款规定由集体外主体承包的，应审查承包方资信情况和经营能力后再签订承包合同。"⟩]
-     conclusion := "发包方将农村土地发包给本集体经济组织以外的单位或者个人承包，应当事先经本集体经济组织成员的村民会议三分之二以上成员或者三分之二以上村民代表的同意，并报乡（镇）人民政府批准；由本集体经济组织以外的单位或者个人承包的，应当对承包方的资信情况和经营能力进行审查后，再签订承包合同。"
-     scopeNote := "只判集体外发包的四项要件与三分之二门槛；'资信情况和经营能力'的审查标准、审查主体与程序不在本条明文（interpretiveGap）。向本集体成员发包不适用本条的集体外发包程序。"
-     externalFacts := ["承包方是否属于本集体经济组织以外的单位或者个人", "是否经成员会议或村民代表会议三分之二以上同意", "是否报乡（镇）人民政府批准", "是否审查承包方资信情况", "是否审查承包方经营能力"] },
+      supporting := [⟨art52p2Text, .relatedProvision, "第五十二条第二款原文：“由本集体经济组织以外的单位或者个人承包的，应当对承包方的资信情况和经营能力进行审查后，再签订承包合同。”"⟩]
+      conclusion := "发包方将农村土地发包给本集体经济组织以外的单位或者个人承包，应当事先经本集体经济组织成员的村民会议三分之二以上成员或者三分之二以上村民代表的同意，并报乡（镇）人民政府批准。由本集体经济组织以外的单位或者个人承包的，应当对承包方的资信情况和经营能力进行审查后，再签订承包合同。"
+      scopeNote := "只判集体外发包的四项程序要件与三分之二门槛；资信情况和经营能力分别以签订合同前已完成审查的事实输入，审查标准、审查主体与具体程序不在本条明文（interpretiveGap）。签后补审不满足该时序要件，已查但无法确认在签约前完成的，结果待定。向本集体成员发包不适用本条的集体外发包程序。"
+      externalFacts := ["承包方是否属于本集体经济组织以外的单位或者个人", "是否事先经成员会议或村民代表会议三分之二以上同意", "是否报乡（镇）人民政府批准", "签订合同前是否已完成承包方资信情况审查", "签订合同前是否已完成承包方经营能力审查"] },
    art52OutsiderContracting⟩
 
 theorem art52TwoThirds_iff (total yes : Nat) :
@@ -372,35 +374,61 @@ theorem art52_outsider_requires_approval
   simp [art52OutsiderApproval, fs_and_right_negated]
 
 theorem art52OutsiderReview_iff
-    (outside credit capacity : FactStatus) :
-    art52OutsiderReview outside credit capacity = .established ↔
-      outside = .established ∧ credit = .established ∧ capacity = .established := by
+    (outside creditBeforeSigning capacityBeforeSigning : FactStatus) :
+    art52OutsiderReview outside creditBeforeSigning capacityBeforeSigning = .established ↔
+      outside = .established ∧ creditBeforeSigning = .established ∧
+        capacityBeforeSigning = .established := by
   simp [art52OutsiderReview, FactStatus.and_eq_established_iff]
 
-/-- 未审查资信情况的，不满足第五十二条第二款的审查要件。 -/
+/-- 未能证明在签订合同前完成资信审查（包括签后补审）的，不满足第五十二条第二款的审查要件。 -/
 theorem art52_outsider_requires_credit_review
     (outside capacity : FactStatus) :
-    art52OutsiderReview outside .negated capacity = .negated := by
+  art52OutsiderReview outside .negated capacity = .negated := by
   simp [art52OutsiderReview, fs_and_left_negated, fs_and_right_negated]
 
-/-- 未审查经营能力的，不满足第五十二条第二款的审查要件。 -/
+/-- 未能证明在签订合同前完成经营能力审查（包括签后补审）的，不满足第五十二条第二款的审查要件。 -/
 theorem art52_outsider_requires_capacity_review
     (outside credit : FactStatus) :
-    art52OutsiderReview outside credit .negated = .negated := by
+  art52OutsiderReview outside credit .negated = .negated := by
   simp [art52OutsiderReview, fs_and_right_negated]
 
 theorem art52OutsiderContracting_iff
-    (outside consent approval credit capacity : FactStatus) :
-    art52OutsiderContracting outside consent approval credit capacity = .established ↔
+    (outside consent approval creditBeforeSigning capacityBeforeSigning : FactStatus) :
+    art52OutsiderContracting outside consent approval creditBeforeSigning capacityBeforeSigning = .established ↔
       outside = .established ∧ consent = .established ∧ approval = .established ∧
-        credit = .established ∧ capacity = .established := by
+        creditBeforeSigning = .established ∧ capacityBeforeSigning = .established := by
   simp [art52OutsiderContracting, FactStatus.and_eq_established_iff]
 
-/-- 未审查资信情况的，向集体外发包的完整要件不成立。 -/
+/-- 未能证明在签订合同前完成资信审查的（包括签订合同后补审），向集体外发包的完整要件不成立。 -/
 theorem art52_outsider_contracting_requires_credit
     (outside consent approval capacity : FactStatus) :
-    art52OutsiderContracting outside consent approval .negated capacity = .negated := by
+  art52OutsiderContracting outside consent approval .negated capacity = .negated := by
   simp [art52OutsiderContracting, fs_and_right_negated, fs_and_left_negated]
+
+/-- 其余要件均成立且两项审查均在签约前完成时，第二款时序与第五十二条整体成立。 -/
+theorem art52_outsider_contracting_reviews_before_signing :
+    art52OutsiderContracting .established .established .established .established .established =
+      .established := by decide
+
+/-- 其余要件均成立但资信审查在签约后补做时，第二款时序要件为否。 -/
+theorem art52_outsider_contracting_late_credit_review :
+    art52OutsiderContracting .established .established .established .negated .established =
+      .negated := by decide
+
+/-- 其余要件均成立但经营能力审查在签约后补做时，第二款时序要件为否。 -/
+theorem art52_outsider_contracting_late_capacity_review :
+    art52OutsiderContracting .established .established .established .established .negated =
+      .negated := by decide
+
+/-- 其余要件均成立但无法确认资信审查在签约前完成时，第二款时序要件待定。 -/
+theorem art52_outsider_contracting_unknown_credit_review_order :
+    art52OutsiderContracting .established .established .established .undetermined .established =
+      .undetermined := by decide
+
+/-- 其余要件均成立但无法确认经营能力审查在签约前完成时，第二款时序要件待定。 -/
+theorem art52_outsider_contracting_unknown_capacity_review_order :
+    art52OutsiderContracting .established .established .established .established .undetermined =
+      .undetermined := by decide
 
 /-- 向本集体成员发包，不适用第五十二条的集体外发包程序。 -/
 theorem art52_insider_no_outside_procedure :
@@ -727,8 +755,8 @@ theorem art67NoReserveAfter_eq_false (reservedBefore : Bool) :
          ⟨art66Text, .relatedProvision, "第六十六条规定实施前既有承包继续有效、不得重新承包与补发证书。"⟩,
          ⟨art67p1Text, .relatedProvision, "第六十七条第一款规定机动地不得超过耕地总面积百分之五、不足百分之五不得增加。"⟩,
          ⟨art67p2Text, .relatedProvision, "第六十七条第二款规定实施前未留机动地的，实施后不得再留；结合第一款，实施前已预留机动地的，实施后也不得再新留或者增加。"⟩]
-      conclusion := "本模块核验农村土地承包法第三章与第五章第 49 至 54、66、67 条：以其他方式承包农村土地应签订承包合同，承包方取得土地经营权，权利义务与承包期限由双方协商确定，招标、拍卖的承包费通过公开竞标、竞价确定，公开协商等方式的承包费由双方议定。四荒可直接承包，也可将土地经营权折股分给本集体成员后再承包经营或股份合作经营，并应遵守法律法规、防止水土流失、保护生态环境；同等条件下本集体成员优先承包。发包给本集体以外的单位或个人须经三分之二以上成员或者三分之二以上村民代表同意并报乡（镇）人民政府批准，且应审查承包方资信情况和经营能力后再签订合同。其他方式承包经依法登记取得权属证书后可依法采取出租、入股、抵押或者其他方式流转土地经营权。承包人死亡的，应得承包收益依照继承法继承，承包期内继承人可以继续承包。本法实施前既有承包继续有效，包括承包期限长于本法规定的情形，不得重新承包土地，未颁证的应补发证书。实施前已预留机动地的，存量面积不得超过耕地总面积的百分之五，不足百分之五的不得再增加，且实施后不得再新留或者增加机动地；实施前未留机动地的，实施后不得再留。"
-      scopeNote := "覆盖第 48 至 54、66、67 条共 9 条；第 49 至 54、66、67 条共 8 条建模，第 48 条为适用范围界定，只登记法源。第 67 条第一款下任何实际增加机动地的方案均不获允许（全称恒假）；第二款结合第一款，实施前未留的不得再留，已预留的存量保留受百分之五上限约束且不得再新留或增加。规范空白（待补解释空白）包括：协商确定期限与权利义务僵局的处理、折股程序与成员份额、集体外承包方资信与经营能力审查标准、流转登记类型与未登记效力、继承人继续承包的行权程序、补发证书程序与机动地面积计算基准；均以外部事实或解释填补，不据此登记立法缺陷。第 50 条股份合作的政策性安排与第 48 条的适用范围援引不作缺陷登记。"
+       conclusion := "本模块核验农村土地承包法第三章与第五章第 49 至 54、66、67 条：以其他方式承包农村土地应签订承包合同，承包方取得土地经营权，权利义务与承包期限由双方协商确定，招标、拍卖的承包费通过公开竞标、竞价确定，公开协商等方式的承包费由双方议定。四荒可直接承包，也可将土地经营权折股分给本集体成员后再承包经营或股份合作经营，并应遵守法律法规、防止水土流失、保护生态环境；同等条件下本集体成员优先承包。发包给本集体以外的单位或个人须事先经三分之二以上成员或者三分之二以上村民代表同意并报乡（镇）人民政府批准，并在签订合同前完成承包方资信情况和经营能力审查。其他方式承包经依法登记取得权属证书后可依法采取出租、入股、抵押或者其他方式流转土地经营权。承包人死亡的，应得承包收益依照继承法继承，承包期内继承人可以继续承包。本法实施前既有承包继续有效，包括承包期限长于本法规定的情形，不得重新承包土地，未颁证的应补发证书。实施前已预留机动地的，存量面积不得超过耕地总面积的百分之五，不足百分之五的不得再增加，且实施后不得再新留或者增加机动地；实施前未留机动地的，实施后不得再留。"
+       scopeNote := "覆盖第 48 至 54、66、67 条共 9 条；第 49 至 54、66、67 条共 8 条建模，第 48 条为适用范围界定，只登记法源。第 67 条第一款下任何实际增加机动地的方案均不获允许（全称恒假）；第二款结合第一款，实施前未留的不得再留，已预留的存量保留受百分之五上限约束且不得再新留或增加。规范空白（待补解释空白）包括：协商确定期限与权利义务僵局的处理、折股程序与成员份额、集体外承包方资信与经营能力审查标准、审查主体与具体程序、流转登记类型与未登记效力、继承人继续承包的行权程序、补发证书程序与机动地面积计算基准；均以外部事实或解释填补，不据此登记立法缺陷。第 50 条股份合作的政策性安排与第 48 条的适用范围援引不作缺陷登记。"
       assumptions := ["事实状态采用三值逻辑：成立、否定、待定，待定绝不推定为成立或否定",
         "第 52 条三分之二门槛以精确整数交叉比较 2 × 应到人数 ≤ 3 × 同意人数，恰好三分之二为通过",
         "第 52 条同意门槛的成员会议与村民代表会议为或关系，任一达到三分之二即满足同意要件",
@@ -739,7 +767,7 @@ theorem art67NoReserveAfter_eq_false (reservedBefore : Bool) :
       externalFacts := ["其他方式承包的合同签订、承包方式、承包期限与权利义务协商",
         "四荒承包经营形态、是否遵守法律行政法规、是否防止水土流失、是否保护生态环境",
         "是否为本集体经济组织成员、是否处于同等条件",
-        "承包方是否属于本集体经济组织以外的主体、成员会议或村民代表会议人数与同意人数、乡（镇）人民政府批准、资信情况与经营能力审查",
+         "承包方是否属于本集体经济组织以外的主体、成员会议或村民代表会议人数与同意人数、乡（镇）人民政府批准、签订合同前是否完成资信与经营能力审查",
         "是否依法登记、是否取得权属证书、流转是否依法、流转方式",
         "承包人是否死亡、是否有应得承包收益、继承法是否适用、是否在承包期内、是否存在继承人",
         "本法实施前是否已按国家规定承包、期限是否长于本法、是否重新承包、是否已颁发权属证书",
