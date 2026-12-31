@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
+import CnLaw.Semantics.Social.Labor.SafetyAndHygiene
 import CnLaw.Kernel.Organization
 
 /-!
@@ -107,6 +108,16 @@ theorem approval_cannot_cure (t j : FactStatus) :
      (withinScope completed (authority.and labour),
       withinScope completed (rules.and technical).not)⟩
 
+/-- 矿山安全设施竣工后核对两部门参与，任一标准不符即禁止验收和投产。 -/
+theorem acceptance_status (completed authority labour rules technical : FactStatus) :
+    acceptance.expected completed authority labour rules technical =
+      if completed = .established then
+        (FactStatus.all [authority, labour], rules.not.or technical.not)
+      else (.undetermined, .undetermined) := by
+  cases completed
+  all_goals simp [acceptance, withinScope, FactStatus.all, FactStatus.and_established]
+  cases rules <;> cases technical <;> rfl
+
 @[legal_model] def builderTest : LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := ⟨⟨.registered "cn_06_016", "2021-09-01", 34, "2"⟩,
         "矿山、金属冶炼建设项目和用于生产、储存、装卸危险物品的建设项目竣工投入生产或者使用前，应当由建设单位负责组织对安全设施进行验收；验收合格后，方可投入生产和使用。"⟩
@@ -147,6 +158,14 @@ theorem pass_before_use (b p : FactStatus) :
      externalFacts := ["矿山企业召开会议、讨论安全生产、工会代表参加。"] },
    fun meeting safety present =>
      (withinScope meeting safety, withinScope meeting (safety.and present.not))⟩
+
+/-- 矿山企业讨论安全生产时工会有建议权，缺席另须核实代表未参加。 -/
+theorem union_meeting_status (meeting safety present : FactStatus) :
+    unionMeeting.expected meeting safety present =
+      if meeting = .established then (safety, present.not.and safety)
+      else (.undetermined, .undetermined) := by
+  cases meeting <;> simp [unionMeeting, withinScope]
+  cases safety <;> cases present <;> rfl
 
 theorem voice_despite_absence (s p : FactStatus) :
     unionMeeting.expected .established s p = (.established, .established) ↔
@@ -277,6 +296,20 @@ theorem underground_required (m f h a : FactStatus) :
        let delivered := FactStatus.all (recipients.expected.map fun r => (immediate r).and (truthful r))
        (rescue, duty, withinScope mine (duty.and delivered))⟩
 
+/-- 矿山企业事故触发抢救，伤亡另触发报告，向两部门均立即如实报告才算办齐。 -/
+theorem response_status (mine accident casualty : FactStatus)
+    (immediate truthful : Recipient → FactStatus) :
+    response.expected mine accident casualty immediate truthful =
+      if mine ≠ .established ∨ (accident = .negated ∧ casualty = .established) then
+        (.undetermined, .undetermined, .undetermined)
+      else
+        let duty := accident.and casualty
+        (accident, duty, duty.and
+          (((immediate .labour).and (truthful .labour)).and
+            ((immediate .mining).and (truthful .mining)))) := by
+  simp only [response, recipients, List.map, FactStatus.all, FactStatus.and_established]
+  cases mine <;> cases accident <;> cases casualty <;> rfl
+
 theorem inconsistent_accident (m : FactStatus) (i t : Recipient → FactStatus) :
     response.expected m .negated .established i t =
       (.undetermined, .undetermined, .undetermined) := by rfl
@@ -319,6 +352,14 @@ theorem coal_without_casualties (i t : Recipient → FactStatus) :
      externalFacts := ["矿山事故后复产场景、复产前已消险、查明原因、已提出防范措施。"] },
    fun afterAccident clearedBefore cause measures =>
      (withinScope afterAccident clearedBefore, withinScope afterAccident (cause.and measures))⟩
+
+/-- 矿山事故后复产须先消险，查明原因和提出防范措施单独核对。 -/
+theorem restart_status (afterAccident cleared cause measures : FactStatus) :
+    restart.expected afterAccident cleared cause measures =
+      if afterAccident = .established then (cleared, measures.and cause)
+      else (.undetermined, .undetermined) := by
+  cases afterAccident <;> simp [restart, withinScope]
+  cases cause <;> cases measures <;> rfl
 
 theorem prevention_no_substitute (c m : FactStatus) :
     (restart.expected .established .negated c m).1 = .negated ∧
@@ -613,5 +654,94 @@ example :
   art39p1ResumeMapping.statement .permission "矿山企业"
     (decode := art39p1ResumeMapping.decodeExact "恢复生产" "现场危险消除后，方可恢复生产。")
     (prerequisites := ["现场危险消除后"])
+
+
+section CrossStatuteBridge
+
+open CnLaw.Semantics.SafetyAndHygiene
+
+/-! ## 跨法对照：《矿山安全法》第 7 条「三同时」模型与《劳动法》第 53 条「三同时」模型
+
+矿山侧 `synchronous` 通过 `withinScope` 以「是否矿山建设工程」范围前提门控：仅当范围确认成立时计算三节点
+同步状态，其余一律保守返回 `.undetermined`。劳动法侧分为 `art53ThreeSimultMet`（纯三同时事实落实状态，
+不受适用范围门控）与 `art53ThreeSimultCompliance`（第 53 条第 2 款义务合规：非新建改扩建工程给 `.established`
+表示豁免合规）。两法适用范围外延不同（矿山建设工程不等于一般新建改扩建工程），本节只在显式对齐的范围
+输入下比较两模型的函数行为与「范围未确认成立时」的处理口径差异，不合并法律概念或修改任何既有定义。 -/
+
+/-- 矿山侧三节点函数输入构造：把设计、施工、投产使用三项事实映射到 `Stage` 三个构造子。 -/
+@[legal_auxiliary "把三项同步事实包装成矿山同步模型的 Stage 函数输入用于跨模型对照"]
+def bridgeStageFn (d c u : FactStatus) : Stage → FactStatus :=
+  fun st => match st with
+    | .design => d
+    | .construction => c
+    | .operation => u
+
+/-- 劳动法侧第 53 条对照输入构造：范围对齐输入 `w` 放入 `newOrAlterOrExpand` 槽位，
+三项同步事实放入对应槽位；款 1 设施标准字段与三同时计算无关，固定为成立。 -/
+@[legal_auxiliary "构造劳动法第53条三同时事实与义务合规计算的跨模型对照输入"]
+def bridgeLaborArt53 (w d c u : FactStatus) : Art53Facts :=
+  { facilityMeetsStandard := .established
+    newOrAlterOrExpand := w
+    simultDesign := d
+    simultConstruction := c
+    simultUse := u }
+
+/-- 对任意 `Stage → FactStatus` 函数输入，当范围确认成立时，矿山同步模型输出等于劳动法侧纯三同时
+事实落实状态（`art53ThreeSimultMet`）在对应三槽位上的值。 -/
+theorem bridge_synchronous_established_scope_eq_met (ev : Stage → FactStatus) :
+    synchronous.expected .established ev =
+      art53ThreeSimultMet (bridgeLaborArt53 .established (ev .design) (ev .construction) (ev .operation)) := by
+  cases hd : ev .design <;> cases hc : ev .construction <;> cases hu : ev .operation <;>
+    simp [synchronous, withinScope, stages, art53ThreeSimultMet, bridgeLaborArt53, FactStatus.all, hd, hc, hu] <;> decide
+
+/-- 范围确认成立时，两模型在范围未门控结果上的成立与否定双充要（三节点齐备才成立、任一否定即否定）。 -/
+theorem bridge_sync_met_double_iff (d c u : FactStatus) :
+    (synchronous.expected .established (bridgeStageFn d c u) = .established ↔
+      (d = .established ∧ c = .established ∧ u = .established)) ∧
+    (synchronous.expected .established (bridgeStageFn d c u) = .negated ↔
+      (d = .negated ∨ c = .negated ∨ u = .negated)) := by
+  cases d <;> cases c <;> cases u <;> decide
+
+/-- 两模型对照全域充要一：矿山同步输出等于劳动法纯三同时事实落实状态，当且仅当范围确认成立，
+或范围未确认成立但三同时结果本身恰为待核（81 种三值组合中恰有 41 种满足）。 -/
+theorem bridge_sync_eq_met_all_inputs_iff (p d c u : FactStatus) :
+    synchronous.expected p (bridgeStageFn d c u) =
+        art53ThreeSimultMet (bridgeLaborArt53 p d c u) ↔
+      (p = .established ∨
+        art53ThreeSimultMet (bridgeLaborArt53 p d c u) = .undetermined) := by
+  cases p <;> cases d <;> cases c <;> cases u <;> decide
+
+/-- 两模型对照全域充要二：矿山同步输出等于劳动法第 53 条第 2 款义务合规（`art53ThreeSimultCompliance`），
+当且仅当范围确认成立，或范围待核且三项同步事实未全部确认满足（81 种三值组合中恰有 53 种满足）。 -/
+theorem bridge_sync_eq_compliance_all_inputs_iff (p d c u : FactStatus) :
+    synchronous.expected p (bridgeStageFn d c u) =
+        art53ThreeSimultCompliance (bridgeLaborArt53 p d c u) ↔
+      (p = .established ∨
+        (p = .undetermined ∧ (d ≠ .established ∨ c ≠ .established ∨ u ≠ .established))) := by
+  cases p <;> cases d <;> cases c <;> cases u <;> decide
+
+/-- 组合输出第 2 分量（第 53 条义务合规）上的同一全域对照充要。 -/
+theorem bridge_assess_compliance_eq_all_inputs_iff (p d c u : FactStatus) :
+    synchronous.expected p (bridgeStageFn d c u) =
+        (art53Assess (bridgeLaborArt53 p d c u)).2.1 ↔
+      (p = .established ∨
+        (p = .undetermined ∧ (d ≠ .established ∨ c ≠ .established ∨ u ≠ .established))) :=
+  bridge_sync_eq_compliance_all_inputs_iff p d c u
+
+/-- 范围否定时的指标口径差异（全 9 种三节点组合成立）：矿山侧 `withinScope` 返回待核而不给范围外结论，
+劳动法侧义务合规模型给 `.established`（非新建改扩建不负本款特定义务）。属模型口径差异非规范冲突。 -/
+theorem bridge_scope_negated_metric_difference (d c u : FactStatus) :
+    synchronous.expected .negated (bridgeStageFn d c u) = .undetermined ∧
+      art53ThreeSimultCompliance (bridgeLaborArt53 .negated d c u) = .established := by
+  cases d <;> cases c <;> cases u <;> decide
+
+/-- 范围待核但三项同步事实均已确认落实时的具体分歧见证：矿山侧仍保守返回待核，劳动法侧合规判成立。 -/
+theorem bridge_scope_pending_all_met_diverge :
+    synchronous.expected .undetermined (bridgeStageFn .established .established .established) = .undetermined ∧
+      art53ThreeSimultCompliance (bridgeLaborArt53 .undetermined .established .established .established) =
+        .established := by
+  decide
+
+end CrossStatuteBridge
 
 end CnLaw.Semantics.MineSafety.Production
