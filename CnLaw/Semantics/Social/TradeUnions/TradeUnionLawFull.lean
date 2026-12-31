@@ -50,9 +50,11 @@ import CnLaw.Semantics.Social.LaborContract.UnionContractExtension
 《关于在民事审判工作中适用〈中华人民共和国工会法〉若干问题的解释》（法释〔2003〕11 号，
 法释〔2020〕17 号修正）第二条补充为"自上述人员工会职务任职期限届满之日起计算"，延长的
 期限等于其任职期间。本模块并列两种口径——法条字面的口径 A 接续原合同剩余，司法解释的
-口径 B 自届满日起算——并以有符号整数差证明两者净增之差为"任期届满日与原合同到期日
-之差"（该差可为负）；`Nat` 上只另证其正部。按口径 B 给出司法适用算式，把"语料未写
-起算日"登记为待复核事项（`interpretiveGap`），不登记为立法缺陷。
+口径 B 自届满日起算——并在无除外事由且 `c ≤ t + s` 时，以有符号整数差证明两者净增之差
+为"任期届满日与原合同到期日之差"（该差可为负）；若 `c > t + s`，口径 B 的 `max` 保底
+保留原合同，口径 B 净增为 0，有符号差（B−A）为 `−s`。`Nat` 上只另证前一分支的正部。
+按口径 B 给出司法适用算式，把"语料未写起算日"登记为待复核事项（`interpretiveGap`），不
+登记为立法缺陷。
 -/
 
 namespace CnLaw.Semantics.TradeUnionLawFull
@@ -469,14 +471,16 @@ theorem recall_even_boundary (k : Nat) : recallThreshold (2 * k) = k + 1 := by
 由此专职分支存在两种起算口径，本模块并列呈现并证明其差异：
 
 - 口径 A（法条字面）：延长期限接续任职之日尚未履行的合同期限，终点 `c + s`；
-- 口径 B（司法解释第二条）：自任职期限届满日起算，终点 `t + s`。其中"延长不缩短原
-  合同"的 `max` 保底是本模块为避免延长反而缩短原合同而作的**模型选择**，并非司法
-  解释第二条的明文；解释第二条只写"自任职期限届满之日起计算，延长的期限等于其工会
-  职务任职的期间"。
+  - 口径 B（司法解释第二条）：自任职期限届满日起算，候选终点为 `t + s`，实际终点由
+    `max c (t + s)` 取不缩短原合同的下限。其中"延长不缩短原合同"的 `max` 保底是本模块
+    为避免延长反而缩短原合同而作的**模型选择**，并非司法解释第二条的明文；解释第二条只
+    写"自任职期限届满之日起计算，延长的期限等于其工会职务任职的期间"。
 
 设 `c` 为任职之日尚未履行的合同月数、`t` 为任期剩余月数、`s` 为实际任职月数，三者同以
-任职之日为零点。两者净增之差按有符号整数恰为 `t - c`（`bases_differ_by_term_gap`），
-该差在 `t < c` 时为负；`Nat` 上只证其正部等于 `t - c` 的截断值
+任职之日为零点。在无除外事由且 `c ≤ t + s` 时，两者净增之差按有符号整数恰为 `t - c`
+（`bases_differ_by_term_gap`）；若 `c > t + s`，口径 B 按 `max` 保底保留原合同，净增为
+0，有符号差（B−A）为 `−s`（`judicial_preserves_long_contract`、
+`bases_gap_when_floor_applies`）。`Nat` 上只证前一分支的正部等于 `t - c` 的截断值
 （`bases_positive_gap_eq_term_gap`）。司法适用取口径 B，口径 A 保留为字面读法，并因语料
 未写起算日而登记待复核。 -/
 
@@ -509,13 +513,15 @@ theorem judicial_extended_term_eq (c t s : Nat) (h : c ≤ t + s) :
   unfold judicialExtendedTerm
   rw [ite_eq_left h]
 
-/-- 司法解释口径下的净增加量：届满日加任职期间，再减去原合同剩余。 -/
+/-- 当 `c ≤ t + s` 时，司法解释口径下的净增加量：届满日加任职期间，再减去原合同剩余。 -/
 theorem judicial_net_increase (c t s : Nat) (h : c ≤ t + s) :
     judicialExtendedTerm c t s - c = t + s - c := by
   rw [judicial_extended_term_eq c t s h]
 
-/-- 两种口径的净增加量按有符号整数相减，恰为"任期届满日与原合同到期日之差"，可为负。
-    例如 `c = 60, t = 36, s = 36` 时口径 B 净增 12、口径 A 净增 36，差为 −24 = 36 − 60。 -/
+/-- 在无除外事由且 `c ≤ t + s` 时，两种口径的净增加量按有符号整数相减，恰为"任期届满日
+    与原合同到期日之差"，可为负。若 `c > t + s`，`max` 保底保留原合同，口径 B 净增为 0，
+    有符号差（B−A）为 `−s`，见 `bases_gap_when_floor_applies`。例如 `c = 60, t = 36, s = 36`
+    时口径 B 净增 12、口径 A 净增 36，差为 −24 = 36 − 60。 -/
 theorem bases_differ_by_term_gap (c t s : Nat) (h : c ≤ t + s) :
     ((judicialExtendedTerm c t s - c : Nat) : Int) - ((fullTimeExtendedTerm c s - c : Nat) : Int)
       = (t : Int) - (c : Int) := by
@@ -523,8 +529,35 @@ theorem bases_differ_by_term_gap (c t s : Nat) (h : c ≤ t + s) :
   unfold fullTimeExtendedTerm
   omega
 
+/-- 当 `t + s ≤ c` 时，口径 B 的 `max` 保底保留原合同终点。 -/
+theorem judicial_preserves_long_contract (c t s : Nat) (h : t + s ≤ c) :
+    judicialExtendedTerm c t s = c := by
+  unfold judicialExtendedTerm
+  split <;> omega
+
+/-- 当 `t + s < c` 时，口径 B 净增为零；相对口径 A 的有符号差为 `−s`。 -/
+theorem bases_gap_when_floor_applies (c t s : Nat) (h : t + s < c) :
+    ((judicialExtendedTerm c t s - c : Nat) : Int) -
+        ((fullTimeExtendedTerm c s - c : Nat) : Int) = -(s : Int) := by
+  have hJ : judicialExtendedTerm c t s = c := by
+    unfold judicialExtendedTerm
+    simp [Nat.not_le_of_lt h]
+  rw [hJ, full_time_net_increase c s]
+  omega
+
+/-- 地板分支见证：`(c, t, s) = (100, 36, 36)` 时，口径 B 终点为 100、净增为 0，
+    口径 A 净增为 36，故有符号差（B−A）为 −36，而无条件使用 `t − c` 会得到 −64。 -/
+theorem bases_gap_floor_witness :
+    judicialExtendedTerm 100 36 36 = 100 ∧
+      judicialExtendedTerm 100 36 36 - 100 = 0 ∧
+        fullTimeExtendedTerm 100 36 - 100 = 36 ∧
+          ((judicialExtendedTerm 100 36 36 - 100 : Nat) : Int) -
+              ((fullTimeExtendedTerm 100 36 - 100 : Nat) : Int) = -36 ∧
+            ((36 : Int) - (100 : Int) = -64) := by
+  decide
+
 /-- `Nat` 上的正部刻画：净增差的两个截断值相减等于 `t - c` 的截断值，仅在 `c ≤ t` 时
-    才是正的差额本身。不得把它读成有符号差。 -/
+    才与有符号差额一致（含零）；在 `c > t` 时不得把它读成有符号差。 -/
 theorem bases_positive_gap_eq_term_gap (c t s : Nat) (h : c ≤ t + s) :
     (judicialExtendedTerm c t s - c) - (fullTimeExtendedTerm c s - c) = t - c := by
   rw [judicial_net_increase c t s h]
@@ -546,7 +579,7 @@ theorem bases_diverge_on_same_facts :
 theorem ends_differ_on_same_facts :
     judicialExtendedTerm 12 36 36 ≠ fullTimeExtendedTerm 12 36 := by decide
 
-/-- 两种口径的净增加量相等，当且仅当原合同剩余恰等于任期剩余，
+/-- 在 `c ≤ t + s` 的前提下，两种口径的净增加量相等，当且仅当原合同剩余恰等于任期剩余，
     即合同到期日与任职届满日重合。 -/
 theorem net_increases_agree_iff (c t s : Nat) (h : c ≤ t + s) :
     judicialExtendedTerm c t s - c = fullTimeExtendedTerm c s - c ↔ c = t := by
