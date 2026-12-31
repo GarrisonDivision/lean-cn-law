@@ -5,9 +5,9 @@ import CnLaw.Kernel.LegalModel.Attributes
 
 本文件核验第 118、120、121、122、124 条：
 
-* 第 118 条：境外期货交易场所向境内提供直接接入交易系统服务的注册义务；
+* 第 118 条：境外期货交易场所向境内提供直接接入交易系统服务的申请注册义务；
 * 第 120 条第 1 款：境内主体从事境外期货交易应委托具有境外期货经纪业务资格的境内期货经营机构；
-* 第 120 条第 2 款：境内期货经营机构转委托境外期货经营机构的，该境外机构应向证监会注册；
+* 第 120 条第 2 款：境内期货经营机构转委托境外期货经营机构的，该境外机构应向证监会申请注册；
 * 第 121 条：境外期货交易场所在境内设立代表机构应备案，代表机构及工作人员不得从事或变相从事经营活动；
 * 第 122 条：境外机构在境内、境内机构为境外机构在境内从事市场营销、推介及招揽活动须经批准；
 * 第 124 条：境外监管机构不得在境内直接调查取证；向境外监管机构提供期货业务文件资料须经同意。
@@ -23,38 +23,46 @@ open CnLaw
   provision := ⟨.registered "cn_03_023", "2022-04-20", 118, "1"⟩
   quotation := "境外期货交易场所向境内单位或者个人提供直接接入该交易场所交易系统进行交易服务的，应当向国务院期货监督管理机构申请注册，接受国务院期货监督管理机构的监督管理，国务院期货监督管理机构另有规定的除外。"
 
+/-- 同一次申请的办理事实。已获注册包含提出申请的记录；待审时仅 `applied` 为真。 -/
+@[legal_model] structure RegistrationFacts where
+  applied : Bool
+  registered : Bool
+  registeredAfterApplication : registered = true → applied = true
+  deriving DecidableEq
+
 @[legal_model] structure OverseasAccess where
   directAccessService : Bool
-  registered : Bool
+  registration : RegistrationFacts
   csrcOtherwise : Bool
   deriving DecidableEq
 
+/-- 真表示未违反本条的申请义务，包括义务未触发和例外情形。 -/
 @[legal_model] def moduleJudgments (a : OverseasAccess) : Bool :=
-  !a.directAccessService || a.registered || a.csrcOtherwise
+  !a.directAccessService || a.registration.applied || a.csrcOtherwise
 
 @[legal_model] def statuteModel : LegalModel (OverseasAccess → Bool) :=
   ⟨{ source := art118, methods := [.literal],
      conclusion := "境外期货交易场所向境内提供直接接入交易系统服务的，应当向证监会申请注册；证监会另有规定的除外。",
-     scopeNote := "只核验注册义务与例外，不判断境外交易场所资格与具体接入技术方式。",
-     externalFacts := ["是否向境内单位或个人提供直接接入服务、是否已注册、是否存在证监会另有规定。"] },
+     scopeNote := "仅核验申请注册义务与例外；已申请待审不属于未申请。输出不判定已获准开展业务或已履行接受监督管理义务。",
+     externalFacts := ["是否向境内单位或个人提供直接接入服务、注册状态（未申请、已申请未获注册、已注册）、是否存在证监会另有规定。"] },
    moduleJudgments⟩
 
-theorem registration_required_iff (a : OverseasAccess) :
+theorem access_application_violation_iff (a : OverseasAccess) :
     statuteModel.expected a = false ↔
-      a.directAccessService = true ∧ a.registered = false ∧ a.csrcOtherwise = false := by
+      a.directAccessService = true ∧ a.registration.applied = false ∧ a.csrcOtherwise = false := by
   simp [statuteModel, moduleJudgments]
   grind
 
-theorem registered_access_ok (a : OverseasAccess) (h : a.registered = true) :
+theorem registered_access_application_met (a : OverseasAccess) (h : a.registration.registered = true) :
+    statuteModel.expected a = true := by
+  simp [statuteModel, moduleJudgments, a.registration.registeredAfterApplication h]
+
+theorem no_direct_access_no_application_duty (a : OverseasAccess) (h : a.directAccessService = false) :
     statuteModel.expected a = true := by
   simp [statuteModel, moduleJudgments, h]
 
-theorem no_direct_access_no_registration (a : OverseasAccess) (h : a.directAccessService = false) :
-    statuteModel.expected a = true := by
-  simp [statuteModel, moduleJudgments, h]
-
-theorem unregistered_access_violation (a : OverseasAccess)
-    (hd : a.directAccessService = true) (hr : a.registered = false)
+theorem unapplied_access_violation (a : OverseasAccess)
+    (hd : a.directAccessService = true) (hr : a.registration.applied = false)
     (ho : a.csrcOtherwise = false) : statuteModel.expected a = false := by
   simp [statuteModel, moduleJudgments, hd, hr, ho]
 
@@ -71,21 +79,21 @@ theorem unregistered_access_violation (a : OverseasAccess)
   entrustedQualifiedDomestic : Bool
   stateCouncilOtherwise : Bool
   entrustsOverseas : Bool
-  overseasRegistered : Bool
+  overseasRegistration : RegistrationFacts
   csrcOtherwise : Bool
   deriving DecidableEq
 
-/-- 返回（境内主体境外交易委托合规，转委托境外机构注册合规）。 -/
+/-- 返回（境内主体境外交易委托合规，境外机构未违反转委托中的申请注册义务）。 -/
 @[legal_model] def tradingJudgments (t : CrossBorderTrading) : Bool × Bool :=
   (!t.tradesOverseas || t.entrustedQualifiedDomestic || t.stateCouncilOtherwise,
-   !t.entrustsOverseas || t.overseasRegistered || t.csrcOtherwise)
+   !t.entrustsOverseas || t.overseasRegistration.applied || t.csrcOtherwise)
 
 @[legal_model] def tradingModel : LegalModel (CrossBorderTrading → Bool × Bool) :=
   ⟨{ source := art120p1, methods := [.literal],
      supporting := [⟨art120p2, .relatedProvision, "第二款规定境内期货经营机构转委托境外机构的，该境外机构应向证监会申请注册。"⟩],
-     conclusion := "境内主体从事境外期货交易应委托具有境外期货经纪业务资格的境内期货经营机构，国务院另有规定的除外；境内机构转委托境外机构的，该境外机构应经证监会注册，证监会另有规定的除外。",
-     scopeNote := "只核验委托对象资格、转委托注册与两项例外，不判断交易是否实际发生及境外机构资质。",
-     externalFacts := ["是否从事境外期货交易、受托机构是否有境外期货经纪业务资格、是否转委托境外机构、境外机构是否注册、是否存在国务院或证监会另有规定。"] },
+     conclusion := "境内主体从事境外期货交易应委托具有境外期货经纪业务资格的境内期货经营机构，国务院另有规定的除外；境内机构转委托境外机构的，该境外机构应向证监会申请注册，证监会另有规定的除外。",
+     scopeNote := "仅核验委托对象资格、转委托中的申请注册义务和各自例外；第二项不判定已获准开展业务或已履行接受监督管理义务。",
+     externalFacts := ["是否从事境外期货交易、受托机构是否有境外期货经纪业务资格、是否转委托境外机构、境外机构注册状态（未申请、已申请未获注册、已注册）、国务院或证监会是否各有例外规定。"] },
    tradingJudgments⟩
 
 theorem domestic_entrust_iff (t : CrossBorderTrading) :
@@ -99,19 +107,34 @@ theorem qualified_domestic_ok (t : CrossBorderTrading)
     (h : t.entrustedQualifiedDomestic = true) : (tradingModel.expected t).1 = true := by
   simp [tradingModel, tradingJudgments, h]
 
-theorem sub_entrust_registration_iff (t : CrossBorderTrading) :
+theorem sub_entrust_application_violation_iff (t : CrossBorderTrading) :
     (tradingModel.expected t).2 = false ↔
-      t.entrustsOverseas = true ∧ t.overseasRegistered = false ∧ t.csrcOtherwise = false := by
+      t.entrustsOverseas = true ∧ t.overseasRegistration.applied = false ∧ t.csrcOtherwise = false := by
   simp [tradingModel, tradingJudgments]
   grind
 
-theorem registered_overseas_ok (t : CrossBorderTrading) (h : t.overseasRegistered = true) :
+theorem registered_overseas_application_met (t : CrossBorderTrading)
+    (h : t.overseasRegistration.registered = true) :
     (tradingModel.expected t).2 = true := by
-  simp [tradingModel, tradingJudgments, h]
+  simp [tradingModel, tradingJudgments, t.overseasRegistration.registeredAfterApplication h]
 
-theorem no_overseas_entrust_no_registration (t : CrossBorderTrading)
+theorem no_overseas_entrust_no_application_duty (t : CrossBorderTrading)
     (h : t.entrustsOverseas = false) : (tradingModel.expected t).2 = true := by
   simp [tradingModel, tradingJudgments, h]
+
+/-- 两条路径都可在尚未获准注册时满足申请义务。 -/
+theorem application_without_registration (a : OverseasAccess) (t : CrossBorderTrading) :
+    let pending : RegistrationFacts := ⟨true, false, by decide⟩
+    let direct := { a with registration := pending }
+    let sub := { t with overseasRegistration := pending }
+    statuteModel.expected direct = true ∧ direct.registration.registered = false ∧
+    (tradingModel.expected sub).2 = true ∧ sub.overseasRegistration.registered = false := by
+  simp [statuteModel, moduleJudgments, tradingModel, tradingJudgments]
+
+theorem csrc_application_exceptions (a : OverseasAccess) (t : CrossBorderTrading) :
+    statuteModel.expected { a with csrcOtherwise := true } = true ∧
+    (tradingModel.expected { t with csrcOtherwise := true }).2 = true := by
+  simp [statuteModel, moduleJudgments, tradingModel, tradingJudgments]
 
 theorem state_council_exception_ok (t : CrossBorderTrading)
     (h : t.stateCouncilOtherwise = true) : (tradingModel.expected t).1 = true := by

@@ -55,6 +55,12 @@
   },
   {
     "law_id": "cn_03_023",
+    "article": "37",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.MarketStructure",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.use_before_completion_barred_iff"
+  },
+  {
+    "law_id": "cn_03_023",
     "article": "18",
     "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.TradingRules",
     "theorem": "CnLaw.Semantics.FuturesDerivatives.TradingRules.account_lawful_iff"
@@ -115,6 +121,12 @@
   },
   {
     "law_id": "cn_03_023",
+    "article": "41",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.before_deadline_not_forced"
+  },
+  {
+    "law_id": "cn_03_023",
     "article": "42",
     "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery",
     "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.default_conservation"
@@ -127,9 +139,33 @@
   },
   {
     "law_id": "cn_03_023",
+    "article": "42",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.conservation_does_not_determine_order"
+  },
+  {
+    "law_id": "cn_03_023",
     "article": "43",
     "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery",
     "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.priority_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.use_before_completion_barred_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.bankruptcy_protection_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "43",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.lawful_settlement_protected"
   },
   {
     "law_id": "cn_03_023",
@@ -148,6 +184,12 @@
     "article": "47",
     "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery",
     "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.institution_disposal_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.SettlementDelivery.participant_disposal_iff"
   },
   {
     "law_id": "cn_03_023",
@@ -201,7 +243,19 @@
     "law_id": "cn_03_023",
     "article": "51",
     "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.InvestorProtection",
-    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.ordinary_liability_iff"
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.burden_on_institution_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.InvestorProtection",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.proof_failure_consequence_iff"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "51",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.InvestorProtection",
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.InvestorProtection.trading_harm_iff"
   },
   {
     "law_id": "cn_03_023",
@@ -393,7 +447,7 @@
     "law_id": "cn_03_023",
     "article": "118",
     "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.CrossBorder",
-    "theorem": "CnLaw.Semantics.FuturesDerivatives.CrossBorder.registration_required_iff"
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.CrossBorder.access_application_violation_iff"
   },
   {
     "law_id": "cn_03_023",
@@ -405,7 +459,7 @@
     "law_id": "cn_03_023",
     "article": "120",
     "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.CrossBorder",
-    "theorem": "CnLaw.Semantics.FuturesDerivatives.CrossBorder.sub_entrust_registration_iff"
+    "theorem": "CnLaw.Semantics.FuturesDerivatives.CrossBorder.sub_entrust_application_violation_iff"
   },
   {
     "law_id": "cn_03_023",

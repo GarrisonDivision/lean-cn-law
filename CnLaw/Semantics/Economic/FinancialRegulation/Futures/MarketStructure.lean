@@ -349,16 +349,17 @@ theorem netting_requires_master (n : NettingFacts) (h : n.masterUsed = false) :
   inBankruptcy : Bool
   deriving DecidableEq
 
-/-- 返回（集中结算适用，可终止净额结算，结算财产可被查封，完成前可被动用）。 -/
+/-- 返回（本条集中结算规则适用，可依法终止净额结算，结算财产优先且禁止查封等措施，完成前禁止动用）。
+后两项为真表示相应保护生效，为假不授予查封或动用的权利。 -/
 @[legal_model] def clearingJudgments (c : CentralClearing) : Bool × Bool × Bool × Bool :=
   let applies := c.approvedClearingInstitution && c.centralCounterparty
-  (applies, applies && c.terminationNettingPermitted, !applies, applies && !c.settlementCompleted)
+  (applies, applies && c.terminationNettingPermitted, applies, applies && !c.settlementCompleted)
 
 @[legal_model] def clearingModel : LegalModel (CentralClearing → Bool × Bool × Bool × Bool) :=
   ⟨{ source := art37p1, methods := [.literal],
      supporting := [⟨art37p2, .relatedProvision, "第二款规定依法进行的集中结算不因参与方破产而中止、无效或撤销。"⟩],
-     conclusion := "经批准结算机构作为中央对手方集中结算的，可依法终止净额结算，结算财产优先用于结算和交割、不得被查封冻结扣押或强制执行，完成前任何人不得动用；集中结算不受参与方破产影响。",
-     scopeNote := "只刻画集中结算的法定效果；是否属于该条所称批准机构与中央对手方由外部事实核定，不计算结算财产数额。",
+     conclusion := "经批准结算机构作为中央对手方集中结算的，可依法终止净额结算，结算财产优先用于结算和交割、不得被查封冻结扣押或强制执行，完成前任何人不得动用；依法进行的集中结算不因参与方依法进入破产程序而中止、无效或撤销。",
+     scopeNote := "只判断本条保护是否适用，不能从保护不适用推导查封或动用许可；破产不变性限于依法进行的集中结算。批准资格、中央对手方身份由外部核定。",
      externalFacts := ["结算机构是否经批准、是否作为中央对手方、是否依法进行终止净额结算、结算与交割是否完成、是否进入破产程序。"] },
    clearingJudgments⟩
 
@@ -375,7 +376,7 @@ theorem termination_netting_iff (c : CentralClearing) :
   grind
 
 theorem seizure_barred_iff (c : CentralClearing) :
-    (clearingModel.expected c).2.2.1 = false ↔
+    (clearingModel.expected c).2.2.1 = true ↔
       c.approvedClearingInstitution = true ∧ c.centralCounterparty = true := by
   simp [clearingModel, clearingJudgments, Bool.and_eq_true]
 
@@ -391,7 +392,13 @@ theorem clearing_survives_bankruptcy (c : CentralClearing) :
   simp [clearingModel, clearingJudgments]
 
 theorem no_clearing_no_priority (c : CentralClearing) (h : c.centralCounterparty = false) :
-    (clearingModel.expected c).2.2.1 = true := by
+    (clearingModel.expected c).2.2 = (false, false) := by
   simp [clearingModel, clearingJudgments, h]
+
+theorem completion_preserves_seizure_bar (c : CentralClearing)
+    (ha : c.approvedClearingInstitution = true) (hc : c.centralCounterparty = true)
+    (hd : c.settlementCompleted = true) :
+    (clearingModel.expected c).2.2 = (true, false) := by
+  simp [clearingModel, clearingJudgments, ha, hc, hd]
 
 end CnLaw.Semantics.FuturesDerivatives

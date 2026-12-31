@@ -148,7 +148,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt51P2R1Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 51) "2" "期货经营机构不能证明的，应当承担相应的赔偿责任。").literalModel
     "期货和衍生品法第 51 条第 2 款抽取记录 1 的规范原文逐字映射。"
-    "仅用于核对第 51 条第 2 款抽取记录 1 的规范原文与抽取字段覆盖，实体规则由 InvestorProtection 实质模块刻画。"
+    "仅核对原文与抽取字段；InvestorProtection.proof_failure_consequence_iff 核验举证不能后果，交易行为致损事实由 trading_harm_iff 另核。"
     [.clause]
 
 @[legal_model] def nvArt51P2R1Mapping : LegalModel.EnumerationMapping nvArt51P2R1Model :=

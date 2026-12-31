@@ -310,7 +310,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt37P1R1Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 37) "1" "结算财产应当优先用于结算和交割，不得被查封、冻结、扣押或者强制执行").literalModel
     "期货和衍生品法第 37 条第 1 款抽取记录 1 的规范原文逐字映射。"
-    "仅用于核对第 37 条第 1 款抽取记录 1 的规范原文与抽取字段覆盖，实体规则由 MarketStructure 实质模块刻画。"
+    "仅核对原文与抽取字段；MarketStructure 的 seizure_barred_iff 中第三项为真表示禁止查封等措施。"
     [.clause]
 
 @[legal_model] def nvArt37P1R1Mapping : LegalModel.EnumerationMapping nvArt37P1R1Model :=
@@ -325,7 +325,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt37P1R2Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 37) "1" "在结算和交割完成前，任何人不得动用").literalModel
     "期货和衍生品法第 37 条第 1 款抽取记录 2 的规范原文逐字映射。"
-    "仅用于核对第 37 条第 1 款抽取记录 2 的规范原文与抽取字段覆盖，实体规则由 MarketStructure 实质模块刻画。"
+    "仅核对原文与抽取字段；MarketStructure 的 use_before_completion_barred_iff 中第四项为真表示完成前禁止动用。"
     [.clause]
 
 @[legal_model] def nvArt37P1R2Mapping : LegalModel.EnumerationMapping nvArt37P1R2Model :=

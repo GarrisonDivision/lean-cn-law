@@ -25,7 +25,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt118P1R0Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 118) "1" "境外期货交易场所向境内单位或者个人提供直接接入该交易场所交易系统进行交易服务的，应当向国务院期货监督管理机构申请注册，接受国务院期货监督管理机构的监督管理，国务院期货监督管理机构另有规定的除外。").literalModel
     "期货和衍生品法第 118 条第 1 款抽取记录 0 的规范原文逐字映射。"
-    "仅用于核对第 118 条第 1 款抽取记录 0 的规范原文与抽取字段覆盖，实体规则由 CrossBorder 实质模块刻画。"
+    "仅核对原文与抽取字段；CrossBorder.access_application_violation_iff 仅核验申请义务及例外，待审不代表已获准经营。"
     [.clause]
 
 @[legal_model] def nvArt118P1R0Mapping : LegalModel.EnumerationMapping nvArt118P1R0Model :=
@@ -59,7 +59,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt120P2R0Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 120) "2" "境内期货经营机构转委托境外期货经营机构从事境外期货交易的，该境外期货经营机构应当向国务院期货监督管理机构申请注册，接受国务院期货监督管理机构的监督管理，国务院期货监督管理机构另有规定的除外。").literalModel
     "期货和衍生品法第 120 条第 2 款抽取记录 0 的规范原文逐字映射。"
-    "仅用于核对第 120 条第 2 款抽取记录 0 的规范原文与抽取字段覆盖，实体规则由 CrossBorder 实质模块刻画。"
+    "仅核对原文与抽取字段；CrossBorder.sub_entrust_application_violation_iff 仅核验境外机构的申请义务及例外。"
     [.clause]
 
 @[legal_model] def nvArt120P2R0Mapping : LegalModel.EnumerationMapping nvArt120P2R0Model :=

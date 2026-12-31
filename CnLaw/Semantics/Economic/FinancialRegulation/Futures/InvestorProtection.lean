@@ -7,7 +7,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 
 * 第 49 条第 2 款：期货交易者应当委托期货经营机构进行交易，证监会另有规定的除外；
 * 第 50 条：适当性（了解、说明、匹配）、信息提供义务与违反适当性致损的赔偿；
-* 第 51 条第 2 款：普通交易者与期货经营机构纠纷中经营机构的证明责任；
+* 第 51 条第 2 款：普通交易者纠纷中的证明责任及举证不能后果，与交易致损事实分列；
 * 第 53 条：特定禁止参与期货交易的人员不得交易，无论以本人、化名或借名；
 * 第 56 条第 2 款：普通交易者提出调解请求，期货经营机构不得拒绝；
 * 第 78 条：期货经营机构十一项损害交易者利益的禁止行为。
@@ -142,41 +142,57 @@ theorem no_consequence_notice_fails (t : TraderInfoFacts) (h1 : t.informationPro
 @[legal_model] structure OrdinaryDispute where
   ordinaryTrader : Bool
   institutionProvedCompliant : Bool
-  causesLoss : Bool
+  /-- 以下三项均指纠纷所涉交易或服务，因果关系的起点为机构的实际行为。 -/
+  institutionConduct : Bool
+  traderLoss : Bool
+  conductCausedLoss : Bool
   deriving DecidableEq
 
-/-- 返回（证明责任由经营机构承担，赔偿责任成立）。 -/
-@[legal_model] def disputeJudgments (d : OrdinaryDispute) : Bool × Bool :=
-  (d.ordinaryTrader, d.ordinaryTrader && !d.institutionProvedCompliant && d.causesLoss)
+/-- 返回（机构负证明责任，触发举证不能的法定赔偿后果，交易行为致损事实齐备）。
+第三项是单列的事实核对，不以事后举证行为为损失原因，也不直接裁判给付。 -/
+@[legal_model] def disputeJudgments (d : OrdinaryDispute) : Bool × Bool × Bool :=
+  (d.ordinaryTrader, d.ordinaryTrader && !d.institutionProvedCompliant,
+   d.institutionConduct && d.traderLoss && d.conductCausedLoss)
 
-@[legal_model] def disputeModel : LegalModel (OrdinaryDispute → Bool × Bool) :=
+@[legal_model] def disputeModel : LegalModel (OrdinaryDispute → Bool × Bool × Bool) :=
   ⟨{ source := art51p2, methods := [.literal],
      conclusion := "普通交易者与期货经营机构发生纠纷时，由经营机构证明其行为符合法律、行政法规和证监会规定、不存在误导与欺诈；不能证明的承担相应赔偿责任。",
-     scopeNote := "只分配证明责任并刻画不能证明的赔偿后果，不判断何为误导、欺诈以及损失范围。",
-     externalFacts := ["是否为普通交易者、经营机构是否已证明合规且无误导欺诈、不能证明是否导致损失。"] },
+     scopeNote := "以交易者与期货经营机构已发生纠纷为前提。第二项只判断第 51 条第 2 款的举证不能后果；另列实际行为、损失和因果关系的核定结果，不据此确定具体给付义务或金额。",
+     externalFacts := ["是否为普通交易者、经营机构是否已证明合规且不存在误导、欺诈等情形。",
+                       "经营机构是否实施所涉交易或服务行为、交易者是否受损、该行为与损失之间是否有因果关系。"] },
    disputeJudgments⟩
 
 theorem burden_on_institution_iff (d : OrdinaryDispute) :
     (disputeModel.expected d).1 = true ↔ d.ordinaryTrader = true := by
   simp [disputeModel, disputeJudgments]
 
-theorem ordinary_liability_iff (d : OrdinaryDispute) :
-    (disputeModel.expected d).2 = true ↔
-      d.ordinaryTrader = true ∧ d.institutionProvedCompliant = false ∧ d.causesLoss = true := by
+theorem proof_failure_consequence_iff (d : OrdinaryDispute) :
+    (disputeModel.expected d).2.1 = true ↔
+      d.ordinaryTrader = true ∧ d.institutionProvedCompliant = false := by
+  simp [disputeModel, disputeJudgments]
+
+theorem trading_harm_iff (d : OrdinaryDispute) :
+    (disputeModel.expected d).2.2 = true ↔
+      d.institutionConduct = true ∧ d.traderLoss = true ∧ d.conductCausedLoss = true := by
   simp [disputeModel, disputeJudgments]
   grind
 
-theorem proof_defeats_liability (d : OrdinaryDispute) (h : d.institutionProvedCompliant = true) :
-    (disputeModel.expected d).2 = false := by
+theorem proof_excludes_failure_consequence (d : OrdinaryDispute)
+    (h : d.institutionProvedCompliant = true) : (disputeModel.expected d).2.1 = false := by
   simp [disputeModel, disputeJudgments, h]
 
 theorem professional_trader_no_burden (d : OrdinaryDispute) (h : d.ordinaryTrader = false) :
-    (disputeModel.expected d).1 = false ∧ (disputeModel.expected d).2 = false := by
+    (disputeModel.expected d).1 = false ∧ (disputeModel.expected d).2.1 = false := by
   simp [disputeModel, disputeJudgments, h]
 
-theorem no_loss_no_liability (d : OrdinaryDispute) (h : d.causesLoss = false) :
-    (disputeModel.expected d).2 = false := by
+theorem no_loss_no_trading_harm (d : OrdinaryDispute) (h : d.traderLoss = false) :
+    (disputeModel.expected d).2.2 = false := by
   simp [disputeModel, disputeJudgments, h]
+
+/-- 同一笔交易已经致损，事后能否证明合规只改变第二项。 -/
+theorem prior_trading_loss_proof_contrast (proved : Bool) :
+    disputeModel.expected ⟨true, proved, true, true, true⟩ = (true, !proved, true) := by
+  simp [disputeModel, disputeJudgments]
 
 @[legal_source] def art53 : LawSource.SourceText where
   provision := ⟨.registered "cn_03_023", "2022-04-20", 53, "1"⟩

@@ -103,7 +103,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt41P1R1Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 41) "1" "结算参与人未在规定时间内追加保证金或者自行平仓的，通知期货交易场所强行平仓。").literalModel
     "期货和衍生品法第 41 条第 1 款抽取记录 1 的规范原文逐字映射。"
-    "仅用于核对第 41 条第 1 款抽取记录 1 的规范原文与抽取字段覆盖，实体规则由 SettlementDelivery 实质模块刻画。"
+    "仅核对原文与抽取字段；SettlementDelivery.margin_call_iff 区分已给予期限和规定期限届满仍未补正。"
     [.clause]
 
 @[legal_model] def nvArt41P1R1Mapping : LegalModel.EnumerationMapping nvArt41P1R1Model :=
@@ -134,7 +134,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt41P2R1Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 41) "2" "交易者未在约定时间内追加保证金或者自行平仓的，按照约定强行平仓。").literalModel
     "期货和衍生品法第 41 条第 2 款抽取记录 1 的规范原文逐字映射。"
-    "仅用于核对第 41 条第 2 款抽取记录 1 的规范原文与抽取字段覆盖，实体规则由 SettlementDelivery 实质模块刻画。"
+    "仅核对原文与抽取字段；SettlementDelivery.margin_call_iff 在交易者路径按约定期限判断是否届期未补正。"
     [.clause]
 
 @[legal_model] def nvArt41P2R1Mapping : LegalModel.EnumerationMapping nvArt41P2R1Model :=
@@ -166,7 +166,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt42P1R0Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 42) "1" "结算参与人在结算过程中违约的，期货结算机构按照业务规则动用结算参与人的保证金、结算担保金以及结算机构的风险准备金、自有资金等完成结算").literalModel
     "期货和衍生品法第 42 条第 1 款抽取记录 0 的规范原文逐字映射。"
-    "仅用于核对第 42 条第 1 款抽取记录 0 的规范原文与抽取字段覆盖，实体规则由 SettlementDelivery 实质模块刻画。"
+    "仅核对原文与抽取字段；动用依业务规则，SettlementDelivery.defaultModel 中的顺序为计算情景假设。"
     [.clause]
 
 @[legal_model] def nvArt42P1R0Mapping : LegalModel.EnumerationMapping nvArt42P1R0Model :=
@@ -242,7 +242,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt43P1R0Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 43) "1" "期货结算机构依照其业务规则收取和提取的保证金、权利金、结算担保金、风险准备金等资产，应当优先用于结算和交割，不得被查封、冻结、扣押或者强制执行。").literalModel
     "期货和衍生品法第 43 条第 1 款抽取记录 0 的规范原文逐字映射。"
-    "仅用于核对第 43 条第 1 款抽取记录 0 的规范原文与抽取字段覆盖，实体规则由 SettlementDelivery 实质模块刻画。"
+    "仅核对原文与抽取字段；SettlementDelivery.priority_iff 对应第一款依业务规则收取和提取的资产。"
     [.clause]
 
 @[legal_model] def nvArt43P1R0Mapping : LegalModel.EnumerationMapping nvArt43P1R0Model :=
@@ -256,7 +256,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt43P2R0Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 43) "2" "在结算和交割完成之前，任何人不得动用用于担保履约和交割的保证金、进入交割环节的交割财产。").literalModel
     "期货和衍生品法第 43 条第 2 款抽取记录 0 的规范原文逐字映射。"
-    "仅用于核对第 43 条第 2 款抽取记录 0 的规范原文与抽取字段覆盖，实体规则由 SettlementDelivery 实质模块刻画。"
+    "仅核对原文与抽取字段；SettlementDelivery.use_before_completion_barred_iff 单独核验第二款两类财产及完成前禁令。"
     [.clause]
 
 @[legal_model] def nvArt43P2R0Mapping : LegalModel.EnumerationMapping nvArt43P2R0Model :=
@@ -272,7 +272,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt43P3R0Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 43) "3" "依法进行的结算和交割，不因参与结算的任何一方依法进入破产程序而中止、无效或者撤销。").literalModel
     "期货和衍生品法第 43 条第 3 款抽取记录 0 的规范原文逐字映射。"
-    "仅用于核对第 43 条第 3 款抽取记录 0 的规范原文与抽取字段覆盖，实体规则由 SettlementDelivery 实质模块刻画。"
+    "仅核对原文与抽取字段；SettlementDelivery.bankruptcy_protection_iff 对应依法进行的结算和交割。"
     [.clause]
 
 @[legal_model] def nvArt43P3R0Mapping : LegalModel.EnumerationMapping nvArt43P3R0Model :=
@@ -397,7 +397,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt47P1R0Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 47) "1" "结算参与人在交割过程中违约的，期货结算机构有权对结算参与人的标准仓单等合约标的物权利凭证进行处置。").literalModel
     "期货和衍生品法第 47 条第 1 款抽取记录 0 的规范原文逐字映射。"
-    "仅用于核对第 47 条第 1 款抽取记录 0 的规范原文与抽取字段覆盖，实体规则由 SettlementDelivery 实质模块刻画。"
+    "仅核对原文与抽取字段；SettlementDelivery.institution_disposal_iff 核验结算机构对违约参与人名下凭证的处置权。"
     [.clause]
 
 @[legal_model] def nvArt47P1R0Mapping : LegalModel.EnumerationMapping nvArt47P1R0Model :=
@@ -412,7 +412,7 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
 @[legal_model] def nvArt47P2R0Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 47) "2" "交易者在交割过程中违约的，结算参与人有权对交易者的标准仓单等合约标的物权利凭证进行处置。").literalModel
     "期货和衍生品法第 47 条第 2 款抽取记录 0 的规范原文逐字映射。"
-    "仅用于核对第 47 条第 2 款抽取记录 0 的规范原文与抽取字段覆盖，实体规则由 SettlementDelivery 实质模块刻画。"
+    "仅核对原文与抽取字段；SettlementDelivery.participant_disposal_iff 核验参与人对违约交易者名下凭证的处置权。"
     [.clause]
 
 @[legal_model] def nvArt47P2R0Mapping : LegalModel.EnumerationMapping nvArt47P2R0Model :=
@@ -424,10 +424,10 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
     (prerequisites := ["交易者在交割过程中违约"])
 
 
-/-- 第 43 条第 0 款完整原文范围映射（art43）。 -/
+/-- 第 43 条整条原文范围映射（段号 0），与逐款投影并存。 -/
 @[legal_model] def nvScopeArt43P0Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 43) "0" "期货结算机构依照其业务规则收取和提取的保证金、权利金、结算担保金、风险准备金等资产，应当优先用于结算和交割，不得被查封、冻结、扣押或者强制执行。\n在结算和交割完成之前，任何人不得动用用于担保履约和交割的保证金、进入交割环节的交割财产。\n依法进行的结算和交割，不因参与结算的任何一方依法进入破产程序而中止、无效或者撤销。").literalModel
-    "期货和衍生品法第 43 条第 0 款（来源 art43）完整原文范围逐字映射。"
+    "期货和衍生品法第 43 条完整原文范围逐字映射，实质模型分款引用 art43p1、art43p2、art43p3。"
     "仅用于核对第 43 条第 0 款引文的逐字字符覆盖；未抽取为独立 Norm 记录的原则句或列举项不因此获得实体规则，实体规则由 SettlementDelivery 实质模块刻画。"
     [.clause]
 
@@ -435,10 +435,10 @@ open CnLaw CnLaw.LawSource CnLaw.LegalModel
   nvScopeArt43P0Model.mapSingleExplicit "期货结算机构依照其业务规则收取和提取的保证金、权利金、结算担保金、风险准备金等资产，应当优先用于结算和交割，不得被查封、冻结、扣押或者强制执行。\n在结算和交割完成之前，任何人不得动用用于担保履约和交割的保证金、进入交割环节的交割财产。\n依法进行的结算和交割，不因参与结算的任何一方依法进入破产程序而中止、无效或者撤销。" [.clause]
 
 
-/-- 第 47 条第 0 款完整原文范围映射（art47）。 -/
+/-- 第 47 条整条原文范围映射（段号 0），与逐款投影并存。 -/
 @[legal_model] def nvScopeArt47P0Model : LegalModel (List NormClause) :=
   (SourceText.inEdition ⟨"cn_03_023", "2022-04-20"⟩ (.ordinary 47) "0" "结算参与人在交割过程中违约的，期货结算机构有权对结算参与人的标准仓单等合约标的物权利凭证进行处置。\n交易者在交割过程中违约的，结算参与人有权对交易者的标准仓单等合约标的物权利凭证进行处置。").literalModel
-    "期货和衍生品法第 47 条第 0 款（来源 art47）完整原文范围逐字映射。"
+    "期货和衍生品法第 47 条完整原文范围逐字映射，实质模型分款引用 art47p1、art47p2。"
     "仅用于核对第 47 条第 0 款引文的逐字字符覆盖；未抽取为独立 Norm 记录的原则句或列举项不因此获得实体规则，实体规则由 SettlementDelivery 实质模块刻画。"
     [.clause]
 

@@ -7,14 +7,14 @@ import CnLaw.Kernel.LegalModel.Attributes
 
 * 第 39 条：当日无负债结算与当日通知；
 * 第 41 条：保证金不足时的追加、自行平仓与强行平仓；
-* 第 42 条：结算参与人违约时的资源动用顺序与追偿；
+* 第 42 条：结算参与人违约时，按假设的动用顺序计算各项用款与剩余缺口；
 * 第 43 条：结算、交割财产优先用于结算和交割，破产隔离；
 * 第 44 条：到期合约的实物或现金交割，标准化期权行权；
 * 第 45 条：现金交割按交割结算价划付盈亏（每手、元）；
 * 第 47 条：交割违约时对标准仓单等权利凭证的处置权。
 
-金额与资源数额以同一种计量单位（元）输入，本文件只作顺序动用与守恒证明，
-不假设具体保证金比例、结算价与合约乘数。
+金额与资源数额以同一种计量单位（元）输入。资源动用顺序由业务规则确定，
+本文件只证明给定计算情景下的守恒与缺口，不假设具体保证金比例、结算价与合约乘数。
 -/
 
 namespace CnLaw.Semantics.FuturesDerivatives.SettlementDelivery
@@ -67,27 +67,37 @@ theorem participant_must_settle (d : DailyFacts) (h : d.participantSettlesToday 
   belowStandard : Bool
   notified : Bool
   deadlineGiven : Bool
+  deadlineExpired : Bool
+  /-- 在规定或约定时间内已追加保证金或自行平仓。 -/
   addedOrClosed : Bool
   deriving DecidableEq
 
 /-- 保证金不足且已通知、已给期限，期限届满仍未追加或自行平仓的，触发强行平仓前提。 -/
 @[legal_model] def marginCallJudgments (m : MarginCall) : Bool :=
-  m.belowStandard && m.notified && m.deadlineGiven && !m.addedOrClosed
+  m.belowStandard && m.notified && m.deadlineGiven && m.deadlineExpired && !m.addedOrClosed
 
 @[legal_model] def marginCallModel : LegalModel (MarginCall → Bool) :=
   ⟨{ source := art41p1, methods := [.literal],
      supporting := [⟨art41p2, .relatedProvision, "第二款对交易者适用相同的通知、期限与未补足后强平结构，具体标准由约定确定。"⟩],
      conclusion := "保证金不足时先通知追加保证金或自行平仓；只有届期仍未追加或自行平仓才进入强行平仓。",
      scopeNote := "只判断强行平仓的触发前提，不判断业务规则与合同约定的具体标准，也不判断强行平仓执行的损失分配。",
-     externalFacts := ["保证金是否低于适用标准、是否通知、是否给予期限、是否已在期限内追加或自行平仓。"] },
+     externalFacts := ["保证金是否低于适用标准、是否通知、是否给予期限、规定或约定期限是否届满、是否在期限内追加或自行平仓。"] },
    marginCallJudgments⟩
 
 theorem margin_call_iff (m : MarginCall) :
     marginCallModel.expected m = true ↔
       m.belowStandard = true ∧ m.notified = true ∧ m.deadlineGiven = true ∧
-        m.addedOrClosed = false := by
+        m.deadlineExpired = true ∧ m.addedOrClosed = false := by
   simp [marginCallModel, marginCallJudgments]
   grind
+
+theorem before_deadline_not_forced (m : MarginCall) (h : m.deadlineExpired = false) :
+    marginCallModel.expected m = false := by
+  simp [marginCallModel, marginCallJudgments, h]
+
+theorem uncured_at_expiry_triggers :
+    marginCallModel.expected ⟨true, true, true, true, false⟩ = true := by
+  decide
 
 theorem cured_within_deadline_not_forced (m : MarginCall) (h : m.addedOrClosed = true) :
     marginCallModel.expected m = false := by
@@ -125,7 +135,8 @@ theorem useUp_spec (available deficit : Nat) :
   deficit : Nat
   deriving DecidableEq
 
-/-- 返回（动用参与人保证金，动用结算担保金，动用结算机构风险准备金及自有资金，未弥补缺口）。 -/
+/-- 情景假设：先用参与人保证金，再用结算担保金，最后合并使用机构风险准备金和自有资金。
+返回上述三段各自的动用额及未弥补缺口；第 42 条第 1 款未指定该顺序。 -/
 @[legal_model] def defaultJudgments (r : DefaultResources) :
     Nat × Nat × Nat × Nat :=
   let a := useUp r.participantMargin r.deficit
@@ -137,17 +148,28 @@ theorem useUp_spec (available deficit : Nat) :
 
 @[legal_model] def defaultModel : LegalModel (DefaultResources → Nat × Nat × Nat × Nat) :=
   ⟨{ source := art42p1, methods := [.literal],
-     conclusion := "结算参与人违约时依次动用其保证金、结算担保金、结算机构风险准备金与自有资金；结算机构以风险准备金、自有资金完成结算的部分可向该参与人追偿。",
-     scopeNote := "只刻画依次动用的顺序与守恒，不判断业务规则内部的具体分配比例，也不计算追偿金额的利息。",
-     assumptions := ["各项资源以同一货币单位计，且仅就本次结算缺口一次动用，不重复计入。"],
+     conclusion := "结算参与人违约时，期货结算机构按照业务规则动用相关资源完成结算；动用额与未弥补缺口之和等于初始缺口。",
+     scopeNote := "仅计算假设顺序下的用款与缺口。守恒不证明法定顺位；实际顺序须查业务规则。机构以风险准备金、自有资金等完成结算时可依法追偿，模型不裁判追偿权或金额。",
+     assumptions := ["本情景先用参与人保证金，再用结算担保金，最后合并使用机构风险准备金和自有资金。",
+                     "各项资源以同一货币单位计，且仅就本次结算缺口一次动用，不重复计入。"],
      externalFacts := ["参与人保证金、结算担保金、结算机构风险准备金与自有资金数额、结算缺口。"] },
    defaultJudgments⟩
 
+/-- 给定计算情景的金额守恒，与业务规则采用何种顺位是两个问题。 -/
 theorem default_conservation (r : DefaultResources) :
     let x := defaultModel.expected r
     x.1 + x.2.1 + x.2.2.1 + x.2.2.2 = r.deficit := by
   simp only [defaultModel, defaultJudgments, useUp]
   repeat (first | split | omega)
+
+/-- 同一缺口改用结算担保金也能守恒；仅凭总额无法确定哪一项先用。 -/
+theorem conservation_does_not_determine_order :
+    let r : DefaultResources := ⟨1, 1, 1, 0, 1⟩
+    let alternative : Nat × Nat × Nat × Nat := (0, 1, 0, 0)
+    defaultModel.expected r = (1, 0, 0, 0) ∧ alternative ≠ defaultModel.expected r ∧
+      alternative.2.1 ≤ r.guaranteeFund ∧
+      alternative.1 + alternative.2.1 + alternative.2.2.1 + alternative.2.2.2 = r.deficit := by
+  decide
 
 theorem default_unpaid_zero_iff (r : DefaultResources) :
     (defaultModel.expected r).2.2.2 = 0 ↔
@@ -174,39 +196,75 @@ theorem shortfall_beyond_resources_leaves_deficit (r : DefaultResources)
   simp only [defaultModel, defaultJudgments, useUp]
   repeat (first | split | omega)
 
-@[legal_source] def art43 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_023", "2022-04-20", 43, "0"⟩
-  quotation := "期货结算机构依照其业务规则收取和提取的保证金、权利金、结算担保金、风险准备金等资产，应当优先用于结算和交割，不得被查封、冻结、扣押或者强制执行。\n在结算和交割完成之前，任何人不得动用用于担保履约和交割的保证金、进入交割环节的交割财产。\n依法进行的结算和交割，不因参与结算的任何一方依法进入破产程序而中止、无效或者撤销。"
+@[legal_source] def art43p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_023", "2022-04-20", 43, "1"⟩
+  quotation := "期货结算机构依照其业务规则收取和提取的保证金、权利金、结算担保金、风险准备金等资产，应当优先用于结算和交割，不得被查封、冻结、扣押或者强制执行。"
+
+@[legal_source] def art43p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_023", "2022-04-20", 43, "2"⟩
+  quotation := "在结算和交割完成之前，任何人不得动用用于担保履约和交割的保证金、进入交割环节的交割财产。"
+
+@[legal_source] def art43p3 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_023", "2022-04-20", 43, "3"⟩
+  quotation := "依法进行的结算和交割，不因参与结算的任何一方依法进入破产程序而中止、无效或者撤销。"
 
 @[legal_model] structure PriorityFacts where
-  coveredAsset : Bool
+  /-- 第一款：结算机构依业务规则收取和提取的保证金、权利金、结算担保金、风险准备金等。 -/
+  ruleCollectedAsset : Bool
+  /-- 第二款的两类财产分别核定，均不以第一款适用为前提。 -/
+  performanceAndDeliveryMargin : Bool
+  propertyInDelivery : Bool
   settlementCompleted : Bool
+  lawfulSettlementDelivery : Bool
   inBankruptcy : Bool
   deriving DecidableEq
 
-/-- 返回（优先用于结算交割且不得被强制，完成前不得动用，破产隔离）。 -/
+/-- 返回（第一款优先用途及禁止强制措施，第二款完成前禁用，第三款依法结算交割受破产隔离保护）。
+第三项表示保护的适用范围，参与方进入破产程序前后均可判断。 -/
 @[legal_model] def priorityJudgments (p : PriorityFacts) : Bool × Bool × Bool :=
-  (p.coveredAsset, p.coveredAsset && !p.settlementCompleted, p.coveredAsset)
+  (p.ruleCollectedAsset,
+   (p.performanceAndDeliveryMargin || p.propertyInDelivery) && !p.settlementCompleted,
+   p.lawfulSettlementDelivery)
 
 @[legal_model] def priorityModel : LegalModel (PriorityFacts → Bool × Bool × Bool) :=
-  ⟨{ source := art43, methods := [.literal],
-     conclusion := "结算机构依业务规则收取、提取的保证金、权利金、结算担保金、风险准备金等资产优先用于结算和交割，不得被查封、冻结、扣押或强制执行；完成前任何人不得动用；依法结算交割不受参与方破产影响。",
-     scopeNote := "只刻画资产范围命题与三项法定效果，不判断资产是否确属该条列举范围，也不计算优先清偿数额。",
-     externalFacts := ["资产是否属于业务规则收取或提取的保证金、权利金、结算担保金、风险准备金等；结算交割是否完成；是否进入破产程序。"] },
+  ⟨{ source := art43p1, methods := [.literal],
+     supporting := [⟨art43p2, .relatedProvision, "第二款另定完成前禁止动用的财产范围。"⟩,
+                    ⟨art43p3, .relatedProvision, "第三款保护依法进行的结算和交割。"⟩],
+     conclusion := "第一款资产优先用于结算和交割，不得被查封、冻结、扣押或强制执行；完成前不得动用用于担保履约和交割的保证金、进入交割环节的交割财产；依法进行的结算和交割不因参与方依法破产而中止、无效或撤销。",
+     scopeNote := "分别判断两款财产保护及第三款对结算交割的保护。禁令不适用不产生动用授权，破产隔离只排除因参与方进入破产程序而发生的影响。",
+     externalFacts := ["是否为结算机构依业务规则收取和提取的第一款资产，是否为担保履约和交割的保证金，是否为已进入交割环节的交割财产。",
+                       "结算和交割是否完成、是否依法进行、参与结算的任何一方是否依法进入破产程序。"] },
    priorityJudgments⟩
 
 theorem priority_iff (p : PriorityFacts) :
-    (priorityModel.expected p).1 = true ↔ p.coveredAsset = true := by
+    (priorityModel.expected p).1 = true ↔ p.ruleCollectedAsset = true := by
   simp [priorityModel, priorityJudgments]
 
-theorem use_before_completion_iff (p : PriorityFacts) :
+theorem use_before_completion_barred_iff (p : PriorityFacts) :
     (priorityModel.expected p).2.1 = true ↔
-      p.coveredAsset = true ∧ p.settlementCompleted = false := by
+      (p.performanceAndDeliveryMargin = true ∨ p.propertyInDelivery = true) ∧
+        p.settlementCompleted = false := by
   simp [priorityModel, priorityJudgments]
 
-theorem settled_assets_may_be_used (p : PriorityFacts) (h : p.settlementCompleted = true) :
+theorem completion_ends_use_bar (p : PriorityFacts) (h : p.settlementCompleted = true) :
     (priorityModel.expected p).2.1 = false := by
   simp [priorityModel, priorityJudgments, h]
+
+theorem bankruptcy_protection_iff (p : PriorityFacts) :
+    (priorityModel.expected p).2.2 = true ↔ p.lawfulSettlementDelivery = true := by
+  simp [priorityModel, priorityJudgments]
+
+theorem lawful_settlement_protected (p : PriorityFacts) (h : p.lawfulSettlementDelivery = true) :
+    (priorityModel.expected { p with inBankruptcy := false }).2.2 = true ∧
+    (priorityModel.expected { p with inBankruptcy := true }).2.2 = true := by
+  simp [priorityModel, priorityJudgments, h]
+
+/-- 完成前：仅第一款的风险准备金、仅第二款的交割财产、同时落入两款的保证金。 -/
+theorem asset_scopes_distinct (lawful bankrupt : Bool) :
+    priorityModel.expected ⟨true, false, false, false, lawful, bankrupt⟩ = (true, false, lawful) ∧
+    priorityModel.expected ⟨false, false, true, false, lawful, bankrupt⟩ = (false, true, lawful) ∧
+    priorityModel.expected ⟨true, true, false, false, lawful, bankrupt⟩ = (true, true, lawful) := by
+  simp [priorityModel, priorityJudgments]
 
 theorem priority_survives_bankruptcy (p : PriorityFacts) :
     priorityModel.expected { p with inBankruptcy := true } = priorityModel.expected p := by
@@ -285,40 +343,51 @@ theorem equal_price_zero_pnl (price : Int) :
     cashPnlModel.expected price price true = 0 ∧ cashPnlModel.expected price price false = 0 := by
   simp [cashPnlModel, cashPnlJudgments]
 
-@[legal_source] def art47 : LawSource.SourceText where
-  provision := ⟨.registered "cn_03_023", "2022-04-20", 47, "0"⟩
-  quotation := "结算参与人在交割过程中违约的，期货结算机构有权对结算参与人的标准仓单等合约标的物权利凭证进行处置。\n交易者在交割过程中违约的，结算参与人有权对交易者的标准仓单等合约标的物权利凭证进行处置。"
+@[legal_source] def art47p1 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_023", "2022-04-20", 47, "1"⟩
+  quotation := "结算参与人在交割过程中违约的，期货结算机构有权对结算参与人的标准仓单等合约标的物权利凭证进行处置。"
+
+@[legal_source] def art47p2 : LawSource.SourceText where
+  provision := ⟨.registered "cn_03_023", "2022-04-20", 47, "2"⟩
+  quotation := "交易者在交割过程中违约的，结算参与人有权对交易者的标准仓单等合约标的物权利凭证进行处置。"
 
 @[legal_model] structure DeliveryDefault where
   participantDefault : Bool
   traderDefault : Bool
-  warrantHeld : Bool
+  participantHasWarrant : Bool
+  traderHasWarrant : Bool
   deriving DecidableEq
 
-/-- 返回（结算机构可处置，结算参与人可处置）。 -/
+/-- 返回（结算机构可处置参与人的凭证，结算参与人可处置交易者的凭证）。 -/
 @[legal_model] def disposalJudgments (d : DeliveryDefault) : Bool × Bool :=
-  (d.participantDefault && d.warrantHeld, d.traderDefault && d.warrantHeld)
+  (d.participantDefault && d.participantHasWarrant, d.traderDefault && d.traderHasWarrant)
 
 @[legal_model] def disposalModel : LegalModel (DeliveryDefault → Bool × Bool) :=
-  ⟨{ source := art47, methods := [.literal],
-     conclusion := "结算参与人违约时由期货结算机构处置其标准仓单等权利凭证；交易者违约时由结算参与人处置交易者的标准仓单等权利凭证。",
-     scopeNote := "只判断处置权的归属与前提，不判断处置方式、价格与剩余款项返还。",
-     externalFacts := ["违约主体是结算参与人还是交易者、违约是否发生在交割过程中、是否持有标准仓单等权利凭证。"] },
+  ⟨{ source := art47p1, methods := [.literal],
+     supporting := [⟨art47p2, .relatedProvision, "第二款规定结算参与人对违约交易者名下凭证的处置权。"⟩],
+     conclusion := "交割过程中，结算参与人违约时，期货结算机构有权处置该参与人的标准仓单等权利凭证；交易者违约时，结算参与人有权处置该交易者的权利凭证。",
+     scopeNote := "分别判断针对各违约主体名下凭证的处置权，可同时核验双方违约；不判断处置方式、价格与剩余款项返还。",
+     externalFacts := ["结算参与人、交易者是否各自在交割过程中违约，各自名下是否有标准仓单等合约标的物权利凭证。"] },
    disposalJudgments⟩
 
 theorem institution_disposal_iff (d : DeliveryDefault) :
     (disposalModel.expected d).1 = true ↔
-      d.participantDefault = true ∧ d.warrantHeld = true := by
+      d.participantDefault = true ∧ d.participantHasWarrant = true := by
   simp [disposalModel, disposalJudgments]
 
 theorem participant_disposal_iff (d : DeliveryDefault) :
     (disposalModel.expected d).2 = true ↔
-      d.traderDefault = true ∧ d.warrantHeld = true := by
+      d.traderDefault = true ∧ d.traderHasWarrant = true := by
   simp [disposalModel, disposalJudgments]
 
-theorem no_warrant_no_disposal (d : DeliveryDefault) (h : d.warrantHeld = false) :
+theorem no_warrant_no_disposal (d : DeliveryDefault)
+    (hp : d.participantHasWarrant = false) (ht : d.traderHasWarrant = false) :
     (disposalModel.expected d).1 = false ∧ (disposalModel.expected d).2 = false := by
-  simp [disposalModel, disposalJudgments, h]
+  simp [disposalModel, disposalJudgments, hp, ht]
+
+theorem both_default_disposal_by_owner (participant trader : Bool) :
+    disposalModel.expected ⟨true, true, participant, trader⟩ = (participant, trader) := by
+  simp [disposalModel, disposalJudgments]
 
 theorem participant_default_does_not_grant_trader_disposal (d : DeliveryDefault)
     (h : d.traderDefault = false) : (disposalModel.expected d).2 = false := by

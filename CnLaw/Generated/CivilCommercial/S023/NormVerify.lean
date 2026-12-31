@@ -150,9 +150,9 @@ def NormSemanticsPilot.snapshot_cn_03_023 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_03_023","2022-04-20",42,0,"3","本法所称结算担保金，是指结算参与人以自有资金向期货结算机构缴纳的，用于担保履约的资金。"],"owners":["CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery"],"spans":[[0,42]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_03_023","2022-04-20",43,0,"0","期货结算机构依照其业务规则收取和提取的保证金、权利金、结算担保金、风险准备金等资产，应当优先用于结算和交割，不得被查封、冻结、扣押或者强制执行。\n在结算和交割完成之前，任何人不得动用用于担保履约和交割的保证金、进入交割环节的交割财产。\n依法进行的结算和交割，不因参与结算的任何一方依法进入破产程序而中止、无效或者撤销。"],"owners":["CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery","CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery"],"spans":[[0,159]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_03_023","2022-04-20",43,0,"0","期货结算机构依照其业务规则收取和提取的保证金、权利金、结算担保金、风险准备金等资产，应当优先用于结算和交割，不得被查封、冻结、扣押或者强制执行。\n在结算和交割完成之前，任何人不得动用用于担保履约和交割的保证金、进入交割环节的交割财产。\n依法进行的结算和交割，不因参与结算的任何一方依法进入破产程序而中止、无效或者撤销。"],"owners":["CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery"],"spans":[[0,159]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_03_023","2022-04-20",43,0,"1","期货结算机构依照其业务规则收取和提取的保证金、权利金、结算担保金、风险准备金等资产，应当优先用于结算和交割，不得被查封、冻结、扣押或者强制执行。"],"owners":["CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery"],"spans":[[0,71]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_03_023","2022-04-20",43,0,"1","期货结算机构依照其业务规则收取和提取的保证金、权利金、结算担保金、风险准备金等资产，应当优先用于结算和交割，不得被查封、冻结、扣押或者强制执行。"],"owners":["CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery","CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery"],"spans":[[0,71]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_023","2022-04-20",43,0,"2","在结算和交割完成之前，任何人不得动用用于担保履约和交割的保证金、进入交割环节的交割财产。"],"owners":["CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery"],"spans":[[0,43]],"unmappedClauses":[]}
 
@@ -172,9 +172,9 @@ def NormSemanticsPilot.snapshot_cn_03_023 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_03_023","2022-04-20",45,0,"3","本法所称标准仓单，是指交割库开具并经期货交易场所登记的标准化提货凭证。"],"owners":["CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery"],"spans":[[0,34]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_03_023","2022-04-20",47,0,"0","结算参与人在交割过程中违约的，期货结算机构有权对结算参与人的标准仓单等合约标的物权利凭证进行处置。\n交易者在交割过程中违约的，结算参与人有权对交易者的标准仓单等合约标的物权利凭证进行处置。"],"owners":["CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery","CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery"],"spans":[[0,94]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_03_023","2022-04-20",47,0,"0","结算参与人在交割过程中违约的，期货结算机构有权对结算参与人的标准仓单等合约标的物权利凭证进行处置。\n交易者在交割过程中违约的，结算参与人有权对交易者的标准仓单等合约标的物权利凭证进行处置。"],"owners":["CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery"],"spans":[[0,94]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_03_023","2022-04-20",47,0,"1","结算参与人在交割过程中违约的，期货结算机构有权对结算参与人的标准仓单等合约标的物权利凭证进行处置。"],"owners":["CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery"],"spans":[[0,48]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_03_023","2022-04-20",47,0,"1","结算参与人在交割过程中违约的，期货结算机构有权对结算参与人的标准仓单等合约标的物权利凭证进行处置。"],"owners":["CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery","CnLaw.Semantics.Economic.FinancialRegulation.Futures.SettlementDelivery"],"spans":[[0,48]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_023","2022-04-20",47,0,"2","交易者在交割过程中违约的，结算参与人有权对交易者的标准仓单等合约标的物权利凭证进行处置。"],"owners":["CnLaw.Semantics.Economic.FinancialRegulation.Futures.NormVerifySupplementSettlementDelivery"],"spans":[[0,43]],"unmappedClauses":[]}
 
