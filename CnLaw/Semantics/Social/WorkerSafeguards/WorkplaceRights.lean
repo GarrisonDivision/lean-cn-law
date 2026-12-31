@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Social.OccupationalDisease.PreventionDiagnosis
 
 /-!
 # 《中华人民共和国安全生产法》从业人员的保险保障、拒绝权和事故救济
@@ -256,5 +257,192 @@ example :
      ((56, "2"), []),
      ((57, "1"), [(54, "1")]),
      ((60, "2"), [])] := rfl
+
+section CrossModelInsuranceBridge
+
+/-! ## 同条两款跨模型对照：第 51 条第 1 款工伤险参保缴费合规与第 2 款强制安责险缺口
+
+第 51 条第 1 款要求生产经营单位依法参加工伤保险并为从业人员缴费，第 2 款对安全生产责任保险
+规定国家鼓励投保、仅国家规定的高危行业与领域强制投保。`injuryCover` 以 `.established` 表示第 1 款
+参保缴费要求满足，`liabilityGap` 以 `.established` 表示第 2 款强制投保缺口存在（即缺口指标为正），
+两款模型共享主体适用门控 `u`（`parties` / `entity`），但业务槽位分属不同保险制度。本节只新增纯定理，
+把共享主体门控 `u`、第 1 款参保缴费两槽 `(e, p)` 与第 2 款高危归类和投保两槽 `(h, i)` 作明确区分，
+在不修改任何既有定义、模型或投影的前提下给出输出层的精确充要与差异边界，不主张两款保险义务相同，
+也不据任一模型输出推断另一款义务的整体合规。
+-/
+
+/-- 第 1 款参保缴费模型函数体展开：主体门控确认成立时取参保与缴费强克莱尼合取，否则返回待核。 -/
+theorem bridge_injury_cover_reduce (u e p : FactStatus) :
+    injuryCover.expected u e p =
+      (if u = .established then e.and p else .undetermined) := by
+  cases u <;> cases e <;> cases p <;> decide
+
+/-- 第 2 款强制投保缺口模型函数体展开：主体门控确认成立时取高危归类成立与未投保的强克莱尼合取。 -/
+theorem bridge_liability_gap_reduce (u h i : FactStatus) :
+    liabilityGap.expected u h i =
+      (if u = .established then h.and i.not else .undetermined) := by
+  cases u <;> cases h <;> cases i <;> decide
+
+/-- 第 1 款参保缴费合规输出成立与否定的双充要（对全部 `3^3 = 27` 组输入成立）。 -/
+theorem bridge_injury_cover_established_and_negated_iff (u e p : FactStatus) :
+    (injuryCover.expected u e p = .established ↔
+      (u = .established ∧ e = .established ∧ p = .established)) ∧
+      (injuryCover.expected u e p = .negated ↔
+        (u = .established ∧ (e = .negated ∨ p = .negated))) := by
+  cases u <;> cases e <;> cases p <;> decide
+
+/-- 第 2 款强制投保缺口输出成立与否定的双充要：缺口成立须主体确认、高危归类成立且未投保；
+缺口输出否定表示本条所问强制投保缺口条件不成立（含非高危鼓励情形），不等于另款义务结论。 -/
+theorem bridge_liability_gap_established_and_negated_iff (u h i : FactStatus) :
+    (liabilityGap.expected u h i = .established ↔
+      (u = .established ∧ h = .established ∧ i = .negated)) ∧
+      (liabilityGap.expected u h i = .negated ↔
+        (u = .established ∧ (h = .negated ∨ i = .established))) := by
+  cases u <;> cases h <;> cases i <;> decide
+
+/-- 第 1 款参保缴费合规与第 2 款强制投保缺口**同时成立**的全称充要（243 组全域成立）：
+单位依法参加工伤保险并缴费，同时属国家规定高危行业且未投保安责险。证明已参加工伤保险不能抵销安责险缺口。 -/
+theorem bridge_injury_established_and_gap_established_iff (u e p h i : FactStatus) :
+    (injuryCover.expected u e p = .established ∧
+      liabilityGap.expected u h i = .established) ↔
+      (u = .established ∧ e = .established ∧ p = .established ∧
+        h = .established ∧ i = .negated) := by
+  cases u <;> cases e <;> cases p <;> cases h <;> cases i <;> decide
+
+/-- 两款模型输出同为 `.negated` 的全称充要：共享主体门控确认成立，且第 1 款参保或缴费至少一项明确否定，
+同时第 2 款非高危归类或已投保至少一项成立。 -/
+theorem bridge_injury_negated_and_gap_negated_iff (u e p h i : FactStatus) :
+    (injuryCover.expected u e p = .negated ∧
+      liabilityGap.expected u h i = .negated) ↔
+      (u = .established ∧ (e = .negated ∨ p = .negated) ∧
+        (h = .negated ∨ i = .established)) := by
+  cases u <;> cases e <;> cases p <;> cases h <;> cases i <;> decide
+
+/-- 非国家规定高危行业不触发第 2 款强制投保缺口：主体门控确认且 `h` 明确否定时，无论安责险是否投保，
+缺口函数恒返回 `.negated`（鼓励投保不升格为本句强制投保义务缺口）。 -/
+theorem bridge_non_high_risk_no_liability_gap (u h i : FactStatus) :
+    (u = .established ∧ h = .negated) →
+      liabilityGap.expected u h i = .negated := by
+  cases u <;> cases h <;> cases i <;> decide
+
+/-- 缺口模型输出的强克莱尼否定满足德摩根展开：主体门控确认时 `.not` 等于「非高危归类或已投保」的析取，
+门控未确认时仍为 `.undetermined`（对全部 27 组输入成立）。 -/
+theorem bridge_liability_gap_not_de_morgan (u h i : FactStatus) :
+    (liabilityGap.expected u h i).not =
+      (if u = .established then h.not.or i else .undetermined) := by
+  cases u <;> cases h <;> cases i <;> decide
+
+/-- 第 1 款参保缴费合规且第 2 款强制投保缺口输出否定的全称充要：在主体门控确认、参保与缴费均成立之外，
+第 2 款须非高危归类或已投保至少一项成立（即两模型同时给出各自有利方向的输出，但作用义务不同）。 -/
+theorem bridge_injury_established_and_gap_negated_iff (u e p h i : FactStatus) :
+    (injuryCover.expected u e p = .established ∧
+      liabilityGap.expected u h i = .negated) ↔
+      (u = .established ∧ e = .established ∧ p = .established ∧
+        (h = .negated ∨ i = .established)) := by
+  cases u <;> cases e <;> cases p <;> cases h <;> cases i <;> decide
+
+/-- 共享主体适用门控未确认（否定或待核）时，无论其余四个业务槽如何取值，两款模型均保守返回 `.undetermined`。 -/
+theorem bridge_unconfirmed_gate_both_undetermined (u e p h i : FactStatus) :
+    u ≠ .established →
+      (injuryCover.expected u e p = .undetermined ∧
+        liabilityGap.expected u h i = .undetermined) := by
+  cases u <;> cases e <;> cases p <;> cases h <;> cases i <;> decide
+
+end CrossModelInsuranceBridge
+
+section CrossCareRescueBridge
+
+open CnLaw.Semantics.OccupationalDisease (acuteWorkerCareDuty)
+
+/-! ## 跨法衔接：《安全生产法》第 56 条第 1 款救治缺口与《职业病防治法》第 37 条第 2 款救治落实
+
+本模块 `treatmentGap` 建模《安全生产法》（`cn_06_016`，版别键 `2021-09-01`）第 56 条第 1 款
+「生产经营单位发生生产安全事故后，应当及时采取措施救治有关人员」，以 `entity` 为单位主体门控、
+`accident` 为事故触发事实、`timely` 为已及时救治，输出 `.established` 表示救治履行缺口存在。
+既有 `PreventionDiagnosis.acuteWorkerCareDuty` 建模《职业病防治法》（`cn_06_015`，版别键 `2018-12-29`）
+第 37 条第 2 款组织救治、健康检查和医学观察义务，第 1 参 `affected` 为遭受或可能遭受急性职业病危害事实槽，
+与 `treated`、`checked`、`observed` 作强克莱尼四重非门控合取，输出 `.established` 表示该落实判据成立。
+
+本节仅新增纯定理，不修改两侧既有定义、模型或投影，不加辅助函数、覆盖分片或生成文件。对齐映射只把
+事故/危害触发事实槽对齐为 `a`、把及时救治/组织救治措施槽对齐为 `t`（明确披露「及时」限定在模型
+`timely` 槽中的外部口径差异），把职业病模型的健康检查、医学观察两槽分别独立传入 `chk`、`obs`，
+主体门控 `u` 只传给 `treatmentGap` 的第 1 参。五组输入 `(u, a, t, chk, obs)` 共 243 种三值组合。
+-/
+
+/-- 安法第 56 条第 1 款缺口模型函数体展开：主体门控确认时取触发事实与未及时救治的强克莱尼合取。 -/
+theorem bridge_treatment_gap_reduce (u a t : FactStatus) :
+    treatmentGap.expected u a t =
+      (if u = .established then a.and t.not else .undetermined) := by
+  cases u <;> cases a <;> cases t <;> decide
+
+/-- 职业病第 37 条第 2 款落实模型函数体展开：危害事实与三项措施四重非门控强克莱尼合取。 -/
+theorem bridge_acute_care_reduce (a t chk obs : FactStatus) :
+    acuteWorkerCareDuty.expected a t chk obs = a.and (t.and (chk.and obs)) := by
+  cases a <;> cases t <;> cases chk <;> cases obs <;> decide
+
+/-- 安法救治缺口模型成立与否定双充要：成立须主体确认、事故触发成立且未及时救治；否定须主体确认且事故否定或已及时救治。 -/
+theorem bridge_treatment_gap_established_and_negated_iff (u a t : FactStatus) :
+    (treatmentGap.expected u a t = .established ↔
+      (u = .established ∧ a = .established ∧ t = .negated)) ∧
+      (treatmentGap.expected u a t = .negated ↔
+        (u = .established ∧ (a = .negated ∨ t = .established))) := by
+  cases u <;> cases a <;> cases t <;> decide
+
+/-- 职业病救治落实模型成立与否定双充要：四槽均为 `.established` 时成立；任一槽为 `.negated` 时即否定
+（强克莱尼合取的否定穿透性，不依赖其他槽是否已核实）。 -/
+theorem bridge_acute_care_established_and_negated_iff (a t chk obs : FactStatus) :
+    (acuteWorkerCareDuty.expected a t chk obs = .established ↔
+      (a = .established ∧ t = .established ∧ chk = .established ∧ obs = .established)) ∧
+      (acuteWorkerCareDuty.expected a t chk obs = .negated ↔
+        (a = .negated ∨ t = .negated ∨ chk = .negated ∨ obs = .negated)) := by
+  cases a <;> cases t <;> cases chk <;> cases obs <;> decide
+
+/-- 强蕴含方向一：安法救治缺口判 `.established` 时，职业病救治落实模型必判 `.negated`（因共同救治槽 `t` 为 `.negated` 而强克莱尼穿透）。 -/
+theorem bridge_gap_established_implies_care_negated (u a t chk obs : FactStatus) :
+    treatmentGap.expected u a t = .established →
+      acuteWorkerCareDuty.expected a t chk obs = .negated := by
+  cases u <;> cases a <;> cases t <;> cases chk <;> cases obs <;> decide
+
+/-- 门控确认下的反向组合充要：在主体门控 `u` 确认成立的前提下，「缺口输出否定且职业病落实判据成立」
+同时发生，当且仅当危害/事故触发槽 `a` 及救治、健康检查、医学观察三槽 `(t, chk, obs)` 全部确认成立（共 243 组全域刻画）。 -/
+theorem bridge_gap_negated_and_care_established_iff (u a t chk obs : FactStatus) :
+    (treatmentGap.expected u a t = .negated ∧
+      acuteWorkerCareDuty.expected a t chk obs = .established) ↔
+      (u = .established ∧ a = .established ∧ t = .established ∧
+        chk = .established ∧ obs = .established) := by
+  cases u <;> cases a <;> cases t <;> cases chk <;> cases obs <;> decide
+
+/-- 门控未确认的差异并存：即使职业病落实判据给成立（后四槽全确认成立），只要安法主体门控 `u` 未确认成立，
+安法缺口模型仍保守返回 `.undetermined` 而非跟随给否定。 -/
+theorem bridge_gap_undetermined_and_care_established_iff (u a t chk obs : FactStatus) :
+    (treatmentGap.expected u a t = .undetermined ∧
+      acuteWorkerCareDuty.expected a t chk obs = .established) ↔
+      (u ≠ .established ∧ a = .established ∧ t = .established ∧
+        chk = .established ∧ obs = .established) := by
+  cases u <;> cases a <;> cases t <;> cases chk <;> cases obs <;> decide
+
+/-- 互斥方向二：职业病落实判据判成立时，安法救治缺口模型绝不会给 `.established`（门控确认时给 `.negated`，门控未确认时给 `.undetermined`）。 -/
+theorem bridge_care_established_implies_gap_not_established (u a t chk obs : FactStatus) :
+    acuteWorkerCareDuty.expected a t chk obs = .established →
+      treatmentGap.expected u a t ≠ .established := by
+  cases u <;> cases a <;> cases t <;> cases chk <;> cases obs <;> decide
+
+/-- 安法救治缺口模型输出 `.undetermined` 的全称充要：主体门控未确认成立；或救治结果待核但触发事实非否定；
+或救治结果明确否定（即缺口条件之一已明）但触发事实本身待核。 -/
+theorem bridge_treatment_gap_undetermined_iff (u a t : FactStatus) :
+    treatmentGap.expected u a t = .undetermined ↔
+      (u ≠ .established ∨ (t = .undetermined ∧ a ≠ .negated) ∨
+        (t = .negated ∧ a = .undetermined)) := by
+  cases u <;> cases a <;> cases t <;> decide
+
+/-- 职业病落实模型输出 `.undetermined` 的全称充要：四个槽位均非明确否定（强克莱尼合取无否定项），
+且并非四个槽位全部确认成立（否则整体判 `.established`）。 -/
+theorem bridge_acute_care_undetermined_iff (a t chk obs : FactStatus) :
+    acuteWorkerCareDuty.expected a t chk obs = .undetermined ↔
+      (a ≠ .negated ∧ t ≠ .negated ∧ chk ≠ .negated ∧ obs ≠ .negated ∧
+        ¬ (a = .established ∧ t = .established ∧ chk = .established ∧ obs = .established)) := by
+  cases a <;> cases t <;> cases chk <;> cases obs <;> decide
+
+end CrossCareRescueBridge
 
 end CnLaw.Semantics.WorkerSafeguards.WorkplaceRights

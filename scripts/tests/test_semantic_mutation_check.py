@@ -13,6 +13,7 @@ import contextlib
 import copy
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -960,6 +961,101 @@ class DownstreamExecutionTests(unittest.TestCase):
         self.assertEqual((result["status"], result["kill_stage"]), ("KILLED", "downstream"))
         self.assertEqual(result["killed_by_declarations"], ["baselineDefense_certified"])
 
+    @unittest.skipIf(smc.os.name == "nt", "POSIX temporary library; WSL has its own compilation path")
+    def test_no_mirror_when_local_compile_ends_the_check(self) -> None:
+        ok = subprocess.CompletedProcess([], 0, "ok")
+        failed = subprocess.CompletedProcess([], 1, "local rejection")
+        for plan, response, expected in (
+            ([], ok, (0, "ok")),
+            (self.plan, failed, (1, "local rejection")),
+            (self.plan, subprocess.TimeoutExpired("lean", 90), (124, "timeout")),
+        ):
+            temp = tempfile.TemporaryDirectory(dir=self.root)
+            with (
+                self.subTest(expected=expected),
+                patch.object(tempfile, "TemporaryDirectory", return_value=temp),
+                patch.object(smc.subprocess, "run", side_effect=[response]) as run,
+                patch.object(smc, "_populate_olean_symlink_overlay") as mirror,
+            ):
+                result = smc._run_isolated_lean_compile(
+                    SAMPLE_LEAN, root=self.root, module_rel=self.module, downstream_rels=plan,
+                )
+                self.assertEqual(result, (*expected, None, "", []))
+                run.assert_called_once()
+                mirror.assert_not_called()
+                self.assertFalse(Path(temp.name).exists())
+
+    @unittest.skipIf(smc.os.name == "nt", "POSIX temporary library; WSL has its own compilation path")
+    def test_mirror_preserves_local_output_and_serves_all_downstream_attempts(self) -> None:
+        import shlex
+
+        lib = self.root / ".lake/build/lib/lean"
+        rel = Path(self.module).with_suffix(".olean")
+        stock = lib / rel
+        stock.parent.mkdir(parents=True)
+        sibling = stock.with_name("Other.olean")
+        private = stock.with_suffix(".olean.private")
+        for file in (stock, sibling, private):
+            file.write_bytes(b"original")
+        ok = subprocess.CompletedProcess([], 0, "ok")
+        failed = subprocess.CompletedProcess([], 1, "downstream rejection")
+
+        for first, expected in (
+            (failed, (self.plan[0], "downstream rejection", self.plan[:1])),
+            (ok, (None, "", self.plan)),
+        ):
+            temp = tempfile.TemporaryDirectory(dir=self.root)
+            overlay = Path(temp.name) / "olean"
+            output = overlay / rel
+
+            def compile_step(command, **kwargs):
+                args = shlex.split(command[-1])
+                if run.call_count == 1:
+                    # Only the importers need the mirror. Lean writes its own output first.
+                    mirror.assert_not_called()
+                    self.assertEqual(Path(args[args.index("-o") + 1]), output)
+                    with output.open("xb") as f:
+                        f.write(b"mutant")
+                    return ok
+                mirror.assert_called_once()
+                self.assertIn(str(overlay), args)
+                self.assertEqual(args[-1], self.plan[run.call_count - 2])
+                self.assertTrue((output.parent / sibling.name).samefile(sibling))
+                self.assertFalse((output.parent / private.name).exists())
+                self.assertFalse(output.samefile(stock))
+                self.assertEqual(output.read_bytes(), b"mutant")
+                return first if run.call_count == 2 else ok
+
+            with (
+                self.subTest(first=first.returncode),
+                patch.object(tempfile, "TemporaryDirectory", return_value=temp),
+                patch.object(smc.subprocess, "run", side_effect=compile_step) as run,
+                patch.object(smc, "_populate_olean_symlink_overlay", wraps=smc._populate_olean_symlink_overlay) as mirror,
+            ):
+                result = smc._run_isolated_lean_compile(
+                    SAMPLE_LEAN, root=self.root, module_rel=self.module, downstream_rels=self.plan,
+                )
+                self.assertEqual(result, (0, "ok", *expected))
+                self.assertEqual(run.call_count, 1 + len(expected[2]))
+                self.assertFalse(Path(temp.name).exists())
+                for file in (stock, sibling, private):
+                    self.assertEqual(file.read_bytes(), b"original")
+
+    @unittest.skipIf(smc.os.name == "nt", "POSIX temporary library; WSL has its own compilation path")
+    def test_mirror_error_stops_before_downstream_and_cleans_up(self) -> None:
+        temp = tempfile.TemporaryDirectory(dir=self.root)
+        with (
+            patch.object(tempfile, "TemporaryDirectory", return_value=temp),
+            patch.object(smc.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "")) as run,
+            patch.object(smc, "_populate_olean_symlink_overlay", side_effect=OSError("mirror failed")),
+            self.assertRaisesRegex(OSError, "mirror failed"),
+        ):
+            smc._run_isolated_lean_compile(
+                SAMPLE_LEAN, root=self.root, module_rel=self.module, downstream_rels=self.plan,
+            )
+        run.assert_called_once()
+        self.assertFalse(Path(temp.name).exists())
+
     @unittest.skipIf(smc.os.name == "nt", "POSIX subprocess/overlay harness; WSL needs separate integration")
     def test_isolated_compile_records_attempts_and_stops_at_failure(self) -> None:
         ok = subprocess.CompletedProcess([], 0, "")
@@ -1664,6 +1760,45 @@ theorem more (a b : Nat) :
                     [before + replacement + after for replacement in expected],
                 )
 
+    def test_braced_and_anonymous_left_receivers_keep_full_replacements(self) -> None:
+        for lhs in ("⟨x, y⟩.1", "{ r with status := x }.status",
+                    "⟨x, (y, z)⟩.2.1.not", "{ r with status := (id x) }.status.not",
+                    "⟨x, /- } ⟩ -/ y⟩.1",
+                    '{ r with status := f "}⟩" x }.status'):
+            for op, swap in (("and", "or"), ("or", "and")):
+                with self.subTest(lhs=lhs, op=op):
+                    prefix = "def rule (x y z : FactStatus) : FactStatus := "
+                    expr = f"{lhs}.{op} y"
+                    src = prefix + expr + "\n"
+                    _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+                    neutral = ".established" if op == "and" else ".negated"
+                    expected = [
+                        f"(match ({expr}) with | v@.negated => v | .undetermined => .negated | v => v)",
+                        f"{lhs}.{op} {neutral}", "y", f"{lhs}.{swap} y",
+                    ]
+                    self.assertCountEqual(
+                        [smc.apply_mutant(src, m) for m in edits if m.sub_operator.startswith(f"fact_{op}_")],
+                        [prefix + value + "\n" for value in expected],
+                    )
+
+    def test_left_receivers_reject_mismatched_nesting_and_respect_spacing(self) -> None:
+        for text in ("⟨x, (y⟩.1.and z", "{ x := [y }.status.and z", "(x, {y).1.and z"):
+            masked = smc.mask_lean_source(text)
+            dot = masked.index(".and")
+            start = smc._parse_dotted_expr_backward(masked, dot, 0)
+            self.assertIsNone(start, text)
+        for text, expected in (("⟨x,y⟩ .negated.and z", ".negated"),
+                               ("{x := y}/- gap -/.negated.and z", ".negated"),
+                               ("⟨x,\n y⟩.1.and z", "⟨x,\n y⟩.1")):
+            masked = smc.mask_lean_source(text)
+            dot = masked.index(".and")
+            start = smc._parse_dotted_expr_backward(masked, dot, 0)
+            self.assertEqual(text[start:dot], expected)
+
+        # The enclosing expression can start outside the caller's search span.
+        lhs = "⟨x, y⟩.1"
+        self.assertIsNone(smc._parse_dotted_expr_backward(lhs, len(lhs), 1))
+
     def test_projection_boundaries_in_prefix_and_shorthand_forms(self) -> None:
         before = "def rule (p q : FactStatus × FactStatus) : FactStatus := "
         expr = "CnLaw.Organization.FactStatus.and (p).2 (q).1.not"
@@ -1684,6 +1819,49 @@ theorem more (a b : Nat) :
             end = smc._parse_dotted_expr_forward(masked, dot + 3, len(masked))
             self.assertEqual(text[start:dot], lhs)
             self.assertEqual(text[masked.index(rhs, dot):end], rhs)
+
+    def test_corpus_has_no_application_prefix_adjacent_to_parenthesized_receiver(self) -> None:
+        """Lean 4 rejects `f(x)` application without whitespace (`lean` reports `unexpected token '('`),
+        so a fact-status receiver can never be glued to an application prefix such as `prev(p).2.1.or x`.
+        The backward parser therefore keeps the receiver itself as the left operand; this corpus scan
+        fails as soon as `ident(...).field` shows up, which is when the prefix must be folded in."""
+
+        ident_before = re.compile(r"[A-Za-z0-9_'\u2080-\u2089]")
+        keywords = {"if", "then", "else", "match", "with", "fun", "do", "let", "have", "by",
+                    "return", "at", "show", "from", "where", "in", "for", "unless", "mut"}
+
+        def glued_prefix_projections(raw: str) -> list[str]:
+            masked = smc.mask_lean_source(raw)
+            hits: list[str] = []
+            for match in re.finditer(r"\)\s*\.", masked):
+                depth = 0
+                for i in range(match.start(), -1, -1):
+                    if masked[i] == ")":
+                        depth += 1
+                    elif masked[i] == "(":
+                        depth -= 1
+                        if depth == 0:
+                            if i == 0 or not ident_before.match(masked[i - 1]):
+                                break
+                            word = re.search(r"[A-Za-z0-9_'\u2080-\u2089]+$", masked[:i]).group(0)
+                            if word not in keywords:
+                                hits.append(masked[max(0, i - 30):match.end() + 20])
+                            break
+            return hits
+
+        sample = "def rule (p : FactStatus × FactStatus) : FactStatus := prev(p).2.1.or x\n"
+        self.assertTrue(glued_prefix_projections(sample), "scan must detect a glued application prefix")
+        hits: dict[str, list[str]] = {}
+        for path in sorted(ROOT.rglob("*.lean")):
+            if ".lake" in path.parts:
+                continue
+            raw = path.read_text(encoding="utf-8", errors="ignore")
+            if not re.search(r"[A-Za-z0-9_'\u2080-\u2089]\(", raw) or not re.search(r"\)\s*\.", raw):
+                continue
+            found = glued_prefix_projections(raw)
+            if found:
+                hits[str(path.relative_to(ROOT))] = found
+        self.assertEqual(hits, {})
 
     def test_prefix_and_dot_notation_produce_one_mutant_per_edit(self) -> None:
         for op, swap in [("and", "or"), ("or", "and")]:
@@ -1737,6 +1915,68 @@ theorem more (a b : Nat) :
         self.assertCountEqual(offsets, [src.index(".undetermined"),
                                         src.index(".undetermined", src.index("def g")),
                                         src.rindex(".undetermined")])
+
+    def test_dotted_pipe_edits_replace_only_one_step(self):
+        before = "def rule (x y z : FactStatus) : FactStatus :=\n  (id x /- keep -/ "
+        step = "|>.and /- ) -/\n    (x, y).2.not"
+        after = " /- keep -/ |>.or z).not\n"
+        src = before + step + after
+        _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+        status = "_root_.CnLaw.Organization.FactStatus"
+        collapse = "(match (v) with | v@.negated => v | .undetermined => .negated | v => v)"
+        expected = [
+            step + f" |> (fun v : {status} => {collapse})",
+            "|> _root_.id",
+            f"|> (fun _ => ((x, y).2.not : {status}))",
+            step.replace(".and", ".or"),
+        ]
+        self.assertCountEqual(
+            [smc.apply_mutant(src, m) for m in edits if m.sub_operator.startswith("fact_and_")],
+            [before + s + after for s in expected],
+        )
+        self.assertEqual(sum(m.sub_operator.startswith("fact_or_") for m in edits), 4)
+        _, core = smc.generate_mutants_for_source(src, "Demo.lean")
+        self.assertFalse(any(m.operator == "fact_status_collapse" for m in core))
+
+    def test_dotted_pipe_ignores_incomplete_steps_and_other_syntax(self):
+        for body in ("x |>.and", "x |>.and /- y -/", "x |>.and <| y", "x |>.and f y",
+                     "x |>.and (f y", "x |>.and ys[i]!", "x |> .and y", "x |>.and y ++ z",
+                     "x -- |>.and y", 'let s := "x |>.and y"\n  x', "|>.and y"):
+            with self.subTest(body=body):
+                src = f"def rule (x y : FactStatus) := {body}\n"
+                _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+                self.assertFalse(any(m.sub_operator.startswith("fact_and_") for m in edits))
+        for src in ("def boolean (x y : Bool) : Bool := x |>.and y\n",
+                    "def mixed (x y : Bool) (z : FactStatus) := (x |>.and y, z)\n",
+                    "def mixed (z : FactStatus) := (true |>.and false, z)\n",
+                    "def other (x y : OtherFactStatus) := x |>.and y\n"):
+            _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+            self.assertFalse(any(m.operator == "fact_status_collapse" for m in edits), src)
+
+    @unittest.skipUnless(shutil.which("lake"), "Lean toolchain required")
+    def test_dotted_pipe_chain_mutants_match_their_truth_tables(self):
+        src = "def rule (x y z : FactStatus) := x |>.and (id y) |>.or z\n"
+        expected = {
+            "fact_and_collapse_undetermined": "(collapse (x.and y)).or z",
+            "fact_and_drop_rhs": "x.or z", "fact_and_drop_lhs": "y.or z",
+            "fact_and_to_or": "(x.or y).or z",
+            "fact_or_collapse_undetermined": "collapse ((x.and y).or z)",
+            "fact_or_drop_rhs": "x.and y", "fact_or_drop_lhs": "z",
+            "fact_or_to_and": "(x.and y).and z",
+        }
+        probes = ["import CnLaw.Kernel.Organization", "open CnLaw.Organization",
+                  "def collapse (x : FactStatus) := if x = .undetermined then .negated else x"]
+        _, edits = smc.generate_mutants_for_source(src, "Demo.lean", include_extended=True)
+        self.assertCountEqual([m.sub_operator for m in edits], expected.keys())
+        for i, m in enumerate(edits):
+            probes.append(smc.apply_mutant(src, m).replace("def rule ", f"def rule{i} "))
+            probes.append(f"example (x y z : FactStatus) : rule{i} x y z = {expected[m.sub_operator]} := by\n"
+                          "  cases x <;> cases y <;> cases z <;> rfl")
+        subprocess.run(["lake", "build", "CnLaw.Kernel.Organization"], cwd=ROOT, check=True,
+                       stdout=subprocess.DEVNULL)
+        result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT, input="\n".join(probes),
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_multiline_operators_and_list_swaps(self):
         for op, swap, args in [("all", "any", "[a, b]"), ("any", "all", "[a, b]"),
