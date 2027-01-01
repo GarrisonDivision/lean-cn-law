@@ -2,6 +2,8 @@
 
 [Commercial Bank Law of the People's Republic of China](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126) (second amendment of 29 August 2015, in force 1 October 2015). The model is in [`CommercialBankEntry.lean`](../../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankEntry.lean) and covers Article 24(1)(5) and Article 28. Shareholdings, total capital or total shares, whether the denominator is positive, and the approval procedure are externally verified facts.
 
+Module `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankEntry`, namespace `CnLaw.Semantics.CommercialBankEntry`.
+
 | Provision and verification scope | Model fields | Theorems |
 | --- | --- | --- |
 | Article 24(1)(5): changing a shareholder holding 5% or more of total capital or total shares requires approval by the State Council banking regulator; a zero denominator returns undetermined and is never treated as qualifying | `shareChangePercent`, `changeTrigger` | `share_change_percent_value`, `change_iff`, `change_false_iff`, `change_zero_denominator`, `change_zero_denominator_not_true`, `change_monotone_shares`, `change_boundary_witnesses` |

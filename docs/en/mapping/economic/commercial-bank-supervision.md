@@ -2,6 +2,8 @@
 
 [Commercial Bank Law of the People's Republic of China](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126) (second amendment of 29 August 2015, in force 1 October 2015). The model is in [`CommercialBankSupervision.lean`](../../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankSupervision.lean) and covers Articles 65, 67, 68, 74, 75, 76, 77, 78, 80 and 81. The amount of illegal gains, whether circumstances are especially serious, whether a failure to correct persists, whether an offence is constituted and case-specific discretion are determined by the competent authority, the judiciary or external facts.
 
+Module `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankSupervision`, namespace `CnLaw.Semantics.CommercialBankSupervision`.
+
 | Provision and verification scope | Model fields | Theorems |
 | --- | --- | --- |
 | Article 65: the takeover decision states four items—the bank's name, the grounds, the takeover organisation and the takeover period | `decisionItemCount` | `takeover_decision_four_items` |

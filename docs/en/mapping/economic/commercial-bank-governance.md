@@ -2,6 +2,8 @@
 
 [Commercial Bank Law of the People's Republic of China](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126) (second amendment of 29 August 2015, in force 1 October 2015). The model is in [`CommercialBankGovernance.lean`](../../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankGovernance.lean) and covers Articles 4, 17, 18, 22(2), 27, 54, 55, 57, 59, 60, 61, 62 and 63. Whether a disqualification ground exists, whether accounting records are true and complete, and whether inspection credentials are lawful are externally verified.
 
+Module `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankGovernance`, namespace `CnLaw.Semantics.CommercialBankGovernance`.
+
 | Provision and verification scope | Model fields | Theorems |
 | --- | --- | --- |
 | Article 4: operating principles and autonomous management, responsibility for profits and losses, self-discipline and self-borne risk | `principleCount`, `autonomyCount` | `three_operating_principles`, `four_autonomy_items` |

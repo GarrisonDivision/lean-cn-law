@@ -2,6 +2,8 @@
 
 [Commercial Bank Law of the People's Republic of China](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126) (second amendment of 29 August 2015, in force 1 October 2015). The model is in [`CommercialBankDeposits.lean`](../../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankDeposits.lean) and covers Articles 29, 30, 31, 32, 33, 56 and 58. Interest-rate bounds, reserve ratios, statutory exceptions and actual deposit or payment amounts are determined by the competent authority or externally verified.
 
+Module `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankDeposits`, namespace `CnLaw.Semantics.CommercialBankDeposits`.
+
 | Provision and verification scope | Model fields | Theorems |
 | --- | --- | --- |
 | Article 29(1): the four savings-deposit principles (voluntary deposit, freedom of withdrawal, interest-bearing deposits, confidentiality) | `voluntary`, `withdrawalFree`, `interestBearing`, `confidentiality` | `voluntary_principle`, `withdrawal_free_principle`, `interest_bearing_principle`, `confidentiality_principle`, `four_deposit_principles` |

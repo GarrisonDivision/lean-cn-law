@@ -2,6 +2,8 @@
 
 [Commercial Bank Law of the People's Republic of China](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126) (second amendment of 29 August 2015, effective 1 October 2015). The model is in [`CommercialBankAccountability.lean`](../../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankAccountability.lean) and covers Article 73(1), Articles 88 to 90 and Articles 92 to 95. Whether an offence is committed, the amount of loss or unlawful gain and the gravity of the conduct are findings of judicial or administrative authorities.
 
+Module `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankAccountability`, namespace `CnLaw.Semantics.CommercialBankAccountability`.
+
 | Provisions and scope | Model fields | Theorems |
 | --- | --- | --- |
 | Art. 73(1), four heads of property damage, default interest and other civil liability | `civilLiabilityGroundCount`, `delayInterestApplies`, `otherCivilLiabilityPreserved`, `delayInterest` | `civil_liability_ground_count`, `delay_interest_zero_days`, `delay_interest_monotone_days`, `delay_interest_positive`, `article73_civil_liability_axes` |

@@ -2,6 +2,8 @@
 
 [Commercial Bank Law of the People's Republic of China](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126) (second amendment of 29 August 2015, effective 1 October 2015). The model is in [`CommercialBankOperations.lean`](../../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankOperations.lean) and covers Articles 7, 20, 25, 26, 44, 45 and 52. Whether materials are complete, deadlines met and staff conduct prohibited are findings of fact or determined by the competent authority.
 
+Module `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankOperations`, namespace `CnLaw.Semantics.CommercialBankOperations`.
+
 | Provisions and scope | Model fields | Theorems |
 | --- | --- | --- |
 | Art. 7, pre-lending credit review, guarantee and timely recovery | `creditReviewRequired`, `guaranteeRequired`, `repaymentProtected` | `credit_review_required`, `guarantee_and_repayment_protected`, `article7_obligations` |

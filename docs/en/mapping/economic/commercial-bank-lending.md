@@ -2,6 +2,8 @@
 
 [Commercial Bank Law of the People's Republic of China](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=7126) (second amendment of 29 August 2015, in force 1 October 2015). The model is in [`CommercialBankLending.lean`](../../../../CnLaw/Semantics/Economic/FinancialRegulation/CommercialBankLending.lean) and covers Articles 38, 39, 42, 43 and 46. Interest-rate bounds, capital and risk-weighted asset conventions, liquidity asset and liability conventions, the acquisition and disposal dates of collateral, the scope of special state rules and the uses of interbank borrowed funds are externally verified facts.
 
+Module `CnLaw.Semantics.Economic.FinancialRegulation.CommercialBankLending`, namespace `CnLaw.Semantics.CommercialBankLending`.
+
 | Provision and verification scope | Model fields | Theorems |
 | --- | --- | --- |
 | Article 38: upper and lower interest-rate bounds | `rateBounded`, `loanRateOk` | `loan_rate_bounded`, `loan_rate_ok_iff`, `loan_rate_witnesses` |
