@@ -1,6 +1,6 @@
 ## 工会法的全法结构与组织规模门槛
 
-模块 `CnLaw.Semantics.TradeUnionLawFull`，命名空间 `CnLaw.Semantics.TradeUnionLawFull`。模块 `CnLaw.Semantics.UnionLaborLawCross`，命名空间 `CnLaw.Semantics.UnionLaborLawCross`。模块 `CnLaw.Semantics.TradeUnionSupervisionFinance`，命名空间 `CnLaw.Semantics.TradeUnionSupervisionFinance`。
+模块 `CnLaw.Semantics.Social.TradeUnions.TradeUnionLawFull`，命名空间 `CnLaw.Semantics.TradeUnionLawFull`。模块 `CnLaw.Semantics.Social.TradeUnions.UnionLaborLawCross`，命名空间 `CnLaw.Semantics.UnionLaborLawCross`。模块 `CnLaw.Semantics.Social.TradeUnions.UnionSupervisionFinance`，命名空间 `CnLaw.Semantics.TradeUnionSupervisionFinance`。
 
 [《工会法》](https://www.mohrss.gov.cn/xxgk2020/fdzdgknr/zcfg/fl/202011/t20201102_394624.html)（1992 年 4 月 3 日第七届全国人民代表大会第五次会议通过，经 2001 年、2009 年、2021 年三次修正，2021 年修正文本自 2022 年 1 月 1 日起施行）共 7 章 58 条。第一章总则（第 1 至 9 条）、第二章工会组织（第 10 至 19 条）、第三章工会的权利和义务（第 20 至 35 条）、第四章基层工会组织（第 36 至 42 条）、第五章工会的经费和财产（第 43 至 49 条）、第六章法律责任（第 50 至 56 条）、第七章附则（第 57 至 58 条）。
 
@@ -19,7 +19,7 @@
 | `Remedies.lean` | 第 53 条第（一）（二）项（责令恢复工作与年收入二倍赔偿） |
 | 本模块 | 第 14、16、17、18 条第 2 款、19、38、41、51、55 条及全法结构 |
 
-这五个模块的导入情况并不相同：`Committee.lean`、`Funds.lean` 导入 `CnLaw.Kernel.Basic`，`Remedies.lean` 导入 `Std`，`Transfer.lean`、`PaymentOrder.lean` 没有导入语句。条号此前仅由文件头注释声明。本模块用骨架的款数与项数把定位钉成可核验事实：第 11 条五款且带裁量标记（`committee_module_article_shape`）、第 18 与 52 条各两款（`transfer_module_article_shape`）、第 43 条三款且第一款下五项（`funds_module_article_shape`）、第 44 条单款带裁量标记（`payment_order_module_article_shape`）、第 53 条单款下两项（`remedies_module_article_shape`）。六个被覆盖条号分处第二、五、六章（`covered_articles_chapters`），其余 52 条指本专题已登记覆盖范围之外的条文，尚无专题语义模型（`uncovered_article_count`）。
+这五个模块的导入情况并不相同：`Committee.lean`、`Funds.lean` 导入 `CnLaw.Kernel.Basic`，`Remedies.lean` 导入 `Std`，`Transfer.lean`、`PaymentOrder.lean` 没有导入语句。条号此前仅由文件头注释声明。本模块用骨架的款数与项数把定位钉成可核验事实：第 11 条五款且带裁量标记（`committee_module_article_shape`）、第 18 与 52 条各两款（`transfer_module_article_shape`）、第 43 条三款且第一款下五项（`funds_module_article_shape`）、第 44 条单款带裁量标记（`payment_order_module_article_shape`）、第 53 条单款下两项（`remedies_module_article_shape`）。六个被覆盖条号分处第二、五、六章（`covered_articles_chapters`）。按上述五个既有专题模块的登记范围计算，其余 52 条未计入该覆盖集合（`uncovered_article_count`）；本次新增的专题判断另列。
 
 ### 两处基数不可互换
 
