@@ -1,12 +1,12 @@
 ## 《证券法》信息披露：质量、定期报告、重大事件与责任（`CnLaw/Semantics/CivilCommercial/Securities/SecuritiesDisclosure.lean`）
 
-模块 `CnLaw.Semantics.SecuritiesDisclosure`，命名空间 `CnLaw.Semantics.SecuritiesDisclosure`。
+模块 `CnLaw.Semantics.CivilCommercial.Securities.SecuritiesDisclosure`，命名空间 `CnLaw.Semantics.SecuritiesDisclosure`。
 
 依据 `corpus/securities_law.md` 第 78 至 87 条（2019-12-28 第二次修订，2020-03-01 施行）。本模块用布尔值或整数事实核验信息披露质量、定期报告期限、重大事件阈值、书面确认、披露渠道及责任结构。
 
 第 82 条第 4 款的触发事实是“无法保证真实性、准确性、完整性或者有异议”的合成析取。调用 `objectionDisclosed` 或 `directDisclosureApplicationAllowed` 前，先以 `unableToGuaranteeOrObjection unableToGuarantee hasObjection` 组合事实；因此仅无法保证和仅有异议均触发本款，两者均无时均不触发。`art82p4_trigger_groups` 逐项核验这三组事实在发行人拒绝披露与正常披露两种情形下的两个结果。
 
-| 条款 | 可执行定义 | 全称定理 |
+| 条款 | 可执行定义 | 定理与边界算例 |
 |---|---|---|
 | 第 78 条第 2 款：披露信息真实、准确、完整、简明清晰、通俗易懂 | `DisclosureQuality`, `disclosureQualityOk` | `disclosureQualityOk_iff`, `disclosureQuality_false_record` |
 | 第 78 条第 3 款：境内外同时发行交易时同步披露 | `simultaneousDomesticDisclosure` | `simultaneousDomesticDisclosure_iff` |

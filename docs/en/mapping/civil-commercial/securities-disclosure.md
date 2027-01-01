@@ -1,12 +1,12 @@
 ## Securities Law: information disclosure — quality, reports, major events and liability (`CnLaw/Semantics/CivilCommercial/Securities/SecuritiesDisclosure.lean`)
 
-Module `CnLaw.Semantics.SecuritiesDisclosure`, namespace `CnLaw.Semantics.SecuritiesDisclosure`.
+Module `CnLaw.Semantics.CivilCommercial.Securities.SecuritiesDisclosure`, namespace `CnLaw.Semantics.SecuritiesDisclosure`.
 
 Source: `corpus/securities_law.md`, Articles 78–87 (second amendment of 2019-12-28, in force 2020-03-01). The module checks disclosure quality, reporting deadlines, major-event thresholds, written confirmations, disclosure channels and liability structures from Boolean or integer facts.
 
 For Article 82(4), the trigger is the disjunction “unable to guarantee truthfulness, accuracy or completeness, or has an objection.” Before calling `objectionDisclosed` or `directDisclosureApplicationAllowed`, construct the shared fact with `unableToGuaranteeOrObjection unableToGuarantee hasObjection`. Both inability alone and objection alone therefore trigger the paragraph; neither fact triggers neither result. `art82p4_trigger_groups` checks all three trigger groups under issuer refusal and normal disclosure.
 
-| Provision | Executable definitions | Universal theorems |
+| Provision | Executable definitions | Theorems and boundary examples |
 |---|---|---|
 | Art. 78(2): truthful, accurate, complete, concise, clear and understandable disclosure | `DisclosureQuality`, `disclosureQualityOk` | `disclosureQualityOk_iff`, `disclosureQuality_false_record` |
 | Art. 78(3): simultaneous domestic disclosure for dual domestic/foreign offerings or trading | `simultaneousDomesticDisclosure` | `simultaneousDomesticDisclosure_iff` |

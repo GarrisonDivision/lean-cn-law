@@ -1,12 +1,14 @@
 ## Securities Law: securities issuance — registration, conditions, underwriting and failed offering (`CnLaw/Semantics/CivilCommercial/Securities/SecuritiesIssuance.lean`)
 
+Module `CnLaw.Semantics.CivilCommercial.Securities.SecuritiesIssuance`, namespace `CnLaw.Semantics.SecuritiesIssuance`.
+
 Source: `corpus/securities_law.md`, Articles 9–34 (second amendment of 2019-12-28, in force 2020-03-01). Public-offering headcount thresholds, registration and deadlines, sponsorship, IPO and corporate-bond conditions, use of proceeds, revocation of registration, underwriting methods and the 70% failure threshold are entered as external Booleans, integers or facts; the module decides only combinations of conditions and their boundaries.
 
 Provision location (correcting the article misstatement in the original PR description): the headcount rule is **Article 9, paragraph 2, item (2)** — a public offering to specific objects where the cumulative number exceeds 200, excluding employees under a lawfully implemented employee share ownership plan; it is not Article 200 or Article 201. Article 9(2)(1) covers offerings to unspecified objects and Article 9(2)(3) covers other offering conduct prescribed by law or administrative regulation. Where no other public-offering ground applies, a net 200 does not exceed the threshold and a net 201 constitutes a public offering; employees under an employee share ownership plan are excluded from the specific-object count.
 
 Article 23(3) ("an issuer may not issue securities before announcing the public offering documents") is bound to `missingAnnouncementBarsIssuance`: `true` means registered but not yet announced — the announcement is still missing and issuance is prohibited. It is a prohibition, not a permission. Completion of the announcement removes this prohibition, but the announcement by itself is not a sufficient condition for issuance. The Article 22 registration-decision deadline is modelled at integer-month granularity and requires the acceptance month not to be later than the decision month; the precise day within a month is outside the model's determination.
 
-| Provision and boundary | Executable definitions | Universal theorems |
+| Provision and boundary | Executable definitions | Theorems and boundary examples |
 |---|---|---|
 | Art. 9(2)(1)–(3): three public-offering grounds; item (2) net headcount over 200 with employee share ownership plan employees excluded | `netSpecificInvestors`, `isPublicOffering` | `isPublicOffering_iff`, `public_offering_200_exact`, `public_offering_201`, `employee_plan_excluded`, `isPublicOffering_mono` |
 | Art. 9(1): no public offering without registration; Art. 9(3): no public solicitation for non-public offerings | `publicIssueRegistered`, `nonPublicSolicitationLawful` | `publicIssueRegistered_iff`, `public_offering_requires_registration`, `nonPublicSolicitationLawful_iff` |

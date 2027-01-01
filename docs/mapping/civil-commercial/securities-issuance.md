@@ -1,6 +1,6 @@
 ## 《证券法》证券发行：注册、条件、承销与发行失败（`CnLaw/Semantics/CivilCommercial/Securities/SecuritiesIssuance.lean`）
 
-模块 `CnLaw.Semantics.SecuritiesIssuance`，命名空间 `CnLaw.Semantics.SecuritiesIssuance`。
+模块 `CnLaw.Semantics.CivilCommercial.Securities.SecuritiesIssuance`，命名空间 `CnLaw.Semantics.SecuritiesIssuance`。
 
 依据 `corpus/securities_law.md` 第 9 至 34 条（2019-12-28 第二次修订，2020-03-01 施行）。公开发行人数标准、注册与期限、保荐、首次公开发行与公司债券条件、募集资金用途、撤销注册、承销方式和 70% 发行失败由外部布尔、整数或事实输入，本模块只判条件组合与边界。
 
@@ -8,7 +8,7 @@
 
 第 23 条第 3 款“发行人不得在公告公开发行募集文件前发行证券”绑定为 `missingAnnouncementBarsIssuance`：布尔值为 `true` 表示已注册而尚未公告、尚缺公告、不得发行，是禁止条件而非许可；公告完成后该禁止不再适用，但公告本身不构成发行的充分条件。第 22 条注册决定期限以整数月份为粒度，同时校验受理月不晚于决定月；月内具体到期日不在模型判断范围内。
 
-| 条款与边界 | 可执行定义 | 全称定理 |
+| 条款与边界 | 可执行定义 | 定理与边界算例 |
 |---|---|---|
 | 第 9 条第 2 款第（一）至（三）项：三种公开发行情形；第（二）项净人数超过二百人，员工持股计划不计入 | `netSpecificInvestors`, `isPublicOffering` | `isPublicOffering_iff`, `public_offering_200_exact`, `public_offering_201`, `employee_plan_excluded`, `isPublicOffering_mono` |
 | 第 9 条第 1 款：未经依法注册不得公开发行；第 3 款：非公开发行不得公开劝诱 | `publicIssueRegistered`, `nonPublicSolicitationLawful` | `publicIssueRegistered_iff`, `public_offering_requires_registration`, `nonPublicSolicitationLawful_iff` |
